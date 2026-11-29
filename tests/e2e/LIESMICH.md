@@ -70,3 +70,5 @@ Prüfen die wichtigsten Abläufe in iPhone-Größe gegen `mock.js` (Nachbau der 
 - `t220.js` – Pass: mehrere Bilder je Rad (erstes = Titelbild, Galerie mit Zuschneiden/Titelbild/Löschen), fertige Anzeige für eBay Kleinanzeigen (Titel höchstens 65 Zeichen, gespeichert), Bilder und Verkaufsunterlage als JPG (v.246)
 
 Läuft automatisch bei jedem Push (GitHub → Actions → „Tests“). Lokal: `sh tests/e2e/run.sh`.
+- `t221.js` – Pass: Galerie-Bilder in IndexedDB (Übernahme aus localStorage, 8 große Bilder, nach Neuladen da, Sicherung mit Galerie unter 2,2 MB, Rad entfernen löscht Galerie)
+- `t222.js` – Marktplatz: Liste ohne Bilder, Bilder je 20 Artikel nachgeladen, Marke als Chip

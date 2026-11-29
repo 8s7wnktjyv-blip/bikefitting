@@ -22,6 +22,6 @@ const login=async email=>{ await fetch(BASE+'/auth/v1/otp',H({email,create_user:
  const [dl]=await Promise.all([pk.waitForEvent('download',{timeout:5000}).catch(()=>null),pk.click('text=Daten als Datei sichern').catch(()=>{})]); log('4b Sicherung als Datei:',dl?dl.suggestedFilename():'KEINE'); if(!dl) bad('Sichern liefert keine Datei');
  log('4c lokale Daten noch da:', await pk.evaluate(()=>window.__fitframe.S().customers.length>0));
  // Wieder öffnen
- pp.once('dialog',d=>d.accept()); await pp.click(`[data-act="platReopen"][data-id="${tk}"]`); await pp.waitForTimeout(2000);
+ await pp.click(`[data-act="platReopen"][data-id="${tk}"]`); await pp.locator('[role="dialog"] [data-ok]').first().click({timeout:5000}); await pp.waitForTimeout(2000);
  const r2=await fetch(BASE+'/rest/v1/rpc/state_get',H({p_tenant:tk},K.access_token)); log('5 nach Wieder öffnen Server:',r2.status); if(r2.status>=400) bad('Wieder öffnen gibt Zugang nicht zurück');
  log('Fehler:',errs.length?errs:'keine'); await b.close(); process.exit(errs.length?1:0); })();

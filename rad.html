@@ -337,7 +337,7 @@ const LS=k=>{ try{ return JSON.parse(localStorage.getItem(k)||'null'); }catch(e)
 const mine=()=>LS('fyfpass:mine')||[];
 const mineAdd=(code,name,type)=>{ const old=mine().find(m=>m.code===code)||{}; const l=mine().filter(m=>m.code!==code); l.unshift({code,name:String(name||'Fahrrad').slice(0,80),type:String(type||old.type||'').slice(0,60),at:old.at||new Date().toISOString().slice(0,10)}); LSset('fyfpass:mine',l.slice(0,20)); };
 const mineType=code=>(mine().find(m=>m.code===code)||{}).type||'';
-const mineDel=code=>{ LSset('fyfpass:mine',mine().filter(m=>m.code!==code)); try{ localStorage.removeItem('fyfpass:c:'+code); localStorage.removeItem('fyfpass:img:'+code); localStorage.removeItem('fyfpass:imgo:'+code); localStorage.removeItem('fyfpass:own:'+code); localStorage.removeItem('fyfpass:seenN:'+code); localStorage.removeItem('fyfpass:x:'+code); }catch(e){} };
+const mineDel=code=>{ LSset('fyfpass:mine',mine().filter(m=>m.code!==code)); try{ localStorage.removeItem('fyfpass:c:'+code); localStorage.removeItem('fyfpass:img:'+code); localStorage.removeItem('fyfpass:imgo:'+code); localStorage.removeItem('fyfpass:own:'+code); localStorage.removeItem('fyfpass:seenN:'+code); localStorage.removeItem('fyfpass:x:'+code); localStorage.removeItem('fyfpass:imgs:'+code); localStorage.removeItem('fyfpass:imgt:'+code); localStorage.removeItem('fyfpass:imgtrim:'+code); }catch(e){} try{ delete PH[code]; IDB.del('imgs:'+code); }catch(e){} };
 const cacheGet=code=>LS('fyfpass:c:'+code), cacheSet=(code,p)=>LSset('fyfpass:c:'+code,{p,at:new Date().toISOString()});
 const standalone=()=>window.navigator.standalone===true||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches);
 const ios=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
@@ -410,14 +410,29 @@ const BIKE_CATS=[['Rennrad',['Rennrad – Endurance','Rennrad – Aero','Rennrad
 /* v.246 Mehrere Bilder je Rad: das erste ist das Titelbild, bis zu 8 Bilder für die Anzeige.
    Ältere Räder mit einem Foto behalten es als Titelbild. Alles bleibt auf diesem Gerät. */
 const PHOTO_MAX=8, IMGS='fyfpass:imgs:';
-function photosGet(code){ if(!code) return []; let L=null;
-  try{ const j=JSON.parse(localStorage.getItem(IMGS+code)||'null'); if(Array.isArray(j)) L=j.filter(v=>typeof v==='string'&&/^data:image\//.test(v)).slice(0,PHOTO_MAX); }catch(e){}
-  if(L&&L.length) return L;
+/* v.247 Galerie-Bilder liegen in IndexedDB (Schlüssel imgs:CODE), nicht mehr im kleinen localStorage (Safari ~5 MB).
+   PH ist der Zwischenspeicher für schnelles Lesen; photoBoot() lädt ihn vor dem ersten Anzeigen und übernimmt alte Bilder.
+   Das Titelbild bleibt zusätzlich unter fyfpass:img:CODE (klein, für ältere Teile der App und die Sicherung). */
+const PH={}; const phOk=v=>typeof v==='string'&&/^data:image\//.test(v);
+function phLegacy(code){ let L=null; try{ const j=JSON.parse(localStorage.getItem(IMGS+code)||'null'); if(Array.isArray(j)) L=j.filter(phOk).slice(0,PHOTO_MAX); }catch(e){} return L&&L.length?L:null; }
+function phPersist(code,L){ if(typeof indexedDB==='undefined') return Promise.reject(new Error('no idb'));
+  return (L.length?IDB.put('imgs:'+code,L):IDB.del('imgs:'+code)).then(()=>{ try{ localStorage.removeItem(IMGS+code); }catch(e){} }); }
+async function photoBoot(){
+  try{ const db=await IDB.open(); await new Promise(ok=>{ const rq=db.transaction('files').objectStore('files').openCursor(); rq.onsuccess=()=>{ const c=rq.result; if(!c) return ok(); if(typeof c.key==='string'&&c.key.startsWith('imgs:')&&Array.isArray(c.value)&&!PH[c.key.slice(5)]) PH[c.key.slice(5)]=c.value.filter(phOk).slice(0,PHOTO_MAX); c.continue(); }; rq.onerror=()=>ok(); }); }catch(e){}
+  try{ const ks=[]; for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(k&&k.startsWith(IMGS)) ks.push(k); }
+    for(const k of ks){ const code=k.slice(IMGS.length), L=phLegacy(code); if(!L){ try{ localStorage.removeItem(k); }catch(e){} continue; } if(!PH[code]||!PH[code].length) PH[code]=L; try{ await phPersist(code,PH[code]); }catch(e){} } }catch(e){}
+  try{ if(navigator.storage&&navigator.storage.persist) navigator.storage.persist().catch(()=>{}); }catch(e){} }
+function photosGet(code){ if(!code) return [];
+  if(Array.isArray(PH[code])&&PH[code].length) return PH[code].slice();
+  const leg=phLegacy(code); if(leg){ PH[code]=leg; phPersist(code,leg).catch(()=>{}); return leg.slice(); }
   let one=null; try{ one=localStorage.getItem('fyfpass:img:'+code); }catch(e){}
   if(!one){ try{ const P=Pof(code); if(typeof P.photo==='string'&&/^data:image\/(jpeg|png|webp);base64,/.test(P.photo)) one=P.photo; }catch(e){} }
   return one?[one]:[]; }
-function photosSet(code,L){ L=(L||[]).filter(v=>typeof v==='string'&&/^data:image\//.test(v)).slice(0,PHOTO_MAX);
-  try{ localStorage.setItem(IMGS+code,JSON.stringify(L)); }catch(e){ alert('Speicher voll – Bild konnte nicht gespeichert werden.'); return false; }
+function photosSet(code,L){ L=(L||[]).filter(phOk).slice(0,PHOTO_MAX);
+  const prev=PH[code]; PH[code]=L;
+  phPersist(code,L).catch(()=>{ /* ohne IndexedDB (z. B. privates Surfen): wie früher im localStorage */
+    try{ if(L.length) localStorage.setItem(IMGS+code,JSON.stringify(L)); else localStorage.removeItem(IMGS+code); }
+    catch(e){ PH[code]=prev; toast('Speicher voll – Bild konnte nicht gespeichert werden.'); try{ route(); }catch(x){} } });
   try{ if(L.length) localStorage.setItem('fyfpass:img:'+code,L[0]); else localStorage.removeItem('fyfpass:img:'+code); }catch(e){}
   if(!L.length){ try{ localStorage.removeItem('fyfpass:imgo:'+code); localStorage.removeItem('fyfpass:imgt:'+code); localStorage.removeItem('fyfpass:imgtrim:'+code); }catch(e){} }
   return true; }
@@ -535,7 +550,7 @@ function nextService(code){ const s=X(code).svcInt||{};
 function nextSvcTile(code){ const N=nextService(code); if(!N||!N.date) return '';
   const days=Math.round((new Date(N.date)-new Date(today()))/864e5), mm=Math.max(0,Math.round(days/30.44));
   const rel=days<0?'überfällig':days<=31?'diesen Monat':mm<=1?'in 1 Monat':`in ${mm} Monaten`;
-  return `<button class="gl-t gl-svc" data-book="1" type="button"><span class="gl-l">Nächster Service</span><span class="gl-v">${fd(N.date)}</span><span class="gl-s">${rel} · alle ${N.months} Monate</span></button>`;
+  return `<button class="gl-t gl-svc" data-svcnext="1" type="button"><span class="gl-l">Nächster Service</span><span class="gl-v">${fd(N.date)}</span><span class="gl-s">${rel} · alle ${N.months} Monate</span></button>`;
 }
 /* Werkstatt für den Termin: zuletzt angefragt → Werkstatt im Pass (letzter Service) → keine (dann wählen) */
 function bookShop(code){ const P=Pof(code)||{}, sh=P.shop||{}, own=(X(code)||{}).bookShop||null;
@@ -561,7 +576,7 @@ function svcBook(code){ const N=nextService(code), P=Pof(code)||{}, sh=P.shop||{
 }
 function bookCard(code){ const s=bookShop(code), name=(s&&s.name)||((Pof(code)||{}).shop||{}).name||'';
   return `<div class="card" data-bookcard="1"><b>Service buchen</b><p class="muted small" style="margin:2px 0 10px">${name?'Deine Werkstatt: <b>'+esc(name)+'</b>. Termin dort anfragen – oder eine andere Werkstatt wählen.':'Noch keine Werkstatt im Pass – wähle eine in der Nähe.'}</p><button class="btn block" type="button" data-svcbook="1">Service buchen</button></div>`; }
-document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-book]'); if(!b||!window.__PC) return; e.preventDefault(); svcBook(window.__PC); });
+document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-svcnext]'); if(!b||!window.__PC) return; e.preventDefault(); svcBook(window.__PC); });
 /* ===== v.233 Rad bei der Polizei: was die Polizei braucht und wie die Registrierung geht ===== */
 function policeText(code){ const p=effParts(code).v, b=Pof(code).bike||{}, x=X(code)||{}, e=x.eb||{}, km=curKm(code);
   return [`Fahrrad: ${bikeName(code)}${b.size?' · Größe '+b.size:''}${b.year?' · '+b.year:''}`,
@@ -1139,6 +1154,7 @@ function bindScore(code){ document.querySelectorAll('[data-fix]').forEach(b=>b.o
 // ---------- Sichern / Wiederherstellen ----------
 async function backupExport(){ const ls={}; try{ for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(k&&k.startsWith('fyfpass:')&&!k.startsWith('fyfpass:own:')&&k!=='fyfpass:intro') ls[k]=localStorage.getItem(k); } }catch(e){}
   const files={}; for(const m of mine()){ for(const d of (X(m.code).docs||[])){ if(!d.img) continue; try{ const bl=await IDB.get('doc:'+d.id); if(bl) files['doc:'+d.id]=await new Promise(ok=>{ const fr=new FileReader(); fr.onload=()=>ok(fr.result); fr.readAsDataURL(bl); }); }catch(e){} } }
+  for(const m of mine()){ const L=photosGet(m.code); if(L.length>1) files['imgs:'+m.code]=JSON.stringify(L); }
   const data={format:'FYF-Garage-Sicherung',version:1,at:new Date().toISOString(),bikes:mine().length,ls,files}; const name='FYF-Garage-'+today()+'.json'; const blob=new Blob([JSON.stringify(data)],{type:'application/json'});
   LSset('fyfpass:backupAt',new Date().toISOString());
   try{ const f=new File([blob],name,{type:'application/json'}); if(navigator.canShare&&navigator.canShare({files:[f]})&&(ios()||android())){ await navigator.share({files:[f],title:'FYF Garage-Sicherung'}); toast('Sicherung erstellt'); return true; } }catch(e){ if(e&&e.name==='AbortError') return false; }
@@ -1149,7 +1165,7 @@ function backupImport(){ const i=document.createElement('input'); i.type='file';
     const cur=mine(); let imp=[]; try{ imp=JSON.parse(d.ls['fyfpass:mine']||'[]'); }catch(e){}
     for(const [k,v] of Object.entries(d.ls)){ if(!k.startsWith('fyfpass:')||k==='fyfpass:mine'||k.startsWith('fyfpass:own:')) continue; try{ localStorage.setItem(k,String(v)); }catch(e){ alert('Speicher voll – nicht alles konnte wiederhergestellt werden.'); break; } }
     LSset('fyfpass:mine',[...cur,...imp.filter(m=>m&&m.code&&!cur.some(c=>c.code===m.code))].slice(0,20));
-    for(const [k,v] of Object.entries(d.files||{})){ try{ const bl=await (await fetch(v)).blob(); await IDB.put(k,bl); }catch(e){} }
+    for(const [k,v] of Object.entries(d.files||{})){ try{ if(k.startsWith('imgs:')){ const L=JSON.parse(v); if(Array.isArray(L)) photosSet(k.slice(5),L); continue; } const bl=await (await fetch(v)).blob(); await IDB.put(k,bl); }catch(e){} }
     toast('Wiederhergestellt'); route(); }; i.click(); }
 
 // ---------- Garage teilen ----------
@@ -1699,6 +1715,8 @@ async function vaDec(s,blob){ const [v,iv,c]=String(blob).split('.'); if(v!=='v1
 const vaH=t=>{ let h=5381; for(let i=0;i<t.length;i++) h=(h*33^t.charCodeAt(i))>>>0; return h.toString(36)+':'+t.length; };
 async function vaCollect(){ const ls={}; try{ for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(k&&k.startsWith('fyfpass:')&&k!=='fyfpass:intro'&&!k.startsWith('fyfpass:seen')) ls[k]=localStorage.getItem(k); } }catch(e){}
   const files={}; let fsize=0, skipped=0; for(const m of mine()){ for(const d of (X(m.code).docs||[])){ if(!d.img) continue; try{ const bl=await IDB.get('doc:'+d.id); if(!bl) continue; if(fsize+bl.size>2200000){ skipped++; continue; } fsize+=bl.size; files['doc:'+d.id]=await new Promise(ok=>{ const fr=new FileReader(); fr.onload=()=>ok(fr.result); fr.readAsDataURL(bl); }); }catch(e){} } }
+  /* v.247 Galerie-Bilder (IndexedDB) mitsichern, solange sie in den Rahmen passen; Titelbild steht ohnehin in ls */
+  for(const m of mine()){ let L=photosGet(m.code); if(L.length<2) continue; while(L.length>1&&fsize+JSON.stringify(L).length>2200000){ L=L.slice(0,-1); skipped++; } if(L.length<2) continue; const j=JSON.stringify(L); fsize+=j.length; files['imgs:'+m.code]=j; }
   return {ls,files,skipped}; }
 async function vaApply(d,st){ const base=(st&&st.kh)||{}; let changed=0; const cur=mine(); let imp=[]; try{ imp=JSON.parse((d.ls||{})['fyfpass:mine']||'[]'); }catch(e){}
   for(const [k,v] of Object.entries(d.ls||{})){ if(!k.startsWith('fyfpass:')||k==='fyfpass:mine') continue; let loc=null; try{ loc=localStorage.getItem(k); }catch(e){}
@@ -1707,7 +1725,7 @@ async function vaApply(d,st){ const base=(st&&st.kh)||{}; let changed=0; const c
       continue; }
     try{ localStorage.setItem(k,String(v)); changed++; }catch(e){} }
   const merged=[...cur,...imp.filter(m=>m&&m.code&&!cur.some(c=>c.code===m.code))].slice(0,20); if(merged.length!==cur.length){ LSset('fyfpass:mine',merged); changed++; }
-  for(const [k,v] of Object.entries(d.files||{})){ try{ if(await IDB.get(k)) continue; const bl=await (await fetch(v)).blob(); await IDB.put(k,bl); changed++; }catch(e){} }
+  for(const [k,v] of Object.entries(d.files||{})){ try{ if(k.startsWith('imgs:')){ const c=k.slice(5), cur=photosGet(c); let L=JSON.parse(v); if(Array.isArray(L)&&L.length>cur.length){ photosSet(c,L); changed++; } continue; } if(await IDB.get(k)) continue; const bl=await (await fetch(v)).blob(); await IDB.put(k,bl); changed++; }catch(e){} }
   return changed; }
 let vaBusy=false, vaTimer=null;
 async function vaSync(opt={}){ const st=vaState(); if(!st||!st.s||!CFG||!CFG.u||vaBusy) return {skip:1}; vaBusy=true; let res={};
@@ -1715,7 +1733,7 @@ async function vaSync(opt={}){ const st=vaState(); if(!st||!st.s||!CFG||!CFG.u||
     const pull=async()=>{ const g=await rpc('vault_get',{p_id:id}); if(!g||g.error) throw new Error(g&&g.error||'net'); const d=await vaDec(st.s,g.blob); const n=await vaApply(d,st); st.ver=g.ver; return n; };
     const hd=await rpc('vault_head',{p_id:id}); let pulled=0;
     if(hd&&hd.error==='FYF_NOT_FOUND'){ st.ver=0; } else if(hd&&hd.error) throw new Error(hd.error); else if(hd.ver>(st.ver||0)) pulled=await pull();
-    const P=await vaCollect(), json=JSON.stringify(P.ls)+JSON.stringify(Object.keys(P.files)), h=vaH(json);
+    const P=await vaCollect(), json=JSON.stringify(P.ls)+JSON.stringify(Object.keys(P.files))+Object.entries(P.files).filter(([k])=>k.startsWith('imgs:')).map(([k,v])=>k+':'+vaH(v)).join(','), h=vaH(json);
     if(h!==st.h||opt.force){ let put=await rpc('vault_put',{p_id:id,p_blob:await vaEnc(st.s,{format:'FYF-Konto',v:1,at:new Date().toISOString(),ls:P.ls,files:P.files}),p_ver:st.ver||0});
       if(put&&put.error==='FYF_CONFLICT'){ pulled+=await pull(); const P2=await vaCollect(); put=await rpc('vault_put',{p_id:id,p_blob:await vaEnc(st.s,{format:'FYF-Konto',v:1,at:new Date().toISOString(),ls:P2.ls,files:P2.files}),p_ver:st.ver}); }
       if(put&&put.error) throw new Error(put.error); st.ver=put.ver; st.h=h; }
@@ -3224,7 +3242,9 @@ function condCheck(code,name){ const key='fyfpass:cq:'+(code||'frei'); const A=L
 .cq-todo li>span{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;padding:3px 8px;border-radius:999px;flex-shrink:0;margin-top:1px;min-width:56px;text-align:center}
 .cq-todo .lv1>span{background:color-mix(in srgb,#f59e0b 20%,transparent);color:#f59e0b}.cq-todo .lv2>span{background:color-mix(in srgb,#f97316 22%,transparent);color:#fb923c}.cq-todo .lv3>span{background:color-mix(in srgb,#ef4444 22%,transparent);color:#f87171}`; document.head.appendChild(st); }
 
-window.addEventListener('hashchange',route); route();
+window.addEventListener('hashchange',route);
+/* v.247 erst die Galerie aus IndexedDB laden (höchstens 1,5 s warten), dann anzeigen */
+{ let shown=false; const go=()=>{ if(shown) return; shown=true; route(); }; const t=setTimeout(go,1500); photoBoot().then(()=>{ clearTimeout(t); if(shown){ try{ route(); }catch(e){} } else go(); }); }
 if(/(^|[#&])bestellt=1/.test(location.hash)) thanksSheet();
 if(!new URLSearchParams((location.hash||'').slice(1)).get('c')&&!new URLSearchParams((location.hash||'').slice(1)).get('k')) intro();
 try{ if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js'); }catch(e){}
