@@ -14,7 +14,7 @@ const ELEVATIONS = {
 const BANNER_MS = 3000;
 /* v.263 Versions-Kennung: steht klein in der Ecke und hängt an allen Modul-Adressen,
    damit Safari keine alte ride-city.js aus dem Cache nimmt. Bei Änderungen erhöhen. */
-const RIDE_VER = '2026-12-01.263';
+const RIDE_VER = '2026-12-01.264';
 /* v.253 Qualitätsstufen: automatisch nach gemessenen FPS oder fest gewählt (bleibt gespeichert). */
 const QUALITY_KEY = 'fyf-ride-quality', DEV_KEY = 'fyf-ride-dev';
 const QUALITIES = [['auto', 'Automatisch'], ['niedrig', 'Niedrig'], ['mittel', 'Mittel'], ['hoch', 'Hoch']];
@@ -100,7 +100,6 @@ function rideStage(featured) {
     <div class="ride-loading-screen" data-ride-loading><b>FYF RIDE</b><span data-ride-load-msg>Strecke wird gebaut …</span><i></i><em data-ride-load-err hidden></em></div>
     <div class="ride-ver" id="fyf-ride-ver">${RIDE_VER}</div>
     <div class="ride-city-shade"></div>
-    <div class="ride-loading" data-ride-loading><i></i><span>3D-Szene lädt …</span></div>
     <div class="ride-fps" id="fyf-ride-fps" hidden>– FPS</div>
     <div class="ride-fs-exit"><button class="ride-fs-exit-btn" type="button" data-ride-action="beenden">Beenden</button></div>
     <div class="ride-banner" id="fyf-ride-banner" data-ride-banner aria-live="polite"><span id="fyf-city-area">${rideEscape(featured.area)}</span><h1 id="fyf-city-title">${rideEscape(featured.title)}</h1><p id="fyf-city-copy">${rideEscape(featured.target)}</p></div>
@@ -350,7 +349,7 @@ function mountRideCity() {
     if (!rideCity) loadFail('Zeitüberschreitung: ride-city.js kam in 8 s nicht hoch');
   }, 8000);
   if (!rideCityPromise) {
-    rideCityPromise = import('./ride-city.js?v=263')
+    rideCityPromise = import('./ride-city.js?v=264')
       .then(module => (rideCityModule = module))
       .catch(error => { host.classList.add('ride-city-fallback'); loadFail('Modul ride-city.js: ' + (error && error.message ? error.message : error)); return null; });
   }

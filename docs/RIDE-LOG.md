@@ -42,3 +42,24 @@ Commit, Push, Vorschau, eine Zeile hier. `main` bleibt unberührt.
 - **Hochformat:** „Beenden" oben links, Karte darunter (unten 108 px), Höhenprofil
   daneben – keine Überdeckung mehr.
 - **Offen:** Ladezeit und FPS aus dem Testlauf; Kurven der Strecke.
+
+
+## v.264 – „3D-Szene lädt …" bleibt stehen: Ursache belegt und behoben
+
+- **Element (Beweis):** `ride.js:103` – alter Rest
+  `<div class="ride-loading" data-ride-loading><i></i><span>3D-Szene lädt …</span></div>`,
+  CSS `.ride-loading` setzt ihn auf `top:50%;left:50%` (mitten ins Bild).
+- **Warum nie ausgeblendet:** `ride.js:365` entfernt beim Start
+  `document.querySelector('[data-ride-loading]')` – das ist **das erste** Element,
+  also der neue Ladebildschirm aus `ride.js:100`. Der Rest aus Zeile 103 bleibt für
+  immer stehen. `loadFail` (`ride.js:338`) schreibt ebenfalls nur in Zeile 100, daher
+  kam nie eine Fehlermeldung.
+- **Behoben:** Zeile 103 entfernt, Version 264 (`?v=264`, SW `p159`).
+- **Beweis im Browser:** `tests/e2e/t226.js` prüft: vor dem Start ist der
+  Ladehinweis da und Version 264 sichtbar; nach „Demo starten" gibt es **kein**
+  Element `[data-ride-loading]`, **keinen sichtbaren** Ladehinweis, **keinen** Text
+  „3D-Szene lädt" mehr, und das HUD läuft weiter.
+- **Steigung falsch (+13,3 % bei flacher Straße):** `ride.js:73` `rideSlope()`
+  rechnet aus `ELEVATIONS` (`rideProfile`, `ride.js:64–66`), die Straße kommt aber
+  aus den Kacheln (`ride-city.js`: `tileCity` rise 0, `tileHills` rise 6,
+  `riderHeight`). Zwei Höhenquellen – noch offen.
