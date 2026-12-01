@@ -2,7 +2,7 @@ name: Tests
 # Bei jeder Änderung: Händlersoftware und Pass im Browser (iPhone-Ansicht) gegen einen Test-Server prüfen. Keine echten Daten, keine Zugangsdaten.
 on:
   push:
-    branches: [main, master-auftrag, fyf-ride]
+    branches: [main, master-auftrag, fyf-ride, fyf-test]
   workflow_dispatch:
 jobs:
   browser:
