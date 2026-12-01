@@ -1,9 +1,19 @@
 const F = window.__fitframe;
 const R = F && F.ride;
-const rideState = { selectedId: null, demoOn: false, demoStarted: 0, demoElapsed: 0, demoDistance: 0, lastTick: 0, notice: '' };
+const MISSIONS = [
+  { id: 'pier-sprint', title: 'Pier Sprint', area: 'SUNSET PIER', goal: 0.45, target: 'Halte den Rhythmus bis zum Leuchtturm.' },
+  { id: 'bridge-rise', title: 'Bridge Rise', area: 'SOLARA BRIDGE', goal: 0.8, target: 'Gleichmäßiger Druck auf dem Anstieg.' },
+  { id: 'neon-loop', title: 'Neon Loop', area: 'MIRAGE DISTRICT', goal: 1.2, target: 'Runde durch die leuchtende Innenstadt.' }
+];
+const rideState = {
+  selectedId: null, selectedMission: MISSIONS[0].id, demoOn: false, rideOn: false,
+  rideStartedAt: 0, rideElapsed: 0, rideDistance: 0, lastTick: 0, lastSampleAt: 0,
+  activeMission: null, localReports: [], notice: ''
+};
 const rideEscape = value => String(value == null ? '' : value).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const rideFmt = value => value == null || !Number.isFinite(Number(value)) ? '–' : String(Math.round(Number(value)));
 const rideClock = seconds => `${Math.floor(seconds / 60)}:${String(Math.max(0, Math.floor(seconds % 60))).padStart(2, '0')}`;
+const rideDistance = value => Number(value || 0).toFixed(2).replace('.', ',');
 
 function rideSessions() {
   return R && Array.isArray(R.sessions()) ? R.sessions() : [];
@@ -18,21 +28,38 @@ function selectedRideSession() {
 }
 function rideMetrics() {
   const kr = R.state;
-  if (rideState.demoOn) {
-    const elapsed = Math.max(0, (Date.now() - rideState.demoStarted) / 1000 + rideState.demoElapsed);
-    const cadence = Math.round(82 + Math.sin(elapsed / 9) * 7 + Math.sin(elapsed / 2.8) * 2);
-    const power = Math.round(142 + Math.sin(elapsed / 11) * 22 + Math.sin(elapsed / 3.4) * 6);
-    const speed = Math.max(18, 27 + Math.sin(elapsed / 13) * 3 + Math.sin(elapsed / 4) * 0.8);
-    return { cadence, power, speed, elapsed, demo: true };
-  }
-  const cadence = kr.cad == null ? null : Number(kr.cad);
-  const speed = kr.speed == null ? (cadence == null ? null : cadence * 0.32) : Number(kr.speed);
-  return { cadence, power: kr.power, speed, elapsed: kr.prog ? kr.t : 0, demo: false };
+  const elapsed = rideState.rideElapsed + (rideState.rideOn ? Math.max(0, (Date.now() - rideState.rideStartedAt) / 1000) : 0);
+  const cadence = rideState.demoOn ? Math.round(82 + Math.sin(elapsed / 9) * 7 + Math.sin(elapsed / 2.8) * 2) : kr.cad == null ? null : Number(kr.cad);
+  const power = rideState.demoOn ? Math.round(142 + Math.sin(elapsed / 11) * 22 + Math.sin(elapsed / 3.4) * 6) : kr.power;
+  const speed = rideState.demoOn ? Math.max(18, 27 + Math.sin(elapsed / 13) * 3 + Math.sin(elapsed / 4) * 0.8) : kr.speed == null ? (cadence == null ? null : cadence * 0.32) : Number(kr.speed);
+  return { cadence, power, speed, elapsed, distance: rideState.rideDistance, demo: rideState.demoOn };
+}
+function activeMissionView() {
+  const s = rideState.activeMission;
+  if (!s) return null;
+  return MISSIONS.find(m => m.id === s.id) || null;
+}
+function missionReports(session) {
+  const notes = session && Array.isArray(session.liveNotes) ? session.liveNotes : [];
+  const saved = notes.filter(n => n && n.kind === 'fyfRide' && n.report).map(n => n.report);
+  return saved.length ? saved : rideState.localReports;
+}
+function showMetric(v, unit) {
+  return `${v == null ? '–' : rideFmt(v)} ${unit}`;
+}
+function reportMarkup(session) {
+  const reports = missionReports(session).slice().reverse();
+  if (!reports.length) return '<p class="ride-report-empty">Nach der ersten Mission erscheint hier der Vorher/Nachher-Bericht aus den Live-Notizen.</p>';
+  return `<div class="ride-report-list">${reports.map(r => `<article class="ride-report"><div class="ride-report-title"><div><span class="ride-eyebrow">${rideEscape(r.area || 'FYF CITY')}</span><h3>${rideEscape(r.title || 'Ride Mission')}</h3></div><span class="ride-report-date">${rideEscape(r.date || '')}</span></div>
+    <div class="ride-compare"><div><span>VORHER</span><b>${showMetric(r.before && r.before.power, 'W')}</b><small>${showMetric(r.before && r.before.cadence, 'U/min')}</small></div><i>→</i><div><span>NACHHER</span><b>${showMetric(r.after && r.after.power, 'W')}</b><small>${showMetric(r.after && r.after.cadence, 'U/min')}</small></div></div>
+    <div class="ride-report-foot"><span>${rideDistance(r.distanceKm)} km · ${rideClock(r.durationSec || 0)}</span><span>${r.average && r.average.power != null ? `Missionsmittel ${rideFmt(r.average.power)} W · ${rideFmt(r.average.cadence)} U/min` : 'Keine Trittwerte für Mittelwert'}</span></div><p class="ride-report-note">${rideEscape(r.note || '')}</p></article>`).join('')}</div>`;
 }
 function rideView() {
   const session = selectedRideSession();
   const metrics = rideMetrics();
   const sessions = rideSessions();
+  const current = activeMissionView();
+  const progress = current && rideState.activeMission ? Math.min(100, Math.round((metrics.distance - rideState.activeMission.startDistance) / current.goal * 100)) : 0;
   return `<div class="ride-root">
     <header class="ride-head">
       <div class="ride-brand"><span class="ride-mark">FYF</span><span>RIDE / CITY SERIES</span></div>
@@ -54,62 +81,140 @@ function rideView() {
         <div class="ride-stat"><span>GESCHWINDIGKEIT</span><b id="fyf-ride-speed">${metrics.speed == null ? '–' : Number(metrics.speed).toFixed(1).replace('.', ',')}</b><small>km/h</small></div>
         <div class="ride-stat"><span>LEISTUNG</span><b id="fyf-ride-power">${rideFmt(metrics.power)}</b><small>Watt</small></div>
         <div class="ride-stat"><span>TRITTFREQUENZ</span><b id="fyf-ride-cadence">${rideFmt(metrics.cadence)}</b><small>U/min</small></div>
-        <div class="ride-stat"><span>FAHRZEIT</span><b id="fyf-ride-time">${rideClock(metrics.elapsed)}</b><small>min : sek</small></div>
+        <div class="ride-stat"><span>FAHRZEIT / DISTANZ</span><b id="fyf-ride-time">${rideClock(metrics.elapsed)}</b><small><span id="fyf-ride-distance">${rideDistance(metrics.distance)}</span> km</small></div>
       </div>
-      <div class="ride-actions"><button class="ride-cta" type="button" data-ride-action="demo">${rideState.demoOn ? 'Demo beenden' : 'Demo-Ride starten'} <span>→</span></button><span class="ride-status" id="fyf-ride-notice">${rideEscape(rideState.notice || (session ? `Bericht wird an ${session.type || 'diese Sitzung'} angehängt.` : 'Ohne Sitzung kannst du die Demo trotzdem ausprobieren.'))}</span></div>
+      <div class="ride-actions"><button class="ride-cta" type="button" data-ride-action="demo">${rideState.demoOn ? 'Demo beenden' : 'Demo-Ride starten'} <span>→</span></button>
+        ${R.state.on ? `<button class="ride-secondary" type="button" data-ride-action="live">${rideState.rideOn && !rideState.demoOn ? 'Live-Ride pausieren' : 'Live-Ride tracken'}</button>` : ''}
+        <span class="ride-status" id="fyf-ride-notice">${rideEscape(rideState.notice || (session ? `Bericht wird an ${session.type || 'diese Sitzung'} angehängt.` : 'Ohne Sitzung kannst du die Demo trotzdem ausprobieren.'))}</span></div>
     </section>
+    <section class="ride-missions"><div class="ride-section-head"><div><span class="ride-eyebrow">FYF CITY · ROUTE 01</span><h2>Wähl deine Mission.</h2></div><span class="ride-mission-tag">${current ? 'MISSION AKTIV' : '3 STRECKEN · 3 VIBES'}</span></div>
+      <div class="ride-mission-grid">${MISSIONS.map((m, i) => `<button class="ride-mission-card ${rideState.selectedMission === m.id ? 'selected' : ''} ${current && current.id === m.id ? 'active' : ''}" type="button" data-ride-action="select-mission" data-mission="${m.id}" ${rideState.activeMission && current && current.id !== m.id ? 'disabled' : ''}><span class="ride-mission-num">0${i + 1} · ${rideEscape(m.area)}</span><b>${rideEscape(m.title)}</b><span>${rideEscape(m.target)}</span><small>${rideDistance(m.goal)} KM · ${i === 1 ? 'ANSTIEG' : i === 2 ? 'NACHTFAHRT' : 'SPRINT'}</small></button>`).join('')}</div>
+      <div class="ride-mission-live">${current ? `<div class="ride-mission-copy"><span class="ride-eyebrow">JETZT AUF DER STRECKE</span><h3>${rideEscape(current.title)}</h3><p>${rideEscape(current.target)} · noch ${rideDistance(Math.max(0, current.goal - (metrics.distance - rideState.activeMission.startDistance)))} km</p></div><div class="ride-progress"><div><span>MISSION-FORTSCHRITT</span><b>${progress}%</b></div><i><em style="width:${progress}%"></em></i></div><button class="ride-secondary" type="button" data-ride-action="finish-mission">Mission abschließen</button>` : `<div class="ride-mission-copy"><span class="ride-eyebrow">KURZMISSION</span><h3>Dein nächster Checkpoint wartet.</h3><p>${rideState.rideOn ? 'Du rollst. Mission auswählen und starten.' : 'Starte zuerst den Demo-Ride oder verbinde deine FTMS-Rolle.'}</p></div><button class="ride-cta" type="button" data-ride-action="start-mission" ${rideState.rideOn ? '' : 'disabled'}>Mission starten <span>→</span></button>`}</div>
+    </section>
+    <section class="ride-reports"><div class="ride-section-head"><div><span class="ride-eyebrow">LIVE NOTES · FITTING REPORT</span><h2>Vorher / Nachher</h2></div><span class="ride-mission-tag">${session ? rideEscape(session.date || 'Sitzung') : 'LOKALER DEMO-BERICHT'}</span></div><p class="ride-report-intro">Jeder Missionsabschluss landet als strukturierte Live-Notiz in der ausgewählten Fitting-Sitzung und fließt in deren Bericht ein.</p>${reportMarkup(session)}</section>
     <section class="ride-bridge"><div><span class="ride-eyebrow">ERG TRAINING · FTMS</span><h2>Dein Trainer. Deine Watt.</h2><p>Die bestehende FYF-Rollensteuerung regelt die Last und speichert Messstufen direkt in den Live-Notizen des ausgewählten Fittings.</p></div></section>
     ${session ? `<section class="ride-trainer">${R.panel(session)}</section>` : '<section class="ride-trainer ride-empty"><b>Für eine Live-Messung zuerst ein Fitting anlegen.</b><span>Die Demo-Fahrt ist davon unabhängig. Live-ERG und Messbericht nutzen bewusst die bestehende Fitting-Sitzung.</span></section>'}
     <footer class="ride-foot"><span>FYF RIDE · FICTIONAL WORLDS, REAL WATTS</span><span>Keine Trainings- oder medizinische Diagnose.</span></footer>
   </div>`;
 }
-
-function renderRide() {
-  if (F.ui && F.ui.route === 'fyfRide') F.go('fyfRide', { noPush: true });
+function startRide(demo) {
+  if (!demo && !R.state.on) { rideState.notice = 'Für Live-Tracking zuerst die Rolle verbinden.'; return; }
+  if (rideState.rideOn) return;
+  rideState.demoOn = !!demo;
+  rideState.rideOn = true;
+  rideState.rideStartedAt = Date.now();
+  rideState.lastTick = Date.now();
+  rideState.lastSampleAt = 0;
+  rideState.notice = demo ? 'Demo aktiv. Die Beispielwerte sind simuliert und verändern keine Trainerlast.' : 'Live-Tracking aktiv · Messwerte kommen aus FTMS.';
+}
+function stopRide() {
+  if (!rideState.rideOn) return;
+  if (rideState.activeMission) finishMission();
+  rideState.rideElapsed += Math.max(0, (Date.now() - rideState.rideStartedAt) / 1000);
+  rideState.rideOn = false;
+  rideState.demoOn = false;
+  rideState.lastTick = 0;
+}
+function saveMissionReport() {
+  const mission = rideState.activeMission;
+  if (!mission) return;
+  const definition = MISSIONS.find(m => m.id === mission.id);
+  const after = rideMetrics();
+  const avg = R.avg(mission.samples);
+  const report = {
+    title: definition.title, area: definition.area, date: new Date().toLocaleString('de-DE', { dateStyle: 'short', timeStyle: 'short' }),
+    before: mission.before, after: { power: after.power, cadence: after.cadence, speed: after.speed, distanceKm: after.distance, elapsed: after.elapsed },
+    distanceKm: Math.max(0, after.distance - mission.startDistance), durationSec: Math.max(0, after.elapsed - mission.startElapsed), average: avg,
+    note: `Mission ${definition.title} · Vorher ${rideFmt(mission.before.power)} W / ${rideFmt(mission.before.cadence)} U/min · Nachher ${rideFmt(after.power)} W / ${rideFmt(after.cadence)} U/min`
+  };
+  const entry = { t: R.now(), x: `FYF Ride · ${report.note} · Ø ${avg ? `${avg.power} W / ${avg.cad} U/min` : 'keine Mittelwerte'} · ${rideDistance(report.distanceKm)} km`, kind: 'fyfRide', report };
+  const session = selectedRideSession();
+  if (session) {
+    session.liveNotes = Array.isArray(session.liveNotes) ? session.liveNotes : [];
+    session.liveNotes.push(entry);
+    F.save();
+  } else rideState.localReports.push(report);
+  rideState.activeMission = null;
+  rideState.notice = `${definition.title} abgeschlossen · Vorher/Nachher in den Live-Notizen gesichert.`;
+}
+function finishMission() {
+  if (!rideState.activeMission) return;
+  saveMissionReport();
+  if (document.querySelector('.ride-root')) F.go('fyfRide', { noPush: true });
+}
+function startMission() {
+  if (!rideState.rideOn) { rideState.notice = 'Starte zuerst eine Demo- oder Live-Fahrt.'; return; }
+  const definition = MISSIONS.find(m => m.id === rideState.selectedMission) || MISSIONS[0];
+  const m = rideMetrics();
+  rideState.activeMission = {
+    id: definition.id, startDistance: m.distance, startElapsed: m.elapsed,
+    before: { power: m.power, cadence: m.cadence, speed: m.speed, distanceKm: m.distance, elapsed: m.elapsed }, samples: []
+  };
+  rideState.notice = `${definition.title} gestartet · Vorher-Werte erfasst.`;
 }
 function tickRide() {
   const root = document.querySelector('.ride-root');
-  if (!root) return;
+  if (!root) { rideState.lastTick = 0; return; }
+  const now = Date.now();
   const m = rideMetrics();
+  const dt = rideState.lastTick ? Math.min(2, Math.max(0, (now - rideState.lastTick) / 1000)) : 0;
+  rideState.lastTick = now;
+  if (rideState.rideOn && m.cadence > 20 && m.speed != null) rideState.rideDistance += Math.max(0, Number(m.speed)) * dt / 3600;
+  if (rideState.activeMission && rideState.rideOn && m.cadence > 20 && m.power != null && now - rideState.lastSampleAt >= 950) {
+    rideState.activeMission.samples.push({ power: Number(m.power), cad: Number(m.cadence) });
+    rideState.lastSampleAt = now;
+  }
+  const current = activeMissionView();
+  if (current && rideState.rideDistance - rideState.activeMission.startDistance >= current.goal) {
+    saveMissionReport();
+    F.go('fyfRide', { noPush: true });
+    return;
+  }
   const speed = document.getElementById('fyf-ride-speed');
   const power = document.getElementById('fyf-ride-power');
   const cadence = document.getElementById('fyf-ride-cadence');
   const timer = document.getElementById('fyf-ride-time');
+  const distance = document.getElementById('fyf-ride-distance');
   const note = document.getElementById('fyf-ride-notice');
   if (speed) speed.textContent = m.speed == null ? '–' : Number(m.speed).toFixed(1).replace('.', ',');
   if (power) power.textContent = rideFmt(m.power);
   if (cadence) cadence.textContent = rideFmt(m.cadence);
   if (timer) timer.textContent = rideClock(m.elapsed);
+  if (distance) distance.textContent = rideDistance(rideState.rideDistance);
   if (note && rideState.notice) note.textContent = rideState.notice;
   const mode = root.querySelector('.ride-mode');
-  if (mode) {
-    mode.innerHTML = `<span class="ride-dot ${R.state.on ? 'on' : rideState.demoOn ? 'demo' : ''}"></span><span>${R.state.on ? 'LIVE · ROLLE VERBUNDEN' : rideState.demoOn ? 'DEMO · LIVE-SIMULATION' : 'BEREIT ZUM START'}</span>`;
+  if (mode) mode.innerHTML = `<span class="ride-dot ${R.state.on ? 'on' : rideState.demoOn ? 'demo' : ''}"></span><span>${R.state.on ? 'LIVE · ROLLE VERBUNDEN' : rideState.demoOn ? 'DEMO · LIVE-SIMULATION' : 'BEREIT ZUM START'}</span>`;
+  const missionProgress = document.querySelector('.ride-progress');
+  if (missionProgress && current && rideState.activeMission) {
+    const pct = Math.min(100, Math.round((rideState.rideDistance - rideState.activeMission.startDistance) / current.goal * 100));
+    const bar = missionProgress.querySelector('em'), label = missionProgress.querySelector('b');
+    if (bar) bar.style.width = `${pct}%`;
+    if (label) label.textContent = `${pct}%`;
   }
 }
 function handleRideClick(event) {
-  const button = event.target.closest('[data-ride-action="demo"]');
+  const button = event.target.closest('[data-ride-action]');
   if (!button || !document.querySelector('.ride-root')) return;
-  if (R.state.on && !rideState.demoOn) {
-    rideState.notice = 'Demo nicht gestartet: erst die verbundene Rolle trennen.';
-    tickRide();
-    return;
-  }
-  if (rideState.demoOn) {
-    rideState.demoElapsed += Math.max(0, (Date.now() - rideState.demoStarted) / 1000);
-    rideState.demoOn = false;
-    rideState.notice = 'Demo-Ride pausiert. Deine Fahrt bleibt auf dieser Seite.';
-  } else {
-    rideState.demoStarted = Date.now();
-    rideState.demoOn = true;
-    rideState.notice = 'Demo aktiv. Für echte Werte verbinde unten deine FTMS-Rolle.';
-  }
-  renderRide();
+  const action = button.dataset.rideAction;
+  if (action === 'demo') {
+    if (rideState.demoOn) stopRide();
+    else if (R.state.on) rideState.notice = 'Demo nicht gestartet: erst die verbundene Rolle trennen.';
+    else startRide(true);
+  } else if (action === 'live') {
+    if (rideState.rideOn && !rideState.demoOn) stopRide(); else startRide(false);
+  } else if (action === 'select-mission') {
+    if (rideState.activeMission) return;
+    rideState.selectedMission = button.dataset.mission;
+  } else if (action === 'start-mission') startMission();
+  else if (action === 'finish-mission') finishMission();
+  F.go('fyfRide', { noPush: true });
 }
 function handleRideChange(event) {
   if (event.target.id !== 'fyf-ride-session') return;
+  if (rideState.activeMission) { rideState.notice = 'Sitzung während einer Mission nicht wechseln.'; F.go('fyfRide', { noPush: true }); return; }
   rideState.selectedId = event.target.value || null;
   rideState.notice = '';
-  renderRide();
+  F.go('fyfRide', { noPush: true });
 }
 
 if (F && R && F.VIEWS) {
