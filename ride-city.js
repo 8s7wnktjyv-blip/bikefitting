@@ -276,22 +276,28 @@ export function createRideCity(host, options = {}) {
   sun.shadow.camera.left = -30; sun.shadow.camera.right = 30; sun.shadow.camera.top = 30; sun.shadow.camera.bottom = -30;
   sun.shadow.camera.near = 1; sun.shadow.camera.far = 160; sun.shadow.camera.updateProjectionMatrix(); sun.shadow.bias = -0.0006;
   scene.add(sun);
+  /* v.264 Tempo: Handy höchstens 1,5 Pixel-Verhältnis, keine Schatten,
+     kürzere Sichtweite – Ziel ≥ 30 FPS auf dem iPhone 12. */
+  const mobile = (typeof matchMedia === 'function' && matchMedia('(max-width: 820px)').matches)
+    || (navigator.maxTouchPoints > 1 && /iPhone|iPad|Android/i.test(navigator.userAgent));
   const applyQuality = () => {
     const q = QUALITY[tier] || QUALITY.mittel;
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, q.pixel));
-    renderer.shadowMap.enabled = q.shadows;
+    const shadows = !!q.shadows && !mobile;
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5, mobile ? 1.35 : q.pixel));
+    renderer.shadowMap.enabled = shadows;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.02;
-    scene.fog.near = q.fog[0]; scene.fog.far = q.fog[1];
-    camera.far = q.far; camera.updateProjectionMatrix();
-    sun.castShadow = q.shadows;
-    if (q.shadows && (!sun.shadow.map || sun.shadow.map.width !== q.shadow)) {
+    renderer.toneMappingExposure = mobile ? 1.08 : 1.02;
+    scene.fog.near = q.fog[0] * (mobile ? 0.72 : 1);
+    scene.fog.far = q.fog[1] * (mobile ? 0.62 : 1);
+    camera.far = mobile ? Math.min(q.far, 330) : q.far; camera.updateProjectionMatrix();
+    sun.castShadow = shadows;
+    if (shadows && (!sun.shadow.map || sun.shadow.map.width !== q.shadow)) {
       if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; }
       sun.shadow.mapSize.set(q.shadow, q.shadow);
     }
-    scene.traverse(o => { if (o.isMesh || o.isInstancedMesh) { o.castShadow = q.shadows; o.receiveShadow = q.shadows; } });
+    scene.traverse(o => { if (o.isMesh || o.isInstancedMesh) { o.castShadow = shadows; o.receiveShadow = shadows; } });
   };
 
   /* v.263 Stufenweiser Aufbau: erst die zwei Kacheln unter und vor dem Fahrer,
