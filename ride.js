@@ -12,10 +12,17 @@ const ELEVATIONS = {
   'neon-loop': [6, 10, 8, 13, 9, 15, 11, 7, 10, 14, 9, 6, 8, 12, 7, 5]
 };
 const BANNER_MS = 3000;
+/* v.253 Qualitätsstufen: automatisch nach gemessenen FPS oder fest gewählt (bleibt gespeichert). */
+const QUALITY_KEY = 'fyf-ride-quality', DEV_KEY = 'fyf-ride-dev';
+const QUALITIES = [['auto', 'Automatisch'], ['niedrig', 'Niedrig'], ['mittel', 'Mittel'], ['hoch', 'Hoch']];
+function rideQualitySetting() { try { const v = localStorage.getItem(QUALITY_KEY); return QUALITIES.some(q => q[0] === v) ? v : 'auto'; } catch (e) { return 'auto'; } }
+function rideDevMode() { try { return localStorage.getItem(DEV_KEY) === '1'; } catch (e) { return false; } }
+function rideTier() { const setting = rideQualitySetting(); return setting === 'auto' ? (rideState.quality || 'mittel') : setting; }
 const rideState = {
   selectedId: null, selectedMission: MISSIONS[0].id, demoOn: false, rideOn: false, fullscreen: false,
   rideStartedAt: 0, rideElapsed: 0, rideDistance: 0, lastTick: 0, lastSampleAt: 0,
-  activeMission: null, localReports: [], notice: '', night: false, bannerTimer: null, leaveTimer: null
+  activeMission: null, localReports: [], notice: '', night: false, bannerTimer: null, leaveTimer: null,
+  quality: 'mittel', fpsChecked: 0, fpsDropped: false
 };
 const rideEscape = value => String(value == null ? '' : value).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const rideFmt = value => value == null || !Number.isFinite(Number(value)) ? '–' : String(Math.round(Number(value)));
@@ -88,6 +95,8 @@ function rideStage(featured) {
   return `<div class="ride-head"><div class="ride-city" id="fyf-city-scene">
     <canvas id="fyf-city-canvas" aria-label="3D-Fahrt durch FYF City"></canvas>
     <div class="ride-city-shade"></div>
+    <div class="ride-loading" data-ride-loading><i></i><span>3D-Szene lädt …</span></div>
+    <div class="ride-fps" id="fyf-ride-fps">– FPS</div>
     <div class="ride-fs-exit"><button class="ride-fs-exit-btn" type="button" data-ride-action="beenden">Beenden</button></div>
     <div class="ride-banner" id="fyf-ride-banner" data-ride-banner aria-live="polite"><span id="fyf-city-area">${rideEscape(featured.area)}</span><h1 id="fyf-city-title">${rideEscape(featured.title)}</h1><p id="fyf-city-copy">${rideEscape(featured.target)}</p></div>
     <div class="ride-map"><canvas id="fyf-city-minimap" aria-label="Streckenkarte mit Route und Ziel"></canvas><span>STRECKE</span></div>
@@ -110,6 +119,7 @@ function rideToolbar(session) {
   return `<div class="ride-toolbar">
     <div class="ride-session field"><label for="fyf-ride-session">Fitting-Sitzung</label><select class="input" id="fyf-ride-session" ${sessions.length ? '' : 'disabled'}>${sessions.length ? sessions.map(s => `<option value="${rideEscape(s.id)}" ${session && s.id === session.id ? 'selected' : ''}>${rideEscape([s.date, s.type || 'Fitting', s.status].filter(Boolean).join(' · '))}</option>`).join('') : '<option>Keine Sitzung vorhanden</option>'}</select></div>
     <div class="ride-mode"><span class="ride-dot ${R.state.on ? 'on' : rideState.demoOn ? 'demo' : ''}"></span><span>${R.state.on ? 'ROLLE VERBUNDEN' : rideState.demoOn ? 'DEMO' : 'BEREIT'}</span></div>
+    <div class="ride-quality field"><label for="fyf-ride-quality">Grafik</label><select class="input" id="fyf-ride-quality">${QUALITIES.map(([k, l]) => `<option value="${k}" ${rideQualitySetting() === k ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
   </div>`;
 }
 function rideNow(session) {
@@ -148,7 +158,7 @@ function rideView() {
   const selected = selectedMissionView();
   const progress = current && rideState.activeMission ? Math.min(100, Math.round((metrics.distance - rideState.activeMission.startDistance) / current.goal * 100)) : 0;
   if (rideState.fullscreen) window.requestAnimationFrame(mountRideCity);
-  return `<div class="ride-root${rideState.fullscreen ? ' ride-live-on' : ''}">
+  return `<div class="ride-root${rideState.fullscreen ? ' ride-live-on' : ''}${rideDevMode() ? ' ride-dev' : ''}">
     ${rideStage(current || selected)}
     ${rideToolbar(session)}
     ${rideNow(session)}
@@ -320,7 +330,12 @@ function mountRideCity() {
   if (!rideCityPromise) rideCityPromise = import('./ride-city.js').then(module => (rideCityModule = module)).catch(() => { host.classList.add('ride-city-fallback'); return null; });
   rideCityPromise.then(module => {
     if (!module || rideCityHost !== host || document.getElementById('fyf-city-scene') !== host) return;
-    if (!rideCity) { rideCity = module.createRideCity(host); rideCity.setNight(rideState.night); }
+    if (!rideCity) {
+      rideCity = module.createRideCity(host, { quality: rideTier() });
+      rideCity.setNight(rideState.night);
+      const loading = document.querySelector('[data-ride-loading]');
+      if (loading) loading.remove();
+    }
     syncRideCity();
   });
 }
@@ -341,6 +356,18 @@ function tickRide() {
     const definition = MISSIONS.find(x => x.id === rideState.activeMission.id) || current;
     saveMissionReport();
     showRideBanner('MISSION ERFÜLLT', `${definition.title} · Bericht gesichert`);
+  }
+  /* FPS messen, Stufe automatisch anpassen (nur bei Einstellung "Automatisch"). */
+  if (rideCity) {
+    const fps = typeof rideCity.fps === 'function' ? rideCity.fps() : 0;
+    const badge = document.getElementById('fyf-ride-fps');
+    if (badge) badge.textContent = `${fps || '–'} FPS`;
+    if (rideQualitySetting() === 'auto' && fps > 0 && now - rideState.fpsChecked > 3500) {
+      rideState.fpsChecked = now;
+      const order = ['niedrig', 'mittel', 'hoch'], idx = order.indexOf(rideTier());
+      if (fps < 34 && idx > 0) { rideState.quality = order[idx - 1]; rideState.fpsDropped = true; rideCity.setQuality(rideState.quality); }
+      else if (fps > 57 && !rideState.fpsDropped && rideTier() === 'mittel') { rideState.quality = 'hoch'; rideCity.setQuality('hoch'); }
+    }
   }
   syncRideCity();
 }
@@ -389,6 +416,13 @@ function handleRideClick(event) {
   }
 }
 function handleRideChange(event) {
+  if (event.target.id === 'fyf-ride-quality') {
+    try { localStorage.setItem(QUALITY_KEY, event.target.value); } catch (e) {}
+    rideState.quality = rideTier();
+    rideState.fpsDropped = false;
+    if (rideCity) rideCity.setQuality(rideState.quality);
+    return;
+  }
   if (event.target.id !== 'fyf-ride-session') return;
   if (rideState.activeMission) { rideState.notice = 'Sitzung während einer Mission nicht wechseln.'; F.go('fyfRide', { noPush: true }); return; }
   rideState.selectedId = event.target.value || null;

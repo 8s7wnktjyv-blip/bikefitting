@@ -202,17 +202,40 @@ function gradientTexture(night = false) {
   const texture = new THREE.CanvasTexture(canvas); texture.colorSpace = THREE.SRGBColorSpace; return texture;
 }
 
-export function createRideCity(host) {
+/* v.253 Qualitätsstufen: Niedrig/Mittel/Hoch – Pixel-Verhältnis, Schatten, Sichtweite und Details. */
+const QUALITY = {
+  niedrig: { pixel: 1, shadows: false, shadow: 512, fog: [26, 170], far: 430 },
+  mittel: { pixel: 1.25, shadows: true, shadow: 1024, fog: [38, 250], far: 620 },
+  hoch: { pixel: 1.5, shadows: true, shadow: 2048, fog: [46, 330], far: 800 }
+};
+export function createRideCity(host, options = {}) {
   NIGHT_WINDOWS.length = 0;
   const canvas = host.querySelector('#fyf-city-canvas');
   if (!canvas) return { update() {}, setNight() {}, dispose() {} };
   let renderer;
   try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); }
   catch (error) { host.classList.add('ride-city-fallback'); return { update() {}, setNight() {}, dispose() {} }; }
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
-  renderer.outputColorSpace = THREE.SRGBColorSpace;
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.05;
+  let tier = QUALITY[options.quality] ? options.quality : 'mittel';
+  let quality = QUALITY[tier];
+  /* Wird nach dem Aufbau aufgerufen; setzt Bildrate, Schatten, Sichtweite und Detailtiefe. */
+  const applyQuality = () => {
+    quality = QUALITY[tier] || QUALITY.mittel;
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, quality.pixel));
+    renderer.shadowMap.enabled = quality.shadows;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.06;
+    scene.fog.near = quality.fog[0]; scene.fog.far = quality.fog[1];
+    camera.far = quality.far; camera.updateProjectionMatrix();
+    sun.castShadow = quality.shadows;
+    if (quality.shadows && (!sun.shadow.map || sun.shadow.map.width !== quality.shadow)) {
+      if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; }
+      sun.shadow.mapSize.set(quality.shadow, quality.shadow);
+    }
+    world.traverse(o => { if (o.isMesh || o.isInstancedMesh) { o.castShadow = quality.shadows; o.receiveShadow = quality.shadows; } });
+    world.children.forEach(o => { if (o.userData && o.userData.lod != null) o.visible = !(tier === 'niedrig' && o.userData.lod > 1); });
+  };
   const scene = new THREE.Scene();
   scene.fog = new THREE.Fog('#d89879', 45, 280);
   const sky = new THREE.Mesh(new THREE.SphereGeometry(450, 28, 20), new THREE.MeshBasicMaterial({ map: gradientTexture(), side: THREE.BackSide, depthWrite: false }));
@@ -220,7 +243,10 @@ export function createRideCity(host) {
   const camera = new THREE.PerspectiveCamera(58, 1, 0.1, 780);
   camera.position.set(0, 2.95, 7.6); camera.lookAt(0, 0.95, -26);
   const hemi = new THREE.HemisphereLight('#ffe6c1', '#344649', 2.15); scene.add(hemi);
-  const sun = new THREE.DirectionalLight('#ffd093', 2.3); sun.position.set(-35, 48, 20); scene.add(sun);
+  const sun = new THREE.DirectionalLight('#ffd093', 2.3); sun.position.set(-35, 48, 20);
+  sun.shadow.camera.left = -34; sun.shadow.camera.right = 34; sun.shadow.camera.top = 34; sun.shadow.camera.bottom = -34;
+  sun.shadow.camera.near = 1; sun.shadow.camera.far = 220; sun.shadow.camera.updateProjectionMatrix(); sun.shadow.bias = -0.0006;
+  scene.add(sun);
   const nightMaterials = [];
   const world = new THREE.Group(); scene.add(world);
   const sandMat = standard('#d6b38a'), waterMat = standard('#1e8291', { roughness: 0.38, metalness: 0.18 });
@@ -259,8 +285,10 @@ export function createRideCity(host) {
   const sunBall = new THREE.Mesh(new THREE.SphereGeometry(5.2, 20, 14), new THREE.MeshBasicMaterial({ color: '#ffe0a0' }));
   sunBall.position.set(-52, 48, -190); world.add(sunBall);
   const rider = makeRider(); rider.scale.setScalar(1.06); scene.add(rider);
+  /* LOD: ferne Häuserzeile nur ab Mittel (Niedrig spart Draw-Aufrufe). */
+  world.children.forEach(o => { if (o.position && o.position.x < -60) o.userData.lod = 2; });
   const state = { distance: 0, speed: 0, cadence: 0, elapsed: 0, night: false, progress: 0 };
-  let frame = 0, destroyed = false, lastWidth = 0, lastHeight = 0;
+  let frame = 0, destroyed = false, lastWidth = 0, lastHeight = 0, fps = 0, frames = 0, fpsAt = performance.now();
   const resize = () => {
     const w = Math.max(1, host.clientWidth), h = Math.max(1, host.clientHeight);
     if (w === lastWidth && h === lastHeight) return;
@@ -282,6 +310,8 @@ export function createRideCity(host) {
     if (destroyed) return;
     frame = requestAnimationFrame(animate);
     resize();
+    frames++; const stamp = performance.now();
+    if (stamp - fpsAt > 500) { fps = Math.round(frames * 1000 / (stamp - fpsAt)); frames = 0; fpsAt = stamp; }
     world.position.z = (state.distance * 40) % 260;
     const rocking = Math.sin(state.elapsed * 2.4) * (state.cadence > 20 ? 0.018 : 0.004);
     const roadY = roadHeight(-world.position.z);
@@ -293,10 +323,13 @@ export function createRideCity(host) {
     camera.lookAt(camera.position.x * 0.3, 0.95 + roadY + Math.sin(state.elapsed * 0.31) * 0.022, -26);
     renderer.render(scene, camera);
   }
-  resize(); animate();
+  resize(); applyQuality(); animate();
   return {
     update(next = {}) { Object.assign(state, next); },
     setNight,
+    setQuality(name) { if (!QUALITY[name]) return; tier = name; applyQuality(); },
+    quality: () => tier,
+    fps: () => fps,
     dispose() {
       destroyed = true; cancelAnimationFrame(frame); if (observer) observer.disconnect(); else window.removeEventListener('resize', resize);
       scene.traverse(obj => { if (obj.geometry) obj.geometry.dispose(); if (obj.material) { const mats = Array.isArray(obj.material) ? obj.material : [obj.material]; mats.forEach(m => { if (m.map) m.map.dispose(); m.dispose(); }); } });
