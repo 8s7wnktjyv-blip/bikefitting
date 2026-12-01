@@ -9,13 +9,13 @@ const TILE = 220;
 const TILE_COUNT = 10;
 const PALETTE = {
   asphalt: '#3a4048', line: '#f2f0e6', curb: '#cfcabd',
-  grass: '#6f9e5b', forest: '#3f6b47', field: '#a8bb63',
-  sand: '#e0cfa4', water: '#2f7f8f',
-  house: ['#e8dcc8', '#dfc7b0', '#cfd9d6', '#e5d2a8', '#d9c3bc'],
-  roof: ['#b4563f', '#7d4a3c', '#5c6b73', '#c8794f'],
-  hill: ['#7fa96a', '#6b9a6f', '#8fb46f'],
-  trunk: '#7a5b41', leaf: ['#3f7a4a', '#4b8a53', '#356b45'],
-  sky: ['#6f9ec4', '#a8c6d9', '#e7d9b8'],
+  grass: '#5d9e52', forest: '#2f6b3f', field: '#9dbf55',
+  sand: '#e6d3a8', water: '#2f6fbf',
+  house: ['#efe0c8', '#e3c4b4', '#c9dcd8', '#f0d6a8', '#d8bcc8', '#cfe0bc', '#f2cdb8'],
+  roof: ['#b4563f', '#7d4a3c', '#4f6473', '#c8794f', '#8a5a6a'],
+  hill: ['#79a961', '#5f9a67', '#8db85f'],
+  trunk: '#7a5b41', leaf: ['#2f7a3f', '#3d8a49', '#28633a'],
+  sky: ['#3f7fc4', '#8ec0e4', '#dbeaf6'],
   jersey: '#e0523c', shorts: '#1f2b33', skin: '#cf9f80'
 };
 const MATERIAL_CACHE = new Map(), ROD_GEOMETRIES = new Map();
@@ -59,7 +59,7 @@ function gradientTexture(night = false) {
   const canvas = document.createElement('canvas'); canvas.width = 8; canvas.height = 256;
   const ctx = canvas.getContext('2d'), g = ctx.createLinearGradient(0, 0, 0, 256);
   if (night) { g.addColorStop(0, '#0a1526'); g.addColorStop(0.55, '#1d2c46'); g.addColorStop(1, '#33445f'); }
-  else { g.addColorStop(0, '#5d8fbd'); g.addColorStop(0.42, '#9dc3dc'); g.addColorStop(0.74, '#e6dfc4'); g.addColorStop(1, '#f0e3c8'); }
+  else { g.addColorStop(0, '#3f7fc4'); g.addColorStop(0.42, '#8ec0e4'); g.addColorStop(0.74, '#dbeaf6'); g.addColorStop(1, '#eef4fa'); }
   ctx.fillStyle = g; ctx.fillRect(0, 0, 8, 256);
   const texture = new THREE.CanvasTexture(canvas); texture.colorSpace = THREE.SRGBColorSpace; return texture;
 }
@@ -266,7 +266,7 @@ export function createRideCity(host, options = {}) {
   try { renderer.setClearColor(0x000000, 0); } catch (e) {}
   let tier = QUALITY[options.quality] ? options.quality : 'mittel';
   const scene = new THREE.Scene();
-  scene.fog = new THREE.Fog('#e7dcc2', 60, 240);
+  scene.fog = new THREE.Fog('#dfeaf2', 50, 210);
   const sky = new THREE.Mesh(new THREE.SphereGeometry(700, 24, 16), new THREE.MeshBasicMaterial({ map: gradientTexture(), side: THREE.BackSide, depthWrite: false, fog: false }));
   scene.add(sky);
   const camera = new THREE.PerspectiveCamera(55, 1, 0.1, 600);
@@ -357,7 +357,7 @@ export function createRideCity(host, options = {}) {
   function setNight(on) {
     state.night = !!on;
     sky.material.map.dispose(); sky.material.map = gradientTexture(state.night); sky.material.needsUpdate = true;
-    scene.fog.color.set(state.night ? '#22304a' : '#e7dcc2');
+    scene.fog.color.set(state.night ? '#22304a' : '#dfeaf2');
     hemi.intensity = state.night ? 0.7 : 2.4; sun.intensity = state.night ? 0.5 : 2.1;
     hemi.color.set(state.night ? '#7f93b8' : '#dfeaf7');
     clouds.visible = !state.night;

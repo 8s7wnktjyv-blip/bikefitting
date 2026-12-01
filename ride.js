@@ -238,12 +238,16 @@ function showRideBanner(title, note) {
   if (area) area.textContent = current.area;
   if (titleEl) titleEl.textContent = title;
   if (copy) copy.textContent = note || '';
-  if (banner) banner.classList.add('on');
+  if (banner) { banner.classList.remove('compact'); banner.classList.add('on'); }
   if (rideState.bannerTimer) clearTimeout(rideState.bannerTimer);
   rideState.bannerTimer = setTimeout(() => {
     const el = document.getElementById('fyf-ride-banner');
-    if (el) el.classList.remove('on');
-  }, BANNER_MS);
+    if (el) el.classList.add('compact');
+    rideState.bannerTimer = setTimeout(() => {
+      const e2 = document.getElementById('fyf-ride-banner');
+      if (e2) { e2.classList.remove('on'); e2.classList.remove('compact'); }
+    }, Math.max(300, BANNER_MS - 1200));
+  }, 1200);
 }
 function hideRideBanner() {
   if (rideState.bannerTimer) { clearTimeout(rideState.bannerTimer); rideState.bannerTimer = null; }

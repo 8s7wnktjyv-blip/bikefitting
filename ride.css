@@ -152,3 +152,15 @@
 @media (orientation:landscape) and (max-height:640px){
   .ride-ver{left:auto;right:14px;top:auto;bottom:58px;transform:none}
 }
+
+
+/* v.265 Optik: Tageslicht, klare Farben, Titel nach 3 s klein weg, kein Überlappen. */
+.ride-banner{transition:opacity .4s ease}
+.ride-banner h1{transition:font-size .4s ease,letter-spacing .4s ease}
+.ride-banner.compact h1{font-size:clamp(14px,2.8vw,20px);letter-spacing:.1em;opacity:.8}
+.ride-banner.compact p,.ride-banner.compact>span{opacity:0;transition:opacity .3s ease}
+.ride-toolbar{gap:10px}
+.ride-mode{flex:0 0 auto;max-width:100%}
+.ride-mode span:last-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:132px}
+.ride-quality{flex:0 0 auto}
+@media (orientation:landscape) and (max-height:640px){.ride-banner.compact h1{font-size:12px}}
