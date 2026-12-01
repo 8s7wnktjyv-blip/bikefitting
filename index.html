@@ -14,6 +14,7 @@
 <meta name="apple-mobile-web-app-title" content="FYF">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preload" href="fonts/figtree.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="ride.css">
 <style>
 /* Schriften liegen auf dem eigenen Server (keine Verbindung zu Google, DSGVO). Lizenz: SIL OFL, siehe fonts/OFL-*.txt */
 @font-face{font-family:"Figtree";src:url(fonts/figtree.woff) format("woff");font-weight:300 900;font-display:swap}
@@ -2304,7 +2305,7 @@ const val = (rec) => rec ? rec.value : null;
 
 /* ---------- Navigation ---------- */
 const MAIN_ALL=[['dashboard','Start','dash'],['werkstatt','Werkstatt','wrench'],['kunden','Kunden','users'],['fitting','Fitting','fit'],['mehr','Mehr','more']];
-const FIT_HUB=['sitzung','koerper','vermessung','quickfit','motion','verlauf','followup','berichte','ki','portal'];
+const FIT_HUB=['sitzung','koerper','vermessung','quickfit','motion','verlauf','followup','berichte','ki','portal','fyfRide'];
 const MAIN=MAIN_ALL;
 const mainNav=()=>{ let L=MAIN_ALL.slice(); if(!modOn('werkstatt')) L=L.map(m=>m[0]==='werkstatt'?['geometrie','Geometrie','grid']:m); const st=(S.settings||{}).shopType;
   if(!modOn('fitting')) L=L.map(m=>m[0]==='fitting'?(modOn('quickfit')?['quickfit','Quick-Fit','handover']:['geometrie','Geometrie','grid']):m);
@@ -2315,7 +2316,7 @@ const moreNav=()=>MORE.map(([g,items])=>[g,g==='Bikefitting'?(modOn('fitting')||
 const NAV_AREAS0=[
   ['Dashboard',[['dashboard','Dashboard','dash','Überblick, Termine, offene Aufgaben']]],
   ['Kunden',[['kunden','Kunden','users','Kundenakten mit Rädern, Historie und Körpermaßen'],['fahrraeder','Fahrräder','bike','Alle Räder mit Einstellungen und Historie'],['passport','FYF Fahrradpass','quality','QR-Pass, Diebstahl-Abgleich, Besitzerwechsel, Gebrauchträder']]],
-  ['Bikefitting',[['sitzung','Fitting','fit','Geführter Ablauf vom Ziel bis zum Ergebnis'],['verlauf','Verlauf & Vergleich','history','Sitzungen nebeneinander und über die Zeit'],['followup','Nachkontrollen','loop','Wer ist wann wieder dran?']]],
+  ['Bikefitting',[['sitzung','Fitting','fit','Geführter Ablauf vom Ziel bis zum Ergebnis'],['verlauf','Verlauf & Vergleich','history','Sitzungen nebeneinander und über die Zeit'],['followup','Nachkontrollen','loop','Wer ist wann wieder dran?'],['fyfRide','FYF Ride','fit','Indoor-Ride mit Live-Werten und Missionen']]],
   ['Körperanalyse',[['koerper','Körperanalyse','body','Körpermaße, Beinlänge, Sitzknochen, Tests']]],
   ['Bike-Vermessung',[['vermessung','Bike-Vermessung','ruler','Aktuelle Sitzposition je Fahrrad'],['quickfit','Quick-Fit Übergabe','handover','Neues Rad in 10 Minuten einstellen und übergeben']]],
   ['Fahrwerk',[['fahrwerk','Fahrwerk','susp','Gabel und Dämpfer: Sag, Druck, Klicks je Rad']]],
@@ -2340,7 +2341,7 @@ const NAV_AREAS=(()=>{ const all=Object.fromEntries(NAV_AREAS0.flatMap(([,it])=>
 const SHOP_TYPES=[['haendler','Fahrradhändler','Verkauf, Größenberatung, Übergabe'],['ebike','E-Bike / Pendler','Übergabe, Werkstatt, Fahrwerk'],['werkstatt','Werkstatt','Aufträge, Fahrwerk, Fahrradakte'],['studio','Fitting-Studio','Komplettes Bikefitting']];
 const MODS=[['fitting','Bikefitting','Fitting-Ablauf, Körperanalyse, Vergleich, Nachkontrollen, Berichte'],['quickfit','Quick-Fit Übergabe','Neues Rad in 10 Minuten einstellen'],['fahrwerk','Fahrwerk','Gabel und Dämpfer einstellen und dokumentieren'],['verkauf','Verkauf & Produkte','Größenberatung, Preise, Angebote, Produktdatenbank'],['werkstatt','Werkstatt','Aufträge und Lager']];
 const MOD_DEFAULT={haendler:['quickfit','verkauf','werkstatt'],ebike:['quickfit','verkauf','werkstatt','fahrwerk'],werkstatt:['werkstatt','fahrwerk','quickfit'],studio:['fitting','quickfit','verkauf','fahrwerk']};
-const ROUTE_MOD={fitting:'fitting',sitzung:'fitting',verlauf:'fitting',followup:'fitting',koerper:'fitting',vermessung:'fitting',motion:'fitting',berichte:'fitting',quickfit:'quickfit',fahrwerk:'fahrwerk',preise:'verkauf',lager:'verkauf',produktdb:'verkauf',werkstatt:'werkstatt'};
+const ROUTE_MOD={fitting:'fitting',sitzung:'fitting',verlauf:'fitting',followup:'fitting',koerper:'fitting',vermessung:'fitting',motion:'fitting',berichte:'fitting',fyfRide:'fitting',quickfit:'quickfit',fahrwerk:'fahrwerk',preise:'verkauf',lager:'verkauf',produktdb:'verkauf',werkstatt:'werkstatt'};
 const modsOn=()=>{ const st=S.settings||{}; return Array.isArray(st.mods)?st.mods:MODS.map(m=>m[0]); };
 const modOn=k=>modsOn().includes(k);
 const routeOn=r=>!ROUTE_MOD[r]||modOn(ROUTE_MOD[r]);
@@ -5065,7 +5066,7 @@ function rideAfterChange(messW){ return [{n:'Eingewöhnen nach Änderung',sec:60
 function rideAvg(samples){ const ok=(samples||[]).filter(x=>x&&x.cad>20&&x.power!=null); if(!ok.length) return null;
   const a=k=>Math.round(ok.reduce((s,x)=>s+x[k],0)/ok.length); return {power:a('power'),cad:a('cad'),n:ok.length}; }
 /* RIDE-CALC-END */
-const kr={dev:null,cp:null,on:false,power:null,cad:null,prog:null,idx:0,t:0,paused:false,timer:null,samples:[],sid:null,status:'',ctrl:false};
+const kr={dev:null,cp:null,on:false,power:null,cad:null,speed:null,prog:null,idx:0,t:0,paused:false,timer:null,samples:[],sid:null,status:'',ctrl:false};
 function krMax(){ return Number((S.settings||{}).krMax)||300; }
 function krMess(){ return Number((S.settings||{}).krMess)||150; }
 const krTime=sec=>`${Math.floor(sec/60)}:${String(Math.max(0,Math.floor(sec%60))).padStart(2,'0')}`;
@@ -5143,9 +5144,9 @@ async function krSetW(w){ const v=Math.min(krMax(),Math.max(0,w)); try{ if(!kr.c
 async function krRelease(){ try{ if(kr.cp&&kr.ctrl){ await krCp([0x08,0x01]); await krCp([0x01]); } }catch(e){} kr.ctrl=false; }
 async function krConnect(){
   if(!navigator.bluetooth){ toast('Bluetooth geht nur in Chrome am Computer',true); return; }
-  try{ const dev=await navigator.bluetooth.requestDevice({filters:[{services:[0x1826]}]}); kr.dev=dev; dev.addEventListener('gattserverdisconnected',()=>{ kr.on=false; kr.cp=null; kr.ctrl=false; kr.power=null; kr.cad=null; if(kr.prog) krEnd('Verbindung getrennt – Programm gestoppt'); else { kr.status='getrennt'; render(); } });
+  try{ const dev=await navigator.bluetooth.requestDevice({filters:[{services:[0x1826]}]}); kr.dev=dev; dev.addEventListener('gattserverdisconnected',()=>{ kr.on=false; kr.cp=null; kr.ctrl=false; kr.power=null; kr.cad=null; kr.speed=null; if(kr.prog) krEnd('Verbindung getrennt – Programm gestoppt'); else { kr.status='getrennt'; render(); } });
     kr.status='verbinde …'; krUi(); const gatt=await dev.gatt.connect(); const svc=await gatt.getPrimaryService(0x1826);
-    const data=await svc.getCharacteristic(0x2AD2); await data.startNotifications(); data.addEventListener('characteristicvaluechanged',e=>{ const d=e.target.value; const r=ftmsParse(new Uint8Array(d.buffer,d.byteOffset,d.byteLength)); if(!r) return; if(r.power!=null) kr.power=r.power; if(r.cad!=null) kr.cad=Math.round(r.cad); krUi(); });
+    const data=await svc.getCharacteristic(0x2AD2); await data.startNotifications(); data.addEventListener('characteristicvaluechanged',e=>{ const d=e.target.value; const r=ftmsParse(new Uint8Array(d.buffer,d.byteOffset,d.byteLength)); if(!r) return; if(r.power!=null) kr.power=r.power; if(r.cad!=null) kr.cad=Math.round(r.cad); if(r.speed!=null) kr.speed=r.speed; krUi(); });
     try{ kr.cp=await svc.getCharacteristic(0x2AD9); await kr.cp.startNotifications(); }catch(e){ kr.cp=null; }
     kr.on=true; kr.status=kr.cp?'':'Nur Anzeige – Rolle erlaubt keine Steuerung'; ui.krOpen=true; render(); toast('Rolle verbunden'); }
   catch(e){ if(e&&e.name==='NotFoundError') return; kr.status=''; toast('Verbindung fehlgeschlagen: '+(e&&e.message||e),true); }
@@ -9897,8 +9898,9 @@ document.addEventListener('drop',e=>{ const col=e.target.closest&&e.target.close
   if(!ch) return; const key=`data-act="openCustomer" data-id="${c.id}"`; const i=h.indexOf(key); if(i<0) return; const j=h.indexOf('<div>'+esc(c.name)+'</div>',i); if(j<0) return; const k=j+('<div>'+esc(c.name)+'</div>').length; h=h.slice(0,k)+`<div class="cl-flags">${ch}</div>`+h.slice(k); }); }catch(e){} return h; }; }
 { const st=document.createElement('style'); st.textContent=`.cl-flags{display:flex;gap:4px;flex-wrap:wrap;margin:3px 0 1px}.cl-flags .chip{font-size:11.5px;padding:1px 7px}`; document.head.appendChild(st); }
 try{ if('serviceWorker' in navigator && (location.protocol==='https:'||location.hostname==='localhost') && window.self===window.top) navigator.serviceWorker.register('sw.js').catch(()=>{}); }catch(e){}
-window.__fitframe={invXml:i=>invXml(i),invoices:()=>invoices(),reminders:()=>reminders(),copilotItems:()=>copilotItems(),recallsD:()=>recallsD(),passPayload:b=>passPayload(b),storeVideoKnee,save,kneeOf,kneeRefH,saddleModel,computePlan,targetFit,simInputs,kneeMaxAt,kneeTarget,saddleAdvice,simCalc,simApply,simState,simUnits,trainerHtml,hoodTarget,leverAdvice,coords0,coordChecks,makerValues,stockBar,bikeParts,kpis,woMsg,offerBuild,passData,passLink,passImport,unb64u,exercisesFor,painAreas,frontFrame,frontTrack,frontResult,footAdvice,tilt,tiltHandler,tiltValue,bodyType,newBikeMatches,bodyTarget,frameSetup,bodySetupForSession,goalPreview,computePlan,targetFit,liveInfo,fitProfile,liveModel,fitCircle,fitHarm,transferPlan,coords,live,liveFrame,liveTrack,liveResult,saddleAdvice,kin,simInputs,sessionsCsv,partsAdvice,removeDemo,fitSuggestions,scan,scanCalc,SCAN,GEO,IL,measureRange,rangeFor,S:()=>S,ui,go,ACT,VIEWS,quality,sizeAdvice,geoById,sess,FORMS,CHG};
+window.__fitframe={invXml:i=>invXml(i),invoices:()=>invoices(),reminders:()=>reminders(),copilotItems:()=>copilotItems(),recallsD:()=>recallsD(),passPayload:b=>passPayload(b),storeVideoKnee,save,kneeOf,kneeRefH,saddleModel,computePlan,targetFit,simInputs,kneeMaxAt,kneeTarget,saddleAdvice,simCalc,simApply,simState,simUnits,trainerHtml,hoodTarget,leverAdvice,coords0,coordChecks,makerValues,stockBar,bikeParts,kpis,woMsg,offerBuild,passData,passLink,passImport,unb64u,exercisesFor,painAreas,frontFrame,frontTrack,frontResult,footAdvice,tilt,tiltHandler,tiltValue,bodyType,newBikeMatches,bodyTarget,frameSetup,bodySetupForSession,goalPreview,computePlan,targetFit,liveInfo,fitProfile,liveModel,fitCircle,fitHarm,transferPlan,coords,live,liveFrame,liveTrack,liveResult,saddleAdvice,kin,simInputs,sessionsCsv,partsAdvice,removeDemo,fitSuggestions,scan,scanCalc,SCAN,GEO,IL,measureRange,rangeFor,S:()=>S,ui,go,ACT,VIEWS,quality,sizeAdvice,geoById,sess,FORMS,CHG,ride:{state:kr,panel:krPanel,session:id=>sess(id),sessions:()=>S.sessions,plan:ridePlan,now:nowStamp}};
 })();
 </script>
+<script type="module" src="ride.js"></script>
 </body>
 </html>
