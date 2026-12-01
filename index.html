@@ -2067,7 +2067,7 @@ const KEY = 'fitframe-demo-v3';
 const STORE={kind:'lokal im Browser (localStorage)',read(){ return localStorage.getItem(KEY); },write(json){ localStorage.setItem(KEY,json); return localStorage.getItem(KEY); }};
 let S;
 let storageOk = true;
-const APP_VER='2026-11-29.247';
+const APP_VER='2026-12-02.252';
 let loadIssue = null;
 function load(){
   let raw=null;
@@ -2147,7 +2147,7 @@ async function cloudPull(){
 function cloudApply(data,ver){
   if(!data||data.version!==3||!Array.isArray(data.customers)){ clStatus('err','Stand aus der Cloud hat ein unbekanntes Format. Nichts geändert.'); return; }
   try{ localStorage.setItem('fitframe-rescue-'+Date.now(),JSON.stringify(S)); }catch(e){}
-  S=data; CL.ver=ver; CL.dirty=false; CL.lastSync=new Date().toISOString(); clSave();
+  S=data; try{ modsMigrate(); }catch(e){} CL.ver=ver; CL.dirty=false; CL.lastSync=new Date().toISOString(); clSave();
   try{ STORE.write(JSON.stringify(S)); lastSave=new Date(); }catch(e){}
   clStatus('ok'); render(); toast('Stand aus der Cloud geladen'); }
 async function cloudLoadServer(){ try{ const rows=await clStateGet(); if(rows&&rows[0]) cloudApply(rows[0].data,Number(rows[0].version)); }catch(e){ clStatus('err',e.message); } }
@@ -2307,7 +2307,9 @@ const val = (rec) => rec ? rec.value : null;
 const MAIN_ALL=[['dashboard','Start','dash'],['werkstatt','Werkstatt','wrench'],['kunden','Kunden','users'],['fitting','Fitting','fit'],['fyfRide','FYF Ride','bike'],['mehr','Mehr','more']];
 const FIT_HUB=['sitzung','koerper','vermessung','quickfit','motion','verlauf','followup','berichte','ki','portal'];
 const MAIN=MAIN_ALL;
-const mainNav=()=>{ let L=MAIN_ALL.slice(); if(!modOn('werkstatt')) L=L.map(m=>m[0]==='werkstatt'?['geometrie','Geometrie','grid']:m); const st=(S.settings||{}).shopType;
+/* Stufe 1 (v.252): Fitting-Studio zeigt Start, Kunden, Fitting, Berichte, Termine – alles andere unter „Module“. */
+const STUDIO_NAV=[['dashboard','Start','dash'],['kunden','Kunden','users'],['fitting','Fitting','fit'],['berichte','Berichte','doc'],['termine','Termine','history'],['mehr','Mehr','more']];
+const mainNav=()=>{ if((S&&S.settings||{}).shopType==='studio') return STUDIO_NAV; let L=MAIN_ALL.slice(); if(!modOn('werkstatt')) L=L.map(m=>m[0]==='werkstatt'?['geometrie','Geometrie','grid']:m); const st=(S.settings||{}).shopType;
   if(!modOn('fitting')) L=L.map(m=>m[0]==='fitting'?(modOn('quickfit')?['quickfit','Quick-Fit','handover']:['geometrie','Geometrie','grid']):m);
   if(modOn('fahrwerk')&&(st==='werkstatt'||st==='ebike')) L=L.map(m=>m[0]==='geometrie'||(m[0]==='werkstatt'&&st!=='werkstatt')?['fahrwerk','Fahrwerk','susp']:m);
   if(st==='werkstatt'&&modOn('werkstatt')&&!L.some(m=>m[0]==='werkstatt')) L=L.map(m=>m[0]==='kunden'?['werkstatt','Werkstatt','wrench']:m);
@@ -2341,7 +2343,7 @@ const NAV_AREAS=(()=>{ const all=Object.fromEntries(NAV_AREAS0.flatMap(([,it])=>
 /* --- Ladentyp und Module: jeder Laden sieht nur, was er braucht --- */
 const SHOP_TYPES=[['haendler','Fahrradhändler','Verkauf, Größenberatung, Übergabe'],['ebike','E-Bike / Pendler','Übergabe, Werkstatt, Fahrwerk'],['werkstatt','Werkstatt','Aufträge, Fahrwerk, Fahrradakte'],['studio','Fitting-Studio','Komplettes Bikefitting']];
 const MODS=[['fitting','Bikefitting','Fitting-Ablauf, Körperanalyse, Vergleich, Nachkontrollen, Berichte'],['quickfit','Quick-Fit Übergabe','Neues Rad in 10 Minuten einstellen'],['fahrwerk','Fahrwerk','Gabel und Dämpfer einstellen und dokumentieren'],['verkauf','Verkauf & Produkte','Größenberatung, Preise, Angebote, Produktdatenbank'],['werkstatt','Werkstatt','Aufträge und Lager']];
-const MOD_DEFAULT={haendler:['quickfit','verkauf','werkstatt'],ebike:['quickfit','verkauf','werkstatt','fahrwerk'],werkstatt:['werkstatt','fahrwerk','quickfit'],studio:['fitting','quickfit','verkauf','fahrwerk']};
+const MOD_DEFAULT={haendler:['quickfit','verkauf','werkstatt'],ebike:['quickfit','verkauf','werkstatt','fahrwerk'],werkstatt:['werkstatt','fahrwerk','quickfit'],studio:['fitting']};
 const ROUTE_MOD={fitting:'fitting',sitzung:'fitting',verlauf:'fitting',followup:'fitting',koerper:'fitting',vermessung:'fitting',motion:'fitting',berichte:'fitting',quickfit:'quickfit',fahrwerk:'fahrwerk',preise:'verkauf',lager:'verkauf',produktdb:'verkauf',werkstatt:'werkstatt'};
 const modsOn=()=>{ const st=S.settings||{}; return Array.isArray(st.mods)?st.mods:MODS.map(m=>m[0]); };
 const modOn=k=>modsOn().includes(k);
@@ -2349,12 +2351,44 @@ const routeOn=r=>!ROUTE_MOD[r]||modOn(ROUTE_MOD[r]);
 function shopTypeHtml(compact){ const st=(S.settings||{}).shopType;
   return `<div class="stack" style="gap:10px">${compact?'<p class="muted" style="margin:0;font-size:14px">Was für ein Laden bist du? FYF zeigt dann nur die passenden Bereiche. Alles andere kannst du jederzeit unter Mehr → Ladentyp & Module einschalten.</p>':''}
   <div class="tiles">${SHOP_TYPES.map(([k,l,d])=>`<button class="tile ${st===k?'main':''}" data-act="shopType" data-v="${k}"><b>${l}</b><span>${d}</span></button>`).join('')}</div>
-  ${compact?'':`<div class="stack" style="gap:6px"><div class="label">Module</div>${MODS.map(([k,l,d])=>`<label class="row" style="gap:8px;flex-wrap:nowrap;align-items:flex-start"><input type="checkbox" data-change="modSet" data-k="${k}" ${modOn(k)?'checked':''} style="margin-top:4px"><span><b>${l}</b><br><span class="muted" style="font-size:13px">${d}</span></span></label>`).join('')}</div>`}</div>`; }
+  ${compact?'':`<div class="stack" style="gap:6px"><div class="label">Module</div>${MODS.map(([k,l,d])=>`<label class="row" style="gap:8px;flex-wrap:nowrap;align-items:flex-start"><input type="checkbox" data-change="modSet" data-k="${k}" ${modOn(k)?'checked':''} style="margin-top:4px"><span><b>${l}</b><br><span class="muted" style="font-size:13px">${d}</span></span></label>`).join('')}</div>
+  <div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn sm primary" data-act="modPreset">${ic('fit')}Standard Fitting-Studio</button><button class="btn sm" data-act="modAll">${ic('check')}Alles zeigen</button></div>
+  <details class="more"><summary>Alle Bereiche und ihr Modul (${modViewRows().length})</summary><div class="tw" style="margin-top:8px"><table><thead><tr><th>Bereich</th><th>Gruppe</th><th>Modul</th><th class="r">an</th></tr></thead><tbody>${modViewRows().map(([g,r,l])=>{ const m=viewMod(r); return `<tr><td><button class="btn sm ghost" data-nav="${r}">${esc(l)}</button></td><td class="muted">${esc(g)}</td><td>${m?esc((MODS.find(x=>x[0]===m)||[m,m])[1]):'<span class="faint">immer</span>'}</td><td class="r">${m?`<input type="checkbox" data-change="modSet" data-k="${m}" ${modOn(m)?'checked':''} aria-label="Modul ${esc(m)}">`:'<span class="chip nodot c-ok">an</span>'}</td></tr>`; }).join('')}</tbody></table></div><p class="faint" style="font-size:12.5px;margin:8px 0 0">Jeder der ${modViewRows().length} Bereiche bleibt erreichbar – ausgeschaltet verschwindet er nur aus dem Menü.</p></details>`}</div>`; }
 
 const navVisible=items=>items.filter(m=>(showExtra()||!EXTRA_ROUTES.includes(m[0]))&&routeOn(m[0]));
 const MORE=NAV_AREAS.filter(([a])=>a!=='Dashboard').map(([a,items])=>[a,items]);
 const AREA_OF=Object.fromEntries(NAV_AREAS.flatMap(([a,items])=>items.map(m=>[m[0],a])));
 const TITLES=Object.fromEntries([...MAIN.map(m=>[m[0],m[1]]),...MORE.flatMap(g=>g[1].map(m=>[m[0],m[1]]))]); TITLES.fitting='Bikefitting'; AREA_OF.fitting='Bikefitting'; if(!TITLES.werkstatt) TITLES.werkstatt='Werkstatt';
+/* --- Stufe 1 (v.252): „Module“ listet alle Bereiche; Fitting-Studio fünf Punkte, Rest standardmäßig aus --- */
+const isStudio=()=>((S&&S.settings||{}).shopType==='studio');
+/* Seitenmenü im Studio: die fünf Bereiche, Rest unter „Module & Einstellungen“. */
+const STUDIO_AREAS=[
+  ['Start',[['dashboard','Start','dash']]],
+  ['Kunden',[['kunden','Kunden','users']]],
+  ['Fitting',[['sitzung','Fitting','fit'],['verlauf','Verlauf & Vergleich','history'],['followup','Nachkontrollen','loop']]],
+  ['Berichte',[['berichte','Berichte','doc']]],
+  ['Termine',[['termine','Termine','history']]],
+  ['Module & Einstellungen',[['module','Module','grid'],['mehr','Einstellungen & Daten','gear']]]
+];
+const AREA_MOD={'Werkstatt & Termine':'werkstatt','Kunden & Räder':'verkauf','Verkauf & Rechnungen':'verkauf','Datenbanken':'werkstatt','Bikefitting':'fitting','Händlernetzwerk':'verkauf','Fit-Test':'fitting'};
+const viewMod=r=>ROUTE_MOD[r]||AREA_MOD[AREA_OF[r]]||null;
+function modViewRows(){ const out=[],seen=new Set();
+  try{ NAV_AREAS.forEach(([g,items])=>items.forEach(([r,l])=>{ if(!r||seen.has(r)) return; seen.add(r); out.push([g,r,l]); })); }catch(e){}
+  try{ Object.keys(VIEWS).forEach(r=>{ if(seen.has(r)) return; seen.add(r); out.push([AREA_OF[r]||'Weitere Bereiche',r,TITLES[r]||r]); }); }catch(e){}
+  return out;
+}
+/* Tabelle aller Bereiche mit Schalter je Modul – steht unter Mehr und auf „Stand aller Funktionen“. */
+function moduleSwitchHtml(){
+  const rows=modViewRows();
+  return `<div class="tw"><table><thead><tr><th>Bereich</th><th>Gruppe</th><th>Modul</th><th class="r">an</th></tr></thead><tbody>${rows.map(([g,r,l])=>{ const m=viewMod(r); return `<tr><td><button class="btn sm ghost" data-nav="${r}">${esc(l)}</button></td><td class="muted">${esc(g)}</td><td>${m?esc((MODS.find(x=>x[0]===m)||[m,m])[1]):'<span class="faint">immer</span>'}</td><td class="r">${m?`<input type="checkbox" data-change="modSet" data-k="${m}" ${modOn(m)?'checked':''} aria-label="Modul ${esc(m)}">`:'<span class="chip nodot c-ok">an</span>'}</td></tr>`; }).join('')}</tbody></table></div><p class="faint" style="font-size:12.5px;margin:8px 0 0">Jeder der ${rows.length} Bereiche bleibt erreichbar – ausgeschaltet verschwindet er nur aus dem Menü.</p>`;
+}
+/* Einmalig: Studio-Läden auf „nur Fitting“ – umkehrbar über „Alles zeigen“ und die Schalter. */
+const MODS_MIGRATED=2;
+function modsMigrate(){ const s=S&&(S.settings||(S.settings={})); if(!s) return false;
+  if(s.shopType!=='studio') return false;
+  if(Number(s.modsMigrated)>=MODS_MIGRATED) return false;
+  s.mods=[...(MOD_DEFAULT.studio||['fitting'])]; s.modsMigrated=MODS_MIGRATED; return true; }
+try{ if(modsMigrate()) save(); }catch(e){}
 const isMore=r=>!mainNav().some(m=>m[0]===r)&&!!AREA_OF[r];
 const TABALIAS={vergleich:'ergebnis',qualitaet:'ergebnis',bericht:'ergebnis'};
 
@@ -2375,7 +2409,7 @@ function renderNav(){
       <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="9" style="fill:var(--accent)"/><path d="M10 23l6-14h7M13 16h7" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
       <div><b>FYF</b><small>Fit your Frame · Bikefitting für deinen Laden</small></div>
     </div>
-    ${NAV_AREAS.map(([g,items])=>{ const it=navVisible(items); if(!it.length) return ''; if(g==='Bikefitting') return `<div class="navgroup area"><button class="navbtn" data-nav="fitting" ${ui.route==='fitting'||FIT_HUB.includes(ui.route)?'aria-current="page"':''}>${ic('fit')}<span>Bikefitting</span></button></div>`; return `<div class="navgroup area">${it.length>1?`<div class="label">${g}</div>`:''}${it.map(([r,l,i],k)=>btn(r,it.length>1?l:g,i,k?'small':'')).join('')}</div>`; }).join('')}
+    ${(isStudio()?STUDIO_AREAS:NAV_AREAS).map(([g,items])=>{ const it=navVisible(items); if(!it.length) return ''; if(g==='Bikefitting') return `<div class="navgroup area"><button class="navbtn" data-nav="fitting" ${ui.route==='fitting'||FIT_HUB.includes(ui.route)?'aria-current="page"':''}>${ic('fit')}<span>Bikefitting</span></button></div>`; return `<div class="navgroup area">${it.length>1?`<div class="label">${g}</div>`:''}${it.map(([r,l,i],k)=>btn(r,it.length>1?l:g,i,k?'small':'')).join('')}</div>`; }).join('')}
     <div class="demo-note">
       <span>${S.demoRemoved?'Deine Einträge bleiben nur in diesem Browser. Regelmäßig sichern (Mehr).':'Demo mit erfundenen Beispielkunden. Deine Einträge bleiben nur in diesem Browser.'}</span>
       ${S.demoRemoved?'<button class="btn sm" data-nav="mehr">Daten sichern</button>':'<button class="btn sm" data-act="removeDemo">Beispielkunden entfernen</button>'}
@@ -5696,7 +5730,7 @@ function frameFinder(s){
 
 /* ---------- Ladenprofil, Export, Zahlen ---------- */
 const EXTRA_ROUTES=['portal','hardware','ki','qualitaet'];
-const showExtra=()=>!(S.settings&&S.settings.extra===false);
+const showExtra=()=>{ const s=S.settings||{}; if(s.shopType==='studio'&&s.extra!==true) return false; return s.extra!==false; };
 const DEMO_IDS={customers:['c1','c2','c3','c4']};
 const isDemoCust=id=>DEMO_IDS.customers.includes(id)&&!S.demoRemoved;
 function shopName(){ return (S.shop&&S.shop.name)||''; }
@@ -6842,7 +6876,10 @@ const CHG = {
   qfSet(el){ ui.qf=ui.qf||{}; const k=el.dataset.k; ui.qf[k]=el.type==='checkbox'?el.checked:el.value; if(k==='cid'){ ui.qf.bid=null; ['height','inseam'].forEach(x=>delete ui.qf[x]); const bs=bikesOf(el.value); if(bs.length===1) ui.qf.bid=bs[0].id; } if(k==='who') ui.lastWho=el.value; render(); },
   qfCheck(el){ ui.qf=ui.qf||{}; ui.qf.checks=ui.qf.checks||{}; ui.qf.checks[el.dataset.k]=el.checked; },
   suspSet(el){ const d=(ui.sp=ui.sp||{}).draft=(ui.sp.draft||{fork:{},shock:{}}); const p=el.dataset.p, k=el.dataset.k; if(p){ d[p]=d[p]||{}; d[p][k]=el.value; } else d[k]=el.value; if(k==='who') ui.lastWho=el.value; if(['travel','sag','target'].includes(k)) render(); },
-  modSet(el){ S.settings=S.settings||{}; let L=[...modsOn()]; const k=el.dataset.k; L=el.checked?[...new Set([...L,k])]:L.filter(x=>x!==k); S.settings.mods=L; save(); render(); },
+  modSet(el){ S.settings=S.settings||{}; let L=[...modsOn()]; const k=el.dataset.k; L=el.checked?[...new Set([...L,k])]:L.filter(x=>x!==k); S.settings.mods=L; S.settings.modsMigrated=MODS_MIGRATED; save(); render(); },
+  /* Stufe 1: zwei Knöpfe – Studio-Standard und alles an. Beides umkehrbar, nichts wird gelöscht. */
+  modPreset(){ S.settings=S.settings||{}; S.settings.shopType='studio'; S.settings.mods=[...(MOD_DEFAULT.studio||['fitting'])]; S.settings.modsMigrated=MODS_MIGRATED; audit('Module: Standard Fitting-Studio (Start, Kunden, Fitting, Berichte, Termine)'); save(); render(); toast('Fitting-Studio: fünf Bereiche, Rest unter Module'); },
+  modAll(){ S.settings=S.settings||{}; S.settings.mods=MODS.map(m=>m[0]); S.settings.modsMigrated=MODS_MIGRATED; audit('Module: alle an'); save(); render(); toast('Alle Module an – jeder Bereich im Menü'); },
   bmInReport(el){ const s=sess(el.dataset.id); bmOf(s).inReport=el.checked; save(); },
   portalSet(el){ const s=sess(el.dataset.id); const k=el.dataset.k; if(k==='report'){ S.shared[s.id]=el.checked; } else { s.portal=s.portal||{}; s.portal[k]=el.checked; } audit(`Portal-Freigabe ${k}: ${el.checked?'an':'aus'}`,s.id); save(); },
   portalMedia(el){ const s=sess(el.dataset.id); s.portal=s.portal||{}; const L=new Set(s.portal.media||[]); if(el.checked) L.add(el.dataset.m); else L.delete(el.dataset.m); s.portal.media=[...L]; save(); },
@@ -6970,6 +7007,7 @@ const FEATURES=[
  ['Datenbank-Tabellen','Lesekopie in Tabellen bei jedem Speichern. Schreiben weiter als ein Datensatz je Laden',6]];
 VIEWS.module = () => `
   ${head('Stand aller Funktionen',`${esc(BRAND.platform)} (Name noch offen) mit ${esc(BRAND.fit)}. Jede Funktion mit ehrlichem Stand. „Fertig“ heißt: läuft und ist automatisch getestet – im Alltag eines echten Ladens ist noch nichts erprobt (Stand vor dem ersten Kunden).`)}
+  ${panel('Module & Bereiche',`<p class="muted" style="margin:0 0 8px">Ein Schalter gilt für alle Bereiche eines Moduls. „Standard Fitting-Studio“ setzt Start, Kunden, Fitting, Berichte, Termine.</p><div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:10px"><button class="btn sm primary" data-act="modPreset">${ic('fit')}Standard Fitting-Studio</button><button class="btn sm" data-act="modAll">${ic('check')}Alles zeigen</button></div>${moduleSwitchHtml()}`)}
   ${panel('Legende',`<div class="grid g3">${Object.keys(ST6).map(k=>`<div class="row" style="flex-wrap:nowrap;align-items:flex-start;gap:8px">${st6(k)}<span class="muted" style="font-size:12.5px">${esc(ST6[k][2])}</span></div>`).join('')}</div>`)}
   ${panel('',`<div class="stack" style="gap:0">${FEATURES.map(([n,d,s])=>`<div class="row" style="justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line,#e5e0d8);flex-wrap:wrap"><span style="flex:1 1 240px"><b style="font-weight:600">${esc(n)}</b><br><span class="muted" style="font-size:13px">${esc(d)}</span></span>${st6(s)}</div>`).join('')}</div>`)}`;
 
