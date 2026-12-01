@@ -217,8 +217,8 @@ export function createRideCity(host) {
   scene.fog = new THREE.Fog('#d89879', 45, 280);
   const sky = new THREE.Mesh(new THREE.SphereGeometry(450, 28, 20), new THREE.MeshBasicMaterial({ map: gradientTexture(), side: THREE.BackSide, depthWrite: false }));
   sky.position.set(0, 45, -100); scene.add(sky);
-  const camera = new THREE.PerspectiveCamera(64, 1, 0.1, 650);
-  camera.position.set(0, 1.78, 5.2); camera.lookAt(0, 1.28, -24);
+  const camera = new THREE.PerspectiveCamera(58, 1, 0.1, 780);
+  camera.position.set(0, 2.95, 7.6); camera.lookAt(0, 0.95, -26);
   const hemi = new THREE.HemisphereLight('#ffe6c1', '#344649', 2.15); scene.add(hemi);
   const sun = new THREE.DirectionalLight('#ffd093', 2.3); sun.position.set(-35, 48, 20); scene.add(sun);
   const nightMaterials = [];
@@ -258,7 +258,7 @@ export function createRideCity(host) {
   addTrafficLight(world, -7.4, -48, nightMaterials); addTrafficLight(world, 7.4, -48, nightMaterials);
   const sunBall = new THREE.Mesh(new THREE.SphereGeometry(5.2, 20, 14), new THREE.MeshBasicMaterial({ color: '#ffe0a0' }));
   sunBall.position.set(-52, 48, -190); world.add(sunBall);
-  const rider = makeRider(); scene.add(rider);
+  const rider = makeRider(); rider.scale.setScalar(1.06); scene.add(rider);
   const state = { distance: 0, speed: 0, cadence: 0, elapsed: 0, night: false, progress: 0 };
   let frame = 0, destroyed = false, lastWidth = 0, lastHeight = 0;
   const resize = () => {
@@ -288,9 +288,9 @@ export function createRideCity(host) {
     rider.position.y = roadY + rocking;
     rider.rotation.y = Math.sin(state.elapsed * 0.37) * 0.018;
     if (rider.userData.animate) rider.userData.animate(state.elapsed, state.cadence || 0);
-    camera.position.y += (1.78 + roadY - camera.position.y) * 0.035;
-    camera.position.x += (Math.sin(state.elapsed * 0.22) * 0.12 - camera.position.x) * 0.025;
-    camera.lookAt(camera.position.x * 0.28, 1.3 + roadY + Math.sin(state.elapsed * 0.31) * 0.025, -24);
+    camera.position.y += (2.95 + roadY - camera.position.y) * 0.035;
+    camera.position.x += (Math.sin(state.elapsed * 0.22) * 0.09 - camera.position.x) * 0.025;
+    camera.lookAt(camera.position.x * 0.3, 0.95 + roadY + Math.sin(state.elapsed * 0.31) * 0.022, -26);
     renderer.render(scene, camera);
   }
   resize(); animate();
@@ -301,6 +301,7 @@ export function createRideCity(host) {
       destroyed = true; cancelAnimationFrame(frame); if (observer) observer.disconnect(); else window.removeEventListener('resize', resize);
       scene.traverse(obj => { if (obj.geometry) obj.geometry.dispose(); if (obj.material) { const mats = Array.isArray(obj.material) ? obj.material : [obj.material]; mats.forEach(m => { if (m.map) m.map.dispose(); m.dispose(); }); } });
       renderer.dispose();
+      MATERIAL_CACHE.clear(); ROD_GEOMETRIES.clear();
     }
   };
 }
@@ -319,6 +320,36 @@ export function drawRideMinimap(canvas, progress = 0, night = false) {
   ctx.strokeStyle = night ? '#fb7de0' : '#ffb36d'; ctx.lineWidth = 3; ctx.beginPath();
   const stop = Math.max(1, Math.floor((route.length - 1) * clamp(progress, 0, 1)) + 1); route.slice(0, stop).forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.stroke();
   const p = route[Math.min(route.length - 1, Math.floor(clamp(progress, 0, 0.999) * route.length))];
+  const goal = route[route.length - 1];
+  ctx.fillStyle = night ? '#ee84df' : '#ffe1ad'; ctx.beginPath(); ctx.moveTo(goal[0], goal[1]); ctx.lineTo(goal[0] + 12, goal[1] + 3); ctx.lineTo(goal[0], goal[1] + 6); ctx.closePath(); ctx.fill();
   ctx.fillStyle = night ? '#ff9de7' : '#fff0c5'; ctx.shadowColor = ctx.fillStyle; ctx.shadowBlur = 12; ctx.beginPath(); ctx.arc(p[0], p[1], 5, 0, Math.PI * 2); ctx.fill(); ctx.restore();
   ctx.strokeStyle = night ? '#ee84df' : 'rgba(255,255,255,.82)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(size / 2, size / 2, 82, 0, Math.PI * 2); ctx.stroke();
+}
+
+
+/* Höhenprofil als schmale Linie mit aktueller Position (unten im Vollbild). */
+export function drawRideElevation(canvas, heights, progress = 0, night = false) {
+  if (!canvas || !Array.isArray(heights) || heights.length < 2) return;
+  const w = Math.max(40, canvas.clientWidth || 320), h = Math.max(28, canvas.clientHeight || 48);
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) { canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr); }
+  const ctx = canvas.getContext('2d'); if (!ctx) return;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, w, h);
+  const min = Math.min(...heights), max = Math.max(...heights), span = Math.max(1, max - min), pad = 5;
+  const px = i => pad + (i / (heights.length - 1)) * (w - pad * 2);
+  const py = v => h - pad - ((v - min) / span) * (h - pad * 2);
+  const fill = ctx.createLinearGradient(0, 0, 0, h);
+  fill.addColorStop(0, night ? 'rgba(255,144,232,.4)' : 'rgba(255,186,119,.38)');
+  fill.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.beginPath(); ctx.moveTo(px(0), h);
+  heights.forEach((v, i) => ctx.lineTo(px(i), py(v)));
+  ctx.lineTo(px(heights.length - 1), h); ctx.closePath(); ctx.fillStyle = fill; ctx.fill();
+  ctx.beginPath(); heights.forEach((v, i) => i ? ctx.lineTo(px(i), py(v)) : ctx.moveTo(px(i), py(v)));
+  ctx.strokeStyle = night ? '#ff9de7' : '#ffc07d'; ctx.lineWidth = 2; ctx.lineJoin = 'round'; ctx.stroke();
+  const stop = clamp(progress, 0, 1), t = stop * (heights.length - 1), i0 = Math.floor(t), i1 = Math.min(heights.length - 1, i0 + 1);
+  const value = heights[i0] + (heights[i1] - heights[i0]) * (t - i0), cx = px(0) + stop * (w - pad * 2);
+  ctx.strokeStyle = 'rgba(255,255,255,.4)'; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(cx, py(value)); ctx.lineTo(cx, h - pad); ctx.stroke();
+  ctx.fillStyle = '#fff6e2'; ctx.shadowColor = ctx.fillStyle; ctx.shadowBlur = 10;
+  ctx.beginPath(); ctx.arc(cx, py(value), 4, 0, Math.PI * 2); ctx.fill();
 }

@@ -70,7 +70,7 @@ Prüfen die wichtigsten Abläufe in iPhone-Größe gegen `mock.js` (Nachbau der 
 - `t220.js` – Pass: mehrere Bilder je Rad (erstes = Titelbild, Galerie mit Zuschneiden/Titelbild/Löschen), fertige Anzeige für eBay Kleinanzeigen (Titel höchstens 65 Zeichen, gespeichert), Bilder und Verkaufsunterlage als JPG (v.246)
 - `t221.js` – Pass: Galerie-Bilder in IndexedDB (Übernahme aus localStorage, 8 große Bilder, nach Neuladen da, Sicherung mit Galerie unter 2,2 MB, Rad entfernen löscht Galerie)
 - `t222.js` – Marktplatz: Liste ohne Bilder, Bilder je 20 Artikel nachgeladen, Marke als Chip
-- `t223.js` – FYF Ride: Demo-Telemetrie, Mission starten/abschließen und strukturierter Vorher/Nachher-Bericht in den Live-Notizen (v.249)
+- `t223.js` – FYF Ride: Vollbild-Fahrmodus (Radcomputer unten rechts, Minimap unten links, Beenden oben links), Missionstitel 3 Sekunden, „MISSION ERFÜLLT", keine Werbesprüche, kein Überlappen auf PC/iPhone/iPad/Tablet (v.252)
 - `t224.js` – FYF Ride als eigener Hauptmenüpunkt auf Desktop, Tablet und iPhone; Start aus dem Fitting übernimmt Sitzung und Zurücknavigation (v.250)
 
 Läuft automatisch bei jedem Push (GitHub → Actions → „Tests“). Lokal: `sh tests/e2e/run.sh`.
