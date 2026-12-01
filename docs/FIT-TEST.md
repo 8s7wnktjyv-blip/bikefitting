@@ -62,3 +62,28 @@ Schlüssel `fyf:fittest:v1`:
 
 - Kein automatischer Upload, keine Cloud: alles bleibt auf dem Gerät.
 - Keine Bewertung „besser/schlechter": nur Zahlen und Differenzen.
+
+
+## Hardware (v.1 – Wahoo KICKR ROLLR, Pulsgurt)
+
+**Einmalig einrichten (Chrome am PC der Fitting-Station):**
+1. Wahoo-App öffnen → ROLLR → **Power meter source = On-bike**. Damit reicht der
+   ROLLR das ANT+-Powermeter durch; FYF liest **immer nur den ROLLR** und hat
+   keinen eigenen Powermeter-Code. Danach die **Wahoo-App schließen** (Haken in der
+   Checkliste), sonst ist die Rolle belegt.
+2. In FYF: **ROLLR verbinden** (`fitness_machine`, Indoor Bike Data + Control Point)
+   und danach **Pulsgurt koppeln** (`heart_rate`) – zwei getrennte Geräte.
+3. **Powermeter-Quelle** wählen (ROLLR onboard / Kunden-Powermeter). Sie wird am
+   Test gespeichert und muss bei Fahrt 1 und 2 **gleich** sein; bei Unterschied
+   warnt der Vergleich.
+4. **Reifendruck** eintragen (bar) – bei Fahrt 1 und 2 gleich; wird mitgespeichert.
+
+**Während der Fahrt:** Werte live vom ROLLR (Watt, Tritt, Tempo), Puls vom Gurt.
+Bei **ERG** wird die Zielwatt aus Fahrt 1 über den Control Point gesetzt (gleiche
+Zielwatt). **Verbindungsabbruch:** die Fahrt pausiert automatisch, Hinweis
+erscheint, weiter erst nach „Rolle verbinden" und „Weiter" – kein stilles
+Weiterlaufen.
+
+**Ohne Hardware/iOS:** nur Demo-Modus mit klarem Hinweis (Safari kann kein Web
+Bluetooth). **Nicht in V1:** reine Bluetooth-Powermeter direkt (Cycling Power
+Service) – später.

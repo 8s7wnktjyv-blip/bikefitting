@@ -2,6 +2,7 @@
    Kein 3D, kein Video. Werte groß, fester Ablauf, Speichern, Vergleich.
    Echte Werte: nur mit verbundener Rolle (Chrome am PC, Web Bluetooth).
    iPhone/Safari: Demo-Modus (klar angesagt), kein Web Bluetooth. */
+import { ftms, ftmsSupported, connectTrainer, connectStrap, setErg } from './ftms.js';
 const F = window.__fitframe;
 const FT_KEY = 'fyf:fittest:v1';
 const FT_WARMUP = 60;          /* erste Minute = Aufwärmen, zählt nicht in die Auswertung */
@@ -9,7 +10,8 @@ const ft = {
   stage: 'setup', running: false, paused: false, startAt: 0, elapsed: 0, lastSample: 0,
   samples: [], list: [], message: '',
   custId: '', sessionId: '', kind: 'vor', minutes: 5, erg: true, targetWatt: 200, targetCadence: 85,
-  comfort: 0, pain: '', compareA: '', compareB: '', ticker: null
+  comfort: 0, pain: '', compareA: '', compareB: '', ticker: null,
+  tirePressure: '', wahooClosed: false, powerSource: 'rollr', hardware: ''
 };
 const ftNum = v => v == null || !Number.isFinite(Number(v)) ? null : Number(v);
 const ftFmt = v => v == null || !Number.isFinite(Number(v)) ? '–' : String(Math.round(Number(v)));
@@ -36,9 +38,10 @@ function ftLive() {
     const t = ft.elapsed;
     return { w: Math.round(148 + Math.sin(t / 9) * 18 + Math.sin(t / 2.7) * 5), c: Math.round(84 + Math.sin(t / 11) * 6), hr: Math.round(132 + Math.sin(t / 7) * 8) };
   }
+  if (ftms.state.on) return { w: ftms.state.power, c: ftms.state.cadence, hr: ftms.state.hr };
   return { w: ftNum(kr.power), c: ftNum(kr.cad), hr: ftNum(kr.hr) };
 }
-function ftDemoMode() { return ft.demo || !(F.ride && F.ride.state && F.ride.state.on); }
+function ftDemoMode() { return !ftms.state.on; }
 
 function ftTick() {
   if (!ft.running) return;
@@ -50,9 +53,13 @@ function ftTick() {
 }
 function ftStart() {
   if (!ft.custId) { ft.message = 'Bitte zuerst einen Kunden wählen.'; ftRerender(); return; }
+  if (!/^\d+([.,]\d+)?$/.test(String(ft.tirePressure || '').replace(',', '.'))) { ft.message = 'Bitte den Reifendruck eintragen – bei Fahrt 1 und 2 gleich.'; ftRerender(); return; }
+  if (!ft.wahooClosed) { ft.message = 'Bitte die Wahoo-App schließen – sonst ist die Rolle belegt.'; ftRerender(); return; }
   ft.samples = []; ft.elapsed = 0; ft.pausedAt = 0; ft.startAt = Date.now();
   ft.running = true; ft.paused = false; ft.stage = 'live'; ft.message = '';
   ft.demo = ftDemoMode();
+  /* Gleiches Profil: ERG-Zielwatt aus Fahrt 1 an die Rolle schreiben (nur mit Verbindung). */
+  if (ftms.state.on && ft.erg) setErg(Number(ft.targetWatt) || 200).then(ok => { if (!ok) { ft.message = ftms.error || 'ERG-Zielwatt nicht gesetzt.'; ftRerender(); } });
   if (ft.ticker) clearInterval(ft.ticker);
   ft.ticker = setInterval(ftTick, 250);
   ftRerender();
@@ -114,7 +121,8 @@ function ftSaveTest() {
     erg: !!ft.erg, targetWatt: ft.erg ? Number(ft.targetWatt) || null : null,
     targetCadence: ft.erg ? null : Number(ft.targetCadence) || null,
     samples: ft.samples.map(s => ({ t: s.t, w: s.w, c: s.c, hr: s.hr })),
-    comfort: Number(ft.comfort) || null, pain: String(ft.pain || '').slice(0, 300)
+    comfort: Number(ft.comfort) || null, pain: String(ft.pain || '').slice(0, 300),
+    tirePressure: String(ft.tirePressure || ''), powerSource: ft.powerSource, wahooClosed: !!ft.wahooClosed
   };
   ft.list.push(test);
   if (!ftStore()) { ft.list.pop(); ftRerender(); return; }
@@ -167,6 +175,19 @@ function ftSetupHtml() {
         : `<select class="input" id="ft-target" data-ft-change>${[70, 75, 80, 85, 90, 95, 100].map(n => `<option value="${n}" ${n === Number(ft.targetCadence) ? 'selected' : ''}>${n} U/min</option>`).join('')}</select>`}</div>
     </div>
     <p class="muted small">Fahrt 2 übernimmt die Vorgabe von Fahrt 1: ${ft.erg ? 'gleiche Zielwatt über ERG' : 'gleiche Ziel-Trittfrequenz ohne ERG'}. Die Vorgabe wird mitgespeichert.</p>
+    <div class="ft-check">
+      <h3>Vor der Fahrt</h3>
+      <div class="ft-grid">
+        <div class="field"><label for="ft-tire">Reifendruck (bar)</label><input class="input" id="ft-tire" data-ft-change inputmode="decimal" value="${ftEsc(ft.tirePressure)}" placeholder="z. B. 4,5"></div>
+        <div class="field"><label for="ft-src">Powermeter-Quelle</label><select class="input" id="ft-src" data-ft-change><option value="rollr" ${ft.powerSource === 'rollr' ? 'selected' : ''}>ROLLR onboard</option><option value="kunde" ${ft.powerSource === 'kunde' ? 'selected' : ''}>Kunden-Powermeter</option></select></div>
+      </div>
+      <label class="row" style="gap:8px;align-items:flex-start;margin-top:8px"><input type="checkbox" id="ft-wahoo" data-ft-change ${ft.wahooClosed ? 'checked' : ''} style="width:20px;height:20px;accent-color:var(--accent)"><span>Wahoo-App ist geschlossen (Rolle frei)<br><span class="faint" style="font-size:12.5px">Powermeter-Quelle bei Fahrt 1 und 2 gleich · ROLLR reicht das ANT+-Powermeter durch</span></span></label>
+      <div class="ft-actions" style="margin-top:8px">
+        <button class="btn sm" data-ft-act="ftms">${ftms.state.on ? 'Rolle verbunden' : 'ROLLR verbinden'}</button>
+        <button class="btn sm ghost" data-ft-act="strap">${ftms.hrChar ? 'Pulsgurt verbunden' : 'Pulsgurt koppeln'}</button>
+      </div>
+      <p class="faint" style="font-size:12.5px;margin:6px 0 0">${ftmsSupported() ? 'Web Bluetooth: Chrome am PC der Fitting-Station. Kein eigener Powermeter-Code – gelesen wird immer der ROLLR.' : 'Dieses Gerät kann kein Web Bluetooth (iPhone/Safari) – nur Demo-Modus.'}</p>
+    </div>
     <div class="ft-trainer">
       <h3>Werte</h3>
       ${ftIsIOS ? `<p class="notice warn">${'iPhone/iPad: Safari kann kein Web Bluetooth – hier läuft der Demo-Modus mit erfundenen Werten. Echte Werte nur in Chrome am PC der Fitting-Station.'}</p>` : `<p class="muted small">Rolle verbinden (FTMS). Ohne Rolle läuft der Demo-Modus mit erfundenen Werten – jederzeit testbar.</p>`}
@@ -260,6 +281,7 @@ function ftCompareHtml() {
       <div class="ft-note"><span class="eyebrow">Schmerzen</span><p>${ftEsc(a.kind === 'nach' ? 'nach' : 'vor')}: ${ftEsc(a.pain || 'keine Angabe')}<br>${ftEsc(b.kind === 'nach' ? 'nach' : 'vor')}: ${ftEsc(b.pain || 'keine Angabe')}</p></div>
       <p class="muted small">Auswertung ohne die erste Minute (Aufwärmen). Profil: Fahrt 2 übernimmt die Vorgabe von Fahrt 1.</p>` : `<div class="empty">Zwei gespeicherte Fahrten wählen.</div>`}
     <p class="notice warn" style="margin-top:12px">${'Hinweis: Die Tagesform beeinflusst den Puls. Die Werte sind eine Orientierung, keine Messung der Leistungsfähigkeit.'}</p>
+    <p class="muted small">Powermeter-Quelle: ${ftEsc(a.powerSource === 'kunde' ? 'Kunden-Powermeter' : 'ROLLR onboard')} · Reifendruck: ${ftEsc(a.tirePressure || '–')} bar${a.powerSource !== b.powerSource ? ' · <b>Quelle unterschiedlich – Vergleich nur mit Vorsicht.</b>' : ''}</p>
   </div>`;
 }
 
@@ -286,6 +308,8 @@ function ftOnClick(event) {
   else if (act === 'compare') { ft.stage = 'compare'; ft.message = ''; ftAutoCompare(); ftRerender(); }
   else if (act === 'exportJson') ftExportJson();
   else if (act === 'exportCsv') ftExportCsv();
+  else if (act === 'ftms') { connectTrainer().then(ok => { ft.message = ok ? 'Rolle verbunden – Werte kommen live.' : (ftms.error || 'Nicht verbunden.'); ftRerender(); }); }
+  else if (act === 'strap') { connectStrap().then(ok => { ft.message = ok ? 'Pulsgurt verbunden.' : (ftms.error || 'Nicht verbunden.'); ftRerender(); }); }
 }
 function ftAutoCompare() {
   if (ft.compareA && ft.compareB) return;
@@ -304,6 +328,9 @@ function ftOnChange(event) {
   else if (id === 'ft-minutes') ft.minutes = Math.max(1, Math.min(10, Number(el.value) || 5));
   else if (id === 'ft-erg') ft.erg = el.value === 'erg';
   else if (id === 'ft-target') { if (ft.erg) ft.targetWatt = Number(el.value) || 200; else ft.targetCadence = Number(el.value) || 85; }
+  else if (id === 'ft-tire') { ft.tirePressure = el.value; return; }
+  else if (id === 'ft-src') { ft.powerSource = el.value === 'kunde' ? 'kunde' : 'rollr'; ftRerender(); return; }
+  else if (id === 'ft-wahoo') { ft.wahooClosed = !!el.checked; ftRerender(); return; }
   else if (id === 'ft-comfort') ft.comfort = Number(el.value) || 0;
   else if (id === 'ft-pain') { ft.pain = el.value; return; }
   else if (id === 'ft-ca') ft.compareA = el.value;
@@ -312,6 +339,12 @@ function ftOnChange(event) {
   if (ft.stage !== 'live') ftRerender();
 }
 
+/* Verbindungsabbruch: Fahrt pausieren und Hinweis zeigen – nicht still weiterlaufen. */
+ftms.onDrop = () => {
+  if (ft.running && !ft.paused) { ft.pausedAt = (Date.now() - ft.startAt) / 1000; ft.paused = true; }
+  ft.message = 'Verbindung abgebrochen – Fahrt pausiert. Bitte die Rolle neu verbinden, dann „Weiter".';
+  ftRerender();
+};
 if (F && F.VIEWS) {
   F.VIEWS.fitTest = ftView;
   document.addEventListener('click', ftOnClick);
