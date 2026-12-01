@@ -6,12 +6,15 @@ import * as THREE from './vendor/three.module.js';
 
 /* Mögliche Dateinamen je Textur (WebP zuerst, dann JPG, dann Rohname von ambientCG). */
 const TEXTURES = {
-  asphalt: ['vendor/tex/asphalt/asphalt_color.webp', 'vendor/tex/asphalt/asphalt_color.jpg', 'vendor/tex/asphalt/Asphalt012_Color.webp', 'vendor/tex/asphalt/Asphalt012_1K-JPG_Color.jpg'],
-  asphaltNormal: ['vendor/tex/asphalt/asphalt_normal.webp', 'vendor/tex/asphalt/asphalt_normal.jpg', 'vendor/tex/asphalt/Asphalt012_1K-JPG_NormalGL.jpg'],
-  asphaltRough: ['vendor/tex/asphalt/asphalt_rough.webp', 'vendor/tex/asphalt/asphalt_rough.jpg', 'vendor/tex/asphalt/Asphalt012_1K-JPG_Roughness.jpg'],
-  paving: ['vendor/tex/paving/paving_color.webp', 'vendor/tex/paving/paving_color.jpg', 'vendor/tex/paving/PavingStones070_Color.webp'],
-  sand: ['vendor/tex/sand/sand_color.webp', 'vendor/tex/sand/sand_color.jpg', 'vendor/tex/sand/Ground054_Color.webp'],
-  concrete: ['vendor/tex/concrete/concrete_color.webp', 'vendor/tex/concrete/concrete_color.jpg', 'vendor/tex/concrete/Concrete034_Color.webp']
+  asphalt: ['vendor/tex/asphalt/color.webp', 'vendor/tex/asphalt/asphalt_color.webp', 'vendor/tex/asphalt/asphalt_color.jpg'],
+  asphaltNormal: ['vendor/tex/asphalt/normal.webp', 'vendor/tex/asphalt/asphalt_normal.webp'],
+  asphaltRough: ['vendor/tex/asphalt/rough.webp', 'vendor/tex/asphalt/asphalt_rough.webp'],
+  paving: ['vendor/tex/paving/color.webp', 'vendor/tex/paving/paving_color.webp'],
+  pavingNormal: ['vendor/tex/paving/normal.webp'],
+  sand: ['vendor/tex/sand/color.webp', 'vendor/tex/sand/sand_color.webp'],
+  sandNormal: ['vendor/tex/sand/normal.webp'],
+  concrete: ['vendor/tex/concrete/color.webp', 'vendor/tex/concrete/concrete_color.webp'],
+  concreteNormal: ['vendor/tex/concrete/normal.webp']
 };
 
 function head(url) {
@@ -79,7 +82,7 @@ export async function loadAssets() {
   for (const key of keys) {
     const url = await firstOf(TEXTURES[key]);
     if (!url) continue;
-    const repeat = key === 'sand' ? 18 : key === 'paving' ? 8 : key === 'concrete' ? 6 : 12;
+    const repeat = key.startsWith('sand') ? 18 : key.startsWith('paving') ? 8 : key.startsWith('concrete') ? 6 : 12;
     const texture = await loadTexture(url, repeat);
     if (texture) { out.textures[key] = texture; out.files++; }
   }

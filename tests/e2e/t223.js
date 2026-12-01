@@ -6,7 +6,7 @@ const {chromium}=require('playwright'); const BASE='http://localhost:8765';
 (async()=>{ const b=await chromium.launch(); const errs=[]; const bad=m=>{ errs.push(m); console.log('  FEHLT: '+m); };
  const open=async opts=>{ const c=await b.newContext({locale:'de-DE',...opts}); const p=await c.newPage(); p.on('pageerror',e=>errs.push(e.message));
    await p.goto(BASE+'/index.html'); await p.waitForFunction(()=>window.__fitframe&&window.__fitframe.VIEWS.fyfRide, null, {timeout:10000});
-   await p.evaluate(()=>{ const f=window.__fitframe,s=f.S(); s.settings.shopType='studio'; s.settings.mods=['fitting']; f.go('fyfRide',{noPush:true}); });
+   await p.evaluate(()=>{ const f=window.__fitframe,s=f.S(); s.settings=s.settings||{}; s.settings.shopType='studio'; s.settings.mods=['fitting']; f.go('fyfRide',{noPush:true}); });
    await p.waitForSelector('.ride-root'); return [c,p]; };
  const clash=async(p,pairs)=>p.evaluate(list=>{
    const box=sel=>{ const el=document.querySelector(sel); if(!el) return null; const r=el.getBoundingClientRect(); return r.width>2&&r.height>2?{t:r.top,b:r.bottom,l:r.left,r:r.right}:null; };

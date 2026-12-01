@@ -418,14 +418,22 @@ export function createRideCity(host, options = {}) {
   loadAssets().then(assets => {
     if (destroyed || !assets) return;
     const t = assets.textures || {};
-    if (t.asphalt) { road.material.map = t.asphalt; road.material.needsUpdate = true; }
+    if (t.asphalt) { road.material.map = t.asphalt; road.material.roughness = 1; road.material.metalness = 0.02; road.material.needsUpdate = true; }
+    if (t.asphaltNormal) { road.material.normalMap = t.asphaltNormal; road.material.normalScale = new THREE.Vector2(0.7, 0.7); road.material.needsUpdate = true; }
     if (t.asphaltRough) { road.material.roughnessMap = t.asphaltRough; road.material.needsUpdate = true; }
     if (t.sand) { sandMat.map = t.sand; sandMat.needsUpdate = true; }
+    if (t.sandNormal) { sandMat.normalMap = t.sandNormal; sandMat.normalScale = new THREE.Vector2(0.4, 0.4); sandMat.needsUpdate = true; }
     if (t.paving) { pavement.material.map = t.paving; pavement.material.needsUpdate = true; }
+    if (t.pavingNormal) { pavement.material.normalMap = t.pavingNormal; pavement.material.normalScale = new THREE.Vector2(0.5, 0.5); pavement.material.needsUpdate = true; }
     if (t.concrete) { promenade.material.map = t.concrete; promenade.material.needsUpdate = true; }
+    if (t.concreteNormal) { promenade.material.normalMap = t.concreteNormal; promenade.material.normalScale = new THREE.Vector2(0.5, 0.5); promenade.material.needsUpdate = true; }
   }).catch(() => {});
-  /* HDRI als Umgebungslicht, wenn der Workflow „Assets laden" sie geholt hat. */
-  loadHDRI(renderer).then(env => { if (!destroyed && env) scene.environment = env; }).catch(() => {});
+  /* HDRI als Himmel und Umgebungslicht, wenn der Workflow sie geholt hat. */
+  loadHDRI(renderer).then(env => {
+    if (destroyed || !env) return;
+    scene.environment = env;
+    try { scene.background = env; scene.backgroundIntensity = 0.9; sky.visible = false; } catch (e) {}
+  }).catch(() => {});
   return {
     update(next = {}) { Object.assign(state, next); },
     setNight,
