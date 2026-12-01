@@ -1,5 +1,5 @@
 import * as THREE from './vendor/three.module.js';
-import { loadAssets, waveTexture, glowTexture, shadeTexture } from './ride-assets.js';
+import { loadAssets, loadHDRI, waveTexture, glowTexture, shadeTexture } from './ride-assets.js';
 
 const COLORS = ['#e7af9a', '#d58882', '#eccd9d', '#c7a4a0', '#9baaba', '#e4b585', '#cb9991'];
 const NIGHT_WINDOWS = [];
@@ -341,11 +341,12 @@ export function createRideCity(host, options = {}) {
   /* LOD: ferne Häuserzeile nur ab Mittel (Niedrig spart Draw-Aufrufe). */
   world.children.forEach(o => { if (o.position && o.position.x < -60) o.userData.lod = 2; });
   const state = { distance: 0, speed: 0, cadence: 0, elapsed: 0, night: false, progress: 0 };
-  let frame = 0, destroyed = false, lastWidth = 0, lastHeight = 0, fps = 0, frames = 0, fpsAt = performance.now();
+  let frame = 0, destroyed = false, lastWidth = 0, lastHeight = 0, fps = 0, frames = 0, fpsAt = performance.now(), composer = null, bloomPass = null;
   const resize = () => {
     const w = Math.max(1, host.clientWidth), h = Math.max(1, host.clientHeight);
     if (w === lastWidth && h === lastHeight) return;
     lastWidth = w; lastHeight = h; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+    if (composer) { try { composer.setSize(w, h); } catch (e) {} }
   };
   const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(resize) : null;
   if (observer) observer.observe(host); else window.addEventListener('resize', resize);
@@ -384,8 +385,34 @@ export function createRideCity(host, options = {}) {
     palms.forEach((p, i) => { p.rotation.z = Math.sin(state.elapsed * 0.85 + i * 0.7) * 0.014; });
     walkers.forEach((w, i) => { w.position.z += Math.sin(state.elapsed * 0.6 + i) * 0.002; });
     glitter.material.opacity = (state.night ? 0.28 : 0.55) + Math.sin(state.elapsed * 1.6) * 0.06;
-    renderer.render(scene, camera);
+    if (composer) { try { composer.render(); } catch (e) { composer = null; renderer.render(scene, camera); } }
+    else renderer.render(scene, camera);
   }
+  /* Etappe 3: echtes Post-Processing (Bloom, SMAA) nur mit den Modulen aus dem Workflow
+     „Assets laden". Fehlt ein Modul, bleibt die direkte Darstellung – nichts bricht.
+     Auf iPhone/iPad (Hochformat, kleine Breite) bleibt es bewusst aus. */
+  const setupPost = () => {
+    if (tier === 'niedrig') return;
+    if (typeof matchMedia === 'function' && matchMedia('(max-width: 820px)').matches) return;
+    import('./vendor/three/jsm/postprocessing/EffectComposer.js').then(EC =>
+      Promise.all([
+        import('./vendor/three/jsm/postprocessing/RenderPass.js'),
+        import('./vendor/three/jsm/postprocessing/UnrealBloomPass.js'),
+        import('./vendor/three/jsm/postprocessing/OutputPass.js'),
+        import('./vendor/three/jsm/postprocessing/SMAAPass.js')
+      ]).then(([RP, UB, OP, SM]) => {
+        if (destroyed) return;
+        const pass = new EC.EffectComposer(renderer);
+        pass.addPass(new RP.RenderPass(scene, camera));
+        try { pass.addPass(new SM.SMAAPass(1, 1)); } catch (e) {}
+        bloomPass = new UB.UnrealBloomPass(new THREE.Vector2(1, 1), tier === 'hoch' ? 0.68 : 0.45, 0.72, 0.72);
+        pass.addPass(bloomPass);
+        pass.addPass(new OP.OutputPass());
+        composer = pass;
+        try { composer.setSize(lastWidth || 1, lastHeight || 1); } catch (e) {}
+      })).catch(() => { composer = null; });
+  };
+  setupPost();
   resize(); applyQuality(); animate();
   /* Asset-Lader: echte Texturen nur, wenn die Dateien im Repo liegen – sonst bleibt die erzeugte Grafik. */
   loadAssets().then(assets => {
@@ -397,10 +424,17 @@ export function createRideCity(host, options = {}) {
     if (t.paving) { pavement.material.map = t.paving; pavement.material.needsUpdate = true; }
     if (t.concrete) { promenade.material.map = t.concrete; promenade.material.needsUpdate = true; }
   }).catch(() => {});
+  /* HDRI als Umgebungslicht, wenn der Workflow „Assets laden" sie geholt hat. */
+  loadHDRI(renderer).then(env => { if (!destroyed && env) scene.environment = env; }).catch(() => {});
   return {
     update(next = {}) { Object.assign(state, next); },
     setNight,
-    setQuality(name) { if (!QUALITY[name]) return; tier = name; applyQuality(); },
+    setQuality(name) {
+      if (!QUALITY[name]) return;
+      tier = name; applyQuality();
+      if (bloomPass) { bloomPass.enabled = tier !== 'niedrig'; bloomPass.strength = tier === 'hoch' ? 0.68 : 0.45; }
+      if (composer) { try { composer.setSize(lastWidth || 1, lastHeight || 1); } catch (e) {} }
+    },
     quality: () => tier,
     fps: () => fps,
     dispose() {

@@ -1,0 +1,160 @@
+name: Assets laden
+# Lädt die freien Assets aus ASSETS-LIZENZEN.md und die three.js-Module zur
+# passenden three-Version, verkleinert sie (WebP, Draco) und committet alles.
+# Nur von Hand starten: Actions → „Assets laden" → Run workflow → Branch fyf-ride.
+on:
+  workflow_dispatch:
+    inputs:
+      hdri:
+        description: 'HDRI von Poly Haven laden (ja/nein)'
+        required: false
+        default: 'ja'
+      modelle:
+        description: 'glTF-Modelle von Kenney/Quaternius versuchen (ja/nein)'
+        required: false
+        default: 'ja'
+permissions:
+  contents: write
+concurrency:
+  group: assets-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  assets:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Werkzeuge
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq webp unzip file >/dev/null
+      - name: three.js-Module (r170) holen
+        run: |
+          set -e
+          mkdir -p /tmp/three && cd /tmp/three
+          npm pack three@0.170.0 >/dev/null 2>&1
+          tar -xzf three-0.170.0.tgz
+          rm -rf "$GITHUB_WORKSPACE/vendor/three"
+          mkdir -p "$GITHUB_WORKSPACE/vendor/three/jsm"
+          cp -r package/examples/jsm/. "$GITHUB_WORKSPACE/vendor/three/jsm/"
+          # Alle Module zeigen auf den vorhandenen three.module.js statt auf das Paket "three".
+          find "$GITHUB_WORKSPACE/vendor/three/jsm" -name '*.js' -print0 | xargs -0 sed -i \
+            -e "s|from 'three'|from '../../../three.module.js'|g" \
+            -e 's|from "three"|from "../../../three.module.js"|g'
+          echo "Module: $(find "$GITHUB_WORKSPACE/vendor/three/jsm" -name '*.js' | wc -l) Dateien"
+      - name: Texturen (ambientCG, CC0)
+        run: |
+          set -u
+          BERICHT="$GITHUB_WORKSPACE/ASSETS-BERICHT.md"
+          echo "# Assets-Bericht" > "$BERICHT"
+          echo "" >> "$BERICHT"
+          echo "Lauf: $(date -u +'%Y-%m-%d %H:%M UTC')" >> "$BERICHT"
+          echo "" >> "$BERICHT"
+          echo "## Geladen" >> "$BERICHT"
+          hole() { # $1=zip-Name $2=Zielordner $3=Präfix
+            zip="$1"; ziel="$2"; pfx="$3"
+            mkdir -p "$GITHUB_WORKSPACE/vendor/tex/$ziel"
+            if curl -fsSL --retry 2 -o /tmp/$zip "https://ambientcg.com/get?file=$zip"; then
+              ( cd /tmp && unzip -o -q "$zip" -d tex-$ziel )
+              for teil in Color NormalGL Roughness; do
+                quelle=$(find /tmp/tex-$ziel -name "*$pfx*_$teil.jpg" | head -1)
+                [ -z "$quelle" ] && continue
+                fall name="$teil"; [ "$teil" = "Color" ] && name="color"; [ "$teil" = "NormalGL" ] && name="normal"; [ "$teil" = "Roughness" ] && name="rough"
+                cwebp -quiet -q 82 -resize 1024 0 "$quelle" -o "$GITHUB_WORKSPACE/vendor/tex/$ziel/$ziel_$name.webp" 2>/dev/null \
+                  || convert -resize 1024x1024 "$quelle" -quality 82 "$GITHUB_WORKSPACE/vendor/tex/$ziel/$ziel_$name.webp"
+                echo "- Textur: vendor/tex/$ziel/$ziel_$name.webp" >> "$BERICHT"
+              done
+              mv "$GITHUB_WORKSPACE/vendor/tex/$ziel/$ziel"_*.webp /dev/null 2>/dev/null || true
+            else
+              echo "- ÜBERSPRUNGEN: $zip (Quelle nicht erreichbar)" >> "$BERICHT"
+              echo "::warning::$zip nicht ladbar – übersprungen"
+            fi
+          }
+          hole Asphalt012_1K-JPG.zip asphalt Asphalt012
+          hole PavingStones070_1K-JPG.zip paving PavingStones070
+          hole Ground054_1K-JPG.zip sand Ground054
+          hole Concrete034_1K-JPG.zip concrete Concrete034
+          # Namen für die App geradeziehen (asphalt_color.webp usw.)
+          for ordner in asphalt paving sand concrete; do
+            for f in "$GITHUB_WORKSPACE/vendor/tex/$ordner"/"$ordner"_*.webp; do
+              [ -e "$f" ] || continue
+              basis=$(basename "$f"); neu=$(echo "$basis" | sed "s/^${ordner}_//")
+              mv "$f" "$GITHUB_WORKSPACE/vendor/tex/$ordner/$neu"
+            done
+          done
+      - name: HDRI (Poly Haven, CC0)
+        if: ${{ github.event.inputs.hdri != 'nein' }}
+        run: |
+          set -u
+          BERICHT="$GITHUB_WORKSPACE/ASSETS-BERICHT.md"
+          mkdir -p "$GITHUB_WORKSPACE/vendor/env"
+          URL="https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/venice_sunset_1k.hdr"
+          if curl -fsSL --retry 2 -o "$GITHUB_WORKSPACE/vendor/env/venice_sunset_1k.hdr" "$URL"; then
+            echo "- HDRI: vendor/env/venice_sunset_1k.hdr ($(du -h "$GITHUB_WORKSPACE/vendor/env/venice_sunset_1k.hdr" | cut -f1))" >> "$BERICHT"
+          else
+            rm -f "$GITHUB_WORKSPACE/vendor/env/venice_sunset_1k.hdr"
+            echo "- ÜBERSPRUNGEN: HDRI (Poly Haven nicht erreichbar)" >> "$BERICHT"
+            echo "::warning::HDRI nicht ladbar – übersprungen"
+          fi
+      - name: Modelle (Kenney, Quaternius, CC0)
+        if: ${{ github.event.inputs.modelle != 'nein' }}
+        run: |
+          set -u
+          BERICHT="$GITHUB_WORKSPACE/ASSETS-BERICHT.md"
+          mkdir -p "$GITHUB_WORKSPACE/vendor/models"
+          # Die Pakete liegen als ZIP hinter wechselnden Adressen. Klappt ein Abruf nicht,
+          # wird er übersprungen und im Bericht genannt (kein Fehlschlag des Laufs).
+          probe() { # $1=Name $2=URL $3=Zielordner
+            if curl -fsSL --retry 1 -o /tmp/$1.zip "$2"; then
+              mkdir -p "$GITHUB_WORKSPACE/vendor/models/$3"
+              unzip -o -q /tmp/$1.zip -d "/tmp/m-$3" || true
+              find "/tmp/m-$3" -name '*.glb' -exec cp {} "$GITHUB_WORKSPACE/vendor/models/$3/" \; 2>/dev/null || true
+              n=$(find "$GITHUB_WORKSPACE/vendor/models/$3" -name '*.glb' | wc -l)
+              echo "- Modell: $1 → vendor/models/$3 ($n .glb)" >> "$BERICHT"
+            else
+              echo "- ÜBERSPRUNGEN: $1 (Adresse nicht erreichbar)" >> "$BERICHT"
+              echo "::warning::$1 nicht ladbar – übersprungen"
+            fi
+          }
+          probe kenney-city-kit-roads "https://kenney.nl/media/pages/assets/city-kit-roads/3d6a8b0a5b-1677578625/kenney_city-kit-roads.zip" roads
+          probe quaternius-humans "https://quaternius.com/packs/UltimateModularMen.zip" humans
+      - name: glTF verkleinern (Draco + WebP, max. 1024 px)
+        run: |
+          set -u
+          BERICHT="$GITHUB_WORKSPACE/ASSETS-BERICHT.md"
+          dateien=$(find "$GITHUB_WORKSPACE/vendor/models" -name '*.glb' 2>/dev/null | head -40)
+          [ -z "$dateien" ] && { echo "- keine Modelle zum Verkleinern" >> "$BERICHT"; exit 0; }
+          for f in $dateien; do
+            npx --yes @gltf-transform/cli optimize "$f" "$f" --compress draco --texture-compress webp --texture-size 1024 >/dev/null 2>&1 \
+              && echo "- verkleinert: ${f#$GITHUB_WORKSPACE/}" >> "$BERICHT" \
+              || echo "- Verkleinern fehlgeschlagen: ${f#$GITHUB_WORKSPACE/}" >> "$BERICHT"
+          done
+      - name: Bericht ergänzen
+        run: |
+          BERICHT="$GITHUB_WORKSPACE/ASSETS-BERICHT.md"
+          {
+            echo ""
+            echo "## Ordner"
+            echo "- vendor/three/jsm – three.js-Module (r170)"
+            echo "- vendor/tex – Texturen (WebP, max. 1024 px)"
+            echo "- vendor/env – HDRI (1K)"
+            echo "- vendor/models – glTF (.glb, Draco)"
+            echo ""
+            echo "Fehlende Quellen sind oben als „ÜBERSPRUNGEN" genannt; die App läuft weiter mit der im Code erzeugten Grafik."
+          } >> "$BERICHT"
+      - name: Committen und pushen
+        run: |
+          set -e
+          cd "$GITHUB_WORKSPACE"
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A ASSETS-BERICHT.md vendor
+          if git diff --cached --quiet; then
+            echo "Keine Änderungen – nichts zu committen."
+            exit 0
+          fi
+          git commit -m "Assets geladen (three-Module, Texturen, HDRI, Modelle)"
+          git push

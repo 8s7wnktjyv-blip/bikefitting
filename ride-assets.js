@@ -85,3 +85,35 @@ export async function loadAssets() {
   }
   return out.files ? out : null;
 }
+
+
+/* HDRI als Umgebungslicht – nur wenn die Datei aus dem Workflow „Assets laden" da ist.
+   Fehlt die Datei oder der RGBELoader, bleibt das Umgebungslicht aus dem Himmelsverlauf. */
+export async function loadHDRI(renderer) {
+  const url = await firstOf(['vendor/env/venice_sunset_1k.hdr', 'vendor/env/kloofendal_1k.hdr']);
+  if (!url) return null;
+  try {
+    const { RGBELoader } = await import('./vendor/three/jsm/loaders/RGBELoader.js');
+    const texture = await new Promise((ok, no) => new RGBELoader().load(url, ok, undefined, no));
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    const env = pmrem.fromEquirectangular(texture).texture;
+    pmrem.dispose(); texture.dispose();
+    return env;
+  } catch (e) { return null; }
+}
+
+/* glTF-Lader nur, wenn Modelle und Module vorhanden sind (Fahrer/Rad bleibt sonst im Code). */
+export async function loadModel(url) {
+  if (!url || !(await head(url))) return null;
+  try {
+    const [{ GLTFLoader }, { DRACOLoader }] = await Promise.all([
+      import('./vendor/three/jsm/loaders/GLTFLoader.js'),
+      import('./vendor/three/jsm/loaders/DRACOLoader.js')
+    ]);
+    const draco = new DRACOLoader();
+    draco.setDecoderPath('vendor/three/jsm/libs/draco/');
+    const loader = new GLTFLoader(); loader.setDRACOLoader(draco);
+    const gltf = await new Promise((ok, no) => loader.load(url, ok, undefined, no));
+    return gltf && gltf.scene ? gltf.scene : null;
+  } catch (e) { return null; }
+}

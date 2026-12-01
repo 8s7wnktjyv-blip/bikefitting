@@ -6,6 +6,28 @@ Häuser, Palmen, Straße, Meer, Fahrer). Die Liste ist die Vorlage, um echte
 PBR-Kulisse nachzuladen; abgelegt wird sie unter `vendor/` (wird vom
 Service-Worker nicht zwischengespeichert, nur bei Bedarf geladen).
 
+## 0) Alles automatisch laden – Workflow am iPhone starten
+
+Der Workflow ist [`.github/workflows/assets.yml`](.github/workflows/assets.yml).
+Er holt die three.js-Module r170 (GLTFLoader, DRACOLoader, RGBELoader,
+EffectComposer, RenderPass, UnrealBloomPass, SMAAPass, GTAOPass, OutputPass),
+die ambientCG-Texturen, das Poly-Haven-HDRI und versucht Kenney/Quaternius-Modelle,
+verkleinert (WebP 1024, Draco) und committet alles.
+
+1. GitHub-App öffnen → Repository **8s7wnktjyv-blip/bikefitting**
+2. Reiter **Actions** → Workflow **„Assets laden"** antippen
+3. **Run workflow** → Branch **fyf-ride** wählen → **Run workflow**
+4. Nach 5–10 Minuten: im Lauf unten der Bericht `ASSETS-BERICHT.md`
+   (was geladen wurde und was übersprungen wurde)
+
+Ohne GitHub-App geht es auch am iPhone im Browser:
+`https://github.com/8s7wnktjyv-blip/bikefitting/actions/workflows/assets.yml`
+→ **Run workflow** → Branch `fyf-ride` → **Run workflow**.
+
+Der Workflow schlägt nicht fehl, wenn eine Quelle nicht erreichbar ist: er
+überspringt sie und schreibt es in den Bericht. Die App läuft ohne diese Dateien
+weiter mit der im Code erzeugten Grafik.
+
 ## 1) Himmel / Umgebungslicht (HDRI)
 
 | Datei | Quelle | Lizenz | Größe | Ziel im Projekt |
