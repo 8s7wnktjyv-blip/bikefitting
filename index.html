@@ -2067,7 +2067,7 @@ const KEY = 'fitframe-demo-v3';
 const STORE={kind:'lokal im Browser (localStorage)',read(){ return localStorage.getItem(KEY); },write(json){ localStorage.setItem(KEY,json); return localStorage.getItem(KEY); }};
 let S;
 let storageOk = true;
-const APP_VER='2026-11-23.214';
+const APP_VER='2026-11-29.247';
 let loadIssue = null;
 function load(){
   let raw=null;
@@ -6930,7 +6930,7 @@ const errMap={FYF_BAD_SLUG:'Adresse (Kurzname) bitte nur mit Buchstaben, Zahlen 
 const netErr=e=>{ const m=String(e&&e.message||e||''); const k=Object.keys(errMap).find(k=>m.includes(k)); return k?errMap[k]:clErrText(m).replace('team.sql','netz.sql'); };
 
 /* ---------- Status 1–6 für alle Funktionen ---------- */
-const ST6={1:['Fertig','s1','vollständig umgesetzt und getestet'],2:['Teilweise','s2','nutzbar, aber nicht vollständig'],3:['Nur Darstellung','s3','zeigt etwas, ohne echte Funktion'],4:['Fehlt','s4','noch nicht vorhanden'],5:['Braucht Schnittstelle','s5','braucht Zugang zu einem fremden System'],6:['Vorbereitet','s6','vorhanden, aber nicht aktiv']};
+const ST6={1:['Fertig','s1','funktioniert mit echten Daten und ist automatisch getestet – Praxistest im Laden steht noch aus'],2:['Teilweise','s2','nutzbar, aber nicht vollständig'],3:['Nur Darstellung','s3','zeigt etwas, ohne echte Funktion'],4:['Fehlt','s4','noch nicht vorhanden'],5:['Braucht Schnittstelle','s5','braucht Zugang zu einem fremden System'],6:['Vorbereitet','s6','vorhanden, aber nicht aktiv']};
 const st6=n=>`<span class="chip nodot st6 st6-${n}" title="${esc(ST6[n][2])}">${n} ${ST6[n][0]}</span>`;
 const FEATURES=[
  ['Kunden','Kundenakte, Einwilligungen, Auskunft und Löschen',1],
@@ -6969,7 +6969,7 @@ const FEATURES=[
  ['Kundenportal','Persönlicher Link ohne Konto: Räder, Einstellungen, Fittings, Fahrradpass, Feedback',1],
  ['Datenbank-Tabellen','Lesekopie in Tabellen bei jedem Speichern. Schreiben weiter als ein Datensatz je Laden',6]];
 VIEWS.module = () => `
-  ${head('Stand aller Funktionen',`${esc(BRAND.platform)} (Name noch offen) mit ${esc(BRAND.fit)}. Jede Funktion mit ehrlichem Stand.`)}
+  ${head('Stand aller Funktionen',`${esc(BRAND.platform)} (Name noch offen) mit ${esc(BRAND.fit)}. Jede Funktion mit ehrlichem Stand. „Fertig“ heißt: läuft und ist automatisch getestet – im Alltag eines echten Ladens ist noch nichts erprobt (Stand vor dem ersten Kunden).`)}
   ${panel('Legende',`<div class="grid g3">${Object.keys(ST6).map(k=>`<div class="row" style="flex-wrap:nowrap;align-items:flex-start;gap:8px">${st6(k)}<span class="muted" style="font-size:12.5px">${esc(ST6[k][2])}</span></div>`).join('')}</div>`)}
   ${panel('',`<div class="stack" style="gap:0">${FEATURES.map(([n,d,s])=>`<div class="row" style="justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line,#e5e0d8);flex-wrap:wrap"><span style="flex:1 1 240px"><b style="font-weight:600">${esc(n)}</b><br><span class="muted" style="font-size:13px">${esc(d)}</span></span>${st6(s)}</div>`).join('')}</div>`)}`;
 
