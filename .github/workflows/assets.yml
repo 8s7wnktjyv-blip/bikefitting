@@ -62,12 +62,11 @@ jobs:
               for teil in Color NormalGL Roughness; do
                 quelle=$(find /tmp/tex-$ziel -name "*$pfx*_$teil.jpg" | head -1)
                 [ -z "$quelle" ] && continue
-                fall name="$teil"; [ "$teil" = "Color" ] && name="color"; [ "$teil" = "NormalGL" ] && name="normal"; [ "$teil" = "Roughness" ] && name="rough"
-                cwebp -quiet -q 82 -resize 1024 0 "$quelle" -o "$GITHUB_WORKSPACE/vendor/tex/$ziel/$ziel_$name.webp" 2>/dev/null \
-                  || convert -resize 1024x1024 "$quelle" -quality 82 "$GITHUB_WORKSPACE/vendor/tex/$ziel/$ziel_$name.webp"
-                echo "- Textur: vendor/tex/$ziel/$ziel_$name.webp" >> "$BERICHT"
+                name="color"; [ "$teil" = "NormalGL" ] && name="normal"; [ "$teil" = "Roughness" ] && name="rough"
+                cwebp -quiet -q 82 -resize 1024 0 "$quelle" -o "$GITHUB_WORKSPACE/vendor/tex/$ziel/$name.webp" 2>/dev/null \
+                  || echo "::warning::cwebp fehlgeschlagen für $quelle"
+                echo "- Textur: vendor/tex/$ziel/$name.webp" >> "$BERICHT"
               done
-              mv "$GITHUB_WORKSPACE/vendor/tex/$ziel/$ziel"_*.webp /dev/null 2>/dev/null || true
             else
               echo "- ÜBERSPRUNGEN: $zip (Quelle nicht erreichbar)" >> "$BERICHT"
               echo "::warning::$zip nicht ladbar – übersprungen"
@@ -77,14 +76,6 @@ jobs:
           hole PavingStones070_1K-JPG.zip paving PavingStones070
           hole Ground054_1K-JPG.zip sand Ground054
           hole Concrete034_1K-JPG.zip concrete Concrete034
-          # Namen für die App geradeziehen (asphalt_color.webp usw.)
-          for ordner in asphalt paving sand concrete; do
-            for f in "$GITHUB_WORKSPACE/vendor/tex/$ordner"/"$ordner"_*.webp; do
-              [ -e "$f" ] || continue
-              basis=$(basename "$f"); neu=$(echo "$basis" | sed "s/^${ordner}_//")
-              mv "$f" "$GITHUB_WORKSPACE/vendor/tex/$ordner/$neu"
-            done
-          done
       - name: HDRI (Poly Haven, CC0)
         if: ${{ github.event.inputs.hdri != 'nein' }}
         run: |
