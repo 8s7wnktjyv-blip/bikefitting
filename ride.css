@@ -71,14 +71,14 @@
 .ride-elev-head{display:flex;align-items:center;justify-content:space-between;font:700 8px var(--f-mono,monospace);letter-spacing:.14em;color:rgba(255,255,255,.66)}
 .ride-elev-head b{color:#ffc27d;font-size:10px;letter-spacing:.06em}
 .ride-elev canvas{display:block;width:100%;height:42px}
-.ride-root.ride-live-on .ride-hud{display:block;position:absolute;right:12px;bottom:12px;z-index:5;width:190px;padding:9px 10px;border:1px solid rgba(255,255,255,.26);border-radius:14px;background:rgba(10,17,22,.6);backdrop-filter:blur(10px);box-shadow:0 10px 30px rgba(0,0,0,.28);color:#fff}
-.ride-hud-main{display:flex;align-items:baseline;gap:6px;border-bottom:1px solid rgba(255,255,255,.16);padding-bottom:5px}
-.ride-hud-main b{font:700 34px/1 var(--f-head,var(--f-body,system-ui,sans-serif));font-variant-numeric:tabular-nums}
+.ride-root.ride-live-on .ride-hud{display:block;position:absolute;right:12px;bottom:12px;z-index:5;width:clamp(180px,32vw,232px);padding:9px 12px;border:1px solid rgba(255,255,255,.26);border-radius:14px;background:rgba(10,17,22,.62);backdrop-filter:blur(10px);box-shadow:0 10px 30px rgba(0,0,0,.28);color:#fff;overflow:hidden}
+.ride-hud-main{display:flex;align-items:baseline;gap:6px;border-bottom:1px solid rgba(255,255,255,.16);padding-bottom:5px;white-space:nowrap}
+.ride-hud-main b{font:700 32px/1 var(--f-head,var(--f-body,system-ui,sans-serif));font-variant-numeric:tabular-nums}
 .ride-hud-main span{font:700 8px var(--f-mono,monospace);letter-spacing:.12em;color:#ffc27d}
-.ride-hud-grid{display:grid;grid-template-columns:1fr 1fr;gap:3px 10px;padding-top:6px}
-.ride-hud-grid>div{display:flex;align-items:baseline;justify-content:space-between;gap:6px}
-.ride-hud-grid span{font:700 8px var(--f-mono,monospace);letter-spacing:.1em;color:rgba(255,255,255,.55)}
-.ride-hud-grid b{font:700 13px var(--f-head,var(--f-body,system-ui,sans-serif));font-variant-numeric:tabular-nums}
+.ride-hud-grid{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding-top:6px}
+.ride-hud-grid>div{display:contents}
+.ride-hud-grid span{font:700 8px var(--f-mono,monospace);letter-spacing:.08em;color:rgba(255,255,255,.55);white-space:nowrap}
+.ride-hud-grid b{font:700 13px var(--f-head,var(--f-body,system-ui,sans-serif));font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap;min-width:54px}
 .ride-disclaimer{max-width:1160px;margin:0 auto;padding:8px clamp(20px,5vw,72px) 18px;color:rgba(255,255,255,.42);font:600 9px var(--f-mono,monospace);letter-spacing:.08em}
 
 @media(max-width:900px){.ride-root.ride-live-on .ride-elev{display:none}}
@@ -87,11 +87,20 @@
   .ride-toolbar{padding:0 15px;margin:12px 0 0}
   .ride-root.ride-live-on .ride-map{width:98px;height:116px}
   .ride-map canvas{width:84px;height:84px}
-  .ride-root.ride-live-on .ride-hud{width:166px;padding:7px 8px}
+  .ride-root.ride-live-on .ride-hud{padding:7px 9px}
   .ride-hud-main b{font-size:28px}
   .ride-hud-grid b{font-size:12px}
   .ride-fs-exit-btn{padding:6px 12px;font-size:10px}
 }
+/* Hochkant (iPhone/iPad): Radcomputer über die ganze Breite, Minimap oben links. */
+@media(orientation:portrait) and (max-width:900px){
+  .ride-root.ride-live-on .ride-hud{left:12px;right:12px;bottom:12px;width:auto}
+  .ride-hud-grid{grid-template-columns:1fr auto 1fr auto;gap:2px 12px}
+  .ride-hud-main b{font-size:26px}
+  .ride-root.ride-live-on .ride-map{top:12px;bottom:auto;left:12px}
+}
+/* Immer ein Sonnenuntergang sichtbar – auch wenn die 3D-Szene auf dem Gerät nicht zeichnet. */
+.ride-city{background:linear-gradient(180deg,#4a7089 0%,#c97f67 42%,#f2a071 58%,#fbd190 66%,#3b8890 67%,#1a3742 100%)}
 
 
 /* v.253 Grafikstufen, Ladeanzeige und FPS im Entwicklermodus. */
@@ -101,6 +110,6 @@
 .ride-loading{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:5;display:flex;align-items:center;gap:8px;padding:7px 13px;border:1px solid rgba(255,255,255,.3);border-radius:99px;background:rgba(10,17,22,.72);color:#fff;font:700 9px var(--f-mono,monospace);letter-spacing:.1em}
 .ride-loading i{display:block;width:10px;height:10px;border-radius:50%;border:2px solid rgba(255,255,255,.35);border-top-color:#ffb46f;animation:ride-spin .9s linear infinite}
 @keyframes ride-spin{to{transform:rotate(360deg)}}
-.ride-fps{display:none;position:absolute;right:12px;top:12px;z-index:6;padding:4px 8px;border-radius:8px;background:rgba(10,17,22,.6);color:#9be3ff;font:700 9px var(--f-mono,monospace)}
-.ride-root.ride-dev .ride-fps{display:block}
+.ride-fps{position:absolute;right:12px;top:12px;z-index:6;padding:4px 8px;border-radius:8px;background:rgba(10,17,22,.6);color:#9be3ff;font:700 9px var(--f-mono,monospace)}
+.ride-fps[hidden]{display:none}
 @media(prefers-reduced-motion:reduce){.ride-loading i{animation:none}}

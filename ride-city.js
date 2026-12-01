@@ -215,8 +215,11 @@ export function createRideCity(host, options = {}) {
   const canvas = host.querySelector('#fyf-city-canvas');
   if (!canvas) return { update() {}, setNight() {}, dispose() {} };
   let renderer;
-  try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); }
+  try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' }); }
   catch (error) { host.classList.add('ride-city-fallback'); return { update() {}, setNight() {}, dispose() {} }; }
+  /* Wichtig für iPhone/Safari: transparenter Hintergrund – der CSS-Sonnenuntergang
+     scheint durch, wenn die 3D-Szene (noch) nichts zeichnet. Nie ein schwarzer Himmel. */
+  try { renderer.setClearColor(0x000000, 0); } catch (e) {}
   let tier = QUALITY[options.quality] ? options.quality : 'mittel';
   let quality = QUALITY[tier];
   /* Wird nach dem Aufbau aufgerufen; setzt Bildrate, Schatten, Sichtweite und Detailtiefe. */
@@ -239,7 +242,7 @@ export function createRideCity(host, options = {}) {
     world.children.forEach(o => { if (o.userData && o.userData.lod != null) o.visible = !(tier === 'niedrig' && o.userData.lod > 1); });
   };
   const scene = new THREE.Scene();
-  scene.fog = new THREE.Fog('#d89879', 45, 280);
+  scene.fog = new THREE.Fog('#e29a76', 40, 300);
   const sky = new THREE.Mesh(new THREE.SphereGeometry(450, 28, 20), new THREE.MeshBasicMaterial({ map: gradientTexture(), side: THREE.BackSide, depthWrite: false }));
   sky.position.set(0, 45, -100); scene.add(sky);
   /* Umgebungslicht aus dem Himmelsverlauf (PMREM) – kein HDRI nötig, wirkt aber wie eins. */
@@ -262,7 +265,7 @@ export function createRideCity(host, options = {}) {
   const waveMap = waveTexture();
   const sandMat = standard('#d6b38a'), waterMat = standard('#1e8291', { roughness: 0.32, metalness: 0.24, map: waveMap });
   const sand = new THREE.Mesh(new THREE.PlaneGeometry(19, 900), sandMat); sand.rotation.x = -Math.PI / 2; sand.position.set(-16.4, -0.12, -310); world.add(sand);
-  const sea = new THREE.Mesh(new THREE.PlaneGeometry(120, 900), waterMat); sea.rotation.x = -Math.PI / 2; sea.position.set(-86, -0.24, -310); world.add(sea);
+  const sea = new THREE.Mesh(new THREE.PlaneGeometry(92, 900), waterMat); sea.rotation.x = -Math.PI / 2; sea.position.set(-48, -0.24, -310); world.add(sea);
   const promenade = new THREE.Mesh(new THREE.PlaneGeometry(1.8, 900), standard('#b99b84')); promenade.rotation.x = -Math.PI / 2; promenade.position.set(-7.75, 0.02, -310); world.add(promenade);
   const pavement = new THREE.Mesh(new THREE.PlaneGeometry(2.1, 900), standard('#9a8c7d')); pavement.rotation.x = -Math.PI / 2; pavement.position.set(7.9, 0.015, -310); world.add(pavement);
   const road = makeRoad(); world.add(road);
@@ -350,7 +353,7 @@ export function createRideCity(host, options = {}) {
     state.night = !!on;
     const night = state.night;
     sky.material.map.dispose(); sky.material.map = gradientTexture(night); sky.material.needsUpdate = true;
-    scene.fog.color.set(night ? '#1a2941' : '#d89879');
+    scene.fog.color.set(night ? '#1b2b44' : '#e29a76');
     hemi.intensity = night ? 0.45 : 2.15; sun.intensity = night ? 0.22 : 2.3;
     NIGHT_WINDOWS.forEach(m => { m.emissiveIntensity = night ? 1.2 : 0.12; m.color.set(night ? '#ffcf91' : '#ffe2b1'); });
     nightMaterials.forEach(m => { m.emissiveIntensity = night ? 1.35 : 0.35; });

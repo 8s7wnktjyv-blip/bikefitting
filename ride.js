@@ -16,13 +16,13 @@ const BANNER_MS = 3000;
 const QUALITY_KEY = 'fyf-ride-quality', DEV_KEY = 'fyf-ride-dev';
 const QUALITIES = [['auto', 'Automatisch'], ['niedrig', 'Niedrig'], ['mittel', 'Mittel'], ['hoch', 'Hoch']];
 function rideQualitySetting() { try { const v = localStorage.getItem(QUALITY_KEY); return QUALITIES.some(q => q[0] === v) ? v : 'auto'; } catch (e) { return 'auto'; } }
-function rideDevMode() { try { if (/[?&#]dev(=[^&#]*)?(&|$)/.test(location.search + location.hash)) return true; return localStorage.getItem(DEV_KEY) === '1'; } catch (e) { return false; } }
+function rideDevMode() { try { if (/[?&#]dev/i.test(location.search + location.hash)) return true; return localStorage.getItem(DEV_KEY) === '1'; } catch (e) { return false; } }
 function rideTier() { const setting = rideQualitySetting(); return setting === 'auto' ? (rideState.quality || 'mittel') : setting; }
 const rideState = {
   selectedId: null, selectedMission: MISSIONS[0].id, demoOn: false, rideOn: false, fullscreen: false,
   rideStartedAt: 0, rideElapsed: 0, rideDistance: 0, lastTick: 0, lastSampleAt: 0,
   activeMission: null, localReports: [], notice: '', night: false, bannerTimer: null, leaveTimer: null,
-  quality: 'mittel', fpsChecked: 0, fpsDropped: false
+  quality: (typeof matchMedia === 'function' && matchMedia('(max-width: 820px)').matches ? 'niedrig' : 'mittel'), fpsChecked: 0, fpsDropped: false
 };
 const rideEscape = value => String(value == null ? '' : value).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const rideFmt = value => value == null || !Number.isFinite(Number(value)) ? '–' : String(Math.round(Number(value)));
@@ -96,7 +96,7 @@ function rideStage(featured) {
     <canvas id="fyf-city-canvas" aria-label="3D-Fahrt durch FYF City"></canvas>
     <div class="ride-city-shade"></div>
     <div class="ride-loading" data-ride-loading><i></i><span>3D-Szene lädt …</span></div>
-    <div class="ride-fps" id="fyf-ride-fps">– FPS</div>
+    <div class="ride-fps" id="fyf-ride-fps" hidden>– FPS</div>
     <div class="ride-fs-exit"><button class="ride-fs-exit-btn" type="button" data-ride-action="beenden">Beenden</button></div>
     <div class="ride-banner" id="fyf-ride-banner" data-ride-banner aria-live="polite"><span id="fyf-city-area">${rideEscape(featured.area)}</span><h1 id="fyf-city-title">${rideEscape(featured.title)}</h1><p id="fyf-city-copy">${rideEscape(featured.target)}</p></div>
     <div class="ride-map"><canvas id="fyf-city-minimap" aria-label="Streckenkarte mit Route und Ziel"></canvas><span>STRECKE</span></div>
@@ -313,6 +313,8 @@ function syncRideCity() {
   set('fyf-ride-ascent', `+${Math.round(ascent)} m`);
   const slope = rideSlope();
   set('fyf-ride-slope', `${slope >= 0 ? '+' : '−'}${Math.abs(slope).toFixed(1).replace('.', ',')} %`);
+  const fpsBadge = document.getElementById('fyf-ride-fps');
+  if (fpsBadge) fpsBadge.hidden = !rideDevMode();
   const mode = document.querySelector('.ride-mode');
   if (mode) mode.innerHTML = `<span class="ride-dot ${R.state.on ? 'on' : rideState.demoOn ? 'demo' : ''}"></span><span>${R.state.on ? 'ROLLE VERBUNDEN' : rideState.demoOn ? 'DEMO' : 'BEREIT'}</span>`;
 }
