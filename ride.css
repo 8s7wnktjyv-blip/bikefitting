@@ -113,3 +113,28 @@
 .ride-fps{position:absolute;right:12px;top:12px;z-index:6;padding:4px 8px;border-radius:8px;background:rgba(10,17,22,.6);color:#9be3ff;font:700 9px var(--f-mono,monospace)}
 .ride-fps[hidden]{display:none}
 @media(prefers-reduced-motion:reduce){.ride-loading i{animation:none}}
+
+
+/* v.262: Ladebildschirm, HUD als schmale Leiste im Querformat, Beenden frei von der Karte. */
+.ride-loading-screen{position:absolute;inset:0;z-index:7;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;background:linear-gradient(180deg,#6f9ec4,#a8c6d9 58%,#e7d9b8);color:rgba(31,43,51,.75);font:800 11px var(--f-mono,monospace);letter-spacing:.16em}
+.ride-loading-screen b{font:800 26px var(--f-head,var(--f-body,system-ui,sans-serif));letter-spacing:.02em;color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.3)}
+.ride-loading-screen i{width:130px;height:4px;border-radius:99px;background:rgba(255,255,255,.45);overflow:hidden;position:relative}
+.ride-loading-screen i:after{content:"";position:absolute;inset:0;width:42%;border-radius:99px;background:#e0523c;animation:ride-load 1.15s ease-in-out infinite}
+@keyframes ride-load{0%{transform:translateX(-105%)}100%{transform:translateX(265%)}}
+
+@media (orientation:landscape) and (max-height:640px){
+  .ride-root.ride-live-on .ride-hud{left:12px;right:12px;bottom:10px;width:auto;display:flex;align-items:center;gap:10px;padding:6px 11px;border-radius:12px}
+  .ride-hud-main{border-bottom:0;border-right:1px solid rgba(255,255,255,.18);padding:0 10px 0 0;flex:0 0 auto}
+  .ride-hud-main b{font-size:23px}
+  .ride-hud-grid{display:flex;flex:1 1 auto;gap:10px;padding:0;grid-template-columns:none}
+  .ride-hud-grid>div{display:flex;flex-direction:column;align-items:flex-start;gap:1px;flex:1 1 0;min-width:0}
+  .ride-hud-grid span{font-size:7px;letter-spacing:.06em}
+  .ride-hud-grid b{text-align:left;font-size:13px;min-width:0}
+  .ride-root.ride-live-on .ride-map{bottom:auto;top:10px;left:12px;width:84px;height:98px;padding:3px}
+  .ride-map canvas{width:68px;height:68px}
+  .ride-map span{font-size:6px}
+  .ride-fs-exit-btn{padding:5px 10px;font-size:9px}
+}
+@media (orientation:landscape) and (max-height:640px) and (max-width:900px){
+  .ride-root.ride-live-on .ride-elev{display:none}
+}

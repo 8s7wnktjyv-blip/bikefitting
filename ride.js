@@ -94,6 +94,7 @@ function reportMarkup(session) {
 function rideStage(featured) {
   return `<div class="ride-head"><div class="ride-city" id="fyf-city-scene">
     <canvas id="fyf-city-canvas" aria-label="3D-Fahrt durch FYF City"></canvas>
+    <div class="ride-loading-screen" data-ride-loading><b>FYF RIDE</b><span>Strecke wird gebaut …</span><i></i></div>
     <div class="ride-city-shade"></div>
     <div class="ride-loading" data-ride-loading><i></i><span>3D-Szene lädt …</span></div>
     <div class="ride-fps" id="fyf-ride-fps" hidden>– FPS</div>
