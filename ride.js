@@ -8,12 +8,13 @@ const MISSIONS = [
 const rideState = {
   selectedId: null, selectedMission: MISSIONS[0].id, demoOn: false, rideOn: false,
   rideStartedAt: 0, rideElapsed: 0, rideDistance: 0, lastTick: 0, lastSampleAt: 0,
-  activeMission: null, localReports: [], notice: ''
+  activeMission: null, localReports: [], notice: '', night: false
 };
 const rideEscape = value => String(value == null ? '' : value).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const rideFmt = value => value == null || !Number.isFinite(Number(value)) ? '–' : String(Math.round(Number(value)));
 const rideClock = seconds => `${Math.floor(seconds / 60)}:${String(Math.max(0, Math.floor(seconds % 60))).padStart(2, '0')}`;
 const rideDistance = value => Number(value || 0).toFixed(2).replace('.', ',');
+let rideCity = null, rideCityHost = null, rideCityModule = null, rideCityPromise = null;
 
 function rideSessions() {
   return R && Array.isArray(R.sessions()) ? R.sessions() : [];
@@ -52,7 +53,7 @@ function reportMarkup(session) {
   if (!reports.length) return '<p class="ride-report-empty">Nach der ersten Mission erscheint hier der Vorher/Nachher-Bericht aus den Live-Notizen.</p>';
   return `<div class="ride-report-list">${reports.map(r => `<article class="ride-report"><div class="ride-report-title"><div><span class="ride-eyebrow">${rideEscape(r.area || 'FYF CITY')}</span><h3>${rideEscape(r.title || 'Ride Mission')}</h3></div><span class="ride-report-date">${rideEscape(r.date || '')}</span></div>
     <div class="ride-compare"><div><span>VORHER</span><b>${showMetric(r.before && r.before.power, 'W')}</b><small>${showMetric(r.before && r.before.cadence, 'U/min')}</small></div><i>→</i><div><span>NACHHER</span><b>${showMetric(r.after && r.after.power, 'W')}</b><small>${showMetric(r.after && r.after.cadence, 'U/min')}</small></div></div>
-    <div class="ride-report-foot"><span>${rideDistance(r.distanceKm)} km · ${rideClock(r.durationSec || 0)}</span><span>${r.average && r.average.power != null ? `Missionsmittel ${rideFmt(r.average.power)} W · ${rideFmt(r.average.cadence)} U/min` : 'Keine Trittwerte für Mittelwert'}</span></div><p class="ride-report-note">${rideEscape(r.note || '')}</p></article>`).join('')}</div>`;
+    <div class="ride-report-foot"><span>${rideDistance(r.distanceKm)} km · ${rideClock(r.durationSec || 0)}</span><span>${r.average && r.average.power != null ? `Missionsmittel ${rideFmt(r.average.power)} W · ${rideFmt(r.average.cad)} U/min` : 'Keine Trittwerte für Mittelwert'}</span></div><p class="ride-report-note">${rideEscape(r.note || '')}</p></article>`).join('')}</div>`;
 }
 function rideView() {
   const session = selectedRideSession();
@@ -60,15 +61,20 @@ function rideView() {
   const sessions = rideSessions();
   const current = activeMissionView();
   const progress = current && rideState.activeMission ? Math.min(100, Math.round((metrics.distance - rideState.activeMission.startDistance) / current.goal * 100)) : 0;
+  const featured = current || MISSIONS.find(m => m.id === rideState.selectedMission) || MISSIONS[0];
+  window.requestAnimationFrame(mountRideCity);
   return `<div class="ride-root">
     <header class="ride-head">
-      <div class="ride-brand"><span class="ride-mark">FYF</span><span>RIDE / CITY SERIES</span></div>
-      <div class="ride-headline"><div class="ride-eyebrow">COASTLINE TRAINING CLUB · 01</div><h1>Die Stadt gehört<br><i>dir.</i></h1><p>Indoor-Ride trifft sonnige Küstenmetropole. Steig ein, finde deinen Rhythmus und fahr los.</p></div>
-      <div class="ride-scene" aria-label="Illustration einer Küstenfahrt bei Sonnenuntergang">
-        <div class="ride-sun"></div><div class="ride-horizon"></div><div class="ride-sea"></div><div class="ride-road"></div>
-        <div class="ride-skyline"><i></i><i></i><i></i><i></i><i></i></div><div class="ride-palm palm-a"><b></b></div><div class="ride-palm palm-b"><b></b></div>
-        <div class="ride-rider"><i></i><b></b><em></em></div>
-        <div class="ride-scene-label"><span>FYF CITY</span><b>PALM COAST · GOLDEN HOUR</b></div>
+      <div class="ride-city" id="fyf-city-scene">
+        <canvas id="fyf-city-canvas" aria-label="3D-Fahrt durch FYF City, eine erfundene Küstenmetropole"></canvas>
+        <div class="ride-city-shade"></div>
+        <div class="ride-brand"><span class="ride-mark">FYF</span><span>RIDE / CITY SERIES</span></div>
+        <div class="ride-minimap"><canvas id="fyf-city-minimap" aria-label="Runde Streckenkarte"></canvas><span>FYF CITY · R01</span></div>
+        <div class="ride-city-location"><span id="fyf-city-clock">GOLDEN HOUR · 19:42</span><b>PALM COAST</b></div>
+        <div class="ride-city-hud"><div><b id="fyf-city-speed">–</b><span>KM/H</span></div><div><b id="fyf-city-power">–</b><span>WATT</span></div><div><b id="fyf-city-cadence">–</b><span>RPM</span></div></div>
+        <div class="ride-city-mission"><span id="fyf-city-area">${rideEscape(featured.area)} · CHECKPOINT</span><h1 id="fyf-city-title">${rideEscape(featured.title)}</h1><p id="fyf-city-copy">${rideEscape(current ? current.target : 'Fahr los und entdecke die Küste.')}</p></div>
+        <button class="ride-night-toggle" type="button" data-ride-action="night">${rideState.night ? 'NEON SHIFT' : 'NIGHT SHIFT'}</button>
+        <div class="ride-city-caption"><span>FICTIONAL WORLD · REAL WATTS</span><b>NO LIMITS ON THE COAST</b></div>
       </div>
       <div class="ride-toolbar">
         <div class="ride-session field"><label for="fyf-ride-session">Fitting-Sitzung für Messbericht</label><select class="input" id="fyf-ride-session" ${sessions.length ? '' : 'disabled'}>${sessions.length ? sessions.map(s => `<option value="${rideEscape(s.id)}" ${session && s.id === session.id ? 'selected' : ''}>${rideEscape([s.date, s.type || 'Fitting', s.status].filter(Boolean).join(' · '))}</option>`).join('') : '<option>Keine Sitzung vorhanden</option>'}</select></div>
@@ -140,7 +146,6 @@ function saveMissionReport() {
 function finishMission() {
   if (!rideState.activeMission) return;
   saveMissionReport();
-  if (document.querySelector('.ride-root')) F.go('fyfRide', { noPush: true });
 }
 function startMission() {
   if (!rideState.rideOn) { rideState.notice = 'Starte zuerst eine Demo- oder Live-Fahrt.'; return; }
@@ -152,14 +157,46 @@ function startMission() {
   };
   rideState.notice = `${definition.title} gestartet · Vorher-Werte erfasst.`;
 }
+function syncRideCity() {
+  const m = rideMetrics(), current = activeMissionView();
+  const progress = current && rideState.activeMission ? clampRide((rideState.rideDistance - rideState.activeMission.startDistance) / current.goal, 0, 1) : (rideState.rideDistance % 3.5) / 3.5;
+  if (rideCity) rideCity.update({ distance: rideState.rideDistance, speed: m.speed || 0, cadence: m.cadence || 0, elapsed: m.elapsed, progress });
+  if (rideCityModule) rideCityModule.drawRideMinimap(document.getElementById('fyf-city-minimap'), progress, rideState.night);
+  const set = (id, value) => { const el = document.getElementById(id); if (el) el.textContent = value; };
+  set('fyf-city-speed', m.speed == null ? '–' : Number(m.speed).toFixed(1).replace('.', ','));
+  set('fyf-city-power', rideFmt(m.power)); set('fyf-city-cadence', rideFmt(m.cadence));
+  set('fyf-city-title', current ? current.title : (MISSIONS.find(x => x.id === rideState.selectedMission) || MISSIONS[0]).title);
+  set('fyf-city-area', `${current ? current.area : (MISSIONS.find(x => x.id === rideState.selectedMission) || MISSIONS[0]).area} · ${current ? 'MISSION AKTIV' : 'CHECKPOINT'}`);
+  set('fyf-city-copy', current ? current.target : 'Fahr los und entdecke die Küste.');
+  set('fyf-city-clock', rideState.night ? 'NEON NIGHT · 23:18' : 'GOLDEN HOUR · 19:42');
+}
+function clampRide(value, min, max) { return Math.max(min, Math.min(max, value)); }
+function mountRideCity() {
+  const host = document.getElementById('fyf-city-scene');
+  if (!host) {
+    if (rideCity) rideCity.dispose();
+    rideCity = null; rideCityHost = null;
+    return;
+  }
+  if (rideCityHost !== host) {
+    if (rideCity) rideCity.dispose();
+    rideCity = null; rideCityHost = host;
+  }
+  if (!rideCityPromise) rideCityPromise = import('./ride-city.js').then(module => (rideCityModule = module)).catch(() => { host.classList.add('ride-city-fallback'); return null; });
+  rideCityPromise.then(module => {
+    if (!module || rideCityHost !== host || document.getElementById('fyf-city-scene') !== host) return;
+    if (!rideCity) { rideCity = module.createRideCity(host); rideCity.setNight(rideState.night); }
+    syncRideCity();
+  });
+}
 function tickRide() {
   const root = document.querySelector('.ride-root');
-  if (!root) { rideState.lastTick = 0; return; }
+  if (!root) { rideState.lastTick = 0; mountRideCity(); return; }
   const now = Date.now();
   const m = rideMetrics();
   const dt = rideState.lastTick ? Math.min(2, Math.max(0, (now - rideState.lastTick) / 1000)) : 0;
   rideState.lastTick = now;
-  if (rideState.rideOn && m.cadence > 20 && m.speed != null) rideState.rideDistance += Math.max(0, Number(m.speed)) * dt / 3600;
+  if (rideState.rideOn && m.speed != null && (m.cadence == null || m.cadence > 20)) rideState.rideDistance += Math.max(0, Number(m.speed)) * dt / 3600;
   if (rideState.activeMission && rideState.rideOn && m.cadence > 20 && m.power != null && now - rideState.lastSampleAt >= 950) {
     rideState.activeMission.samples.push({ power: Number(m.power), cad: Number(m.cadence) });
     rideState.lastSampleAt = now;
@@ -191,6 +228,7 @@ function tickRide() {
     if (bar) bar.style.width = `${pct}%`;
     if (label) label.textContent = `${pct}%`;
   }
+  syncRideCity();
 }
 function handleRideClick(event) {
   const button = event.target.closest('[data-ride-action]');
@@ -207,6 +245,7 @@ function handleRideClick(event) {
     rideState.selectedMission = button.dataset.mission;
   } else if (action === 'start-mission') startMission();
   else if (action === 'finish-mission') finishMission();
+  else if (action === 'night') rideState.night = !rideState.night;
   F.go('fyfRide', { noPush: true });
 }
 function handleRideChange(event) {

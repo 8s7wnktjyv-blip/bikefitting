@@ -16,7 +16,7 @@ const login=async email=>{ await fetch(BASE+'/auth/v1/otp',H({email,create_user:
  await openNet(); let t=await pp.evaluate(()=>document.body.innerText);
  if(!/Laden-Anfragen \(1 offen\)/.test(t)||!/Radhaus Test/.test(t)||!/Entfernen lassen/.test(t)) bad('Anfrage sichtbar'); if(!/Wünsche aus dem Pass \(2 neu\)/.test(t)) bad('Wünsche sichtbar');
  await pp.locator('[data-pclm]').scrollIntoViewIfNeeded(); await pp.screenshot({path:'/tmp/t215-hell.png'});
- await pp.click('[data-act="pclmSet"][data-s="bestaetigt"]'); await pp.waitForTimeout(2500); await pp.evaluate(()=>window.__fitframe.T118.render()); await pp.waitForTimeout(500);
+ await pp.click('[data-act="pclmSet"][data-s="bestaetigt"]'); await pp.locator('[role="dialog"][aria-label="Anfrage bestätigen?"] [data-ok]').click(); await pp.waitForTimeout(2500); await pp.evaluate(()=>window.__fitframe.T118.render()); await pp.waitForTimeout(500);
  const hid=await (await fetch(BASE+'/rest/v1/rpc/shop_hidden_osm',H({}))).json(); log('ausgeblendet:',JSON.stringify(hid)); if(!hid.includes(osm)) bad('Bestätigt → ausgeblendet');
  if(!(await pp.locator('[data-act="pclmSet"][data-s="offen"]').count())) bad('Wieder offen möglich');
  const wid=async body=>(await (await fetch(BASE+'/__wish')).json()).find(w=>w.body===body).id;
