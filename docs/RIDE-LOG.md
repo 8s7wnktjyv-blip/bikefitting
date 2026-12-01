@@ -63,3 +63,20 @@ Commit, Push, Vorschau, eine Zeile hier. `main` bleibt unberührt.
   rechnet aus `ELEVATIONS` (`rideProfile`, `ride.js:64–66`), die Straße kommt aber
   aus den Kacheln (`ride-city.js`: `tileCity` rise 0, `tileHills` rise 6,
   `riderHeight`). Zwei Höhenquellen – noch offen.
+
+
+## v.267 – Kurven im letzten Ride-Paket
+
+- Seitlicher Versatz `curveX(index, localZ)` mit Stützstellen je Kachelgrenze und
+  Smoothstep dazwischen: stetig, waagrechte Steigung an jeder Grenze, kein Knick.
+- **Sprint-Kachel (Index 3) gerade** (Stützstellen 0), Kachel 9 endet flach
+  (Umlauf sauber); Amplitude 3,4 m, auf dem Handy 60 % (flacher).
+- Straße als Band mit Versatz (Zeilen alle 5 m), Randsteine als Segmente,
+  Mittelstreifen, Leitpfosten, Boden folgen der Kurve.
+- Alle Objekte (Palmen, Laternen, Häuser, Boote, Bänke, Tribüne, Ziellinie)
+  über einen Biege-Durchlauf nach dem Aufbau – Warnung im Log, wenn ein Objekt
+  näher als 4 m an der Mittellinie steht (t229 prüft das).
+- Fahrer lenkt leicht mit (Kurvenwinkel), Schatten und Kamera folgen weich.
+- Minikarte zeichnet den Versatz mit.
+- **Offen:** FPS vorher/nachher (t225), echtes Kurvenverhalten bei sehr hohem
+  Tempo, Serpentinen bewusst nicht.

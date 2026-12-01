@@ -21,6 +21,17 @@ const PALETTE = {
 const MATERIAL_CACHE = new Map(), ROD_GEOMETRIES = new Map();
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
+/* v.267 Kurven: seitlicher Versatz je Kachel, stetig über die Kachelgrenzen
+   (Smoothstep ⇒ waagrechte Steigung an jeder Grenze, kein Knick).
+   Sprint-Kachel (Index 3) bleibt gerade, Kachel 9 endet flach (Umlauf). */
+const CURVE_BOUNDS = [0, 3.2, -2.4, 0, 0, 2.8, -3.4, 2.2, -2.6, 0, 0];
+let curveAmp = 1, buildIndex = 0;
+function curveX(index, localZ) {
+  const i = Math.max(0, Math.min(TILE_COUNT - 1, index));
+  const t = clamp(localZ / TILE, 0, 1), s = t * t * (3 - 2 * t);
+  return (CURVE_BOUNDS[i] + (CURVE_BOUNDS[i + 1] - CURVE_BOUNDS[i]) * s) * curveAmp;
+}
+
 function standard(color, extra = {}) {
   const key = `${color}:${JSON.stringify(extra)}`;
   if (!MATERIAL_CACHE.has(key)) MATERIAL_CACHE.set(key, new THREE.MeshStandardMaterial({ color, roughness: 0.9, metalness: 0.02, ...extra }));
@@ -138,40 +149,47 @@ function makeRider() {
   return group;
 }
 
-/* ---------- Kacheln: Stadt / Wald / Hügel ---------- */
+/* ---------- Kacheln: Straße folgt der Kurve ---------- */
 function tileRoad(group, rise, roadMat) {
+  const index = buildIndex, rows = Math.max(2, Math.round(TILE / 5)), pos = [], idx = [];
   const length = Math.hypot(TILE, rise), tilt = Math.atan2(rise, TILE);
-  const road = new THREE.Mesh(new THREE.BoxGeometry(7, 0.12, length), roadMat);
-  road.rotation.x = tilt;
-  road.position.set(0, rise / 2 - 0.06, -TILE / 2);
-  road.receiveShadow = true;
+  for (let r = 0; r <= rows; r++) {
+    const t = r / rows, z = -TILE * t, cx = curveX(index, TILE * t), y = rise * t;
+    pos.push(cx - 3.5, y, z, cx + 3.5, y, z);
+  }
+  for (let r = 0; r < rows; r++) { const a = r * 2, b = a + 1, c = a + 2, d = a + 3; idx.push(a, c, b, b, c, d); }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  geo.setIndex(idx); geo.computeVertexNormals();
+  const road = new THREE.Mesh(geo, roadMat);
+  road.userData.curved = true; road.receiveShadow = true;
   group.add(road);
   const lineMat = standard(PALETTE.line, { emissive: '#6b6455', emissiveIntensity: 0.05 });
   instance(group, new THREE.BoxGeometry(0.12, 0.012, 2.2), lineMat, 12, (d, i) => {
     const t = (i + 0.5) / 12;
-    d.position.set(0, rise * t + 0.01, -TILE * t);
+    d.position.set(curveX(index, TILE * t), rise * t + 0.01, -TILE * t);
     d.rotation.x = tilt;
   });
   const curbMat = standard(PALETTE.curb);
   for (const side of [-1, 1]) {
-    const curb = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.18, length), curbMat);
-    curb.rotation.x = tilt;
-    curb.position.set(side * 3.7, rise / 2, -TILE / 2);
-    curb.receiveShadow = true;
-    group.add(curb);
+    instance(group, new THREE.BoxGeometry(0.4, 0.18, 5.2), curbMat, rows, (d, r) => {
+      const t = (r + 0.5) / rows;
+      d.position.set(curveX(index, TILE * t) + side * 3.7, rise * t + 0.09, -TILE * t);
+      d.rotation.x = tilt;
+    });
   }
   instance(group, new THREE.BoxGeometry(0.12, 0.9, 0.12), standard('#e9e6da'), 9, (d, i) => {
     const t = (i + 0.5) / 9;
-    d.position.set(4.6, rise * t + 0.45, -TILE * t);
+    d.position.set(curveX(index, TILE * t) + 4.6, rise * t + 0.45, -TILE * t);
   });
   instance(group, new THREE.BoxGeometry(0.1, 1.0, 0.1), standard('#f0e2c8'), 9, (d, i) => {
     const t = (i + 0.5) / 9;
-    d.position.set(-4.6, rise * t + 0.5, -TILE * t);
+    d.position.set(curveX(index, TILE * t) - 4.6, rise * t + 0.5, -TILE * t);
   });
   const ground = new THREE.Mesh(new THREE.BoxGeometry(90, 0.1, length), standard(PALETTE.grass));
   ground.rotation.x = tilt;
   ground.position.set(0, rise / 2 - 0.2, -TILE / 2);
-  ground.receiveShadow = true;
+  ground.receiveShadow = true; ground.userData.curved = true;
   group.add(ground);
   return group;
 }
@@ -299,17 +317,26 @@ function tileSprint(group) {
     stand.position.set(side * 10.5, 0, -TILE + 26); group.add(stand);
   }
 }
-function buildTile(type) {
+function buildTile(type, index) {
   const group = new THREE.Group();
+  buildIndex = index;
   if (type === 'stadt') tileCity(group);
   else if (type === 'wald') tileForest(group);
   else if (type === 'promenade') tilePromenade(group);
   else if (type === 'hafen') tileHarbor(group);
   else if (type === 'sprint') tileSprint(group);
   else tileHills(group);
+  /* v.267: alle Objekte folgen der Kurve – nichts steht auf der Fahrbahn. */
+  for (const o of group.children) {
+    if (!o || !o.position || o.userData.curved) continue;
+    o.position.x += curveX(index, -o.position.z);
+    /* Sicherung: kein Objekt auf der Fahrbahn (halbe Breite 3,5 m + Rand). */
+    if (Math.abs(o.position.x) < 4) { try { console.warn('FYF Ride: Objekt zu nah an der Fahrbahn (' + o.position.x.toFixed(2) + ' m, ' + type + ')'); } catch (e) {} }
+  }
   const rise = type === 'huegel' ? 6 : type === 'wald' ? 1.2 : 0;
   group.userData.type = type;
   group.userData.rise = rise;
+  group.userData.index = index;
   return group;
 }
 
@@ -365,11 +392,13 @@ export function createRideCity(host, options = {}) {
   /* v.263 Stufenweiser Aufbau: erst die zwei Kacheln unter und vor dem Fahrer,
      der Rest (Bäume, Häuser, ferne Kacheln) kommt kurz danach dazu. */
   /* v.266 Wechsel alle 30–60 s: Promenade → Hafen → Stadt → Sprint → Wald → Hügel. */
+  /* Qualität: auf dem Handy flachere Kurven (60 %), sonst volle Kurven. */
+  curveAmp = (typeof matchMedia === 'function' && matchMedia('(max-width: 820px)').matches) ? 0.6 : 1;
   const types = ['promenade', 'hafen', 'stadt', 'sprint', 'wald', 'huegel'];
   const tiles = [];
   const addTile = index => {
     const type = types[index % types.length];
-    const tile = buildTile(type);
+    const tile = buildTile(type, index);
     tile.position.z = -index * TILE + TILE;
     scene.add(tile);
     tiles.push(tile);
@@ -440,14 +469,19 @@ export function createRideCity(host, options = {}) {
       if (tile.position.z > TILE) tile.position.z -= TILE * TILE_COUNT;
     }
     const y = riderHeight();
-    rider.position.set(0, y + Math.sin(state.elapsed * 2.2) * 0.014, 0.2);
+    const tileUnder = tiles.find(t => t.position.z <= 0.001 && t.position.z + TILE >= 0) || tiles[0];
+    const localUnder = clamp(-tileUnder.position.z, 0, TILE);
+    const cx = curveX(tileUnder.userData.index || 0, localUnder);
+    const ahead = curveX(tileUnder.userData.index || 0, Math.min(TILE, localUnder + 8));
+    rider.position.set(cx, y + Math.sin(state.elapsed * 2.2) * 0.014, 0.2);
     rider.rotation.z = Math.sin(state.elapsed * 1.4) * 0.02;
+    rider.rotation.y = -Math.atan2(ahead - cx, 8) * 0.7;
     rider.userData.animate(state.elapsed, state.cadence || 0, state.speed || 0);
-    shadow.position.y = y + 0.02;
+    shadow.position.x = cx; shadow.position.y = y + 0.02;
     const speedFactor = clamp((state.speed || 0) / 45, 0, 1);
-    camera.position.x += ((Math.sin(state.elapsed * 0.24) * 0.35 + Math.sin(state.elapsed * 0.5) * 0.5 * speedFactor) - camera.position.x) * 0.04;
+    camera.position.x += ((cx + Math.sin(state.elapsed * 0.24) * 0.35 + Math.sin(state.elapsed * 0.5) * 0.5 * speedFactor) - camera.position.x) * 0.045;
     camera.position.y += ((y + 3.4 + Math.sin(state.elapsed * 4.5) * 0.02 * speedFactor) - camera.position.y) * 0.08;
-    camera.lookAt(camera.position.x * 0.5, y + 1.1, -26);
+    camera.lookAt(cx * 0.35 + camera.position.x * 0.3, y + 1.1, -26);
     sky.position.set(camera.position.x * 0.4, 0, 0);
     clouds.rotation.y = Math.sin(state.elapsed * 0.03) * 0.04;
     clouds.children.forEach((c, i) => { c.position.x = -60 + i * 22 + Math.sin(state.elapsed * 0.05 + i) * 6; });
@@ -466,7 +500,9 @@ export function createRideCity(host, options = {}) {
     scene.environment = env;
     try { scene.background = env; scene.backgroundIntensity = 0.85; sky.visible = false; } catch (e) {}
   }).catch(() => {});
+  try { window.__fitRideCurve = curveX; } catch (e) {}
   return {
+    curve: (i, z) => curveX(i, z),
     update(next = {}) { Object.assign(state, next); },
     setNight,
     setQuality(name) { if (!QUALITY[name]) return; tier = name; applyQuality(); },
@@ -491,7 +527,9 @@ export function drawRideMinimap(canvas, progress = 0, night = false) {
   ctx.fillStyle = night ? '#1b2436' : '#dfe6d5'; ctx.fillRect(0, 0, size, size);
   ctx.strokeStyle = night ? 'rgba(255,255,255,.08)' : 'rgba(0,0,0,.07)'; ctx.lineWidth = 1;
   for (let i = 0; i < 5; i++) { ctx.beginPath(); ctx.moveTo(20 + i * 34, 0); ctx.lineTo(20 + i * 34, size); ctx.stroke(); ctx.beginPath(); ctx.moveTo(0, 25 + i * 30); ctx.lineTo(size, 25 + i * 30); ctx.stroke(); }
-  const route = [[43, 153], [64, 136], [57, 117], [93, 103], [107, 81], [89, 64], [118, 42], [137, 23]];
+  /* Minikarte folgt den Kurven (seitlicher Versatz wie auf der Strecke). */
+  const base = [[43, 153], [64, 136], [57, 117], [93, 103], [107, 81], [89, 64], [118, 42], [137, 23]];
+  const route = base.map(([x, y], i) => [x + (CURVE_BOUNDS[i % TILE_COUNT] || 0) * 2.2, y]);
   ctx.lineCap = 'round'; ctx.lineJoin = 'round';
   ctx.strokeStyle = night ? 'rgba(255,255,255,.22)' : 'rgba(0,0,0,.18)'; ctx.lineWidth = 7;
   ctx.beginPath(); route.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.stroke();
