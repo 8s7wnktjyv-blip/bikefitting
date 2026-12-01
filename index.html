@@ -389,7 +389,7 @@ details.more[open] summary::before{content:"▾ "}
   .side.open{transform:none;box-shadow:0 0 40px rgba(0,0,0,.25)}
   .iconbtn.menu-btn{display:grid}
   .content{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
-  .bottomnav{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--glass);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:6px max(6px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(6px,env(safe-area-inset-left,0px))}
+  .bottomnav{display:grid;grid-template-columns:repeat(6,1fr);position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--glass);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:6px max(6px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(6px,env(safe-area-inset-left,0px))}
   .bottomnav button{background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11.5px;font-weight:600;color:var(--muted);padding:5px 0;cursor:pointer}
   .bottomnav button svg{width:23px;height:23px}
   .bottomnav button[aria-current="page"]{color:var(--accent-strong)}
@@ -2304,8 +2304,8 @@ const sessOf = cid => S.sessions.filter(s=>s.customerId===cid).sort((a,b)=>a.dat
 const val = (rec) => rec ? rec.value : null;
 
 /* ---------- Navigation ---------- */
-const MAIN_ALL=[['dashboard','Start','dash'],['werkstatt','Werkstatt','wrench'],['kunden','Kunden','users'],['fitting','Fitting','fit'],['mehr','Mehr','more']];
-const FIT_HUB=['sitzung','koerper','vermessung','quickfit','motion','verlauf','followup','berichte','ki','portal','fyfRide'];
+const MAIN_ALL=[['dashboard','Start','dash'],['werkstatt','Werkstatt','wrench'],['kunden','Kunden','users'],['fitting','Fitting','fit'],['fyfRide','FYF Ride','bike'],['mehr','Mehr','more']];
+const FIT_HUB=['sitzung','koerper','vermessung','quickfit','motion','verlauf','followup','berichte','ki','portal'];
 const MAIN=MAIN_ALL;
 const mainNav=()=>{ let L=MAIN_ALL.slice(); if(!modOn('werkstatt')) L=L.map(m=>m[0]==='werkstatt'?['geometrie','Geometrie','grid']:m); const st=(S.settings||{}).shopType;
   if(!modOn('fitting')) L=L.map(m=>m[0]==='fitting'?(modOn('quickfit')?['quickfit','Quick-Fit','handover']:['geometrie','Geometrie','grid']):m);
@@ -2316,7 +2316,8 @@ const moreNav=()=>MORE.map(([g,items])=>[g,g==='Bikefitting'?(modOn('fitting')||
 const NAV_AREAS0=[
   ['Dashboard',[['dashboard','Dashboard','dash','Überblick, Termine, offene Aufgaben']]],
   ['Kunden',[['kunden','Kunden','users','Kundenakten mit Rädern, Historie und Körpermaßen'],['fahrraeder','Fahrräder','bike','Alle Räder mit Einstellungen und Historie'],['passport','FYF Fahrradpass','quality','QR-Pass, Diebstahl-Abgleich, Besitzerwechsel, Gebrauchträder']]],
-  ['Bikefitting',[['sitzung','Fitting','fit','Geführter Ablauf vom Ziel bis zum Ergebnis'],['verlauf','Verlauf & Vergleich','history','Sitzungen nebeneinander und über die Zeit'],['followup','Nachkontrollen','loop','Wer ist wann wieder dran?'],['fyfRide','FYF Ride','fit','Indoor-Ride mit Live-Werten und Missionen']]],
+  ['Bikefitting',[['sitzung','Fitting','fit','Geführter Ablauf vom Ziel bis zum Ergebnis'],['verlauf','Verlauf & Vergleich','history','Sitzungen nebeneinander und über die Zeit'],['followup','Nachkontrollen','loop','Wer ist wann wieder dran?']]],
+  ['FYF Ride',[['fyfRide','FYF Ride','bike','Indoor-Ride mit Live-Werten und Missionen']]],
   ['Körperanalyse',[['koerper','Körperanalyse','body','Körpermaße, Beinlänge, Sitzknochen, Tests']]],
   ['Bike-Vermessung',[['vermessung','Bike-Vermessung','ruler','Aktuelle Sitzposition je Fahrrad'],['quickfit','Quick-Fit Übergabe','handover','Neues Rad in 10 Minuten einstellen und übergeben']]],
   ['Fahrwerk',[['fahrwerk','Fahrwerk','susp','Gabel und Dämpfer: Sag, Druck, Klicks je Rad']]],
@@ -2332,7 +2333,7 @@ const NAV_AREAS=(()=>{ const all=Object.fromEntries(NAV_AREAS0.flatMap(([,it])=>
   const take=ks=>ks.filter(k=>all[k]&&!used.has(k)).map(k=>(used.add(k),all[k]));
   const out=[['Dashboard',take(['dashboard'])],['Werkstatt & Termine',take(['werkstatt','erinnerung','termine','fahrwerk'])],['Kunden & Räder',take(['kunden','fahrraeder','passport'])],
     ['Verkauf & Rechnungen',take(['rechnungen','lager','preise'])],
-    ['Bikefitting',take(['sitzung','koerper','vermessung','quickfit','motion','verlauf','followup','berichte','ki','portal'])]];
+    ['Bikefitting',take(['sitzung','koerper','vermessung','quickfit','motion','verlauf','followup','berichte','ki','portal'])],['FYF Ride',take(['fyfRide'])]];
   const rest=NAV_AREAS0.map(([g,it])=>[g,it.filter(m=>!used.has(m[0]))]).filter(([,it])=>it.length);
   const merged={}; rest.forEach(([g,it])=>{ const G=g==='Produktempfehlungen'?'Verkauf & Rechnungen':g; (merged[G]=merged[G]||[]).push(...it); });
   out.forEach(a=>{ if(merged[a[0]]){ a[1].push(...merged[a[0]]); delete merged[a[0]]; } });
@@ -2341,7 +2342,7 @@ const NAV_AREAS=(()=>{ const all=Object.fromEntries(NAV_AREAS0.flatMap(([,it])=>
 const SHOP_TYPES=[['haendler','Fahrradhändler','Verkauf, Größenberatung, Übergabe'],['ebike','E-Bike / Pendler','Übergabe, Werkstatt, Fahrwerk'],['werkstatt','Werkstatt','Aufträge, Fahrwerk, Fahrradakte'],['studio','Fitting-Studio','Komplettes Bikefitting']];
 const MODS=[['fitting','Bikefitting','Fitting-Ablauf, Körperanalyse, Vergleich, Nachkontrollen, Berichte'],['quickfit','Quick-Fit Übergabe','Neues Rad in 10 Minuten einstellen'],['fahrwerk','Fahrwerk','Gabel und Dämpfer einstellen und dokumentieren'],['verkauf','Verkauf & Produkte','Größenberatung, Preise, Angebote, Produktdatenbank'],['werkstatt','Werkstatt','Aufträge und Lager']];
 const MOD_DEFAULT={haendler:['quickfit','verkauf','werkstatt'],ebike:['quickfit','verkauf','werkstatt','fahrwerk'],werkstatt:['werkstatt','fahrwerk','quickfit'],studio:['fitting','quickfit','verkauf','fahrwerk']};
-const ROUTE_MOD={fitting:'fitting',sitzung:'fitting',verlauf:'fitting',followup:'fitting',koerper:'fitting',vermessung:'fitting',motion:'fitting',berichte:'fitting',fyfRide:'fitting',quickfit:'quickfit',fahrwerk:'fahrwerk',preise:'verkauf',lager:'verkauf',produktdb:'verkauf',werkstatt:'werkstatt'};
+const ROUTE_MOD={fitting:'fitting',sitzung:'fitting',verlauf:'fitting',followup:'fitting',koerper:'fitting',vermessung:'fitting',motion:'fitting',berichte:'fitting',quickfit:'quickfit',fahrwerk:'fahrwerk',preise:'verkauf',lager:'verkauf',produktdb:'verkauf',werkstatt:'werkstatt'};
 const modsOn=()=>{ const st=S.settings||{}; return Array.isArray(st.mods)?st.mods:MODS.map(m=>m[0]); };
 const modOn=k=>modsOn().includes(k);
 const routeOn=r=>!ROUTE_MOD[r]||modOn(ROUTE_MOD[r]);
@@ -3202,7 +3203,7 @@ VIEWS.sitzung = () => {
   const idx=STEPS.findIndex(x=>x[0]===ui.sessTab); const prev=STEPS[idx-1], next=STEPS[idx+1];
   return `
   <div class="sesshead"><div style="min-width:0;flex:1"><h1>${esc(c.name)}</h1><p>${esc(s.type)} · ${esc(b.brand+' '+b.model)}, ${esc(b.size)} · ${fmtDate(s.date)}</p></div>
-    <button class="btn sm" data-act="sessMenu" data-id="${s.id}" aria-label="Fitting wechseln oder neu anlegen">${ic('more')}<span class="hide-sm">Fitting wechseln</span></button></div>
+    <div class="row" style="gap:6px;flex-wrap:nowrap"><button class="btn sm primary" type="button" data-ride-action="open-session" data-session="${s.id}">${ic('bike')}<span>Mission starten</span></button><button class="btn sm" data-act="sessMenu" data-id="${s.id}" aria-label="Fitting wechseln oder neu anlegen">${ic('more')}<span class="hide-sm">Fitting wechseln</span></button></div></div>
   ${flowPanel(s,c)}
   <section class="panel"><div class="panel-h stepbar" style="padding:10px"><nav class="steps" aria-label="Schritte">${STEPS.map(([k,l],i)=>`<button class="step ${stepDone(s,c,k)?'done':''}" data-act="sessTab" data-v="${k}" ${k===ui.sessTab?'aria-current="step"':''}><i>${stepDone(s,c,k)&&k!==ui.sessTab?ic('check','width="14" height="14"'):i+1}</i><span class="lbl">${l}</span></button>`).join('')}</nav></div>
   <div class="panel-b stack">${SESSTAB[ui.sessTab](s,c,b)}

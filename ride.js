@@ -232,8 +232,15 @@ function tickRide() {
 }
 function handleRideClick(event) {
   const button = event.target.closest('[data-ride-action]');
-  if (!button || !document.querySelector('.ride-root')) return;
+  if (!button) return;
   const action = button.dataset.rideAction;
+  if (action === 'open-session') {
+    rideState.selectedId = button.dataset.session || null;
+    rideState.notice = '';
+    F.go('fyfRide');
+    return;
+  }
+  if (!document.querySelector('.ride-root')) return;
   if (action === 'demo') {
     if (rideState.demoOn) stopRide();
     else if (R.state.on) rideState.notice = 'Demo nicht gestartet: erst die verbundene Rolle trennen.';
