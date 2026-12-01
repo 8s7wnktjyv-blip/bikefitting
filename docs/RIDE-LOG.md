@@ -23,3 +23,22 @@ Commit, Push, Vorschau, eine Zeile hier. `main` bleibt unberührt.
   mit den Assets aus dem Workflow kommen Texturen/HDRI dazu.
 - Kurven der Strecke sind bisher nur angedeutet (Kamera zieht nach); die Straße
   selbst ist gerade.
+
+
+## v.263 – Sichtprüfung iPhone 12 (Safari, Hochformat)
+
+- **Gefundene Ursache:** Das iPhone zeigte die *alte* Szene (Text „3D-Szene lädt …"
+  stammt aus v.253, oranger Klotz, flache Straße). Safari nahm also die alte
+  `ride.js` / `ride-city.js` aus dem HTTP-/Service-Worker-Cache, nicht die neue.
+- **Behoben:** alle Modul-Adressen mit `?v=263` (index.html → ride.js,
+  ride.js → ride-city.js, ride-city.js → ride-assets.js), Service Worker mit
+  `updateViaCache:'none'` + `update()`, Cache p158.
+- **Fehler statt endlos laden:** bleibt die Szene 8 s aus oder wirft der Start,
+  steht im Ladebildschirm die Ursache (mit Version) und die Seite lädt neu
+  (`loadFail`).
+- **Version klein oben** in der Ecke (`#fyf-ride-ver`, 2026-12-01.263).
+- **Schnellerer Start:** erst zwei Kacheln (Straße + Fahrer), restliche Kacheln
+  nach 60 ms, Wolken nach 700 ms.
+- **Hochformat:** „Beenden" oben links, Karte darunter (unten 108 px), Höhenprofil
+  daneben – keine Überdeckung mehr.
+- **Offen:** Ladezeit und FPS aus dem Testlauf; Kurven der Strecke.

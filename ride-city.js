@@ -1,5 +1,5 @@
 import * as THREE from './vendor/three.module.js';
-import { loadAssets, loadHDRI, waveTexture, glowTexture, shadeTexture } from './ride-assets.js';
+import { loadAssets, loadHDRI, waveTexture, glowTexture, shadeTexture } from './ride-assets.js?v=263';
 
 /* FYF Ride – Low-Poly-Radspiel (v.262).
    Einheit: 1 Szene-Einheit = 1 Meter. Die Welt besteht aus Kacheln (TILE),
@@ -294,28 +294,35 @@ export function createRideCity(host, options = {}) {
     scene.traverse(o => { if (o.isMesh || o.isInstancedMesh) { o.castShadow = q.shadows; o.receiveShadow = q.shadows; } });
   };
 
+  /* v.263 Stufenweiser Aufbau: erst die zwei Kacheln unter und vor dem Fahrer,
+     der Rest (Bäume, Häuser, ferne Kacheln) kommt kurz danach dazu. */
   const types = ['stadt', 'wald', 'huegel', 'wald', 'stadt', 'huegel'];
   const tiles = [];
-  for (let i = 0; i < TILE_COUNT; i++) {
-    const type = types[i % types.length];
+  const addTile = index => {
+    const type = types[index % types.length];
     const tile = buildTile(type);
-    tile.position.z = -i * TILE + TILE;
+    tile.position.z = -index * TILE + TILE;
     scene.add(tile);
     tiles.push(tile);
-  }
-  /* Wolken: wenige, große, flache Flächen, die langsam ziehen. */
+  };
+  addTile(0); addTile(1);
+  setTimeout(() => { for (let i = 2; i < TILE_COUNT; i++) addTile(i); }, 60);
+  /* Wolken: erst kurz nach dem Start aufbauen (Ladezeit bleibt kurz). */
   const clouds = new THREE.Group(); scene.add(clouds);
-  for (let i = 0; i < 7; i++) {
-    const cloud = new THREE.Group();
-    for (let j = 0; j < 3; j++) {
-      const puff = new THREE.Mesh(new THREE.SphereGeometry(6 + j * 2.4, 7, 5), standard('#fdfbf4', { flatShading: true, roughness: 1 }));
-      puff.position.set(j * 7 - 7, (j % 2) * 1.6, 0);
-      puff.scale.y = 0.5;
-      cloud.add(puff);
+  const buildClouds = () => {
+    for (let i = 0; i < 7; i++) {
+      const cloud = new THREE.Group();
+      for (let j = 0; j < 3; j++) {
+        const puff = new THREE.Mesh(new THREE.SphereGeometry(6 + j * 2.4, 7, 5), standard('#fdfbf4', { flatShading: true, roughness: 1 }));
+        puff.position.set(j * 7 - 7, (j % 2) * 1.6, 0);
+        puff.scale.y = 0.5;
+        cloud.add(puff);
+      }
+      cloud.position.set(-60 + i * 22, 45 + (i % 3) * 8, -90 - i * 40);
+      clouds.add(cloud);
     }
-    cloud.position.set(-60 + i * 22, 45 + (i % 3) * 8, -90 - i * 40);
-    clouds.add(cloud);
-  }
+  };
+  setTimeout(buildClouds, 700);
   /* Geschwindigkeitslinien erscheinen erst bei hohem Tempo. */
   const lines = instance(scene, new THREE.BoxGeometry(0.03, 0.03, 3.2), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0 }), 24, (d, i) => {
     d.position.set((i % 2 ? 1 : -1) * (4.4 + (i % 5) * 0.7), 0.4 + (i % 4) * 0.5, -6 - (i % 6) * 9);
@@ -328,6 +335,7 @@ export function createRideCity(host, options = {}) {
   let travelled = 0, frame = 0, destroyed = false, lastWidth = 0, lastHeight = 0, fps = 0, frames = 0, fpsAt = performance.now();
   /* Aktuelle Fahrbahn-Höhe an der Position des Fahrers (Kachel unter ihm). */
   const riderHeight = () => {
+    if (!tiles.length) return 0;
     const tile = tiles.find(t => t.position.z <= 0.001 && t.position.z + TILE >= 0) || tiles[0];
     const local = clamp(-tile.position.z, 0, TILE);
     return (tile.userData.rise || 0) * (local / TILE);

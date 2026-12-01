@@ -12,6 +12,9 @@ const ELEVATIONS = {
   'neon-loop': [6, 10, 8, 13, 9, 15, 11, 7, 10, 14, 9, 6, 8, 12, 7, 5]
 };
 const BANNER_MS = 3000;
+/* v.263 Versions-Kennung: steht klein in der Ecke und hängt an allen Modul-Adressen,
+   damit Safari keine alte ride-city.js aus dem Cache nimmt. Bei Änderungen erhöhen. */
+const RIDE_VER = '2026-12-01.263';
 /* v.253 Qualitätsstufen: automatisch nach gemessenen FPS oder fest gewählt (bleibt gespeichert). */
 const QUALITY_KEY = 'fyf-ride-quality', DEV_KEY = 'fyf-ride-dev';
 const QUALITIES = [['auto', 'Automatisch'], ['niedrig', 'Niedrig'], ['mittel', 'Mittel'], ['hoch', 'Hoch']];
@@ -22,7 +25,7 @@ const rideState = {
   selectedId: null, selectedMission: MISSIONS[0].id, demoOn: false, rideOn: false, fullscreen: false,
   rideStartedAt: 0, rideElapsed: 0, rideDistance: 0, lastTick: 0, lastSampleAt: 0,
   activeMission: null, localReports: [], notice: '', night: false, bannerTimer: null, leaveTimer: null,
-  quality: (typeof matchMedia === 'function' && matchMedia('(max-width: 820px)').matches ? 'niedrig' : 'mittel'), fpsChecked: 0, fpsDropped: false
+  quality: (typeof matchMedia === 'function' && matchMedia('(max-width: 820px)').matches ? 'niedrig' : 'mittel'), fpsChecked: 0, fpsDropped: false, loadTimer: null
 };
 const rideEscape = value => String(value == null ? '' : value).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const rideFmt = value => value == null || !Number.isFinite(Number(value)) ? '–' : String(Math.round(Number(value)));
@@ -94,7 +97,8 @@ function reportMarkup(session) {
 function rideStage(featured) {
   return `<div class="ride-head"><div class="ride-city" id="fyf-city-scene">
     <canvas id="fyf-city-canvas" aria-label="3D-Fahrt durch FYF City"></canvas>
-    <div class="ride-loading-screen" data-ride-loading><b>FYF RIDE</b><span>Strecke wird gebaut …</span><i></i></div>
+    <div class="ride-loading-screen" data-ride-loading><b>FYF RIDE</b><span data-ride-load-msg>Strecke wird gebaut …</span><i></i><em data-ride-load-err hidden></em></div>
+    <div class="ride-ver" id="fyf-ride-ver">${RIDE_VER}</div>
     <div class="ride-city-shade"></div>
     <div class="ride-loading" data-ride-loading><i></i><span>3D-Szene lädt …</span></div>
     <div class="ride-fps" id="fyf-ride-fps" hidden>– FPS</div>
@@ -330,17 +334,39 @@ function mountRideCity() {
     if (rideCity) rideCity.dispose();
     rideCity = null; rideCityHost = host;
   }
-  if (!rideCityPromise) rideCityPromise = import('./ride-city.js').then(module => (rideCityModule = module)).catch(() => { host.classList.add('ride-city-fallback'); return null; });
+  const loadFail = (message) => {
+    const box = document.querySelector('[data-ride-loading]');
+    if (!box) return;
+    const text = box.querySelector('[data-ride-load-msg]'), err = box.querySelector('[data-ride-load-err]');
+    if (text) text.textContent = 'Die 3D-Szene konnte nicht starten.';
+    if (err) {
+      err.hidden = false;
+      err.textContent = `${String(message || 'unbekannter Fehler').slice(0, 200)} · Version ${RIDE_VER}`;
+    }
+    try { console.error('[FYF Ride]', message); } catch (e) {}
+  };
+  if (rideState.loadTimer) clearTimeout(rideState.loadTimer);
+  rideState.loadTimer = setTimeout(() => {
+    if (!rideCity) loadFail('Zeitüberschreitung: ride-city.js kam in 8 s nicht hoch');
+  }, 8000);
+  if (!rideCityPromise) {
+    rideCityPromise = import('./ride-city.js?v=263')
+      .then(module => (rideCityModule = module))
+      .catch(error => { host.classList.add('ride-city-fallback'); loadFail('Modul ride-city.js: ' + (error && error.message ? error.message : error)); return null; });
+  }
   rideCityPromise.then(module => {
     if (!module || rideCityHost !== host || document.getElementById('fyf-city-scene') !== host) return;
     if (!rideCity) {
-      rideCity = module.createRideCity(host, { quality: rideTier() });
+      try { rideCity = module.createRideCity(host, { quality: rideTier() }); }
+      catch (error) { loadFail('Start der Szene: ' + (error && error.message ? error.message : error)); rideCity = null; return; }
       rideCity.setNight(rideState.night);
+      if (rideState.loadTimer) { clearTimeout(rideState.loadTimer); rideState.loadTimer = null; }
       const loading = document.querySelector('[data-ride-loading]');
       if (loading) loading.remove();
+      try { window.__fyfRideReady = RIDE_VER; } catch (e) {}
     }
     syncRideCity();
-  });
+  }).catch(error => loadFail('Start: ' + (error && error.message ? error.message : error)));
 }
 function tickRide() {
   const root = document.querySelector('.ride-root');

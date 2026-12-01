@@ -138,3 +138,17 @@
 @media (orientation:landscape) and (max-height:640px) and (max-width:900px){
   .ride-root.ride-live-on .ride-elev{display:none}
 }
+
+
+/* v.263: Version klein oben, Fehler im Ladebildschirm, Hochformat ohne Überdeckung. */
+.ride-ver{position:absolute;left:50%;top:6px;transform:translateX(-50%);z-index:6;padding:2px 7px;border-radius:99px;background:rgba(10,17,22,.42);color:rgba(255,255,255,.78);font:600 9px var(--f-mono,monospace);letter-spacing:.05em;pointer-events:none}
+.ride-loading-screen em{display:block;max-width:min(88%,420px);font:600 11px/1.45 var(--f-mono,monospace);letter-spacing:.02em;color:#8c2f24;text-align:center;word-break:break-word}
+.ride-loading-screen em[hidden]{display:none}
+.ride-loading-screen b{font-size:24px}
+@media (orientation:portrait) and (max-width:900px){
+  .ride-root.ride-live-on .ride-map{top:auto;bottom:108px;left:12px}
+  .ride-root.ride-live-on .ride-elev{bottom:104px;left:104px;right:12px}
+}
+@media (orientation:landscape) and (max-height:640px){
+  .ride-ver{left:auto;right:14px;top:auto;bottom:58px;transform:none}
+}
