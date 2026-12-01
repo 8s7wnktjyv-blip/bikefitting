@@ -68,7 +68,7 @@ Prüfen die wichtigsten Abläufe in iPhone-Größe gegen `mock.js` (Nachbau der 
 - `t218.js` – Paket 2 (Seitenkopf): jedes Werkzeug im Pass zeigt unter dem Titel einen Untertitel; in der Software kein `confirmDel` mehr
 - `t219.js` – Software: Service-Erinnerung per WhatsApp (Rundmail + einzeln) mit Buchungslink, Service-Intervall fürs Leasing steht im Pass-Plan
 - `t220.js` – Pass: mehrere Bilder je Rad (erstes = Titelbild, Galerie mit Zuschneiden/Titelbild/Löschen), fertige Anzeige für eBay Kleinanzeigen (Titel höchstens 65 Zeichen, gespeichert), Bilder und Verkaufsunterlage als JPG (v.246)
-- `t221.js` – FYF Ride: Demo-Telemetrie, Mission starten/abschließen und strukturierter Vorher/Nachher-Bericht in den Live-Notizen (v.249)
-- `t222.js` – FYF Ride als eigener Hauptmenüpunkt auf Desktop, Tablet und iPhone; Start aus dem Fitting übernimmt Sitzung und Zurücknavigation
+- `t223.js` – FYF Ride: Demo-Telemetrie, Mission starten/abschließen und strukturierter Vorher/Nachher-Bericht in den Live-Notizen (v.249)
+- `t224.js` – FYF Ride als eigener Hauptmenüpunkt auf Desktop, Tablet und iPhone; Start aus dem Fitting übernimmt Sitzung und Zurücknavigation (v.250)
 
 Läuft automatisch bei jedem Push (GitHub → Actions → „Tests“). Lokal: `sh tests/e2e/run.sh`.
