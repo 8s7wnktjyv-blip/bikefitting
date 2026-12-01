@@ -16,7 +16,7 @@ const BANNER_MS = 3000;
 const QUALITY_KEY = 'fyf-ride-quality', DEV_KEY = 'fyf-ride-dev';
 const QUALITIES = [['auto', 'Automatisch'], ['niedrig', 'Niedrig'], ['mittel', 'Mittel'], ['hoch', 'Hoch']];
 function rideQualitySetting() { try { const v = localStorage.getItem(QUALITY_KEY); return QUALITIES.some(q => q[0] === v) ? v : 'auto'; } catch (e) { return 'auto'; } }
-function rideDevMode() { try { return localStorage.getItem(DEV_KEY) === '1'; } catch (e) { return false; } }
+function rideDevMode() { try { if (/[?&#]dev(=[^&#]*)?(&|$)/.test(location.search + location.hash)) return true; return localStorage.getItem(DEV_KEY) === '1'; } catch (e) { return false; } }
 function rideTier() { const setting = rideQualitySetting(); return setting === 'auto' ? (rideState.quality || 'mittel') : setting; }
 const rideState = {
   selectedId: null, selectedMission: MISSIONS[0].id, demoOn: false, rideOn: false, fullscreen: false,

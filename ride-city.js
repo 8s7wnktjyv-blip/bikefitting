@@ -1,4 +1,5 @@
 import * as THREE from './vendor/three.module.js';
+import { loadAssets, waveTexture, glowTexture, shadeTexture } from './ride-assets.js';
 
 const COLORS = ['#e7af9a', '#d58882', '#eccd9d', '#c7a4a0', '#9baaba', '#e4b585', '#cb9991'];
 const NIGHT_WINDOWS = [];
@@ -85,6 +86,7 @@ function makePalm(parent, x, z, scale = 1) {
     }
   }
   parent.add(group);
+  return group;
 }
 function makeBuilding(parent, x, z, index) {
   const group = new THREE.Group();
@@ -240,6 +242,14 @@ export function createRideCity(host, options = {}) {
   scene.fog = new THREE.Fog('#d89879', 45, 280);
   const sky = new THREE.Mesh(new THREE.SphereGeometry(450, 28, 20), new THREE.MeshBasicMaterial({ map: gradientTexture(), side: THREE.BackSide, depthWrite: false }));
   sky.position.set(0, 45, -100); scene.add(sky);
+  /* Umgebungslicht aus dem Himmelsverlauf (PMREM) – kein HDRI nötig, wirkt aber wie eins. */
+  try {
+    const envMap = gradientTexture(); envMap.mapping = THREE.EquirectangularReflectionMapping;
+    const envScene = new THREE.Scene(); envScene.background = envMap;
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    scene.environment = pmrem.fromScene(envScene, 0.08).texture;
+    pmrem.dispose(); envMap.dispose();
+  } catch (e) {}
   const camera = new THREE.PerspectiveCamera(58, 1, 0.1, 780);
   camera.position.set(0, 2.95, 7.6); camera.lookAt(0, 0.95, -26);
   const hemi = new THREE.HemisphereLight('#ffe6c1', '#344649', 2.15); scene.add(hemi);
@@ -249,12 +259,13 @@ export function createRideCity(host, options = {}) {
   scene.add(sun);
   const nightMaterials = [];
   const world = new THREE.Group(); scene.add(world);
-  const sandMat = standard('#d6b38a'), waterMat = standard('#1e8291', { roughness: 0.38, metalness: 0.18 });
+  const waveMap = waveTexture();
+  const sandMat = standard('#d6b38a'), waterMat = standard('#1e8291', { roughness: 0.32, metalness: 0.24, map: waveMap });
   const sand = new THREE.Mesh(new THREE.PlaneGeometry(19, 900), sandMat); sand.rotation.x = -Math.PI / 2; sand.position.set(-16.4, -0.12, -310); world.add(sand);
   const sea = new THREE.Mesh(new THREE.PlaneGeometry(120, 900), waterMat); sea.rotation.x = -Math.PI / 2; sea.position.set(-86, -0.24, -310); world.add(sea);
   const promenade = new THREE.Mesh(new THREE.PlaneGeometry(1.8, 900), standard('#b99b84')); promenade.rotation.x = -Math.PI / 2; promenade.position.set(-7.75, 0.02, -310); world.add(promenade);
   const pavement = new THREE.Mesh(new THREE.PlaneGeometry(2.1, 900), standard('#9a8c7d')); pavement.rotation.x = -Math.PI / 2; pavement.position.set(7.9, 0.015, -310); world.add(pavement);
-  world.add(makeRoad());
+  const road = makeRoad(); world.add(road);
   for (let z = -650; z < 20; z += 9) {
     const y = roadHeight(z);
     addBox(world, 0.16, 0.035, 3.5, '#f2d69c', 0, y + 0.05, z, { material: standard('#f2d69c', { emissive: '#9e6937', emissiveIntensity: 0.07 }) });
@@ -262,7 +273,7 @@ export function createRideCity(host, options = {}) {
     addBox(world, 0.08, 0.035, 5.5, '#eee2be', 6.58, y + 0.04, z, { material: standard('#eee2be') });
   }
   for (let z = -15, i = 0; z > -640; z -= 23, i++) {
-    makePalm(world, -10.5, z, 0.84 + (i % 3) * 0.08);
+    const palm = makePalm(world, -10.5, z, 0.84 + (i % 3) * 0.08); if (palm) palm.userData.palm = i % 9;
     addStreetLamp(world, 8.8, z - 4, nightMaterials);
     if (i % 2 === 0) addStreetLamp(world, -8.9, z - 10, nightMaterials);
   }
@@ -282,6 +293,45 @@ export function createRideCity(host, options = {}) {
     for (let x = -1; x <= 1; x += 2) for (let z = baseZ - 16; z <= baseZ + 16; z += 16) addRod(world, [x * 5.7, -0.08, z], [x * 5.7, roadHeight(z), z], 0.24, '#66777a');
   }
   addTrafficLight(world, -7.4, -48, nightMaterials); addTrafficLight(world, 7.4, -48, nightMaterials);
+  /* Etappe 2: wehende Palmen, Sonnenglitzer auf dem Meer, Promenade, Pier, Kunst, Neon. */
+  const palms = world.children.filter(o => o.userData && o.userData.palm != null);
+  const glitter = new THREE.Mesh(new THREE.PlaneGeometry(150, 30), new THREE.MeshBasicMaterial({ map: glowTexture(), transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false }));
+  glitter.rotation.x = -Math.PI / 2; glitter.position.set(-72, 0.03, -160); world.add(glitter);
+  for (let i = 0; i < 8; i++) {
+    const z = -30 - i * 46, x = i % 2 ? -9.6 : -10.8;
+    const umbrella = new THREE.Mesh(new THREE.ConeGeometry(1.6, 0.55, 12, 1, true), standard(i % 3 ? '#f2a894' : '#8fc7c1', { side: THREE.DoubleSide }));
+    umbrella.position.set(x, 2.15, z); world.add(umbrella);
+    addRod(world, [x, 0, z], [x, 2.05, z], 0.045, '#e6dbcc');
+  }
+  for (let i = 0; i < 16; i++) {
+    const z = -24 - i * 29, x = i % 2 ? -5.3 : 5.5, walker = new THREE.Group();
+    addRod(walker, [0, 0.45, 0], [0, 1.25, 0], 0.14, ['#3c4a54', '#7d5a4e', '#42586b'][i % 3]);
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.14, 8, 6), standard('#d8ac8c'));
+    head.position.set(0, 1.44, 0); walker.add(head);
+    walker.position.set(x, 0, z); walker.userData.walker = i % 5; world.add(walker);
+  }
+  const pier = new THREE.Group();
+  for (let i = 0; i < 24; i++) addBox(pier, 5.6, 0.18, 1.3, '#b79a7d', 0, 0.3, -i * 2.6);
+  for (let i = 0; i < 7; i++) addRod(pier, [0, -2.4, -i * 9], [0, 0.3, -i * 9], 0.17, '#8a7362');
+  pier.position.set(-38, 0, -150); world.add(pier);
+  const neon = [];
+  for (let i = 0; i < 6; i++) {
+    const mat = standard(['#ff8ad4', '#8ff0ff', '#ffe08a'][i % 3], { emissive: ['#ff5cc4', '#48dfff', '#ffcf5c'][i % 3], emissiveIntensity: 0.22 });
+    neon.push(mat);
+    const strip = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 0.42), mat);
+    strip.position.set(i % 2 ? 12.6 : -12.6, 6.6 + (i % 3) * 1.5, -44 - i * 74);
+    strip.rotation.y = i % 2 ? -Math.PI / 2.2 : Math.PI / 2.2;
+    world.add(strip);
+  }
+  for (let i = 0; i < 4; i++) {
+    const art = new THREE.Mesh(new THREE.IcosahedronGeometry(1.4 + (i % 2) * 0.7, 0), standard(['#e8b28f', '#b7cdd6', '#f0d7ab'][i % 3], { metalness: 0.35, roughness: 0.42 }));
+    art.position.set(-11.6, 2.5, -52 - i * 64); world.add(art);
+    addBox(world, 1.1, 0.5, 1.1, '#cbbfae', -11.6, 0.25, -52 - i * 64);
+  }
+  /* Boden-Abschattung unter dem Fahrer (SSAO-Ersatz, weich und billig). */
+  const flux = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 4.6), new THREE.MeshBasicMaterial({ map: shadeTexture(), transparent: true, opacity: 0.5, depthWrite: false }));
+  flux.rotation.x = -Math.PI / 2; flux.position.set(0, 0.02, 0.55); scene.add(flux);
+  const walkers = world.children.filter(o => o.userData && o.userData.walker != null);
   const sunBall = new THREE.Mesh(new THREE.SphereGeometry(5.2, 20, 14), new THREE.MeshBasicMaterial({ color: '#ffe0a0' }));
   sunBall.position.set(-52, 48, -190); world.add(sunBall);
   const rider = makeRider(); rider.scale.setScalar(1.06); scene.add(rider);
@@ -305,6 +355,10 @@ export function createRideCity(host, options = {}) {
     NIGHT_WINDOWS.forEach(m => { m.emissiveIntensity = night ? 1.2 : 0.12; m.color.set(night ? '#ffcf91' : '#ffe2b1'); });
     nightMaterials.forEach(m => { m.emissiveIntensity = night ? 1.35 : 0.35; });
     sunBall.material.color.set(night ? '#ffd2a1' : '#ffe0a0');
+    /* Nacht: nasse, spiegelnde Straße, Neon und weniger Glitzer auf dem Wasser. */
+    road.material.roughness = night ? 0.2 : 1; road.material.metalness = night ? 0.34 : 0.04; road.material.needsUpdate = true;
+    waterMat.roughness = night ? 0.16 : 0.32; waterMat.metalness = night ? 0.42 : 0.24; waterMat.needsUpdate = true;
+    neon.forEach(m => { m.emissiveIntensity = night ? 1.7 : 0.22; });
   }
   function animate() {
     if (destroyed) return;
@@ -318,12 +372,28 @@ export function createRideCity(host, options = {}) {
     rider.position.y = roadY + rocking;
     rider.rotation.y = Math.sin(state.elapsed * 0.37) * 0.018;
     if (rider.userData.animate) rider.userData.animate(state.elapsed, state.cadence || 0);
-    camera.position.y += (2.95 + roadY - camera.position.y) * 0.035;
-    camera.position.x += (Math.sin(state.elapsed * 0.22) * 0.09 - camera.position.x) * 0.025;
-    camera.lookAt(camera.position.x * 0.3, 0.95 + roadY + Math.sin(state.elapsed * 0.31) * 0.022, -26);
+    const speedFactor = Math.min(1, Math.max(0, (state.speed || 0) / 42));
+    const wobble = (Math.sin(state.elapsed * 5.1) * 0.012 + Math.sin(state.elapsed * 1.7) * 0.02) * speedFactor;
+    camera.position.y += (2.95 + roadY + wobble - camera.position.y) * 0.05;
+    camera.position.x += ((Math.sin(state.elapsed * 0.22) * 0.09 + Math.sin(state.elapsed * 0.42) * 0.3 * speedFactor) - camera.position.x) * 0.05;
+    camera.lookAt(camera.position.x * 0.55, 0.95 + roadY + Math.sin(state.elapsed * 0.31) * 0.022, -26);
+    if (waterMat.map) { waterMat.map.offset.y = (state.elapsed * 0.035) % 1; waterMat.map.offset.x = Math.sin(state.elapsed * 0.2) * 0.03; }
+    palms.forEach((p, i) => { p.rotation.z = Math.sin(state.elapsed * 0.85 + i * 0.7) * 0.014; });
+    walkers.forEach((w, i) => { w.position.z += Math.sin(state.elapsed * 0.6 + i) * 0.002; });
+    glitter.material.opacity = (state.night ? 0.28 : 0.55) + Math.sin(state.elapsed * 1.6) * 0.06;
     renderer.render(scene, camera);
   }
   resize(); applyQuality(); animate();
+  /* Asset-Lader: echte Texturen nur, wenn die Dateien im Repo liegen – sonst bleibt die erzeugte Grafik. */
+  loadAssets().then(assets => {
+    if (destroyed || !assets) return;
+    const t = assets.textures || {};
+    if (t.asphalt) { road.material.map = t.asphalt; road.material.needsUpdate = true; }
+    if (t.asphaltRough) { road.material.roughnessMap = t.asphaltRough; road.material.needsUpdate = true; }
+    if (t.sand) { sandMat.map = t.sand; sandMat.needsUpdate = true; }
+    if (t.paving) { pavement.material.map = t.paving; pavement.material.needsUpdate = true; }
+    if (t.concrete) { promenade.material.map = t.concrete; promenade.material.needsUpdate = true; }
+  }).catch(() => {});
   return {
     update(next = {}) { Object.assign(state, next); },
     setNight,

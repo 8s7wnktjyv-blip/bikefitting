@@ -15,19 +15,42 @@ Service-Worker nicht zwischengespeichert, nur bei Bedarf geladen).
 
 Herunterladen: auf der Seite „Download" → Auflösung **1K** → Format **HDR**.
 
-## 2) PBR-Texturen (Asphalt, Gehweg, Sand, Beton, Fassade)
+## 2) PBR-Texturen – genau diese 6 Dateien (nur diese werden gelesen)
 
-| Satz | Quelle | Lizenz | Auflösung | Ziel im Projekt |
-|---|---|---|---|---|
-| Asphalt mit Rissen (`Asphalt012`) | https://ambientcg.com/view?id=Asphalt012 | CC0 | 1K JPG | `vendor/tex/asphalt/` (`color`, `normal`, `rough`) |
-| Gehwegplatten (`PavingStones070`) | https://ambientcg.com/view?id=PavingStones070 | CC0 | 1K JPG | `vendor/tex/paving/` |
-| Sand (`Ground054`) | https://ambientcg.com/view?id=Ground054 | CC0 | 1K JPG | `vendor/tex/sand/` |
-| Beton (`Concrete034`) | https://ambientcg.com/view?id=Concrete034 | CC0 | 1K JPG | `vendor/tex/concrete/` |
-| Fassade / Putz (`Plaster001`) | https://ambientcg.com/view?id=Plaster001 | CC0 | 1K JPG | `vendor/tex/facade/` |
+Der Lader (`ride-assets.js`) sucht genau diese Namen, WebP zuerst, dann JPG.
+Fehlt eine Datei, bleibt dort die im Code erzeugte Textur – nichts bricht.
 
-Je Satz drei Karten: `*_Color.jpg`, `*_Normal.jpg`, `*_Roughness.jpg`.
-Nach dem Download auf **WebP** wandeln (Qualität 82, max. 1024 px):
-`cwebp -q 82 -resize 1024 0 Datei.jpg -o Datei.webp`.
+| Datei im Repo | Download (eine Datei) | Lizenz |
+|---|---|---|
+| `vendor/tex/asphalt/asphalt_color.webp` | https://ambientcg.com/get?file=Asphalt012_1K-JPG.zip → daraus `Asphalt012_1K-JPG_Color.jpg` | CC0 |
+| `vendor/tex/asphalt/asphalt_normal.webp` | aus demselben Zip: `Asphalt012_1K-JPG_NormalGL.jpg` | CC0 |
+| `vendor/tex/asphalt/asphalt_rough.webp` | aus demselben Zip: `Asphalt012_1K-JPG_Roughness.jpg` | CC0 |
+| `vendor/tex/paving/paving_color.webp` | https://ambientcg.com/get?file=PavingStones070_1K-JPG.zip → `..._Color.jpg` | CC0 |
+| `vendor/tex/sand/sand_color.webp` | https://ambientcg.com/get?file=Ground054_1K-JPG.zip → `..._Color.jpg` | CC0 |
+| `vendor/tex/concrete/concrete_color.webp` | https://ambientcg.com/get?file=Concrete034_1K-JPG.zip → `..._Color.jpg` | CC0 |
+
+So geht es: Datei herunterladen, entpacken, die genannte JPG in den Zielordner
+legen (Namen **genau** wie links), dann umwandeln:
+
+```
+cwebp -q 82 -resize 1024 0 Asphalt012_1K-JPG_Color.jpg -o vendor/tex/asphalt/asphalt_color.webp
+```
+
+Ohne `cwebp` funktioniert auch die JPG direkt: sie als
+`vendor/tex/asphalt/asphalt_color.jpg` ablegen (der Lader liest beide Endungen).
+Alternativ die Rohdateien einfach in `vendor/tex/...` hochladen – das Verkleinern
+(WebP 1024, Normal/Roughness dazu) übernehme ich, sobald die Rohdateien im Repo sind.
+
+## 2b) HDRI und Modelle – vorbereitet, noch nicht angeschlossen
+
+- HDRI `vendor/env/venice_sunset_1k.hdr` (https://polyhaven.com/a/venice_sunset, CC0):
+  Das Umgebungslicht entsteht zurzeit aus dem Himmelsverlauf (PMREM, ohne Datei).
+  Eine `.hdr`-Datei wird noch **nicht** gelesen (eigener Loader fehlt).
+- glTF-Modelle (Kenney, Quaternius): brauchen `GLTFLoader` aus three/examples
+  und eine Import-Map; bewusst noch nicht eingebaut, damit nichts bricht.
+  Der Fahrer samt Rennrad ist deshalb weiterhin im Code gebaut (Laufräder, Rahmen,
+  Lenker, Tretbewegung an der Trittfrequenz).
+
 
 ## 3) Modelle (Stadt, Fahrer, Rad)
 
@@ -70,5 +93,7 @@ npx --yes @gltf-transform/cli optimize vendor/models/.../modell.glb vendor/model
 - Grafikstufen Niedrig/Mittel/Hoch: Pixel-Verhältnis 1,0/1,25/1,5, Schatten
   0/1024/2048, Sichtweite 430/620/800 m, ferne Häuserzeile nur ab Mittel.
 - FPS werden im Code gemessen und die Stufe passt sich bei „Automatisch" an.
-- Die hier gelisteten Dateien sind **noch nicht angeschlossen** – sie kommen in
-  Etappe 2 (Szene und Licht) dazu, sobald sie im Projekt liegen.
+  Anzeige: `…/index.html?dev=1` öffnen (oder `#dev=1`), dann steht oben rechts
+  im Vollbild „… FPS".
+- Angeschlossen: die 6 Texturen aus Abschnitt 2 (Asphalt, Gehweg, Sand, Beton).
+- Noch offen: HDRI (Abschnitt 2b) und glTF-Modelle.
