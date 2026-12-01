@@ -8,6 +8,11 @@ Service-Worker nicht zwischengespeichert, nur bei Bedarf geladen).
 
 ## 0) Alles automatisch laden – Workflow am iPhone starten
 
+Der Workflow läuft **von selbst**, sobald auf `fyf-ride` diese Datei oder
+`.github/workflows/assets.yml` gepusht wird. Ein Knopf ist nicht nötig
+(`workflow_dispatch` bleibt zusätzlich drin, erscheint aber nur, wenn der
+Workflow auf dem Standard-Branch liegt).
+
 Der Workflow ist [`.github/workflows/assets.yml`](.github/workflows/assets.yml).
 Er holt die three.js-Module r170 (GLTFLoader, DRACOLoader, RGBELoader,
 EffectComposer, RenderPass, UnrealBloomPass, SMAAPass, GTAOPass, OutputPass),

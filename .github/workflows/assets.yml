@@ -3,6 +3,13 @@ name: Assets laden
 # passenden three-Version, verkleinert sie (WebP, Draco) und committet alles.
 # Nur von Hand starten: Actions → „Assets laden" → Run workflow → Branch fyf-ride.
 on:
+  # Läuft automatisch bei Push auf fyf-ride, sobald diese Datei oder die Asset-Liste
+  # geändert wird – so braucht es keinen Knopf und keine Freigabe auf main.
+  push:
+    branches: [fyf-ride]
+    paths:
+      - '.github/workflows/assets.yml'
+      - 'ASSETS-LIZENZEN.md'
   workflow_dispatch:
     inputs:
       hdri:
@@ -134,7 +141,7 @@ jobs:
             echo "- vendor/env – HDRI (1K)"
             echo "- vendor/models – glTF (.glb, Draco)"
             echo ""
-            echo "Fehlende Quellen sind oben als „ÜBERSPRUNGEN" genannt; die App läuft weiter mit der im Code erzeugten Grafik."
+            echo "- Fehlende Quellen stehen oben als UEBERSPRUNGEN; die App laeuft weiter mit der im Code erzeugten Grafik."
           } >> "$BERICHT"
       - name: Committen und pushen
         run: |
