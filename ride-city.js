@@ -240,10 +240,72 @@ function tileHills(group) {
     });
   }
 }
+/* v.266 Abwechslung im Wechsel (eine Kachel ≈ 29 s bei 27 km/h):
+   Promenade → Hafen → Stadt → Sprint → Wald → Hügel. */
+function tilePromenade(group) {
+  tileRoad(group, 0, standard(PALETTE.asphalt, { roughness: 0.95 }));
+  instance(group, new THREE.ConeGeometry(1.4, 4.4, 6), standard(PALETTE.leaf[0]), 12, (d, i) => {
+    const t = (i + 0.5) / 12;
+    d.position.set(-9 - (i % 3) * 1.2, 2.2, -TILE * t);
+  });
+  instance(group, new THREE.CylinderGeometry(0.16, 0.22, 1.3, 5), standard(PALETTE.trunk), 12, (d, i) => {
+    const t = (i + 0.5) / 12;
+    d.position.set(-9 - (i % 3) * 1.2, 0.65, -TILE * t);
+  });
+  instance(group, new THREE.BoxGeometry(1.6, 0.16, 0.6), standard('#c9b28f'), 10, (d, i) => {
+    d.position.set(-5.4, 0.55, -12 - i * 20);
+  });
+  instance(group, new THREE.CylinderGeometry(0.09, 0.11, 4.4, 5), standard('#3b4248'), 8, (d, i) => {
+    d.position.set(4.8, 2.2, -14 - i * 26);
+  });
+  const sea = new THREE.Mesh(new THREE.PlaneGeometry(30, TILE), standard(PALETTE.water, { roughness: 0.24, metalness: 0.3 }));
+  sea.rotation.x = -Math.PI / 2; sea.position.set(-24, -0.22, -TILE / 2); group.add(sea);
+}
+function tileHarbor(group) {
+  tileRoad(group, 0, standard(PALETTE.asphalt, { roughness: 0.95 }));
+  const water = new THREE.Mesh(new THREE.PlaneGeometry(40, TILE), standard(PALETTE.water, { roughness: 0.22, metalness: 0.32 }));
+  water.rotation.x = -Math.PI / 2; water.position.set(-28, -0.2, -TILE / 2); group.add(water);
+  instance(group, new THREE.BoxGeometry(2.4, 1.1, 6), standard('#e8e3d6'), 6, (d, i) => {
+    d.position.set(-12 - (i % 2) * 2, 0.55, -14 - i * 34);
+  });
+  instance(group, new THREE.BoxGeometry(1.2, 1.4, 3.4), standard('#c9613f'), 6, (d, i) => {
+    d.position.set(-7.5, 0.7, -10 - i * 36);
+  });
+  instance(group, new THREE.CylinderGeometry(0.14, 0.2, 12, 5), standard('#7d8891'), 4, (d, i) => {
+    d.position.set(-18, 6, -30 - i * 55);
+  });
+  instance(group, new THREE.BoxGeometry(6, 0.4, 1), standard('#8b9096'), 4, (d, i) => {
+    d.position.set(-14, 11.6, -30 - i * 55);
+  });
+  for (const side of [-1, 1]) instance(group, new THREE.BoxGeometry(6, 4, 8), standard(side > 0 ? '#e3d3bb' : '#d8c7b2'), 4, (d, i) => {
+    d.position.set(side * 11, 2, -18 - i * 52);
+  });
+}
+function tileSprint(group) {
+  tileRoad(group, 0, standard(PALETTE.asphalt, { roughness: 0.95 }));
+  const n = 14;
+  instance(group, new THREE.BoxGeometry(7, 0.02, 0.6), standard('#f4f2ea'), n, (d, i) => {
+    d.position.set((i % 2 ? 1 : -1) * (i / n) * 3.4, 0.02, -TILE + 12);
+  });
+  instance(group, new THREE.BoxGeometry(0.6, 0.02, 0.6), standard('#20262c'), n, (d, i) => {
+    d.position.set((i % 2 ? -1 : 1) * (i / n) * 3.4, 0.02, -TILE + 12);
+  });
+  instance(group, new THREE.CylinderGeometry(0.1, 0.1, 3.4, 5), standard('#f4f2ea'), 10, (d, i) => {
+    d.position.set(i % 2 ? 4.6 : -4.6, 1.7, -TILE + 8);
+  });
+  for (const side of [-1, 1]) {
+    const stand = new THREE.Group();
+    addBox(stand, 4, 1.2, 14, '#dfe4e8', 0, 0.6, 0);
+    stand.position.set(side * 10.5, 0, -TILE + 26); group.add(stand);
+  }
+}
 function buildTile(type) {
   const group = new THREE.Group();
   if (type === 'stadt') tileCity(group);
   else if (type === 'wald') tileForest(group);
+  else if (type === 'promenade') tilePromenade(group);
+  else if (type === 'hafen') tileHarbor(group);
+  else if (type === 'sprint') tileSprint(group);
   else tileHills(group);
   const rise = type === 'huegel' ? 6 : type === 'wald' ? 1.2 : 0;
   group.userData.type = type;
@@ -302,7 +364,8 @@ export function createRideCity(host, options = {}) {
 
   /* v.263 Stufenweiser Aufbau: erst die zwei Kacheln unter und vor dem Fahrer,
      der Rest (Bäume, Häuser, ferne Kacheln) kommt kurz danach dazu. */
-  const types = ['stadt', 'wald', 'huegel', 'wald', 'stadt', 'huegel'];
+  /* v.266 Wechsel alle 30–60 s: Promenade → Hafen → Stadt → Sprint → Wald → Hügel. */
+  const types = ['promenade', 'hafen', 'stadt', 'sprint', 'wald', 'huegel'];
   const tiles = [];
   const addTile = index => {
     const type = types[index % types.length];
