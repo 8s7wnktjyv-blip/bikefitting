@@ -848,6 +848,7 @@ input:focus,select:focus,textarea:focus{outline:none!important;border-color:var(
 </style>
 <!--praez-end-->
 <link rel="stylesheet" href="fyf-basis.css">
+<link rel="stylesheet" href="fyf-design.css">
 </head>
 <body>
 
@@ -2067,7 +2068,7 @@ const KEY = 'fitframe-demo-v3';
 const STORE={kind:'lokal im Browser (localStorage)',read(){ return localStorage.getItem(KEY); },write(json){ localStorage.setItem(KEY,json); return localStorage.getItem(KEY); }};
 let S;
 let storageOk = true;
-const APP_VER='2026-12-02.252';
+const APP_VER='2026-12-02.253';
 let loadIssue = null;
 function load(){
   let raw=null;
@@ -2466,7 +2467,8 @@ function labelTables(root){
 }
 function animIn(v){ try{ if(matchMedia('(prefers-reduced-motion: reduce)').matches) return; }catch(e){ return; }
   [...v.querySelectorAll('.kpi,.tile,.li,tbody tr,.rprods figure')].slice(0,24).forEach((el,i)=>{ el.style.animationDelay=(i*35)+'ms'; el.classList.add('rise'); setTimeout(()=>{ el.classList.remove('rise'); el.style.animationDelay=''; },950+i*35); });
-  v.querySelectorAll('.kpi b.num').forEach(b=>{ const t=b.textContent.trim(); if(!/^\d{1,5}$/.test(t)) return; const n=Number(t); if(n<2) return; const t0=performance.now(), d=700; const step=now=>{ const k=Math.min(1,(now-t0)/d); b.textContent=String(Math.round(n*(1-Math.pow(1-k,3)))); if(k<1) requestAnimationFrame(step); }; b.textContent='0'; requestAnimationFrame(step); }); }
+  /* KPI (Stufe 2, v.253): immer 0 → Zielwert, mit Vorzeichen; keine negativen Zwischenwerte. */
+  v.querySelectorAll('.kpi b.num').forEach(b=>{ const raw=b.textContent.trim(); const m=raw.match(/^([−-]?)(\d{1,5})$/); if(!m) return; const neg=m[1]!==''; const n=Number(m[2]); if(n<1) return; if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches) return; const t0=performance.now(), d=700; const step=now=>{ const k=Math.min(1,(now-t0)/d); const val=Math.round(n*(1-Math.pow(1-k,3))); b.textContent=(neg&&val>0?'−':'')+val; if(k<1) requestAnimationFrame(step); else b.textContent=raw; }; b.textContent=neg?'−0':'0'; requestAnimationFrame(step); }); }
 function toast(msg,err){ const t=document.createElement('div'); t.className='toast'+(err?' err':''); t.textContent=msg; if(!err) t.insertAdjacentHTML('afterbegin',ic('check','class="tk"')); const box=document.getElementById('toasts'); box.appendChild(t); setTimeout(()=>t.remove(),3200); }
 /* Druck-/Dokumentansicht IN der App (statt neuem Fenster): immer mit „‹ Zurück“; PDF wird im Gerät erzeugt (iPhone: Teilen → In Dateien sichern / Drucken) */
 const DV_IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
@@ -6214,7 +6216,7 @@ VIEWS.module = () => `
   ${panel('Über diese Demo',`<p class="muted" style="max-width:70ch">Eine einzige HTML-Datei ohne Server. Änderungen werden nur lokal in diesem Browser gespeichert und sind auf anderen Geräten nicht sichtbar. „Demo zurücksetzen“ stellt die Beispieldaten wieder her. Alle Personen, Fahrräder, Preise und Messwerte sind erfunden und keine fachlichen Vorgaben.</p>`)}`;
 
 /* ---------- After render hooks ---------- */
-function afterRender(){ { const bb=document.getElementById('backBtn'); if(bb) bb.hidden=!((ui.navStack||[]).length||ui.route!=='dashboard'); } if(typeof mediaHydrate==='function') setTimeout(mediaHydrate,0);
+function afterRender(){ inputEnhance(); { const bb=document.getElementById('backBtn'); if(bb) bb.hidden=!((ui.navStack||[]).length||ui.route!=='dashboard'); } if(typeof mediaHydrate==='function') setTimeout(mediaHydrate,0);
   labelTables(document.getElementById('view'));
   cancelAnimationFrame(motion.raf); motion.playing=false; motion.last=0;
   if(ui.route==='motion'){ const cv=document.getElementById('motionCanvas'); if(cv){ drawMotion(cv); } wireVid(); }
@@ -9937,6 +9939,44 @@ document.addEventListener('drop',e=>{ const col=e.target.closest&&e.target.close
   if(!ch) return; const key=`data-act="openCustomer" data-id="${c.id}"`; const i=h.indexOf(key); if(i<0) return; const j=h.indexOf('<div>'+esc(c.name)+'</div>',i); if(j<0) return; const k=j+('<div>'+esc(c.name)+'</div>').length; h=h.slice(0,k)+`<div class="cl-flags">${ch}</div>`+h.slice(k); }); }catch(e){} return h; }; }
 { const st=document.createElement('style'); st.textContent=`.cl-flags{display:flex;gap:4px;flex-wrap:wrap;margin:3px 0 1px}.cl-flags .chip{font-size:11.5px;padding:1px 7px}`; document.head.appendChild(st); }
 try{ if('serviceWorker' in navigator && (location.protocol==='https:'||location.hostname==='localhost') && window.self===window.top) navigator.serviceWorker.register('sw.js').catch(()=>{}); }catch(e){}
+/* ---------- Stufe 3 (v.254): Eingabe – Zahlentastatur, −/+, Autospeichern (500 ms) ---------- */
+const WIZ_DRAFT='fyf:wizdraft:v1';
+function wzDrafts(){ try{ return JSON.parse(localStorage.getItem(WIZ_DRAFT)||'{}')||{}; }catch(e){ return {}; } }
+function wzPut(sid,key,val){ try{ const d=wzDrafts(); const k=String(sid||'?'); d[k]=d[k]||{}; if(val===''||val==null) delete d[k][key]; else d[k][key]=val; localStorage.setItem(WIZ_DRAFT,JSON.stringify(d)); }catch(e){} }
+function wzSaved(msg){ const b=document.getElementById('savePill'); if(b){ b.className='savepill ok'; b.textContent='✓ '+(msg||'gespeichert'); } }
+function inputEnhance(){
+  const v=document.getElementById('view'); if(!v) return;
+  /* Zahlentastatur: jedes Zahlenfeld ohne inputmode bekommt decimal */
+  v.querySelectorAll('input[type="number"]').forEach(i=>{ if(!i.getAttribute('inputmode')) i.setAttribute('inputmode','decimal'); });
+  const f0=v.querySelector('form[data-wiz]');
+  /* Entwurf zurückholen: leere Felder im geführten Ablauf füllen sich aus dem Autospeichern */
+  if(f0){ const d=wzDrafts()[String(f0.dataset.id||'?')]||{};
+    Object.keys(d).forEach(k=>{ let el=null; try{ el=f0.querySelector('[name="'+k+'"]'); }catch(e){ el=null; }
+      if(el&&!el.value&&el.type!=='hidden'&&el.type!=='checkbox'&&el.type!=='radio') el.value=d[k]; });
+    f0.querySelectorAll('input,textarea,select').forEach(el=>{
+      if(el.dataset.wz==='1'||el.type==='hidden'||!el.name) return; el.dataset.wz='1';
+      el.addEventListener('input',()=>{ clearTimeout(el._wzT); el._wzT=setTimeout(()=>{ wzPut(f0.dataset.id,el.name,el.value); wzSaved('gespeichert '+new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})); },500); });
+    });
+  }
+  /* −/+ je Zahlenfeld im geführten Ablauf: 1 mm bzw. 0,5°, langes Drücken schneller */
+  v.querySelectorAll('form[data-wiz] input[type="number"]').forEach(inp=>{
+    if(inp.dataset.wzStep==='1') return; inp.dataset.wzStep='1';
+    const field=inp.closest('.field')||inp.parentNode; if(!field||!field.appendChild) return;
+    const deg=/°/.test(String(field.textContent||''));
+    const step=deg?0.5:1;
+    const set=d=>{ const raw=String(inp.value||'').replace(',','.'); const cur=raw===''?null:Number(raw); const nv=Math.round((cur==null?d:cur+d)*10)/10; inp.value=String(nv).replace('.',','); inp.dispatchEvent(new Event('input',{bubbles:true})); inp.dispatchEvent(new Event('change',{bubbles:true})); };
+    const wrap=document.createElement('span'); wrap.className='stepn';
+    const mk=(txt,label,delta)=>{ const b=document.createElement('button'); b.type='button'; b.className='btn sm'; b.textContent=txt; b.setAttribute('aria-label',label);
+      let t=null,rep=null; const stop=()=>{ clearTimeout(t); clearInterval(rep); };
+      b.addEventListener('pointerdown',e=>{ e.preventDefault(); set(delta); t=setTimeout(()=>{ rep=setInterval(()=>set(delta),80); },500); });
+      ['pointerup','pointerleave','pointercancel'].forEach(x=>b.addEventListener(x,stop));
+      b.addEventListener('click',e=>{ if(!e.detail) set(delta); });
+      return b; };
+    wrap.appendChild(mk('−',deg?'0,5 Grad weniger':'1 mm weniger',-step));
+    wrap.appendChild(mk('+',deg?'0,5 Grad mehr':'1 mm mehr',step));
+    field.appendChild(wrap);
+  });
+}
 window.__fitframe={invXml:i=>invXml(i),invoices:()=>invoices(),reminders:()=>reminders(),copilotItems:()=>copilotItems(),recallsD:()=>recallsD(),passPayload:b=>passPayload(b),storeVideoKnee,save,kneeOf,kneeRefH,saddleModel,computePlan,targetFit,simInputs,kneeMaxAt,kneeTarget,saddleAdvice,simCalc,simApply,simState,simUnits,trainerHtml,hoodTarget,leverAdvice,coords0,coordChecks,makerValues,stockBar,bikeParts,kpis,woMsg,offerBuild,passData,passLink,passImport,unb64u,exercisesFor,painAreas,frontFrame,frontTrack,frontResult,footAdvice,tilt,tiltHandler,tiltValue,bodyType,newBikeMatches,bodyTarget,frameSetup,bodySetupForSession,goalPreview,computePlan,targetFit,liveInfo,fitProfile,liveModel,fitCircle,fitHarm,transferPlan,coords,live,liveFrame,liveTrack,liveResult,saddleAdvice,kin,simInputs,sessionsCsv,partsAdvice,removeDemo,fitSuggestions,scan,scanCalc,SCAN,GEO,IL,measureRange,rangeFor,S:()=>S,ui,go,ACT,VIEWS,quality,sizeAdvice,geoById,sess,FORMS,CHG,ride:{state:kr,panel:krPanel,session:id=>sess(id),sessions:()=>S.sessions,plan:ridePlan,avg:rideAvg,now:nowStamp}};
 })();
 </script>

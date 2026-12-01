@@ -1,0 +1,70 @@
+/* FYF Design-System (Stufe 2, v.253).
+   10 Farben, Schriftgrößen 13/16/20/28 px (Text 16), 2 Radien, Statusfarben, Messwert-Blau nur in Feldern.
+   Wird nach den eingebauten Stilen geladen (siehe index.html, nach der Zeile mit fyf-basis.css), damit die
+   Tokens gelten. Die Inline-Styles werden Bereich für Bereich ersetzt; die alten Namen (--bg, --accent …)
+   bleiben und zeigen auf die neuen Tokens, damit nichts bricht. */
+
+:root{
+  /* 10 Farben */
+  --d-bg:#f6f5f2;          /* Grund */
+  --d-surface:#ffffff;      /* Fläche */
+  --d-line:#e7e3dc;         /* Linie */
+  --d-fg:#1c1f22;           /* Text */
+  --d-muted:#5c626a;        /* gedämpft */
+  --d-accent:#e8620f;       /* Akzent Orange */
+  --d-accent-ink:#ffffff;   /* auf Akzent */
+  --d-ok:#1a8754;           /* OK */
+  --d-warn:#9a6a05;         /* Achtung */
+  --d-bad:#c23b3b;          /* Problem */
+  --d-measure:#1f5fae;      /* Messwert-Blau – nur in Feldern */
+
+  /* 4 Schriftgrößen (13 / 16 / 20 / 28) */
+  --fs-13:13px; --fs-16:16px; --fs-20:20px; --fs-28:28px;
+
+  /* 2 Radien */
+  --rg-card:12px;   /* Karten, Fenster, Kacheln */
+  --rg-field:8px;   /* Felder, Knöpfe, Chips */
+
+  /* alte Namen auf die Tokens abbilden */
+  --bg:var(--d-bg); --surface:var(--d-surface); --line:var(--d-line); --fg:var(--d-fg); --muted:var(--d-muted);
+  --accent:var(--d-accent); --accent-ink:var(--d-accent-ink);
+  --ok:var(--d-ok); --warn:var(--d-warn); --bad:var(--d-bad);
+  --r:var(--rg-card);
+}
+
+@media (prefers-color-scheme:dark){ :root:not([data-theme="light"]){
+  --d-bg:#111214; --d-surface:#1a1c1f; --d-line:#2e3236; --d-fg:#eeece8; --d-muted:#a6abb2;
+  --d-accent:#ff7d2e; --d-accent-ink:#1a0c02; --d-ok:#4fca93; --d-warn:#ebc14d; --d-bad:#f27777;
+  --d-measure:#6aa5ec;
+}}
+:root[data-theme="dark"]{
+  --d-bg:#111214; --d-surface:#1a1c1f; --d-line:#2e3236; --d-fg:#eeece8; --d-muted:#a6abb2;
+  --d-accent:#ff7d2e; --d-accent-ink:#1a0c02; --d-ok:#4fca93; --d-warn:#ebc14d; --d-bad:#f27777;
+  --d-measure:#6aa5ec;
+}
+
+/* Text 16 px statt 15 px (Stufe 2) */
+body{ font-size:var(--fs-16); line-height:1.55 }
+
+/* Skala: nur noch vier Größen */
+h1{ font-size:var(--fs-28) }
+h2{ font-size:var(--fs-20) }
+h3{ font-size:var(--fs-16) }
+.label,.kpi .s{ font-size:var(--fs-13) }
+
+/* zwei Radien */
+.panel,.card,.tile,.sheet,.drawer,.report,.kpi,.tw{border-radius:var(--rg-card)}
+.input,.btn,.chip,.seg,.tabsbar{ border-radius:var(--rg-field) }
+.btn.sm,.btn.ghost,.input.sm{border-radius:var(--rg-field)}
+
+/* Messwerte in Feldern blau, Fokus blau – nur in Feldern */
+.input.num{color:var(--d-measure)}
+.input.num:focus-visible,.input.num:focus{outline:2px solid var(--d-measure);outline-offset:1px;border-color:var(--d-measure)}
+
+/* Statusfarben tragen Bedeutung, nie Dekoration */
+.chip.c-ok{color:var(--d-ok)} .chip.c-warn{color:var(--d-warn)} .chip.c-bad{color:var(--d-bad)}
+
+
+/* Stufe 3: −/+ neben dem Feld (1 mm bzw. 0,5°), am Finger treffbar */
+.stepn{display:inline-flex;gap:6px;margin-top:6px}
+.stepn .btn{min-width:44px;min-height:40px;padding:0 12px;font-size:var(--fs-16);line-height:1}
