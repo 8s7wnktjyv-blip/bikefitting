@@ -137,3 +137,7 @@ input[type="checkbox"],input[type="radio"],select{accent-color:var(--d-accent)}
 .savepill[data-drawer]{margin-left:auto}
 
 .wizstep{grid-column:1/-1}
+
+/* Meldungen (Toasts) liegen unten über dem Schritt-Knopf im Fenster – sie sollen nie
+   Klicks abfangen, nur informieren. */
+.toasts{pointer-events:none}

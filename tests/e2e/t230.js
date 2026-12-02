@@ -15,7 +15,7 @@ const {chromium,devices}=require('playwright'); const BASE='http://localhost:876
  if(!s1.back) bad('„Zurück“ ist im ersten Schritt nicht gesperrt');
 
  // 2 Weiter ohne Namen wird abgefangen
- await q.click('#ncNext'); await q.waitForTimeout(250);
+ await q.click('#ncNext'); await q.waitForTimeout(3400);
  const s2=await q.evaluate(()=>({vis:[...document.querySelectorAll('#ncForm .wizstep')].filter(x=>!x.hidden).map(x=>x.dataset.step),n:window.__fitframe.S().customers.length}));
  if(s2.vis.join(',')!=='0'||s2.n!==n0) bad('Ohne Namen geht es weiter (oder es wird gespeichert)');
 
