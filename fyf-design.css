@@ -78,3 +78,37 @@ h3{ font-size:var(--fs-16) }
 .tile{min-width:0}
 .tile b,.tile span,.shopTypes b{overflow-wrap:anywhere;hyphens:auto}
 input[type="checkbox"],input[type="radio"],select{accent-color:var(--d-accent)}
+
+
+/* ---------- Stufe 2b (v.255): Nutzklassen statt Inline-Styles ----------
+   Bereich für Bereich ersetzt. Jede Klasse bildet genau das ab, was vorher im
+   style-Attribut stand; die Skala gilt zentral (13/16/20/28 px). */
+.fs13{font-size:var(--fs-13)}
+.muted13{font-size:var(--fs-13);color:var(--muted)}
+.faint13{font-size:var(--fs-13);color:var(--faint)}
+.ic-faint{color:var(--faint)}
+.chip-xs{font-size:11px;padding:0 6px}
+.m0{margin:0}
+.mt6{margin:6px 0 0}
+.mt8{margin:8px 0 0}
+.mt10{margin-top:10px}
+.gap4{gap:4px}
+.gap6{gap:6px}
+.nowrap{white-space:nowrap}
+.wrap-normal{white-space:normal}
+.minw0{min-width:0}
+.grow1{flex:1;min-width:0}
+.between{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+.around{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.ml-auto{margin-left:auto}
+.li-wrap{flex-wrap:wrap}
+.li-tight{padding:4px 0}
+.li-pad{padding:8px 0}
+.li-main{min-width:min(60%,260px)}
+.time-muted{color:var(--muted)}
+.avatar-ico{background:var(--surface-2);color:var(--muted)}
+.daycard{border:1px solid var(--line);border-radius:var(--rg-card);padding:10px}
+.daycard.today{outline:2px solid var(--accent)}
+.loadbar{margin:6px 0;height:8px;border-radius:4px;background:var(--line);overflow:hidden}
+.loadbar-fill{height:100%}
+.ink{color:var(--ink)}
