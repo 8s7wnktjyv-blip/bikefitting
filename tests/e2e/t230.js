@@ -57,7 +57,7 @@ const {chromium,devices}=require('playwright'); const BASE='http://localhost:876
  // 6 Fitting-Messung: ein Messwert je Bildschirm, mit Skizze und Schrittknöpfen
  await q.evaluate(()=>{ const f=window.__fitframe,u=f.ui; u.sess='s1'; u.sessTab='ausgang'; u.wIdx=0; f.go('sitzung',{noPush:true}); });
  await q.waitForTimeout(300);
- const m1=await q.evaluate(()=>({wiz:!!document.querySelector('.wiz'),form:!!document.getElementById('wizForm'),count:(document.querySelector('.wiz-count')||{}).textContent,bar:!!document.querySelector('.wiz-bar i'),illus:!!document.querySelector('.wiz .illus svg'),skip:!!document.querySelector('[data-act="wSkip"]'),back:!!document.querySelector('[data-act="wGo"]'),num:document.querySelectorAll('#wizForm input.num').length,step:document.querySelectorAll('.stepn .btn').length}));
+ const m1=await q.evaluate(()=>({wiz:!!document.querySelector('.wiz'),form:!!document.getElementById('wizForm'),count:(document.querySelector('.wiz-count')||{}).textContent,bar:!!document.querySelector('.wiz-bar i'),illus:!!document.querySelector('.wiz .illus'),illusSvg:!!document.querySelector('.wiz .illus svg'),skip:!!document.querySelector('[data-act="wSkip"]'),back:!!document.querySelector('[data-act="wGo"]'),num:document.querySelectorAll('#wizForm input.num').length,step:document.querySelectorAll('.stepn .btn').length}));
  console.log('8 Messschritt:',JSON.stringify(m1));
  if(!m1.wiz||!m1.form) bad('Messung zeigt keinen Schritt');
  if(!/^1 von \d+$/.test(m1.count||'')) bad('Messung ohne Schritt-Zähler');
