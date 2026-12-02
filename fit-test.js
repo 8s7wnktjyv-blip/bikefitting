@@ -268,7 +268,7 @@ function ftCompareHtml() {
   const sa = a ? ftStats(a) : null, sb = b ? ftStats(b) : null;
   const row = (label, va, vb, d, fmt) => `<tr><th>${label}</th><td>${va}</td><td>${vb}</td><td class="${d == null ? '' : d > 0 ? 'up' : 'down'}">${ftPct(d)}</td></tr>`;
   return `<div class="ft-panel">
-    <div class="ft-head"><div><span class="eyebrow">Vergleich</span><h1>Vorher / Nachher</h1></div><button class="btn sm" data-ft-act="goList">Liste</button></div>
+    <div class="ft-head"><div><span class="eyebrow">Vergleich</span><h1>Vorher / Nachher</h1></div><div class="ft-actions"><button class="btn sm" data-ft-act="goList">Liste</button><button class="btn sm primary" data-ft-act="setup">Neuer Test</button></div></div>
     ${ft.message ? `<div class="notice info">${ftEsc(ft.message)}</div>` : ''}
     <div class="ft-grid two">
       <div class="field"><label for="ft-ca">Fahrt 1 (vor Fitting)</label><select class="input" id="ft-ca" data-ft-change><option value="">– wählen –</option>${opts(ft.compareA)}</select></div>
