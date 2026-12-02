@@ -165,7 +165,8 @@ input[type="checkbox"],input[type="radio"],select{accent-color:var(--d-accent)}
 /* Startseite: Kacheln füllen die Zeile, keine leere Zelle mehr */
 .tiles{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
 @media (max-width:900px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media (max-width:420px){.tiles{grid-template-columns:minmax(0,1fr)}}
+/* Letzte Fittings: am iPhone bricht die Zeile um, statt den Text auf 120 pt zu quetschen */
+@media (max-width:520px){.list .li{flex-wrap:wrap}.list .li .sub{white-space:normal}}
 /* Reiterleisten brechen um, statt rechts abgeschnitten zu werden */
 .tabsbar{flex-wrap:wrap;overflow:visible}
 .ctabs{flex-wrap:wrap;overflow:visible}
