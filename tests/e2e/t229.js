@@ -22,8 +22,8 @@ const {chromium,devices}=require('playwright'); const BASE='http://localhost:876
  console.log('3 Seitenmenü:',JSON.stringify(side));
  ['werkstatt','quickfit','preise','fyfRide','fahrwerk'].forEach(r=>{ if(side.includes(r)) bad('trotz aus im Menü: '+r); });
  await q.evaluate(()=>window.__fitframe.go('mehr',{noPush:true})); await q.waitForTimeout(400);
- const row=await q.evaluate(()=>{ const d=[...document.querySelectorAll('details.more')].find(x=>/Alle Bereiche und ihr Modul/.test((x.querySelector('summary')||{}).innerText||'')); if(!d) return null;
-   const tr=[...d.querySelectorAll('tbody tr')].find(x=>/FYF Ride/.test(x.innerText)&&x.querySelector('[data-nav="fyfRide"]')); return tr?{text:tr.innerText.replace(/\s+/g,' '),on:!!tr.querySelector('input[data-change=modSet]:checked')}:null; });
+ const row=await q.evaluate(()=>{ const d=[...document.querySelectorAll('details.more')].find(x=>/Alle Bereiche und ihr Modul/.test((x.querySelector('summary')||{}).innerText||'')); if(!d) return null; d.open=true;
+   const tr=[...d.querySelectorAll('tbody tr')].find(x=>x.querySelector('[data-nav="fyfRide"]')); return tr?{text:tr.innerText.replace(/\s+/g,' '),on:!!tr.querySelector('input[data-change=modSet]:checked')}:null; });
  console.log('4 Module-Zeile FYF Ride:',JSON.stringify(row));
  if(!row) bad('Module-Tabelle führt FYF Ride nicht');
  if(row&&row.on) bad('FYF Ride ist standardmäßig an');

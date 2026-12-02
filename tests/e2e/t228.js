@@ -41,7 +41,7 @@ const {chromium,devices}=require('playwright'); const BASE='http://localhost:876
   await q.evaluate(()=>window.__fitframe.ACT.modAll()); await q.waitForTimeout(300);
   const on=await q.evaluate(()=>({mods:window.__fitframe.S().settings.mods,side:[...document.querySelectorAll('#side [data-nav]')].map(x=>x.dataset.nav)}));
   console.log('6 alles an:',JSON.stringify({mods:on.mods,module:on.side.includes('module')}));
-  if(on.mods.length!==5||!on.mods.includes('werkstatt')) bad('„Alles zeigen“ schaltet nicht alle Module an');
+  if(on.mods.length!==6||!on.mods.includes('werkstatt')||!on.mods.includes('ride')) bad('„Alles zeigen“ schaltet nicht alle Module an');
   await q.evaluate(()=>window.__fitframe.ACT.modPreset()); await q.waitForTimeout(300);
   const back=await q.evaluate(()=>{ const s=window.__fitframe.S(); return {mods:s.settings.mods,shopType:s.settings.shopType}; });
   console.log('7 zurück:',JSON.stringify(back));

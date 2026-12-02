@@ -13,7 +13,7 @@ const {chromium,devices}=require('playwright'); const BASE='http://localhost:876
  if(off.nav.includes('fyfRide')) bad('FYF Ride steht in der Hauptnavigation');
 
  // 2 Modul einschalten → eigener Menüpunkt mit Icon
- await q.evaluate(()=>{ const f=window.__fitframe,s=f.S(); s.settings.mods=[...s.settings.mods,'ride']; f.save(); f.render(); });
+ await q.evaluate(()=>{ const f=window.__fitframe,s=f.S(); s.settings.mods=[...s.settings.mods,'ride']; f.save(); f.go('dashboard',{noPush:true}); });
  const on=await q.evaluate(()=>{ const e=document.querySelector('#side [data-nav="fyfRide"]'); return e?{visible:!!(e.offsetWidth||e.offsetHeight),text:e.innerText,icon:!!e.querySelector('svg')}:null; });
  console.log('2 mit Modul:',JSON.stringify(on)); if(!on||!on.visible||!/FYF Ride/.test(on.text)||!on.icon) bad('FYF Ride erscheint eingeschaltet als Menüpunkt mit Icon');
 
