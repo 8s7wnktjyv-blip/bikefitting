@@ -54,7 +54,8 @@ const {chromium,devices}=require('playwright'); const BASE='http://localhost:876
     if(n<60) bad('Seite leer: '+r);
   }
 
-  // 8 Version
+  // 8 Version (steht unter Mehr → Ladentyp & Module; erst dorthin wechseln)
+  await q.evaluate(()=>window.__fitframe.go('mehr',{noPush:true})); await q.waitForTimeout(300);
   const ver=await q.evaluate(()=>document.getElementById('appVer')?document.getElementById('appVer').textContent:'');
   console.log('8 Version:',ver); if(!/v\.25[2-9]/.test(ver)) bad('Version nicht ab v.252');
 
