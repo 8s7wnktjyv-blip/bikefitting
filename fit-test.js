@@ -53,8 +53,12 @@ function ftTick() {
 }
 function ftStart() {
   if (!ft.custId) { ft.message = 'Bitte zuerst einen Kunden wählen.'; ftRerender(); return; }
-  if (!/^\d+([.,]\d+)?$/.test(String(ft.tirePressure || '').replace(',', '.'))) { ft.message = 'Bitte den Reifendruck eintragen – bei Fahrt 1 und 2 gleich.'; ftRerender(); return; }
-  if (!ft.wahooClosed) { ft.message = 'Bitte die Wahoo-App schließen – sonst ist die Rolle belegt.'; ftRerender(); return; }
+  /* Reifendruck und geschlossene Wahoo-App zählen nur mit verbundener Rolle.
+     Im Demo-Modus ohne Trainer wären es Hürden ohne Messwert dahinter. */
+  if (ftms.state.on) {
+    if (!/^\d+([.,]\d+)?$/.test(String(ft.tirePressure || '').replace(',', '.'))) { ft.message = 'Bitte den Reifendruck eintragen – bei Fahrt 1 und 2 gleich.'; ftRerender(); return; }
+    if (!ft.wahooClosed) { ft.message = 'Bitte die Wahoo-App schließen – sonst ist die Rolle belegt.'; ftRerender(); return; }
+  }
   ft.samples = []; ft.elapsed = 0; ft.pausedAt = 0; ft.startAt = Date.now();
   ft.running = true; ft.paused = false; ft.stage = 'live'; ft.message = '';
   ft.demo = ftDemoMode();
@@ -181,12 +185,12 @@ function ftSetupHtml() {
         <div class="field"><label for="ft-tire">Reifendruck (bar)</label><input class="input" id="ft-tire" data-ft-change inputmode="decimal" value="${ftEsc(ft.tirePressure)}" placeholder="z. B. 4,5"></div>
         <div class="field"><label for="ft-src">Powermeter-Quelle</label><select class="input" id="ft-src" data-ft-change><option value="rollr" ${ft.powerSource === 'rollr' ? 'selected' : ''}>ROLLR onboard</option><option value="kunde" ${ft.powerSource === 'kunde' ? 'selected' : ''}>Kunden-Powermeter</option></select></div>
       </div>
-      <label class="row" style="gap:8px;align-items:flex-start;margin-top:8px"><input type="checkbox" id="ft-wahoo" data-ft-change ${ft.wahooClosed ? 'checked' : ''} style="width:20px;height:20px;accent-color:var(--accent)"><span>Wahoo-App ist geschlossen (Rolle frei)<br><span class="faint" style="font-size:12.5px">Powermeter-Quelle bei Fahrt 1 und 2 gleich · ROLLR reicht das ANT+-Powermeter durch</span></span></label>
-      <div class="ft-actions" style="margin-top:8px">
+      <label class="row ft-check"><input type="checkbox" id="ft-wahoo" data-ft-change ${ft.wahooClosed ? 'checked' : ''}><span>Wahoo-App ist geschlossen (Rolle frei)<br><span class="faint13">Powermeter-Quelle bei Fahrt 1 und 2 gleich · ROLLR reicht das ANT+-Powermeter durch</span></span></label>
+      <div class="ft-actions ft-mt8">
         <button class="btn sm" data-ft-act="ftms">${ftms.state.on ? 'Rolle verbunden' : 'ROLLR verbinden'}</button>
         <button class="btn sm ghost" data-ft-act="strap">${ftms.hrChar ? 'Pulsgurt verbunden' : 'Pulsgurt koppeln'}</button>
       </div>
-      <p class="faint" style="font-size:12.5px;margin:6px 0 0">${ftmsSupported() ? 'Web Bluetooth: Chrome am PC der Fitting-Station. Kein eigener Powermeter-Code – gelesen wird immer der ROLLR.' : 'Dieses Gerät kann kein Web Bluetooth (iPhone/Safari) – nur Demo-Modus.'}</p>
+      <p class="faint13 ft-mt6">${ftmsSupported() ? 'Web Bluetooth: Chrome am PC der Fitting-Station. Kein eigener Powermeter-Code – gelesen wird immer der ROLLR.' : 'Dieses Gerät kann kein Web Bluetooth (iPhone/Safari) – nur Demo-Modus.'}</p>
     </div>
     <div class="ft-trainer">
       <h3>Werte</h3>
@@ -280,7 +284,7 @@ function ftCompareHtml() {
       </tbody></table>
       <div class="ft-note"><span class="eyebrow">Schmerzen</span><p>${ftEsc(a.kind === 'nach' ? 'nach' : 'vor')}: ${ftEsc(a.pain || 'keine Angabe')}<br>${ftEsc(b.kind === 'nach' ? 'nach' : 'vor')}: ${ftEsc(b.pain || 'keine Angabe')}</p></div>
       <p class="muted small">Auswertung ohne die erste Minute (Aufwärmen). Profil: Fahrt 2 übernimmt die Vorgabe von Fahrt 1.</p>` : `<div class="empty">Zwei gespeicherte Fahrten wählen.</div>`}
-    <p class="notice warn" style="margin-top:12px">${'Hinweis: Die Tagesform beeinflusst den Puls. Die Werte sind eine Orientierung, keine Messung der Leistungsfähigkeit.'}</p>
+    <p class="notice warn ft-mt12">${'Hinweis: Die Tagesform beeinflusst den Puls. Die Werte sind eine Orientierung, keine Messung der Leistungsfähigkeit.'}</p>
     <p class="muted small">Powermeter-Quelle: ${ftEsc(a.powerSource === 'kunde' ? 'Kunden-Powermeter' : 'ROLLR onboard')} · Reifendruck: ${ftEsc(a.tirePressure || '–')} bar${a.powerSource !== b.powerSource ? ' · <b>Quelle unterschiedlich – Vergleich nur mit Vorsicht.</b>' : ''}</p>
   </div>`;
 }
