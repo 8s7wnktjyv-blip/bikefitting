@@ -165,8 +165,17 @@ input[type="checkbox"],input[type="radio"],select{accent-color:var(--d-accent)}
 /* Startseite: Kacheln füllen die Zeile, keine leere Zelle mehr */
 .tiles{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
 @media (max-width:900px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
-/* Letzte Fittings: am iPhone bricht die Zeile um, statt den Text auf 120 pt zu quetschen */
-@media (max-width:520px){.list .li{flex-wrap:wrap}.list .li .sub{white-space:normal}}
+.tile>*{max-width:100%;overflow-wrap:break-word}
+/* Auf dem iPhone kleinere Kachel-Titel, damit „Termin anlegen“ in einer Zeile bleibt */
+@media (max-width:520px){
+  .tile b{font-size:var(--fs-13);line-height:1.25}
+  .tile span{font-size:var(--fs-13)}
+  /* Letzte Fittings und Aufmerksamkeit: Datum und Chip oben, Text volle Breite darunter */
+  .list .li{flex-wrap:wrap;row-gap:2px}
+  .list .li>.grow{flex:1 1 100%;order:3;min-width:0}
+  .list .li>.chip,.list .li>.cnt,.list .li>.time{order:2}
+  .list .li>.time{margin-left:auto}
+}
 /* Reiterleisten brechen um, statt rechts abgeschnitten zu werden */
 .tabsbar{flex-wrap:wrap;overflow:visible}
 .ctabs{flex-wrap:wrap;overflow:visible}
