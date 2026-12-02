@@ -124,3 +124,5 @@ input[type="checkbox"],input[type="radio"],select{accent-color:var(--d-accent)}
 .align-top{align-items:flex-start}
 .panel.flat{box-shadow:none}
 .gap8{gap:8px}
+
+.li-thin{padding:6px 0}
