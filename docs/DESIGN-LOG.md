@@ -44,10 +44,10 @@ Vorlagen (verbindlich, unverändert abgelegt):
 | Profilkreis oben rechts (Mehr) | fertig |
 | PC-Breiten, Glas-Seitenleiste, Bericht A4 | fertig (CSS) |
 | Animation Bildschirmwechsel, Knopf-Skalierung, reduced motion | fertig (CSS) |
-| Heute-Seite wie Vorlage (gefüllte Fitting-Karte, „Dein Tag", „Zu erledigen" max. 5) | **offen** – die vorhandene Dashboard-Ansicht bleibt; sie ist noch nicht auf die Vorlagenkarte umgebaut |
-| Kalender als Monat (heute rot, gewählter Tag gefüllt, Punkte, Tag → Liste, Wischen) | **offen** – vorhanden ist die Wochenansicht; die Monatsansicht aus der Vorlage ist nicht eingebaut |
-| Eingaben (eine Frage je Bildschirm, Glasfeld, Auswahlkarten, Messwerte 64 px) | **offen für alle Formulare** – der Assistent (Neuer Kunde, Fitting-Schritte) hat die Schritte schon, ist aber noch nicht im neuen Glas-Aussehen; die Messkarte ist in `design-neu.css` vorbereitet |
-| Werkstatt-Spalten (offen → in Arbeit → fertig als Umschalter am iPhone) | **offen** – die Tafel bleibt wie sie ist |
+| Heute-Seite wie Vorlage (gefüllte Fitting-Karte, „Dein Tag", „Zu erledigen" max. 5) | fertig (v.265) – eigene Ansicht über dem bestehenden Speicher |
+| Kalender als Monat (heute rot, gewählter Tag gefüllt, Punkte, Tag → Liste, Wischen) | fertig (v.265) – Monat ist Standard, Woche über den Umschalter (alte Ansicht bleibt) |
+| Eingaben (eine Frage je Bildschirm, Glasfeld, Auswahlkarten, Messwerte 64 px) | fertig im Aussehen (v.266) – Assistentenschritte, Glasfelder, große Messwerte, −/+ als runde Glas-Knöpfe, „Automatisch gespeichert"; die Formulare selbst bleiben unverändert |
+| Werkstatt-Spalten (offen → in Arbeit → fertig als Umschalter am iPhone) | teilweise (v.266) – die Tafel lässt sich am iPhone als durchwischbare Spalten (offen → in Arbeit → teile → fertig) bedienen; Umschalterleiste wie im Entwurf noch offen |
 
 ## Testergebnis
 

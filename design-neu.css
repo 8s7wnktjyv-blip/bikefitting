@@ -254,3 +254,67 @@ input,select,textarea,.input{font-family:var(--f-body);font-size:17px}
 .dn-dots{display:flex;justify-content:center;gap:3px;height:5px;margin-top:3px}
 .dn-dots b{width:5px;height:5px;border-radius:50%;background:currentColor;opacity:.45}
 .dn-bar{width:3px;align-self:stretch;border-radius:2px;background:var(--tx);flex:none}
+
+
+/* ---------- Eingaben im Vorlagenstil (v.266) ----------
+   Eine Frage/Bildschirm (der Assistent zeigt schon Schritte), Glasfeld, Auswahlkarten,
+   große Messwerte, Fortschrittslinie, „Automatisch gespeichert". Keine Funktion geändert. */
+.wiz{gap:16px;padding-top:8px}
+.wiz h2{font-size:28px;font-weight:600;letter-spacing:-.6px;line-height:1.15}
+.wiz .lead{font-size:15px;color:var(--mu);margin-top:6px;max-width:52ch}
+.wiz .form{grid-template-columns:minmax(0,1fr);gap:14px}
+.wiz .form .wide{grid-column:auto}
+.wiz .field label{font-size:13px;font-weight:600;color:var(--mu)}
+.wiz .field .input{border-radius:22px;background:var(--g-bg);border:0.5px solid var(--g-line);box-shadow:inset 0 1px 0 var(--g-in);min-height:52px;font-size:19px;padding:13px 18px}
+.wiz .field .input:focus{outline:none;box-shadow:inset 0 1px 0 var(--g-in),0 0 0 4px rgba(0,122,255,.18)}
+.wiz .hint{font-size:13px;color:var(--mu);margin-top:4px}
+.wiz .how li,.wiz ol li{font-size:15px;line-height:1.5}
+/* Auswahl als Glas-Karten mit Kreis rechts */
+.wiz .bigchips{display:grid;gap:8px;grid-template-columns:minmax(0,1fr)}
+.wiz .bigchips .chipbtn{border:0;border-radius:20px;background:var(--g-bg);box-shadow:inset 0 1px 0 var(--g-in);padding:15px 18px;text-align:left;font-size:17px;color:var(--tx);min-height:52px;display:flex;align-items:center;gap:10px}
+.wiz .bigchips .chipbtn[aria-pressed="true"]{background:var(--fill);color:var(--onfill);box-shadow:none}
+.wiz .bigchips .chipbtn[aria-pressed="true"]:after{content:"✓";margin-left:auto;font-weight:700}
+.wiz .bigchips .chipbtn[aria-pressed="false"]:after{content:"";margin-left:auto;width:22px;height:22px;border-radius:50%;border:1.5px solid var(--mu);flex:none}
+/* Chips als Glas-Pillen */
+.wiz .chips,.wiz .chips .chipbtn{display:flex;flex-wrap:wrap;gap:8px}
+.wiz .chips .chipbtn{border:0;border-radius:999px;background:var(--g-bg);box-shadow:inset 0 1px 0 var(--g-in);padding:9px 14px;font-size:14px;min-height:40px}
+.wiz .chips .chipbtn[aria-pressed="true"]{background:var(--fill);color:var(--onfill)}
+/* Große Messwerte: 64 px, Einheit klein, Vorwert darunter */
+.wiz .input.num{font-size:64px;font-weight:600;letter-spacing:-2px;text-align:center;min-height:104px;border-radius:28px;max-width:none}
+.wiz .field:has(.input.num){align-items:stretch}
+.wiz .field:has(.input.num) label{text-align:center}
+/* Fortschrittslinie oben, ruhig */
+.wiz-top{gap:10px}
+.wiz-bar{height:4px;border-radius:2px;background:var(--ln)}
+.wiz-bar i{background:var(--tx);border-radius:2px;transition:width .5s cubic-bezier(.2,.8,.2,1)}
+.wiz-count{font-size:11px;color:var(--mu);font-weight:600}
+/* Schrittknöpfe unten: Weiter gefüllt, Zurück und Überspringen Glas */
+.stepnav{border:0;background:transparent;padding-top:14px;gap:10px}
+.stepnav .btn{border-radius:999px}
+.stepnav .btn.primary{background:var(--fill);color:var(--onfill);border-color:transparent}
+.stepnav .btn.ghost{background:transparent;border-color:transparent;color:var(--tx)}
+/* „Automatisch gespeichert“ – ruhig unter dem Schritt, wie in der Vorlage */
+.wiz::after{content:"Automatisch gespeichert";display:block;text-align:center;font-size:12px;color:var(--mu);margin-top:8px}
+/* −/+ als runde Glas-Knöpfe */
+.wiz .stepn{gap:12px;justify-content:center;margin-top:16px}
+.wiz .stepn .btn{width:60px;height:60px;min-height:60px;border-radius:50%;font-size:24px;padding:0;background:var(--g-bg);border:0.5px solid var(--g-line);box-shadow:inset 0 1px 0 var(--g-in);display:grid;place-items:center}
+.wiz .stepn .btn:active{transform:scale(.94)}
+/* Fitting-Karte und Schrittleiste bleiben farbig nur im Signal */
+.steps .step{border-radius:999px}
+.steps .step i{background:rgba(127,127,127,.15);border-radius:50%;color:var(--tx)}
+.steps .step.done i,.steps .step[aria-current] i{background:var(--fill);color:var(--bg)}
+.steps .step .lbl{font-size:11px;color:var(--mu)}
+/* Listen überall: gruppierte Flächen, Zeile antippen (Knöpfe bleiben als Ziel) */
+.list .li{padding:13px 16px;border-bottom:0.5px solid var(--ln);min-height:48px}
+.list .li .t{font-size:17px;font-weight:500}
+.list .li .sub{font-size:13px;color:var(--mu)}
+.list .li .btn.sm{min-height:36px}
+/* Kunden, Räder, Werkstatt: Karten als Gruppen auf ruhigem Grund */
+.tw .rcard{border-collapse:separate;border-spacing:0}
+.tw .rcard tbody tr{background:var(--grp)}
+.tw .rcard td{border-bottom:0.5px solid var(--ln)}
+/* Werkstatt-Tafel am iPhone: Spalten als durchwischbare Flächen */
+@media (max-width:900px){
+  .tafel{display:flex!important;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;padding-bottom:8px}
+  .tafel .tf-col{flex:0 0 84%;scroll-snap-align:center;border-radius:22px}
+}
