@@ -56,6 +56,10 @@ h3{ font-size:var(--fs-16) }
 .panel,.card,.tile,.sheet,.drawer,.report,.kpi,.tw{border-radius:var(--rg-card)}
 .input,.btn,.chip,.seg,.tabsbar{ border-radius:var(--rg-field) }
 .btn.sm,.btn.ghost,.input.sm{border-radius:var(--rg-field)}
+/* Rahmenlose Knöpfe erben sonst die Textfarbe ihres Containers – im Dunkeln wurde
+   „Überspringen“ und „← Übersicht“ dadurch fast unlesbar. Jetzt fest auf Textfarbe. */
+.btn.ghost{color:var(--fg)}
+.btn.ghost:disabled{color:var(--muted);opacity:.65;cursor:default}
 
 /* Messwerte in Feldern blau, Fokus blau – nur in Feldern */
 .input.num{color:var(--d-measure)}

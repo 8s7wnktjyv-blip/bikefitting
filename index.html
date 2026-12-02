@@ -2069,7 +2069,7 @@ const KEY = 'fitframe-demo-v3';
 const STORE={kind:'lokal im Browser (localStorage)',read(){ return localStorage.getItem(KEY); },write(json){ localStorage.setItem(KEY,json); return localStorage.getItem(KEY); }};
 let S;
 let storageOk = true;
-const APP_VER='2026-12-02.257';
+const APP_VER='2026-12-02.258';
 let loadIssue = null;
 function load(){
   let raw=null;
@@ -3701,7 +3701,7 @@ SESSTAB.ausgang = s => { if(ui.wIdx==null) return SESSTAB.ausgang0(s).replace(/<
 SESSTAB.ausgang0 = s => {
   const c=cust(s.customerId), b=bike(s.bikeId), mk=makerValues(s);
   if(ui.wIdx!=null&&MEASURE_NOW[ui.wIdx]){ const i=ui.wIdx, k=MEASURE_NOW[i], m=MK[k], cur=s.before[k], h=HOW[k]||{m:'Maßband',steps:[],tool:''}, rg=measureRange(k,c,b);
-    return wizFrame(i,MEASURE_NOW.length,m.label,esc(m.def||'')+(MEASURE_NOW.length-i-1?` · danach ${MEASURE_NOW.length-i-1} ${MEASURE_NOW.length-i-1===1?'Wert':'Werte'}`:''),`${IL(k)}<form id="wizForm" class="stack" data-form="measure" data-wiz="1" data-id="${s.id}" data-side="before" data-i="${i}"><input type="hidden" name="key" value="${k}"><input type="hidden" name="source" value="gemessen">
+    return wizFrame(i,MEASURE_NOW.length,m.label,esc(m.def||'')+(MEASURE_NOW.length-i-1?` · danach ${MEASURE_NOW.length-i-1} ${MEASURE_NOW.length-i-1===1?'Wert':'Werte'}`:''),`${IL(k)||'<div class="illus"><p class="faint13 m0">Für diesen Messpunkt gibt es keine Skizze. Die Anleitung unten beschreibt jeden Schritt.</p></div>'}<form id="wizForm" class="stack" data-form="measure" data-wiz="1" data-id="${s.id}" data-side="before" data-i="${i}"><input type="hidden" name="key" value="${k}"><input type="hidden" name="source" value="gemessen">
         ${TILT_KEYS[k]?`<button type="button" class="btn sm align-start" data-act="tiltOpen" data-k="${k}" data-t="mc_${k}">${ic('fit')}iPhone als Winkelmesser</button>`:''}<div class="field"><label for="mc_${k}">1. Messung in ${m.unit}</label><input class="input num" id="mc_${k}" name="value" type="number" step="0.1" inputmode="decimal" enterkeyhint="next" value="${cur?(cur.m1??cur.value):''}" required ${rangeAttr(rg,'mc_'+k)}>${rangeHint(rg,'mc_'+k,cur?cur.value:'')}</div>
         <div class="field"><label for="mc2_${k}">2. Messung (Kontrolle) in ${m.unit}</label><input class="input num" id="mc2_${k}" name="value2" type="number" step="0.1" inputmode="decimal" enterkeyhint="next" value="${cur&&cur.m2!=null?cur.m2:''}" placeholder="Maßband ab, neu anlegen, nochmal messen"><div class="hint">Weichen beide mehr als ${m.unit==='°'?'1°':'3 mm'} ab, misst du ein drittes Mal. FYF speichert den Mittelwert.</div></div>
         <details class="more"><summary>Methode und Genauigkeit</summary><div class="form" style="margin-top:8px"><div class="field"><label for="mm_${k}">Methode</label><select class="input" id="mm_${k}" name="method">${opts(METHODS,cur?cur.method:h.m)}</select></div><div class="field"><label for="mu_${k}">± Genauigkeit (${m.unit})</label><input class="input num" id="mu_${k}" name="unc" type="number" step="0.1" min="0" inputmode="decimal" value="${cur&&cur.unc!=null?cur.unc:''}" placeholder="optional"></div></div></details>
