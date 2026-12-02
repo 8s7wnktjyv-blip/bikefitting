@@ -193,3 +193,48 @@ input[type="checkbox"],input[type="radio"],select{accent-color:var(--d-accent)}
 .dw-ctl{margin-bottom:6px}
 
 .mt12{margin-top:12px}
+
+
+/* ---------- Teil 2 „Design neu" (v.263) ----------
+   Ruhigeres Raster, gleiche Zeilenhöhen, klare Kontraste – hell und dunkel. */
+.mb12{margin-bottom:12px}
+.chipline{display:flex;flex-wrap:wrap;gap:6px}
+/* Listenzeilen: feste Mindesthöhe, damit nichts springt und der Finger trifft */
+.list>.li{min-height:44px;align-items:center}
+.list>.li>.grow{display:flex;flex-direction:column;gap:2px;justify-content:center}
+.list>.li .t{font-size:var(--fs-16);line-height:1.3}
+.list>.li .sub{font-size:var(--fs-13);line-height:1.4;color:var(--muted)}
+/* Karten: gleiche Innenabstände in allen Bereichen */
+.panel-b>.stack,.panel-b>.grid{gap:14px}
+.panel-h h3{font-size:var(--fs-16);line-height:1.3}
+/* Kacheln und Kennzahlen: gleiche Höhe in einer Zeile */
+.tiles,.kpis{align-items:stretch}
+.tile,.kpi{height:100%}
+/* iPhone: zwei Spalten bleiben, aber weniger Polster, damit Titel in eine Zeile passen */
+@media (max-width:420px){
+  .tiles{gap:10px}
+  .tile{padding:14px}
+  .tile .ti{width:36px;height:36px;border-radius:var(--rg-field)}
+  .tile .ti svg{width:19px;height:19px}
+  .kpis{gap:8px}
+  .kpi{padding:12px}
+  .kpi b{font-size:var(--fs-20)}
+}
+/* Dunkel: Beschriftungen und Hinweise etwas heller, damit sie lesbar bleiben */
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --d-muted:#b6bcc4;
+  --d-faint:#8a929b;
+}}
+:root[data-theme="dark"]{--d-muted:#b6bcc4;--d-faint:#8a929b}
+:root{--faint:var(--d-faint,#8b9097)}
+/* Knöpfe und Felder: gleiche Höhe, gleicher Fokus */
+.btn,.input{min-height:44px}
+.btn.sm{min-height:36px}
+.input.num{font-variant-numeric:tabular-nums}
+/* Bericht: gleiche Kopfzeile wie die App, ruhige Trennlinien */
+.report .rh{border-bottom:2px solid var(--d-accent)}
+.report .sec+.sec{margin-top:18px}
+@media print{
+  .report .rh{background:#0f1419!important;color:#fff!important}
+  .report .sec+.sec{margin-top:14px}
+}
