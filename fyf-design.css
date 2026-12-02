@@ -114,3 +114,13 @@ input[type="checkbox"],input[type="radio"],select{accent-color:var(--d-accent)}
 .ink{color:var(--ink)}
 
 .act-time{font-size:var(--fs-13);color:var(--faint);min-width:86px}
+
+/* Messkarte im Fitting (2b) */
+.text-r{text-align:right}
+.t-strong{font-weight:650}
+.measure-val{font-size:var(--fs-20);font-weight:600}
+.btn-save{margin-top:23px}
+.align-start{align-self:flex-start}
+.align-top{align-items:flex-start}
+.panel.flat{box-shadow:none}
+.gap8{gap:8px}
