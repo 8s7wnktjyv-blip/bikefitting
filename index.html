@@ -2070,7 +2070,7 @@ const KEY = 'fitframe-demo-v3';
 const STORE={kind:'lokal im Browser (localStorage)',read(){ return localStorage.getItem(KEY); },write(json){ localStorage.setItem(KEY,json); return localStorage.getItem(KEY); }};
 let S;
 let storageOk = true;
-const APP_VER='2026-12-03.264';
+const APP_VER='2026-12-03.265';
 let loadIssue = null;
 function load(){
   let raw=null;
@@ -10090,6 +10090,88 @@ Object.assign(ACT,{
   });
   try{ const top=document.querySelector('.topbar'); let on=false;
     addEventListener('scroll',()=>{ const v=scrollY>24; if(v!==on){ on=v; if(top) top.classList.toggle('on',on); } },{passive:true}); }catch(e){}
+}
+/* ---------- Teil 2 „Design neu" (v.265): Heute und Kalender wie docs/design/vorlage-start-kalender.html ----------
+   Daten kommen unverändert aus dem bestehenden Speicher (S, appts, sessions, customers).
+   Nichts wird gelöscht; das alte Dashboard bleibt als Funktion erhalten, wird aber nicht mehr gezeigt. */
+{
+  const esc2=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const wd=()=>new Date().toLocaleDateString('de-DE',{weekday:'long',day:'2-digit',month:'long'});
+  const num=v=>v==null||!Number.isFinite(Number(v))?null:Number(v);
+  const fmtMm=v=>v==null?'–':String(Math.round(Number(v)*10)/10).replace('.',',')+' mm';
+
+  /* — Heute — */
+  VIEWS.dashboard=()=>{
+    const td=today();
+    const run=(S.sessions||[]).filter(s=>s.status==='in Arbeit'||s.status==='eingetroffen').sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||'')))[0]||null;
+    const c=run?cust(run.customerId):null, b=run?bike(run.bikeId):null;
+    const after=(run&&run.after)||{}, before=(run&&run.before)||{};
+    const mv=k=>{ const a=after[k], v=before[k]; return a&&a.value!=null?a.value:(v&&v.value!=null?v.value:null); };
+    let doneN=0; try{ STEPS.forEach(([k])=>{ if(stepDone(run,c,b,k)) doneN++; }); }catch(e){}
+    const bars=run?STEPS.map(([k],i)=>`<i class="${i<doneN-1?'on':i===doneN-1?'half':''}"></i>`).join(''):'';
+    const labels=run?'<span>Ziel</span><span>Körper</span><span>Messen</span><span>Anpassen</span><span>Ergebnis</span>':'';
+    const todayAppts=(typeof appts==='function'?appts():[]).filter(a=>a.date===td).sort((x,y)=>String(x.start).localeCompare(String(y.start)));
+    const todaySess=(S.sessions||[]).filter(s=>s.date===td&&s.status!=='abgesagt');
+    const blocks=[...todayAppts.map(a=>({t:a.start,lab:a.kind,m:0})),...todaySess.map(s=>({t:s.time,lab:s.type,m:1}))].filter(x=>x.t);
+    const hm=t=>{ const m=String(t||'').match(/^(\d{1,2}):(\d{2})$/); return m?Number(m[1])+Number(m[2])/60:null; };
+    const H0=8,H1=18,pos=t=>{ const h=hm(t); return h==null?null:Math.max(0,Math.min(100,(h-H0)/(H1-H0)*100)); };
+    const nowP=pos(new Date().toTimeString().slice(0,5))||0;
+    const todo=[];
+    (S.sessions||[]).forEach(s=>{ (s.followUps||[]).filter(f=>f.status==='offen'&&f.due<=td).forEach(f=>todo.push({dot:'#FF3B30',t:`Nachkontrolle ${cust(s.customerId)?cust(s.customerId).name:''}`,s:'fällig seit '+fmtDate(f.due),a:`data-act="openSession" data-id="${s.id}"`})); });
+    (S.workshop||[]).filter(w=>!woIsDone(w.status)&&w.due&&w.due<td).forEach(w=>todo.push({dot:'#FF3B30',t:w.title,s:(cust(w.customerId)?cust(w.customerId).name:'')+' · überfällig',a:`data-act="openWO" data-id="${w.id}"`}));
+    (S.sessions||[]).filter(s=>s.status==='in Arbeit').forEach(s=>{ let qn=0; try{ qn=(quality(s)||[]).filter(x=>x[0]!=='info').length; }catch(e){} if(qn) todo.push({dot:'#FF9500',t:`${cust(s.customerId)?cust(s.customerId).name:''}: ${qn} offene Punkte`,s:s.type+' · '+fmtDate(s.date),a:`data-act="openSession" data-id="${s.id}"`}); });
+    (S.workshop||[]).filter(w=>w.status==='Freigabe ausstehend').forEach(w=>todo.push({dot:'#FF9500',t:w.title,s:(cust(w.customerId)?cust(w.customerId).name:'')+' · Freigabe fehlt',a:`data-act="openWO" data-id="${w.id}"`}));
+    const tdq=(S.workshop||[]).filter(w=>!woIsDone(w.status)&&w.due===td).map(w=>({dot:'#86868B',t:w.title,s:'heute fällig',a:`data-act="openWO" data-id="${w.id}"`}));
+    const TODOS=[...todo,...tdq].slice(0,5);
+    return `<p class="dn-k">${esc2(wd())}</p><p class="dn-title">Heute</p>
+    ${run?`<div class="dn-live">
+      <div style="display:flex;justify-content:space-between"><span class="m">Fitting läuft${run.time?' · seit '+esc2(run.time):''}</span><span class="m">${doneN} von 5</span></div>
+      <p class="who">${esc2(c?c.name:'Kunde')}</p>
+      <p class="sub2">${esc2(b?[b.brand,b.model,b.size?'Größe '+b.size:''].filter(Boolean).join(' · '):'')}</p>
+      <div class="dn-st">${bars}</div>
+      <div class="dn-lb">${labels}</div>
+      <div class="dn-vals"><div><p class="lbl">Sattelhöhe</p><p class="v">${fmtMm(mv('saddleHeight'))}</p></div><div><p class="lbl">Sattelversatz</p><p class="v">${fmtMm(mv('saddleSetback'))}</p></div></div>
+      <div class="dn-acts"><button class="b p" data-act="openSession" data-id="${run.id}">Weiter</button><button class="b" data-nav="werkstatt">Pause</button></div></div>`
+    :`<div class="dn-live"><p class="m">Kein Fitting läuft</p><p class="who">Bereit für den nächsten Kunden</p><p class="sub2">Fitting starten oder Kunden wählen.</p><div class="dn-acts"><button class="b p" data-act="newSession">Neues Fitting</button><button class="b" data-act="newCustomer">Neuer Kunde</button></div></div>`}
+    <p class="dn-sec">Dein Tag</p>
+    <div class="dn-tl">${blocks.map(x=>{ const p=pos(x.t); return p==null?'':`<div class="blk${x.m?' l':''}" style="left:${Math.max(0,Math.min(94,p))}%;width:8%"></div>`; }).join('')}<div class="now" style="left:${nowP}%"></div></div>
+    <div class="dn-hrs">${[8,10,12,14,16,18].map(h=>'<span>'+h+'</span>').join('')}</div>
+    <p class="dn-sec">Zu erledigen${TODOS.length?'':' · nichts'}</p>
+    <div class="dn-grp">${TODOS.length?TODOS.map(x=>`<button class="dn-row" ${x.a||''}><span class="dn-dot" style="background:${x.dot}"></span><div><p>${esc2(x.t)}</p><p class="s">${esc2(x.s)}</p></div><span class="r">›</span></button>`).join(''):'<div class="dn-row" style="cursor:default"><p class="s">Alles erledigt.</p></div>'}</div>`;
+  };
+
+  /* — Kalender: Monat als Standard, Wochenansicht als Zusatz — */
+  const OLD_TERMINE=VIEWS.termine;
+  VIEWS.termine=()=>{
+    if(ui.calView==='woche'&&typeof OLD_TERMINE==='function'){ try{ return OLD_TERMINE(); }catch(e){} }
+    const td=today(); const mo=ui.dnMonth||td.slice(0,7);
+    const y=Number(mo.slice(0,4)), m=Number(mo.slice(5,7))-1;
+    const first=(new Date(y,m,1).getDay()+6)%7, dim=new Date(y,m+1,0).getDate();
+    const byDate={}; (typeof appts==='function'?appts():[]).forEach(a=>{ if(a.date) (byDate[a.date]=byDate[a.date]||[]).push({t:a.start,kind:a.kind,n:a.customerId&&cust(a.customerId)?cust(a.customerId).name:(a.name||'Termin')}); });
+    (S.sessions||[]).forEach(s=>{ if(s.date&&s.status!=='abgesagt') (byDate[s.date]=byDate[s.date]||[]).push({t:s.time,kind:s.type,n:cust(s.customerId)?cust(s.customerId).name:'Fitting'}); });
+    const sel=ui.dnDay||td;
+    const cells=[];
+    ['Mo','Di','Mi','Do','Fr','Sa','So'].forEach(d=>cells.push(`<div class="wd">${d}</div>`));
+    for(let i=0;i<first;i++) cells.push('<div></div>');
+    for(let d=1;d<=dim;d++){
+      const ds=mo+'-'+String(d).padStart(2,'0');
+      const list=byDate[ds]||[];
+      cells.push(`<button class="d${ds===td?' today':''}${ds===sel?' sel':''}" data-act="dnDay" data-d="${ds}">${d}<div class="dn-dots">${list.slice(0,3).map(()=>'<b></b>').join('')}</div></button>`);
+    }
+    const dayList=byDate[sel]||[];
+    const title=new Date(y,m,15).toLocaleDateString('de-DE',{month:'long'});
+    return `<div class="dn-calh"><div><p class="dn-k">${y}</p><p class="dn-title">${title}</p></div><div style="display:flex;gap:8px"><button class="icn glass" data-act="dnPrev" aria-label="Monat zurück">‹</button><button class="icn glass" data-act="dnNext" aria-label="Monat weiter">›</button></div></div>
+    <div class="dn-grp" style="margin-top:14px;padding:0"><div class="dn-cal">${cells.join('')}</div></div>
+    <div class="seg" style="margin-top:12px"><button data-act="dnView" data-v="monat" aria-pressed="${(ui.calView||'monat')==='monat'}">Monat</button><button data-act="dnView" data-v="woche" aria-pressed="${ui.calView==='woche'}">Woche</button></div>
+    <p class="dn-sec">${esc2(new Date(sel+'T12:00').toLocaleDateString('de-DE',{weekday:'long',day:'2-digit',month:'long'}))}</p>
+    <div class="dn-grp">${dayList.length?dayList.sort((a,b)=>String(a.t).localeCompare(String(b.t))).map(x=>`<button class="dn-row" data-act="apptOpen" data-date="${sel}"><span class="dn-bar" style="opacity:${x.kind==='Werkstatt'?0.3:1}"></span><span class="s" style="width:44px">${esc2(x.t||'')}</span><div><p>${esc2(x.n)}</p><p class="s">${esc2(x.kind||'')}</p></div><span class="r">›</span></button>`).join(''):'<div class="dn-row" style="cursor:default"><p class="s">Keine Termine</p></div>'}</div>`;
+  };
+  Object.assign(ACT,{
+    dnDay(el){ ui.dnDay=el.dataset.d; render(); },
+    dnPrev(){ const m=new Date((ui.dnMonth||today().slice(0,7))+'-15T12:00'); m.setMonth(m.getMonth()-1); ui.dnMonth=m.toISOString().slice(0,7); ui.dnDay=null; render(); },
+    dnNext(){ const m=new Date((ui.dnMonth||today().slice(0,7))+'-15T12:00'); m.setMonth(m.getMonth()+1); ui.dnMonth=m.toISOString().slice(0,7); ui.dnDay=null; render(); },
+    dnView(el){ ui.calView=el.dataset.v==='woche'?'woche':'monat'; render(); }
+  });
 }
 window.__fitframe={invXml:i=>invXml(i),invoices:()=>invoices(),reminders:()=>reminders(),copilotItems:()=>copilotItems(),recallsD:()=>recallsD(),passPayload:b=>passPayload(b),storeVideoKnee,save,kneeOf,kneeRefH,saddleModel,computePlan,targetFit,simInputs,kneeMaxAt,kneeTarget,saddleAdvice,simCalc,simApply,simState,simUnits,trainerHtml,hoodTarget,leverAdvice,coords0,coordChecks,makerValues,stockBar,bikeParts,kpis,woMsg,offerBuild,passData,passLink,passImport,unb64u,exercisesFor,painAreas,frontFrame,frontTrack,frontResult,footAdvice,tilt,tiltHandler,tiltValue,bodyType,newBikeMatches,bodyTarget,frameSetup,bodySetupForSession,goalPreview,computePlan,targetFit,liveInfo,fitProfile,liveModel,fitCircle,fitHarm,transferPlan,coords,live,liveFrame,liveTrack,liveResult,saddleAdvice,kin,simInputs,sessionsCsv,partsAdvice,removeDemo,fitSuggestions,scan,scanCalc,SCAN,GEO,IL,measureRange,rangeFor,S:()=>S,ui,go,ACT,VIEWS,quality,sizeAdvice,geoById,sess,FORMS,CHG,ride:{state:kr,panel:krPanel,session:id=>sess(id),sessions:()=>S.sessions,plan:ridePlan,avg:rideAvg,now:nowStamp}};
 })();

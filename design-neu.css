@@ -210,3 +210,47 @@ input,select,textarea,.input{font-family:var(--f-body);font-size:17px}
 }}
 :root[data-theme="dark"]{--red:#FF453A;--orange:#FF9F0A;--green:#30D158;--blue:#0A84FF}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+
+/* ---------- Heute und Kalender (v.265) – wie docs/design/vorlage-start-kalender.html ---------- */
+.dn-k{font-size:13px;color:var(--mu);margin-bottom:6px}
+.dn-title{font-size:34px;font-weight:700;letter-spacing:-.8px;margin:0 0 4px}
+.dn-live{margin-top:16px;background:var(--fill);color:var(--onfill);border-radius:26px;padding:20px;box-shadow:0 14px 40px rgba(0,0,0,.18)}
+.dn-live .m{opacity:.6;font-size:13px}
+.dn-live .who{font-size:22px;font-weight:600;margin-top:6px;letter-spacing:-.4px}
+.dn-live .sub2{opacity:.6;font-size:14px}
+.dn-st{display:flex;gap:5px;margin:16px 0 6px}
+.dn-st i{flex:1;height:4px;border-radius:2px;background:currentColor;opacity:.18}
+.dn-st i.on{opacity:1}
+.dn-st i.half{opacity:.55}
+.dn-lb{display:flex;justify-content:space-between;font-size:11px;opacity:.55}
+.dn-vals{display:flex;gap:28px;margin-top:16px;flex-wrap:wrap}
+.dn-vals .lbl{opacity:.6;font-size:11px}
+.dn-vals .v{font-size:30px;font-weight:600;letter-spacing:-.8px;font-variant-numeric:tabular-nums}
+.dn-vals .v small{font-size:14px;font-weight:400;opacity:.55}
+.dn-acts{display:flex;gap:8px;margin-top:18px;flex-wrap:wrap}
+.dn-acts .b{border:0;border-radius:999px;padding:13px 18px;font:inherit;font-size:15px;font-weight:600;cursor:pointer;background:rgba(127,127,127,.25);color:inherit}
+.dn-acts .b.p{background:var(--onfill);color:var(--fill);flex:1}
+.dn-sec{font-size:13px;color:var(--mu);margin:26px 4px 8px}
+.dn-tl{position:relative;height:46px;border-radius:16px;overflow:hidden;background:var(--grp);border:0.5px solid var(--ln)}
+.dn-tl .blk{position:absolute;top:9px;bottom:9px;border-radius:9px;background:var(--tx);opacity:.85}
+.dn-tl .blk.l{opacity:.28}
+.dn-tl .now{position:absolute;top:0;bottom:0;width:2px;background:#FF3B30}
+.dn-hrs{display:flex;justify-content:space-between;font-size:11px;color:var(--mu);padding:5px 6px 0}
+.dn-grp{background:var(--grp);border-radius:22px;padding:2px 16px;border:0.5px solid var(--ln)}
+.dn-row{display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:0.5px solid var(--ln);cursor:pointer;color:var(--tx);background:none;border-left:0;border-right:0;border-top:0;width:100%;text-align:left;font:inherit}
+.dn-row:last-child{border-bottom:0}
+.dn-row .s{font-size:13px;color:var(--mu)}
+.dn-row .r{margin-left:auto;font-size:13px;color:var(--mu);white-space:nowrap}
+.dn-dot{width:8px;height:8px;border-radius:50%;flex:none}
+.dn-calh{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.dn-cal{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center;padding:12px}
+.dn-cal .wd{font-size:12px;color:var(--mu);padding-bottom:6px}
+.dn-cal .d{padding:8px 0 5px;border-radius:12px;font-size:16px;cursor:pointer;transition:background .2s,transform .12s;font-variant-numeric:tabular-nums;background:none;border:0;color:inherit;font-family:inherit}
+.dn-cal .d:active{transform:scale(.9)}
+.dn-cal .d.today{color:#FF3B30;font-weight:600}
+.dn-cal .d.sel{background:var(--fill);color:var(--onfill);font-weight:600}
+.dn-cal .d.out{opacity:.25}
+.dn-dots{display:flex;justify-content:center;gap:3px;height:5px;margin-top:3px}
+.dn-dots b{width:5px;height:5px;border-radius:50%;background:currentColor;opacity:.45}
+.dn-bar{width:3px;align-self:stretch;border-radius:2px;background:var(--tx);flex:none}
