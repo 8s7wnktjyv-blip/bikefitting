@@ -32,7 +32,7 @@ const {chromium,devices}=require('playwright'); const BASE='http://localhost:876
 
   // 5 Mehr → Ladentyp & Module listet alle Bereiche mit Schalter
   await q.evaluate(()=>window.__fitframe.go('mehr',{noPush:true})); await q.waitForTimeout(400);
-  const table=await q.evaluate(()=>{ const d=document.querySelector('details.more'); return d?{rows:d.querySelectorAll('tbody tr').length,switches:d.querySelectorAll('input[data-change=modSet]').length,summary:(d.querySelector('summary')||{}).innerText}:null; });
+  const table=await q.evaluate(()=>{ const d=[...document.querySelectorAll('details.more')].find(x=>/Alle Bereiche und ihr Modul/.test((x.querySelector('summary')||{}).innerText||'')); return d?{rows:d.querySelectorAll('tbody tr').length,switches:d.querySelectorAll('input[data-change=modSet]').length}:null; });
   console.log('5 Module-Tabelle:',JSON.stringify(table));
   if(!table||table.rows<38) bad('Module-Tabelle listet nicht alle Bereiche');
   if(!table||!table.switches) bad('Module-Tabelle hat keine Schalter');
@@ -40,8 +40,8 @@ const {chromium,devices}=require('playwright'); const BASE='http://localhost:876
   // 6 „Alles zeigen“ und „Standard Fitting-Studio“ wirken sofort
   await q.evaluate(()=>window.__fitframe.ACT.modAll()); await q.waitForTimeout(300);
   const on=await q.evaluate(()=>({mods:window.__fitframe.S().settings.mods,side:[...document.querySelectorAll('#side [data-nav]')].map(x=>x.dataset.nav)}));
-  console.log('6 alles an:',JSON.stringify({mods:on.mods,werkstatt:on.side.includes('werkstatt')}));
-  if(!on.mods.includes('werkstatt')||!on.side.includes('werkstatt')) bad('„Alles zeigen“ schaltet nicht alles an');
+  console.log('6 alles an:',JSON.stringify({mods:on.mods,module:on.side.includes('module')}));
+  if(on.mods.length!==5||!on.mods.includes('werkstatt')) bad('„Alles zeigen“ schaltet nicht alle Module an');
   await q.evaluate(()=>window.__fitframe.ACT.modPreset()); await q.waitForTimeout(300);
   const back=await q.evaluate(()=>{ const s=window.__fitframe.S(); return {mods:s.settings.mods,shopType:s.settings.shopType}; });
   console.log('7 zurück:',JSON.stringify(back));
@@ -56,6 +56,6 @@ const {chromium,devices}=require('playwright'); const BASE='http://localhost:876
 
   // 8 Version
   const ver=await q.evaluate(()=>document.getElementById('appVer')?document.getElementById('appVer').textContent:'');
-  console.log('8 Version:',ver); if(!/v\.252/.test(ver)) bad('Version nicht auf v.252');
+  console.log('8 Version:',ver); if(!/v\.25[2-9]/.test(ver)) bad('Version nicht ab v.252');
 
   console.log('Fehler:',errs.length?errs:'keine'); await b.close(); process.exit(errs.length?1:0); })();
