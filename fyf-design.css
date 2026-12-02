@@ -145,3 +145,35 @@ input[type="checkbox"],input[type="radio"],select{accent-color:var(--d-accent)}
 /* Meldungen (Toasts) liegen unten über dem Schritt-Knopf im Fenster – sie sollen nie
    Klicks abfangen, nur informieren. */
 .toasts{pointer-events:none}
+
+
+/* ---------- Arbeitsbreiten am PC (v.259) ----------
+   Arbeitsseiten zentriert bis 1200 px, Fenster/Assistenten 720 px, Bericht in A4-Breite. */
+.content{max-width:1200px;margin-inline:auto}
+@media (min-width:1000px){
+  .content{padding-left:max(28px,env(safe-area-inset-left,0px));padding-right:max(28px,env(safe-area-inset-right,0px))}
+  /* Lesbare Zeilenlänge: Fließtext in Karten bleibt bei ~72 Zeichen */
+  .panel-b>p,.panel-b>div>p,.notice>div,.pagehead p{max-width:78ch}
+}
+/* Formulare und Assistenten: nicht über 720 px auseinanderlaufen */
+.drawer{width:min(720px,100%)}
+.drawer .form,.drawer .wizstep,.drawer .stack{max-width:720px}
+.drawer .panel-b,.drawer .drawer-b{padding-inline:22px}
+/* Bericht: A4-Breite mit Rand, mittig */
+.report{width:min(794px,100%);margin-inline:auto;padding:34px 38px}
+@media print{.report{width:auto;padding:0;border:0}}
+/* Startseite: Kacheln füllen die Zeile, keine leere Zelle mehr */
+.tiles{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+@media (max-width:900px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:420px){.tiles{grid-template-columns:minmax(0,1fr)}}
+/* Reiterleisten brechen um, statt rechts abgeschnitten zu werden */
+.tabsbar{flex-wrap:wrap;overflow:visible}
+.ctabs{flex-wrap:wrap;overflow:visible}
+/* „Mehr": vier Spalten am PC */
+@media (min-width:1100px){.moregrid .tiles{grid-template-columns:repeat(4,minmax(0,1fr))}}
+/* Ruhiger Fokus für Tastatur und Stift */
+:focus-visible{outline:2px solid var(--d-accent);outline-offset:2px}
+
+.mb8{margin:0 0 8px}
+.mb6{margin:0 0 6px}
+.mt4{margin-top:4px}
