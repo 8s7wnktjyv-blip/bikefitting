@@ -126,3 +126,14 @@ input[type="checkbox"],input[type="radio"],select{accent-color:var(--d-accent)}
 .gap8{gap:8px}
 
 .li-thin{padding:6px 0}
+
+/* Stufe 3b: ein Schritt je Bildschirm (Neuer Kunde, Messung) */
+.wizstep{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));border:0;padding:0;margin:0}
+.wizstep[hidden]{display:none}
+.wizstep .wide{grid-column:1/-1}
+.ncwiz .stepnav{flex-wrap:wrap}
+
+.wiz h2{font-size:var(--fs-20)}
+.savepill[data-drawer]{margin-left:auto}
+
+.wizstep{grid-column:1/-1}

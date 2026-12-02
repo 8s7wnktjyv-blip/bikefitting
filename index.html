@@ -2068,7 +2068,7 @@ const KEY = 'fitframe-demo-v3';
 const STORE={kind:'lokal im Browser (localStorage)',read(){ return localStorage.getItem(KEY); },write(json){ localStorage.setItem(KEY,json); return localStorage.getItem(KEY); }};
 let S;
 let storageOk = true;
-const APP_VER='2026-12-02.255';
+const APP_VER='2026-12-02.256';
 let loadIssue = null;
 function load(){
   let raw=null;
@@ -2527,7 +2527,7 @@ function docWin(){ let buf='', ov=null, fr=null, t=null, file=null, busy=false; 
 window.addEventListener('keydown',e=>{ if(e.key==='Escape'&&document.querySelector('.docv')) document.querySelector('.docv [data-dv=back]').click(); });
 function openDrawer(title,body,actions){
   document.getElementById('overlay').innerHTML = `<div class="scrim" data-act="close"></div><aside class="drawer" role="dialog" aria-modal="true" aria-label="${esc(title)}"><div class="drawer-h"><h2>${esc(title)}</h2>${actions||''}<button class="iconbtn" data-act="close" aria-label="Schließen">${ic('x')}</button></div><div class="drawer-b" id="drawerBody">${body}</div></aside>`;
-  labelTables(document.getElementById('overlay')); if(typeof mediaHydrate==='function') setTimeout(mediaHydrate,0); const d=document.querySelector('.drawer'); d && d.querySelector('.iconbtn').focus();
+  labelTables(document.getElementById('overlay')); if(typeof mediaHydrate==='function') setTimeout(mediaHydrate,0); try{ inputEnhance(document.getElementById('overlay')); }catch(e){} const d=document.querySelector('.drawer'); d && d.querySelector('.iconbtn').focus();
 }
 function closeDrawer(){ ui.custTabId=null; if(typeof liveStop==='function') liveStop(); if(typeof tiltStop==='function') tiltStop(); document.getElementById('overlay').innerHTML=''; drawerCtx=null; }
 let drawerCtx = null;
@@ -3699,7 +3699,7 @@ SESSTAB.ausgang = s => { if(ui.wIdx==null) return SESSTAB.ausgang0(s).replace(/<
 SESSTAB.ausgang0 = s => {
   const c=cust(s.customerId), b=bike(s.bikeId), mk=makerValues(s);
   if(ui.wIdx!=null&&MEASURE_NOW[ui.wIdx]){ const i=ui.wIdx, k=MEASURE_NOW[i], m=MK[k], cur=s.before[k], h=HOW[k]||{m:'Maßband',steps:[],tool:''}, rg=measureRange(k,c,b);
-    return wizFrame(i,MEASURE_NOW.length,m.label,esc(m.def||''),`${IL(k)}<form id="wizForm" class="stack" data-form="measure" data-wiz="1" data-id="${s.id}" data-side="before" data-i="${i}"><input type="hidden" name="key" value="${k}"><input type="hidden" name="source" value="gemessen">
+    return wizFrame(i,MEASURE_NOW.length,m.label,esc(m.def||'')+(MEASURE_NOW.length-i-1?` · danach ${MEASURE_NOW.length-i-1} ${MEASURE_NOW.length-i-1===1?'Wert':'Werte'}`:''),`${IL(k)}<form id="wizForm" class="stack" data-form="measure" data-wiz="1" data-id="${s.id}" data-side="before" data-i="${i}"><input type="hidden" name="key" value="${k}"><input type="hidden" name="source" value="gemessen">
         ${TILT_KEYS[k]?`<button type="button" class="btn sm align-start" data-act="tiltOpen" data-k="${k}" data-t="mc_${k}">${ic('fit')}iPhone als Winkelmesser</button>`:''}<div class="field"><label for="mc_${k}">1. Messung in ${m.unit}</label><input class="input num" id="mc_${k}" name="value" type="number" step="0.1" inputmode="decimal" enterkeyhint="next" value="${cur?(cur.m1??cur.value):''}" required ${rangeAttr(rg,'mc_'+k)}>${rangeHint(rg,'mc_'+k,cur?cur.value:'')}</div>
         <div class="field"><label for="mc2_${k}">2. Messung (Kontrolle) in ${m.unit}</label><input class="input num" id="mc2_${k}" name="value2" type="number" step="0.1" inputmode="decimal" enterkeyhint="next" value="${cur&&cur.m2!=null?cur.m2:''}" placeholder="Maßband ab, neu anlegen, nochmal messen"><div class="hint">Weichen beide mehr als ${m.unit==='°'?'1°':'3 mm'} ab, misst du ein drittes Mal. FYF speichert den Mittelwert.</div></div>
         <details class="more"><summary>Methode und Genauigkeit</summary><div class="form" style="margin-top:8px"><div class="field"><label for="mm_${k}">Methode</label><select class="input" id="mm_${k}" name="method">${opts(METHODS,cur?cur.method:h.m)}</select></div><div class="field"><label for="mu_${k}">± Genauigkeit (${m.unit})</label><input class="input num" id="mu_${k}" name="unc" type="number" step="0.1" min="0" inputmode="decimal" value="${cur&&cur.unc!=null?cur.unc:''}" placeholder="optional"></div></div></details>
@@ -9947,9 +9947,11 @@ try{ if('serviceWorker' in navigator && (location.protocol==='https:'||location.
 const WIZ_DRAFT='fyf:wizdraft:v1';
 function wzDrafts(){ try{ return JSON.parse(localStorage.getItem(WIZ_DRAFT)||'{}')||{}; }catch(e){ return {}; } }
 function wzPut(sid,key,val){ try{ const d=wzDrafts(); const k=String(sid||'?'); d[k]=d[k]||{}; if(val===''||val==null) delete d[k][key]; else d[k][key]=val; localStorage.setItem(WIZ_DRAFT,JSON.stringify(d)); }catch(e){} }
-function wzSaved(msg){ const b=document.getElementById('savePill'); if(b){ b.className='savepill ok'; b.textContent='✓ '+(msg||'gespeichert'); } }
-function inputEnhance(){
-  const v=document.getElementById('view'); if(!v) return;
+function wzSaved(msg){ const t='✓ '+(msg||'gespeichert');
+  const b=document.getElementById('savePill'); if(b){ b.className='savepill ok'; b.textContent=t; }
+  document.querySelectorAll('.savepill[data-drawer]').forEach(d=>{ d.className='savepill ok'; d.textContent=t; }); }
+function inputEnhance(rootEl){
+  const v=rootEl||document.getElementById('view'); if(!v) return;
   /* Zahlentastatur: jedes Zahlenfeld ohne inputmode bekommt decimal */
   v.querySelectorAll('input[type="number"]').forEach(i=>{ if(!i.getAttribute('inputmode')) i.setAttribute('inputmode','decimal'); });
   const f0=v.querySelector('form[data-wiz]');
@@ -9968,7 +9970,7 @@ function inputEnhance(){
     const field=inp.closest('.field')||inp.parentNode; if(!field||!field.appendChild) return;
     const deg=/°/.test(String(field.textContent||''));
     const step=deg?0.5:1;
-    const set=d=>{ const raw=String(inp.value||'').replace(',','.'); const cur=raw===''?null:Number(raw); const nv=Math.round((cur==null?d:cur+d)*10)/10; inp.value=String(nv).replace('.',','); inp.dispatchEvent(new Event('input',{bubbles:true})); inp.dispatchEvent(new Event('change',{bubbles:true})); };
+    const set=d=>{ const raw=String(inp.value||'').replace(',','.'); const cur=raw===''?null:Number(raw); const nv=Math.round((cur==null?d:cur+d)*10)/10; inp.value=String(nv); inp.dispatchEvent(new Event('input',{bubbles:true})); inp.dispatchEvent(new Event('change',{bubbles:true})); };
     const wrap=document.createElement('span'); wrap.className='stepn';
     const mk=(txt,label,delta)=>{ const b=document.createElement('button'); b.type='button'; b.className='btn sm'; b.textContent=txt; b.setAttribute('aria-label',label);
       let t=null,rep=null; const stop=()=>{ clearTimeout(t); clearInterval(rep); };
@@ -9986,6 +9988,68 @@ Object.assign(ACT,{
   modPreset(){ S.settings=S.settings||{}; S.settings.shopType='studio'; S.settings.mods=[...(MOD_DEFAULT.studio||['fitting'])]; S.settings.modsMigrated=MODS_MIGRATED; audit('Module: Standard Fitting-Studio (Start, Kunden, Fitting, Berichte, Termine)'); save(); render(); toast('Fitting-Studio: fünf Bereiche, Rest unter Module'); },
   modAll(){ S.settings=S.settings||{}; S.settings.mods=MODS.map(m=>m[0]); S.settings.modsMigrated=MODS_MIGRATED; audit('Module: alle an'); save(); render(); toast('Alle Module an – jeder Bereich im Menü'); }
 });
+/* ---------- Stufe 3b (v.256): Neuer Kunde in Schritten – ein Schritt je Bildschirm ----------
+   Ein einziges Formular (data-form="customer") bleibt erhalten; sichtbar ist immer nur ein
+   Schritt. Dadurch speichert weiterhin FORMS.customer, und das Autospeichern aus Stufe 3 wirkt. */
+const NC_DISC=['Rennrad','Gravel','MTB','Triathlon','E-Bike Pendeln','Allroad'];
+const NC_BODY=[['height','Körpergröße','cm',100,230,'0.5'],['inseam','Schrittlänge','cm',45,110,'0.5'],['torso','Rumpflänge','cm',35,95,'0.5'],['arm','Armlänge','cm',40,95,'0.5'],['shoulder','Schulterbreite','cm',28,65,'0.5'],['footR','Fußlänge','mm',200,340,'1']];
+const NC_STEPS=[
+  {t:'Wer ist es?',lead:'Name, Kontakt und Disziplin. Nur der Name ist Pflicht, alles andere kannst du später in der Kundenakte ergänzen.',html:()=>`
+    <div class="field"><label for="nc_n">Name</label><input class="input" id="nc_n" name="name" required autocomplete="off" placeholder="Vor- und Nachname"></div>
+    <div class="field"><label for="nc_e">E-Mail</label><input class="input" id="nc_e" name="email" type="email" inputmode="email" autocomplete="off" placeholder="name@example.com"></div>
+    <div class="field"><label for="nc_p">Telefon</label><input class="input" id="nc_p" name="phone" type="tel" inputmode="tel"></div>
+    <div class="field"><label for="nc_d">Disziplin</label><select class="input" id="nc_d" name="discipline">${opts(NC_DISC)}</select></div>`},
+  {t:'Disziplin und Training',lead:'Geburtsdatum, Gewicht und ein kurzer Befund zu den hinteren Oberschenkeln. Alles freiwillig.',html:()=>`
+    <div class="field"><label for="nc_bd">Geburtsdatum</label><input class="input" id="nc_bd" name="birth" type="date" min="1920-01-01" max="${today()}"></div>
+    <div class="field"><label for="nc_w">Gewicht (kg)</label><input class="input num" id="nc_w" name="weight" type="number" step="0.5" min="25" max="250" inputmode="decimal"></div>
+    <div class="field wide"><label for="nc_ham">Hintere Oberschenkel</label><select class="input" id="nc_ham" name="hamstring">${opts(['unauffällig','eingeschränkt'])}</select></div>`},
+  {t:'Körpermaße',lead:'Was du schon weißt. Fehlende Maße schätzt FYF aus der Körpergröße (Häkchen im nächsten Schritt). Der Bereich am Feld zeigt, was plausibel ist.',html:()=>NC_BODY.map(([k,l,u,lo,hi,st])=>`<div class="field"><label for="nc_${k}">${l} (${u})</label><input class="input num" id="nc_${k}" name="${k}" type="number" step="${st}" min="${lo}" max="${hi}" inputmode="decimal" placeholder="${lo}–${hi}"></div>`).join('')},
+  {t:'Zum Schluss',lead:'Zwei Häkchen, dann ist die Akte angelegt. Danach legst du das Fahrrad an.',html:()=>`
+    <div class="field wide"><label><input type="checkbox" name="est" checked> Fehlende Maße aus der Körpergröße schätzen</label></div>
+    <div class="field wide"><label><input type="checkbox" name="consent"> Einwilligung zur Datenverarbeitung liegt vor</label></div>
+    <div class="wide notice">${ic('info')}Bitte keine echten Personendaten eingeben. Die Demo speichert nur unverschlüsselt im Browser.</div>`}
+];
+function ncStepsHtml(){ return NC_STEPS.map((s,i)=>`<div class="wizstep" data-step="${i}" ${i?'hidden':''}>${s.html()}</div>`).join(''); }
+function ncShow(){
+  const n=NC_STEPS.length, i=Math.max(0,Math.min(n-1,Number(ui.ncI)||0)); ui.ncI=i;
+  document.querySelectorAll('#ncForm .wizstep').forEach(s=>{ s.hidden=Number(s.dataset.step)!==i; });
+  const bar=document.getElementById('ncBar'); if(bar) bar.style.width=Math.round((i+1)/n*100)+'%';
+  const cnt=document.getElementById('ncCount'); if(cnt) cnt.textContent=`${i+1} von ${n}`;
+  const ttl=document.getElementById('ncTitle'), led=document.getElementById('ncLead');
+  if(ttl) ttl.textContent=NC_STEPS[i].t; if(led) led.textContent=NC_STEPS[i].lead;
+  const back=document.getElementById('ncBack'), next=document.getElementById('ncNext'), skip=document.getElementById('ncSkip');
+  if(back) back.disabled=i===0; if(skip) skip.hidden=i>=n-1;
+  if(next) next.innerHTML=i>=n-1?`${ic('check')}Kunde anlegen`:`Weiter${ic('arrow')}`;
+}
+function ncCheck(i){
+  const wrap=document.querySelector(`#ncForm .wizstep[data-step="${i}"]`); if(!wrap) return true;
+  for(const el of wrap.querySelectorAll('input,select')){
+    if(el.type==='checkbox') continue;
+    if(el.name==='name'&&!String(el.value||'').trim()){ toast('Bitte den Namen eingeben',true); el.focus(); return false; }
+    if(el.validity&&!el.validity.valid){ toast(`Bitte ${el.labels&&el.labels[0]?el.labels[0].textContent.trim():'den Wert'} prüfen`,true); el.focus(); return false; }
+  }
+  return true;
+}
+Object.assign(ACT,{
+  newCustomer(){ ui.ncI=0;
+    openDrawer('Kunde anlegen',`<div class="wiz ncwiz">
+      <div class="wiz-top"><div class="wiz-bar"><i id="ncBar" style="width:${Math.round(100/NC_STEPS.length)}%"></i></div><span class="wiz-count" id="ncCount">1 von ${NC_STEPS.length}</span><span class="savepill" data-drawer="1" aria-live="polite"></span></div>
+      <div><h2 id="ncTitle">${NC_STEPS[0].t}</h2><p class="lead" id="ncLead">${NC_STEPS[0].lead}</p></div>
+      <form id="ncForm" class="form" data-form="customer" data-wiz="1" data-id="nc" autocomplete="off">${ncStepsHtml()}
+        <div class="wide stepnav"><button class="btn" type="button" id="ncBack" data-act="ncGo" data-d="-1" disabled>${ic('back')}Zurück</button><div class="row nowrap"><button class="btn ghost" type="button" id="ncSkip" data-act="ncGo" data-d="0">Überspringen</button><button class="btn primary" type="button" id="ncNext" data-act="ncGo" data-d="1">Weiter${ic('arrow')}</button></div></div>
+      </form></div>`);
+    ncShow();
+    setTimeout(()=>{ const f=document.getElementById('nc_n'); if(f&&!f.value) f.focus({preventScroll:true}); },80); },
+  ncGo(el){ const d=Number(el.dataset.d||0), n=NC_STEPS.length, i=Number(ui.ncI)||0;
+    if(d>0&&!ncCheck(i)) return;
+    if(d>0&&i>=n-1) return ACT.ncSave();
+    if(d===0&&i>=n-1) return ACT.ncSave();
+    ui.ncI=Math.max(0,Math.min(n-1,i+(d<0?-1:1))); ncShow(); },
+  ncSave(){ const i=Number(ui.ncI)||0; if(!ncCheck(i)) return; const f=document.getElementById('ncForm'); if(!f) return;
+    try{ f.dispatchEvent(new Event('submit',{bubbles:true,cancelable:true})); }catch(err){ console.error(err); toast('Speichern fehlgeschlagen: '+err.message,true); } }
+});
+/* Nach dem Anlegen den Entwurf dieses Assistenten vergessen, damit der nächste Kunde leer startet. */
+{ const C=FORMS.customer; FORMS.customer=function(f,d){ const r=C.apply(this,arguments); try{ const all=wzDrafts(); delete all['nc']; localStorage.setItem(WIZ_DRAFT,JSON.stringify(all)); }catch(e){} return r; }; }
 window.__fitframe={invXml:i=>invXml(i),invoices:()=>invoices(),reminders:()=>reminders(),copilotItems:()=>copilotItems(),recallsD:()=>recallsD(),passPayload:b=>passPayload(b),storeVideoKnee,save,kneeOf,kneeRefH,saddleModel,computePlan,targetFit,simInputs,kneeMaxAt,kneeTarget,saddleAdvice,simCalc,simApply,simState,simUnits,trainerHtml,hoodTarget,leverAdvice,coords0,coordChecks,makerValues,stockBar,bikeParts,kpis,woMsg,offerBuild,passData,passLink,passImport,unb64u,exercisesFor,painAreas,frontFrame,frontTrack,frontResult,footAdvice,tilt,tiltHandler,tiltValue,bodyType,newBikeMatches,bodyTarget,frameSetup,bodySetupForSession,goalPreview,computePlan,targetFit,liveInfo,fitProfile,liveModel,fitCircle,fitHarm,transferPlan,coords,live,liveFrame,liveTrack,liveResult,saddleAdvice,kin,simInputs,sessionsCsv,partsAdvice,removeDemo,fitSuggestions,scan,scanCalc,SCAN,GEO,IL,measureRange,rangeFor,S:()=>S,ui,go,ACT,VIEWS,quality,sizeAdvice,geoById,sess,FORMS,CHG,ride:{state:kr,panel:krPanel,session:id=>sess(id),sessions:()=>S.sessions,plan:ridePlan,avg:rideAvg,now:nowStamp}};
 })();
 </script>
