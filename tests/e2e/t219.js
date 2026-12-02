@@ -5,9 +5,15 @@ const {chromium,devices}=require('playwright'); const BASE='http://localhost:876
   const c=await b.newContext({...devices['iPhone 13'],locale:'de-DE'});
   await c.addInitScript(()=>{ try{ localStorage.setItem('fyfpass:setupLater',String(Date.now())); }catch(e){} });
   const q=await c.newPage(); q.on('pageerror',e=>errs.push('software: '+e.message)); await q.goto(BASE+'/index.html'); await q.waitForTimeout(2400);
+  // Ohne Ladentyp gilt seit v.254 Fitting-Studio. Für diese zwei Bereiche über die Oberfläche
+  // „Fahrradhändler“ wählen (Mehr → Ladentyp & Module), dann ist das Seitenmenü vollständig.
+  await q.evaluate(()=>{ const n=[...document.querySelectorAll('[data-nav="mehr"]')].pop(); if(n) n.click(); });
+  await q.waitForTimeout(700);
+  await q.evaluate(()=>{ const b=document.querySelector('[data-act="shopType"][data-v="haendler"]'); if(b) b.click(); });
+  await q.waitForTimeout(800);
   const nav=async id=>{ await q.evaluate(id=>{ const n=[...document.querySelectorAll(`[data-nav="${id}"]`)].pop(); if(n) n.click(); },id); await q.waitForTimeout(700); };
   const txt=async()=>await q.evaluate(()=>document.body.innerText.replace(/\s+/g,' '));
-  await nav('werkstatt'); await nav('erinnerung');
+  await nav('erinnerung');
   let t=await txt(); log('1 Service-Erinnerung:',t.slice(0,160));
   if(!/Service-Erinnerung/.test(t)) bad('Seite Service-Erinnerung fehlt');
   if(!/Rundmail per WhatsApp|Service-Intervall|kein Rad mit Fahrradpass/.test(t)) bad('Inhalt der Seite fehlt');

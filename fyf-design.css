@@ -1,0 +1,185 @@
+/* FYF Design-System (Stufe 2, v.253).
+   10 Farben, Schriftgrößen 13/16/20/28 px (Text 16), 2 Radien, Statusfarben, Messwert-Blau nur in Feldern.
+   Wird nach den eingebauten Stilen geladen (siehe index.html, nach der Zeile mit fyf-basis.css), damit die
+   Tokens gelten. Die Inline-Styles werden Bereich für Bereich ersetzt; die alten Namen (--bg, --accent …)
+   bleiben und zeigen auf die neuen Tokens, damit nichts bricht. */
+
+:root{
+  /* 10 Farben */
+  --d-bg:#f6f5f2;          /* Grund */
+  --d-surface:#ffffff;      /* Fläche */
+  --d-line:#e7e3dc;         /* Linie */
+  --d-fg:#1c1f22;           /* Text */
+  --d-muted:#5c626a;        /* gedämpft */
+  --d-accent:#e8620f;       /* Akzent Orange */
+  --d-accent-ink:#ffffff;   /* auf Akzent */
+  --d-ok:#1a8754;           /* OK */
+  --d-warn:#9a6a05;         /* Achtung */
+  --d-bad:#c23b3b;          /* Problem */
+  --d-measure:#1f5fae;      /* Messwert-Blau – nur in Feldern */
+
+  /* 4 Schriftgrößen (13 / 16 / 20 / 28) */
+  --fs-13:13px; --fs-16:16px; --fs-20:20px; --fs-28:28px;
+
+  /* 2 Radien */
+  --rg-card:12px;   /* Karten, Fenster, Kacheln */
+  --rg-field:8px;   /* Felder, Knöpfe, Chips */
+
+  /* alte Namen auf die Tokens abbilden */
+  --bg:var(--d-bg); --surface:var(--d-surface); --line:var(--d-line); --fg:var(--d-fg); --muted:var(--d-muted);
+  --accent:var(--d-accent); --accent-ink:var(--d-accent-ink);
+  --ok:var(--d-ok); --warn:var(--d-warn); --bad:var(--d-bad);
+  --r:var(--rg-card);
+}
+
+@media (prefers-color-scheme:dark){ :root:not([data-theme="light"]){
+  --d-bg:#111214; --d-surface:#1a1c1f; --d-line:#2e3236; --d-fg:#eeece8; --d-muted:#a6abb2;
+  --d-accent:#ff7d2e; --d-accent-ink:#1a0c02; --d-ok:#4fca93; --d-warn:#ebc14d; --d-bad:#f27777;
+  --d-measure:#6aa5ec;
+}}
+:root[data-theme="dark"]{
+  --d-bg:#111214; --d-surface:#1a1c1f; --d-line:#2e3236; --d-fg:#eeece8; --d-muted:#a6abb2;
+  --d-accent:#ff7d2e; --d-accent-ink:#1a0c02; --d-ok:#4fca93; --d-warn:#ebc14d; --d-bad:#f27777;
+  --d-measure:#6aa5ec;
+}
+
+/* Text 16 px statt 15 px (Stufe 2) */
+body{ font-size:var(--fs-16); line-height:1.55 }
+
+/* Skala: nur noch vier Größen */
+h1{ font-size:var(--fs-28) }
+h2{ font-size:var(--fs-20) }
+h3{ font-size:var(--fs-16) }
+.label,.kpi .s{ font-size:var(--fs-13) }
+
+/* zwei Radien */
+.panel,.card,.tile,.sheet,.drawer,.report,.kpi,.tw{border-radius:var(--rg-card)}
+.input,.btn,.chip,.seg,.tabsbar{ border-radius:var(--rg-field) }
+.btn.sm,.btn.ghost,.input.sm{border-radius:var(--rg-field)}
+/* Rahmenlose Knöpfe erben sonst die Textfarbe ihres Containers – im Dunkeln wurde
+   „Überspringen“ und „← Übersicht“ dadurch fast unlesbar. Jetzt fest auf Textfarbe. */
+.btn.ghost{color:var(--fg)}
+.btn.ghost:disabled{color:var(--muted);opacity:.65;cursor:default}
+
+/* Messwerte in Feldern blau, Fokus blau – nur in Feldern */
+.input.num{color:var(--d-measure)}
+.input.num:focus-visible,.input.num:focus{outline:2px solid var(--d-measure);outline-offset:1px;border-color:var(--d-measure)}
+
+/* Statusfarben tragen Bedeutung, nie Dekoration */
+.chip.c-ok{color:var(--d-ok)} .chip.c-warn{color:var(--d-warn)} .chip.c-bad{color:var(--d-bad)}
+
+
+/* Stufe 3: −/+ neben dem Feld (1 mm bzw. 0,5°), am Finger treffbar */
+.stepn{display:inline-flex;gap:6px;margin-top:6px}
+.stepn .btn{min-width:44px;min-height:40px;padding:0 12px;font-size:var(--fs-16);line-height:1}
+
+
+/* Rückmeldung aus der Vorschau (v.253): Titel lag unter der klebenden Kopfzeile, „Fahrradhändler“ lief aus der Kachel,
+   Häkchen waren blau. Drei ruhige Regeln, keine Funktion geändert. */
+.pagehead{margin-top:12px}
+.pagehead h1{padding-top:2px}
+.content{padding-top:36px}
+.tile{min-width:0}
+.tile b,.tile span,.shopTypes b{overflow-wrap:break-word;hyphens:none}
+input[type="checkbox"],input[type="radio"],select{accent-color:var(--d-accent)}
+
+
+/* ---------- Stufe 2b (v.255): Nutzklassen statt Inline-Styles ----------
+   Bereich für Bereich ersetzt. Jede Klasse bildet genau das ab, was vorher im
+   style-Attribut stand; die Skala gilt zentral (13/16/20/28 px). */
+.fs13{font-size:var(--fs-13)}
+.muted13{font-size:var(--fs-13);color:var(--muted)}
+.faint13{font-size:var(--fs-13);color:var(--faint)}
+.ic-faint{color:var(--faint)}
+.chip-xs{font-size:11px;padding:0 6px}
+.m0{margin:0}
+.mt6{margin:6px 0 0}
+.mt8{margin:8px 0 0}
+.mt10{margin-top:10px}
+.gap4{gap:4px}
+.gap6{gap:6px}
+.nowrap{white-space:nowrap}
+.wrap-normal{white-space:normal}
+.minw0{min-width:0}
+.grow1{flex:1;min-width:0}
+.between{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+.around{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.ml-auto{margin-left:auto}
+.li-wrap{flex-wrap:wrap}
+.li-tight{padding:4px 0}
+.li-pad{padding:8px 0}
+.li-main{min-width:min(60%,260px)}
+.time-muted{color:var(--muted)}
+.avatar-ico{background:var(--surface-2);color:var(--muted)}
+.daycard{border:1px solid var(--line);border-radius:var(--rg-card);padding:10px}
+.daycard.today{outline:2px solid var(--accent)}
+.loadbar{margin:6px 0;height:8px;border-radius:4px;background:var(--line);overflow:hidden}
+.loadbar-fill{height:100%}
+.ink{color:var(--ink)}
+
+.act-time{font-size:var(--fs-13);color:var(--faint);min-width:86px}
+
+/* Messkarte im Fitting (2b) */
+.text-r{text-align:right}
+.t-strong{font-weight:650}
+.measure-val{font-size:var(--fs-20);font-weight:600}
+.btn-save{margin-top:23px}
+.align-start{align-self:flex-start}
+.align-top{align-items:flex-start}
+.panel.flat{box-shadow:none}
+.gap8{gap:8px}
+
+.li-thin{padding:6px 0}
+
+/* Stufe 3b: ein Schritt je Bildschirm (Neuer Kunde, Messung) */
+.wizstep{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));border:0;padding:0;margin:0}
+.wizstep[hidden]{display:none}
+.wizstep .wide{grid-column:1/-1}
+.ncwiz .stepnav{flex-wrap:wrap}
+
+.wiz h2{font-size:var(--fs-20)}
+.savepill[data-drawer]{margin-left:auto}
+
+.wizstep{grid-column:1/-1}
+
+/* Meldungen (Toasts) liegen unten über dem Schritt-Knopf im Fenster – sie sollen nie
+   Klicks abfangen, nur informieren. */
+.toasts{pointer-events:none}
+
+
+/* ---------- Arbeitsbreiten am PC (v.259) ----------
+   Arbeitsseiten zentriert bis 1200 px, Fenster/Assistenten 720 px, Bericht in A4-Breite. */
+.content{max-width:1200px;margin-inline:auto}
+@media (min-width:1000px){
+  .content{padding-left:max(28px,env(safe-area-inset-left,0px));padding-right:max(28px,env(safe-area-inset-right,0px))}
+  /* Lesbare Zeilenlänge: Fließtext in Karten bleibt bei ~72 Zeichen */
+  .panel-b>p,.panel-b>div>p,.notice>div,.pagehead p{max-width:78ch}
+}
+/* Formulare und Assistenten: nicht über 720 px auseinanderlaufen */
+.drawer{width:min(720px,100%)}
+.drawer .form,.drawer .wizstep,.drawer .stack{max-width:720px}
+.drawer .panel-b,.drawer .drawer-b{padding-inline:22px}
+/* Bericht: A4-Breite mit Rand, mittig */
+.report{width:min(794px,100%);margin-inline:auto;padding:34px 38px}
+@media print{.report{width:auto;padding:0;border:0}}
+/* Startseite: Kacheln füllen die Zeile, keine leere Zelle mehr */
+.tiles{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+@media (max-width:900px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:420px){.tiles{grid-template-columns:minmax(0,1fr)}}
+/* Reiterleisten brechen um, statt rechts abgeschnitten zu werden */
+.tabsbar{flex-wrap:wrap;overflow:visible}
+.ctabs{flex-wrap:wrap;overflow:visible}
+/* „Mehr": vier Spalten am PC */
+@media (min-width:1100px){.moregrid .tiles{grid-template-columns:repeat(4,minmax(0,1fr))}}
+/* Ruhiger Fokus für Tastatur und Stift */
+:focus-visible{outline:2px solid var(--d-accent);outline-offset:2px}
+
+.mb8{margin:0 0 8px}
+.mb6{margin:0 0 6px}
+.mt4{margin-top:4px}
+
+.gap10{gap:10px}
+.ctabs{padding-top:6px}
+.dw-ctl{margin-bottom:6px}
+
+.mt12{margin-top:12px}

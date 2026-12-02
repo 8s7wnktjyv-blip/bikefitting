@@ -1,0 +1,59 @@
+/* FYF Fit-Test im Stil der Ladensoftware (Stufe 2/3, v.257).
+   Nur Tokens aus fyf-design.css: Fläche, Linie, Text, gedämpft, Akzent, Status.
+   Schriftgrößen in der Skala (13/16/20/28 px), zwei Radien (12/8),
+   Messwerte blau nur in Feldern – die großen Live-Werte bleiben neutral. */
+.ft-panel{max-width:900px;margin:0 auto;padding:18px 16px 28px;display:flex;flex-direction:column;gap:16px}
+.ft-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.ft-head h1,.ft-live-head h1{margin:4px 0 0;font-size:var(--fs-28);line-height:1.15;letter-spacing:-.02em}
+.ft-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.ft-grid.two{grid-template-columns:1fr 1fr}
+.ft-panel .field{display:flex;flex-direction:column;gap:5px;min-width:0}
+.ft-panel .field label{font-size:var(--fs-13);font-weight:650;color:var(--muted)}
+.ft-panel .muted.small{font-size:var(--fs-13)}
+.ft-panel .empty{padding:26px;border:1px dashed var(--line);border-radius:var(--rg-card);text-align:center;color:var(--muted)}
+.ft-actions{display:flex;gap:10px;flex-wrap:wrap}
+.ft-check{gap:8px;align-items:flex-start;margin-top:8px}
+.ft-check input[type="checkbox"]{width:20px;height:20px;flex:none;margin-top:2px}
+.ft-mt6{margin-top:6px}
+.ft-mt8{margin-top:8px}
+.ft-mt12{margin-top:12px}
+.ft-panel .notice{padding:10px 12px;border-radius:var(--rg-field);border:1px solid var(--line);background:var(--surface-2);font-size:var(--fs-13)}
+.ft-panel .notice.warn{border-color:var(--warn);background:var(--warn-soft);color:var(--fg)}
+.ft-panel .notice.info{border-color:var(--accent-line);background:var(--accent-soft)}
+.ft-trainer .more{border-radius:var(--rg-card)}
+.ft-live{padding-bottom:24px}
+.ft-live-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.ft-time{font:700 var(--fs-28)/1 var(--f-mono,monospace);font-variant-numeric:tabular-nums}
+.ft-values{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.ft-v{display:flex;flex-direction:column;gap:4px;padding:14px 12px;border:1px solid var(--line);border-radius:var(--rg-card);background:var(--surface)}
+.ft-v span{font:700 var(--fs-13) var(--f-mono,monospace);letter-spacing:.02em;color:var(--muted)}
+.ft-v b{font:700 clamp(28px,7vw,56px)/1 var(--f-head,var(--f-body,system-ui,sans-serif));font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.ft-bar{height:12px;border-radius:var(--rg-field);background:var(--surface-2);border:1px solid var(--line);overflow:hidden}
+.ft-bar i{display:block;height:100%;border-radius:var(--rg-field);background:var(--accent);transition:width .3s linear}
+.ft-live.paused .ft-bar i{background:var(--muted)}
+/* Schlichte 2D-Straße: wandernde Streifen, nur CSS. */
+.ft-strip{position:relative;height:34px;border-radius:var(--rg-field);overflow:hidden;background:linear-gradient(180deg,#4a5058,#2d3238)}
+.ft-strip i{position:absolute;left:0;right:0;top:50%;height:4px;margin-top:-2px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.85) 0 26px,transparent 26px 52px);animation:ft-road 1.1s linear infinite}
+.ft-live.paused .ft-strip i{animation-play-state:paused}
+@keyframes ft-road{from{transform:translateX(0)}to{transform:translateX(-52px)}}
+.ft-table{width:100%;border-collapse:collapse;font-size:var(--fs-13)}
+.ft-table th{text-align:left;font-size:var(--fs-13);font-weight:650;color:var(--muted);padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+.ft-table td{padding:7px 8px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+.ft-compare td.up{color:var(--ok);font-weight:650}.ft-compare td.down{color:var(--bad);font-weight:650}
+.ft-note{padding:10px 12px;border:1px solid var(--line);border-radius:var(--rg-card);background:var(--surface-2)}
+.ft-note p{margin:4px 0 0;font-size:var(--fs-13)}
+@media (max-width:520px){
+  .ft-values{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ft-grid.two{grid-template-columns:1fr}
+  .ft-table{display:block;overflow-x:auto}
+  .ft-head h1,.ft-live-head h1{font-size:var(--fs-20)}
+}
+@media (orientation:landscape) and (max-height:480px){
+  .ft-panel{padding:8px 14px 14px;gap:8px}
+  .ft-live-head h1{font-size:var(--fs-20)}
+  .ft-v{padding:8px 10px}
+  .ft-v b{font-size:clamp(24px,6vw,40px)}
+  .ft-strip{height:22px}
+  .ft-values{gap:8px}
+}
+@media (prefers-reduced-motion:reduce){.ft-strip i{animation:none}}
