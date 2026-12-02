@@ -1,0 +1,212 @@
+/* FYF – neues Design (Teil 2, Branch design-neu).
+   Verbindlich aus docs/design/vorlage-eingabe.html und vorlage-start-kalender.html:
+   Systemschrift, Glas, kein Orange, Farbe nur als Signal, große Titel.
+   Liegt nach fyf-design.css, damit die Tokens die Oberfläche tragen. */
+
+:root{
+  --bg:#F5F5F7; --tx:#1D1D1F; --mu:#86868B; --ln:rgba(0,0,0,.08);
+  --grp:rgba(255,255,255,.72); --fill:#1D1D1F; --onfill:#F5F5F7;
+  --red:#FF3B30; --orange:#FF9500; --green:#248A3D; --blue:#007AFF;
+  --g-bg:rgba(255,255,255,.5); --g-line:rgba(255,255,255,.75); --g-in:rgba(255,255,255,.9);
+  --g-shadow:0 4px 24px rgba(0,0,0,.06);
+  /* alte Namen umbiegen – Markenfarbe gibt es nicht mehr */
+  --d-bg:var(--bg); --d-surface:var(--grp); --d-line:var(--ln); --d-fg:var(--tx); --d-muted:var(--mu);
+  --d-accent:var(--fill); --d-accent-ink:var(--onfill); --d-ok:var(--green); --d-warn:var(--orange); --d-bad:var(--red);
+  --d-measure:var(--blue); --d-faint:var(--mu);
+  --bg:var(--bg); --surface:var(--grp); --line:var(--ln); --fg:var(--tx); --muted:var(--mu);
+  --accent:var(--fill); --accent-ink:var(--onfill); --accent-strong:var(--tx); --accent-soft:rgba(127,127,127,.14); --accent-line:var(--ln);
+  --ok:var(--green); --warn:var(--orange); --bad:var(--red); --info:var(--blue);
+  --f-body:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;
+  --f-head:var(--f-body); --f-mono:ui-monospace,"SF Mono",Menlo,monospace;
+  --r:22px; --rg-card:26px; --rg-field:22px; --fs-13:13px; --fs-16:17px; --fs-20:22px; --fs-28:28px;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0B0B0C; --tx:#F5F5F7; --mu:#8E8E93; --ln:rgba(255,255,255,.1);
+  --grp:rgba(28,28,30,.72); --fill:#F5F5F7; --onfill:#1D1D1F;
+  --g-bg:rgba(44,44,46,.5); --g-line:rgba(255,255,255,.12); --g-in:rgba(255,255,255,.1);
+  --g-shadow:0 4px 24px rgba(0,0,0,.4);
+}}
+:root[data-theme="dark"]{
+  --bg:#0B0B0C; --tx:#F5F5F7; --mu:#8E8E93; --ln:rgba(255,255,255,.1);
+  --grp:rgba(28,28,30,.72); --fill:#F5F5F7; --onfill:#1D1D1F;
+  --g-bg:rgba(44,44,46,.5); --g-line:rgba(255,255,255,.12); --g-in:rgba(255,255,255,.1);
+  --g-shadow:0 4px 24px rgba(0,0,0,.4);
+}
+
+/* Grundfläche: Systemschrift, weiche Farbwolken fest hinter dem Inhalt */
+html{background:var(--bg)}
+body{font-family:var(--f-body);font-size:17px;line-height:1.45;letter-spacing:-.01em;background:var(--bg);color:var(--tx);-webkit-font-smoothing:antialiased}
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:
+   radial-gradient(320px 320px at -10% -6%,#9DB8D9 0%,transparent 70%),
+   radial-gradient(280px 280px at 110% 55%,#D9C7B8 0%,transparent 70%);
+  filter:blur(80px);opacity:.35}
+:root[data-theme="dark"] body::after,:root[data-theme="dark"] body::after{opacity:.16}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) body::after{opacity:.16}}
+
+/* Glas – wie in den Vorlagen, für jeden Baustein, der schwebt */
+.glass,.topbar,.bottomnav,.drawer,.overlay .drawer,.sheet,.input,.btn,.chip,.savepill,.demo-pill,
+.iconbtn,.navbtn,.kpi,.tile,.panel{
+  backdrop-filter:blur(30px) saturate(180%);-webkit-backdrop-filter:blur(30px) saturate(180%);
+}
+.topbar,.bottomnav,.drawer,.sheet,.savepill,.demo-pill,.iconbtn,.seg,.search{
+  background:var(--g-bg);
+  border:0.5px solid var(--g-line);
+  box-shadow:inset 0 1px 0 var(--g-in),var(--g-shadow);
+}
+.topbar{position:sticky;background:transparent;border-color:transparent;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;border-radius:0}
+.topbar.on{background:var(--g-bg);border:0.5px solid var(--g-line);border-radius:0 0 22px 22px;box-shadow:inset 0 1px 0 var(--g-in),var(--g-shadow);backdrop-filter:blur(30px) saturate(180%);-webkit-backdrop-filter:blur(30px) saturate(180%)}
+/* Kopfzeile ohne Uhr, Demo-Chip, Burger und Mond-Knopf – Einstellungen unter Profil */
+.demo-pill,#themeBtn,.menu-btn{display:none!important}
+.topbar .crumb{font-size:17px;font-weight:600;color:var(--tx)}
+.topbar .spacer{flex:1}
+/* Runder Profilkreis oben rechts */
+.icn{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;border:0;color:var(--tx);font-size:15px;font-weight:600;background:var(--g-bg);border:0.5px solid var(--g-line);box-shadow:inset 0 1px 0 var(--g-in)}
+
+/* Titel wie in der Vorlage: 34 px, Zahlen tabellarisch */
+h1{font-size:34px;font-weight:700;letter-spacing:-.8px;line-height:1.1}
+h2{font-size:22px;font-weight:600;letter-spacing:-.4px;line-height:1.2}
+h3{font-size:17px;font-weight:600;line-height:1.3}
+.pagehead{display:block;margin:4px 0 12px}
+.pagehead p{font-size:13px;color:var(--mu);margin-top:6px;max-width:52ch}
+.label,.eyebrow{font-size:13px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--mu)}
+input,select,textarea,.input{font-family:var(--f-body);font-size:17px}
+.mono,.num{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.kpi .v,.kpi b{font-size:22px;font-weight:600;letter-spacing:-.4px}
+
+/* Gruppierte Flächen wie die iPhone-Einstellungen: keine Rahmen je Zeile */
+.panel,.panelFlush,.report,.kpi,.tile{border-radius:26px}
+.panel{border:0;background:var(--grp);box-shadow:none}
+.panel-h{border:0;padding:14px 16px 6px}
+.panel-h h3{font-size:17px;font-weight:600;color:var(--tx)}
+.panel-b{padding:6px 16px 14px}
+.list{border-radius:22px;background:var(--grp);overflow:hidden}
+.list .li{border-bottom:0.5px solid var(--ln);padding:13px 16px;min-height:44px;gap:12px}
+.list .li:last-child{border-bottom:0}
+.tw{background:transparent;border:0}
+
+/* Knöpfe: gefüllt in Textfarbe, sonst Glas, immer als Pille */
+.btn{border-radius:999px;background:var(--g-bg);border:0.5px solid var(--g-line);color:var(--tx);box-shadow:inset 0 1px 0 var(--g-in);font-size:17px;font-weight:600;min-height:44px;transition:transform .16s,opacity .16s}
+.btn:active{transform:scale(.97)}
+.btn.primary,.btn.p{background:var(--fill);color:var(--onfill);border-color:transparent;box-shadow:none}
+.btn.ghost{background:transparent;border-color:transparent;box-shadow:none;color:var(--tx)}
+.btn.sm{min-height:36px;font-size:13px;padding:7px 14px}
+.btn:disabled{opacity:.35}
+.btn.danger{background:transparent;color:var(--red);border-color:rgba(255,59,48,.35)}
+/* Chips als Glas-Pillen */
+.chip{border:0;border-radius:999px;background:var(--g-bg);color:var(--tx);font-size:13px;font-weight:600;padding:5px 11px;box-shadow:inset 0 1px 0 var(--g-in)}
+.chip.c-ok,.chip.c-bad,.chip.c-warn,.chip.c-info,.chip.c-acc,.chip.c-work{background:var(--g-bg)}
+.chip.c-ok{color:var(--green)}.chip.c-bad{color:var(--red)}.chip.c-warn{color:var(--orange)}.chip.c-info,.chip.c-acc,.chip.c-work{color:var(--blue)}
+.chip .dot,.chip:before{background:currentColor}
+
+/* Felder: Glas, runde 22 px, Fokus blau */
+.input,.search,select.input,textarea.input{border-radius:22px;background:var(--g-bg);border:0.5px solid var(--g-line);box-shadow:inset 0 1px 0 var(--g-in);padding:13px 16px;min-height:46px;font-size:17px;color:var(--tx)}
+.input:focus,.input:focus-visible,.search:focus{outline:none;box-shadow:inset 0 1px 0 var(--g-in),0 0 0 4px rgba(0,122,255,.18)}
+.input.num{color:var(--tx)}
+.input::placeholder{color:var(--mu)}
+/* Schalter und Segmente */
+.seg{background:rgba(127,127,127,.12);border:0;border-radius:999px;padding:4px}
+.seg button{border-radius:999px}
+.seg button[aria-pressed="true"]{background:var(--fill);color:var(--onfill)}
+.tabsbar,.ctabs{background:var(--g-bg);border:0;border-radius:22px;padding:4px;gap:2px;box-shadow:inset 0 1px 0 var(--g-in)}
+.tabsbar button,.ctabs .ctab{border-radius:999px;font-size:13px;font-weight:600;color:var(--mu);min-height:38px}
+.tabsbar button[aria-selected="true"],.ctabs .ctab[aria-selected="true"]{background:var(--fill);color:var(--onfill);border:0}
+/* Kacheln: Glas, runde 26 px */
+.tile{background:var(--g-bg);border:0.5px solid var(--g-line);box-shadow:inset 0 1px 0 var(--g-in),var(--g-shadow);border-radius:26px;padding:16px}
+.tile:hover{border-color:var(--g-line)}
+.tile.main{background:var(--fill);color:var(--onfill);border-color:transparent;box-shadow:0 14px 40px rgba(0,0,0,.18)}
+.tile .ti{background:rgba(127,127,127,.14);border-radius:50%;width:40px;height:40px}
+.tile.main .ti{background:rgba(127,127,127,.28)}
+.tile .ti svg{width:20px;height:20px}
+.tile b{font-size:17px;font-weight:600}
+.tile span{font-size:13px;color:var(--mu)}
+.tile.main span{color:inherit;opacity:.7}
+/* Kennzahlen als Glas-Karten */
+.kpi{background:var(--g-bg);border:0.5px solid var(--g-line);box-shadow:inset 0 1px 0 var(--g-in)}
+.kpi b{font-size:28px}
+.kpi span,.kpi .s{font-size:13px;color:var(--mu)}
+.kpi i{color:var(--mu);font-style:normal;font-size:13px}
+
+/* Untere Leiste: schwebendes Glas mit vier Punkten und rundem Plus */
+.bottomnav{position:fixed;left:50%;transform:translateX(-50%);right:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 16px);z-index:40;display:flex;align-items:center;gap:10px;background:transparent;border:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;width:auto;padding:0}
+.bottomnav{display:none}
+@media (max-width:900px){.bottomnav{display:flex}}
+.bottomnav button{display:flex;flex-direction:column;align-items:center;gap:1px;font-size:10px;font-weight:600;padding:7px 13px;border-radius:999px;color:var(--mu);background:none;border:0;min-height:0}
+.bottomnav button svg{width:19px;height:19px}
+.bottomnav button[aria-current="page"]{color:var(--tx);background:rgba(127,127,127,.16)}
+.bottomnav .plus{width:52px;height:52px;border-radius:50%;font-size:24px;color:var(--tx);background:var(--g-bg);border:0.5px solid var(--g-line);box-shadow:inset 0 1px 0 var(--g-in),var(--g-shadow);display:grid;place-items:center;padding:0;transition:transform .35s cubic-bezier(.3,1.5,.5,1)}
+.bottomnav .plus.open{transform:rotate(45deg)}
+
+/* Sitzungen, Fahrradakte und Werkstatt als gruppierte Listen */
+.sesshead{background:var(--fill);color:var(--onfill);border:0;border-radius:26px;padding:18px 18px;box-shadow:0 14px 40px rgba(0,0,0,.18)}
+.sesshead h1{font-size:22px}
+.sesshead p{opacity:.6;font-size:13px;margin-top:2px}
+.sesshead .btn{background:var(--onfill);color:var(--fill);border-color:transparent}
+.sesshead .btn.ghost{background:rgba(127,127,127,.25);color:inherit}
+.hero2{background:var(--fill);color:var(--onfill);border:0;border-radius:26px;box-shadow:0 14px 40px rgba(0,0,0,.18)}
+.hero2 .eyebrow,.hero2 p{opacity:.6}
+.hero2 .art .ln{stroke:currentColor;opacity:.5}
+.nextbox{background:rgba(127,127,127,.18);border:0;border-radius:20px}
+.statusbox{border:0;border-radius:18px;background:var(--grp);box-shadow:inset 0 1px 0 var(--g-in)}
+.notice{border:0;border-radius:20px;background:var(--grp);box-shadow:inset 0 1px 0 var(--g-in)}
+.notice.warn{background:rgba(255,149,0,.12)}
+.notice.acc{background:rgba(0,122,255,.10)}
+.notice.warn svg{color:var(--orange)}
+/* Fortschritt: Linie in Textfarbe, Status farbig */
+.stepbar,.wiz-bar,.prog,.flowbar{background:var(--ln);border-radius:2px;height:4px}
+.stepbar i,.wiz-bar i,.flowbar i{background:var(--tx);border-radius:2px}
+.steps .step i{background:rgba(127,127,127,.15);color:var(--tx);border-radius:50%}
+.steps .step.done i{background:var(--tx);color:var(--bg)}
+.steps .step[aria-current] i{background:var(--tx);color:var(--bg)}
+/* Messwerte: große Zahl, blaue Linie in der Skizze */
+.wiz .input.num{font-size:64px;font-weight:600;letter-spacing:-2px;max-width:none;height:auto;background:transparent;border:0;box-shadow:none;text-align:center}
+.illus,.illus.fig{border:0;border-radius:22px;background:color-mix(in srgb,var(--tx) 6%,transparent);padding:14px}
+.illus path,.illus line{stroke:var(--tx)}
+.ilus .il-h,.illus .il-h{stroke:var(--blue)}
+/* Seitenfenster und Menü: Glas, runde Ecken, ruhiger Grund */
+.scrim{background:rgba(0,0,0,.15);backdrop-filter:blur(2px)}
+.drawer{background:var(--grp);border:0;border-radius:26px 26px 0 0;box-shadow:inset 0 1px 0 var(--g-in),0 -10px 40px rgba(0,0,0,.2)}
+.drawer-h{border:0;padding:14px 16px 6px}
+.drawer-h h2{font-size:17px;font-weight:600}
+.drawer-b{padding:8px 16px 16px}
+.overlay .drawer{border-radius:26px}
+/* Bericht: A4-Breite, Systemschrift, keine Markenfarbe */
+.report{max-width:794px;margin-inline:auto;border:0;border-radius:26px;background:var(--grp);box-shadow:none;padding:28px 30px}
+.report .rh{border:0;border-radius:22px;background:var(--fill);color:var(--onfill);padding:18px 20px}
+.report .rh .eyebrow,.report .rh p{opacity:.6}
+.report h3{border:0;color:var(--tx);font-size:13px;text-transform:none;letter-spacing:0;font-weight:600}
+.report h3 .rn{background:var(--fill);color:var(--onfill);border-radius:50%}
+.report td,.report th{border-bottom:0.5px solid var(--ln)}
+
+/* PC ab 1024 px: Glas-Seitenleiste links, Inhalt mittig 1100, Assistenten 560 */
+.shell{display:block;min-height:100vh}
+.side{position:fixed;left:16px;top:16px;bottom:16px;width:236px;height:auto;background:var(--g-bg);border:0.5px solid var(--g-line);border-radius:26px;box-shadow:inset 0 1px 0 var(--g-in),var(--g-shadow);backdrop-filter:blur(30px) saturate(180%);-webkit-backdrop-filter:blur(30px) saturate(180%);padding:16px 12px;overflow:auto;z-index:20}
+.side .brand small{color:var(--mu)}
+.side .navbtn{border-radius:999px;font-size:13px;color:var(--mu);padding:9px 12px}
+.side .navbtn[aria-current="page"]{background:var(--fill);color:var(--onfill);font-weight:600}
+.side .navbtn[aria-current="page"] svg{color:inherit}
+.side .navbtn .cnt{background:rgba(127,127,127,.18);color:var(--tx)}
+.side .label{color:var(--mu)}
+.main{min-width:0}
+.content{max-width:1100px;margin-inline:auto;padding:24px 24px 120px;gap:18px}
+.topbar{top:0;padding-block:12px;margin-inline:0}
+.drawer{width:min(560px,100%);top:0;bottom:0;right:0;left:auto;border-radius:26px 0 0 26px}
+@media (min-width:1024px){
+  .shell{display:grid;grid-template-columns:268px minmax(0,1fr)}
+  .main{margin-left:0}
+  .topbar{margin-left:0}
+  .side{position:sticky;top:16px;left:0;bottom:auto;height:calc(100vh - 32px);width:auto;margin:16px}
+  .bottomnav,.tabbar{display:none!important}
+  .content{max-width:1100px;padding:20px 28px 60px}
+}
+@media (min-width:1280px){.content{max-width:1100px}}
+@media (max-width:1023px){.side{display:none}}
+/* Animation: Bildschirmwechsel gleiten und einblenden */
+.anim-in,.anim-next,.anim-prev{animation:dn-in .48s cubic-bezier(.2,.8,.2,1)}
+@keyframes dn-in{from{opacity:0;transform:translateX(18px);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
+/* Dunkel: Signalfarben etwas kräftiger */
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --red:#FF453A; --orange:#FF9F0A; --green:#30D158; --blue:#0A84FF;
+}}
+:root[data-theme="dark"]{--red:#FF453A;--orange:#FF9F0A;--green:#30D158;--blue:#0A84FF}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}

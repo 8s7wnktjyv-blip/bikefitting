@@ -16,8 +16,8 @@ const {chromium,devices}=require('playwright'); const BASE='http://localhost:876
   // 2 Hauptnavigation: Start, Kunden, Fitting, Berichte, Termine, Mehr
   const nav=await q.evaluate(()=>[...document.querySelectorAll('#bottomnav button')].map(x=>x.dataset.nav));
   console.log('2 Hauptnavigation:',JSON.stringify(nav));
-  const want=['dashboard','kunden','fitting','berichte','termine','mehr'];
-  if(nav.length!==want.length||want.some((r,i)=>nav[i]!==r)) bad('Hauptnavigation ist nicht Start, Kunden, Fitting, Berichte, Termine, Mehr');
+  const want=['dashboard','termine','kunden','werkstatt'];
+  if(nav.length!==5||want.some((r,i)=>nav[i]!==r)) bad('Hauptnavigation ist nicht Heute, Kalender, Kunden, Werkstatt und Plus');
 
   // 3 Ausgeschaltete Module erscheinen nicht im Seitenmenü
   const side=await q.evaluate(()=>[...document.querySelectorAll('#side [data-nav]')].map(x=>x.dataset.nav));

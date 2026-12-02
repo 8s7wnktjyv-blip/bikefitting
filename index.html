@@ -850,6 +850,7 @@ input:focus,select:focus,textarea:focus{outline:none!important;border-color:var(
 <!--praez-end-->
 <link rel="stylesheet" href="fyf-basis.css">
 <link rel="stylesheet" href="fyf-design.css">
+<link rel="stylesheet" href="design-neu.css">
 </head>
 <body>
 
@@ -2069,7 +2070,7 @@ const KEY = 'fitframe-demo-v3';
 const STORE={kind:'lokal im Browser (localStorage)',read(){ return localStorage.getItem(KEY); },write(json){ localStorage.setItem(KEY,json); return localStorage.getItem(KEY); }};
 let S;
 let storageOk = true;
-const APP_VER='2026-12-03.263';
+const APP_VER='2026-12-03.264';
 let loadIssue = null;
 function load(){
   let raw=null;
@@ -10056,6 +10057,40 @@ Object.assign(ACT,{
   /* Entwurf löschen – auch wenn ein Feld-Timer aus Schritt 3 noch nachläuft (500 ms). */
   const clear=()=>{ try{ const all=wzDrafts(); delete all['nc']; localStorage.setItem(WIZ_DRAFT,JSON.stringify(all)); }catch(e){} };
   clear(); setTimeout(clear,700); return r; }; }
+/* ---------- Teil 2 „Design neu" (v.264): Rahmen mit Glas, untere Leiste, Plus-Menü ----------
+   Aus docs/design/vorlage-start-kalender.html: vier Punkte plus rundes Glas-Plus,
+   Profilkreis oben rechts, Kopfzeile wird beim Scrollen Glas. Nichts wird gelöscht. */
+{
+  const oldRenderNav=renderNav;
+  renderNav=function(){
+    oldRenderNav();
+    try{
+      const bar=document.getElementById('bottomnav');
+      if(bar){
+        const items=[['dashboard','Heute','◉'],['termine','Kalender','▦'],['kunden','Kunden','☺'],['werkstatt','Werkstatt','⚒']];
+        bar.innerHTML=items.map(([r,l,i])=>`<button data-nav="${r}" ${ui.route===r?'aria-current="page"':''}><span>${i}</span>${l}</button>`).join('')+`<button class="plus" data-act="plusMenu" aria-label="Neu">+</button>`;
+      }
+      const top=document.querySelector('.topbar');
+      if(top&&!top.querySelector('[data-nav="mehr"]')){
+        const right=document.createElement('button');
+        right.className='icn'; right.setAttribute('data-nav','mehr');
+        right.setAttribute('aria-label','Profil und Einstellungen'); right.textContent='DB';
+        top.appendChild(right);
+      }
+      if(!document.getElementById('plusSheet')){
+        document.body.insertAdjacentHTML('beforeend',`<div class="scrim" id="plusDim"></div><div class="drawer" id="plusSheet" role="dialog" aria-modal="true" aria-label="Neu"><div class="drawer-h"><h2>Neu</h2><button class="iconbtn" data-act="plusClose" aria-label="Schließen">×</button></div><div class="drawer-b stack gap8"><button class="tile" data-act="plusGo" data-a="newSession"><b>Neues Fitting</b><span>Kunde wählen und starten</span></button><button class="tile" data-act="plusGo" data-a="newCustomer"><b>Neuer Kunde</b><span>Akte anlegen</span></button><button class="tile" data-act="plusGo" data-a="apptNew"><b>Termin</b><span>Werkstatt, Fitting, Beratung</span></button><button class="tile" data-act="plusGo" data-a="newWO"><b>Werkstattauftrag</b><span>Annahme mit Unterschrift</span></button></div></div>`);
+        const dm=document.getElementById('plusDim'); if(dm) dm.onclick=()=>ACT.plusClose();
+      }
+    }catch(e){ console.error(e); }
+  };
+  Object.assign(ACT,{
+    plusMenu(){ const s=document.getElementById('plusSheet'),d=document.getElementById('plusDim'),b=document.querySelector('#bottomnav .plus'); if(!s) return; const on=!s.classList.contains('on'); s.classList.toggle('on',on); if(d) d.classList.toggle('on',on); if(b) b.classList.toggle('open',on); },
+    plusClose(){ const s=document.getElementById('plusSheet'),d=document.getElementById('plusDim'),b=document.querySelector('#bottomnav .plus'); if(s) s.classList.remove('on'); if(d) d.classList.remove('on'); if(b) b.classList.remove('open'); },
+    plusGo(el){ const a=el&&el.dataset?el.dataset.a:''; ACT.plusClose(); const f=ACT[a]; if(typeof f==='function') f.call(ACT,{dataset:{}}); }
+  });
+  try{ const top=document.querySelector('.topbar'); let on=false;
+    addEventListener('scroll',()=>{ const v=scrollY>24; if(v!==on){ on=v; if(top) top.classList.toggle('on',on); } },{passive:true}); }catch(e){}
+}
 window.__fitframe={invXml:i=>invXml(i),invoices:()=>invoices(),reminders:()=>reminders(),copilotItems:()=>copilotItems(),recallsD:()=>recallsD(),passPayload:b=>passPayload(b),storeVideoKnee,save,kneeOf,kneeRefH,saddleModel,computePlan,targetFit,simInputs,kneeMaxAt,kneeTarget,saddleAdvice,simCalc,simApply,simState,simUnits,trainerHtml,hoodTarget,leverAdvice,coords0,coordChecks,makerValues,stockBar,bikeParts,kpis,woMsg,offerBuild,passData,passLink,passImport,unb64u,exercisesFor,painAreas,frontFrame,frontTrack,frontResult,footAdvice,tilt,tiltHandler,tiltValue,bodyType,newBikeMatches,bodyTarget,frameSetup,bodySetupForSession,goalPreview,computePlan,targetFit,liveInfo,fitProfile,liveModel,fitCircle,fitHarm,transferPlan,coords,live,liveFrame,liveTrack,liveResult,saddleAdvice,kin,simInputs,sessionsCsv,partsAdvice,removeDemo,fitSuggestions,scan,scanCalc,SCAN,GEO,IL,measureRange,rangeFor,S:()=>S,ui,go,ACT,VIEWS,quality,sizeAdvice,geoById,sess,FORMS,CHG,ride:{state:kr,panel:krPanel,session:id=>sess(id),sessions:()=>S.sessions,plan:ridePlan,avg:rideAvg,now:nowStamp}};
 })();
 </script>

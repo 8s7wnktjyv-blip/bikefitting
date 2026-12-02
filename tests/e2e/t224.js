@@ -41,8 +41,8 @@ const {chromium,devices}=require('playwright'); const BASE='http://localhost:876
  const ios=await b.newContext({...devices['iPhone 13'],locale:'de-DE'}); const p=await ios.newPage(); p.on('pageerror',e=>errs.push('iPhone: '+e.message));
  await p.goto(BASE+'/index.html'); await p.waitForFunction(()=>window.__fitframe&&window.__fitframe.VIEWS.fyfRide,null,{timeout:10000});
  await p.evaluate(()=>{ const f=window.__fitframe,s=f.S(); s.settings.shopType='haendler'; s.settings.mods=['quickfit','verkauf','werkstatt']; f.save(); f.go('dashboard',{noPush:true}); });
- const mobile=await p.evaluate(()=>({count:document.querySelectorAll('#bottomnav button').length,ride:!!document.querySelector('#bottomnav [data-nav="fyfRide"]')}));
- console.log('5 iPhone-Navigation:',JSON.stringify(mobile)); if(mobile.ride) bad('FYF Ride steht am iPhone in der Hauptnavigation');
+ const mobile=await p.evaluate(()=>({count:document.querySelectorAll('#bottomnav button').length,kal:!!document.querySelector('#bottomnav [data-nav="termine"]'),plus:!!document.querySelector('#bottomnav [data-act="plusMenu"]'),ride:!!document.querySelector('#bottomnav [data-nav="fyfRide"]')}));
+ console.log('5 iPhone-Navigation:',JSON.stringify(mobile)); if(mobile.count!==5||!mobile.kal||!mobile.plus||mobile.ride) bad('Untere Leiste am iPhone ist nicht Heute, Kalender, Kunden, Werkstatt und Plus');
  await p.evaluate(()=>window.__fitframe.go('fyfRide')); await p.waitForSelector('.ride-root');
  if(!await p.locator('[data-ride-action="demo"]').count()) bad('iPhone bietet den Demo-Ride an');
  await p.click('[data-ride-action="demo"]'); await p.waitForFunction(()=>/DEMO/.test(document.querySelector('.ride-mode')?.textContent||''));

@@ -13,9 +13,9 @@ const {chromium,devices}=require('playwright'); const BASE='http://localhost:876
  if(Number(st.migrated)!==2) bad('Migration nicht vermerkt');
 
  // 2 Hauptmenü: Start, Kunden, Fitting, Berichte, Termine, Mehr
- const nav=await q.evaluate(()=>[...document.querySelectorAll('#bottomnav button')].map(x=>x.dataset.nav));
+ const nav=await q.evaluate(()=>[...document.querySelectorAll('#bottomnav button')].map(x=>x.dataset.nav).filter(Boolean));
  console.log('2 Hauptnavigation:',JSON.stringify(nav));
- if(JSON.stringify(nav)!==JSON.stringify(['dashboard','kunden','fitting','berichte','termine','mehr'])) bad('Hauptmenü ist nicht die Fitting-Studio-Leiste');
+ if(JSON.stringify(nav)!==JSON.stringify(['dashboard','termine','kunden','werkstatt'])) bad('Hauptmenü ist nicht die neue Leiste (Heute, Kalender, Kunden, Werkstatt, Plus)');
 
  // 3 FYF Ride ist aus und nirgends im Menü; die Module-Tabelle kennt es
  const side=await q.evaluate(()=>[...document.querySelectorAll('#side [data-nav]')].map(x=>x.dataset.nav));

@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>FYF – Entwurf Eingabe</title>
+<style>
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+:root{--bg:#F5F5F7;--tx:#1D1D1F;--mu:#86868B;--ln:rgba(0,0,0,.08)}
+body.dark{--bg:#0B0B0C;--tx:#F5F5F7;--mu:#8E8E93;--ln:rgba(255,255,255,.1)}
+body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;background:var(--bg);color:var(--tx);min-height:100vh;-webkit-font-smoothing:antialiased;transition:background .4s,color .4s;overflow-x:hidden}
+.amb{position:fixed;inset:0;z-index:0;pointer-events:none}
+.amb i{position:absolute;border-radius:50%;filter:blur(80px);opacity:.35}
+.amb i:nth-child(1){width:320px;height:320px;background:#9DB8D9;top:-60px;left:-80px}
+.amb i:nth-child(2){width:280px;height:280px;background:#D9C7B8;bottom:80px;right:-90px}
+body.dark .amb i{opacity:.18}
+.glass{background:rgba(255,255,255,.5);backdrop-filter:blur(30px) saturate(180%);-webkit-backdrop-filter:blur(30px) saturate(180%);border:0.5px solid rgba(255,255,255,.75);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 4px 24px rgba(0,0,0,.06)}
+body.dark .glass{background:rgba(44,44,46,.5);border-color:rgba(255,255,255,.12);box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 4px 24px rgba(0,0,0,.4)}
+.wrap{position:relative;z-index:1;max-width:520px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 14px) 20px calc(env(safe-area-inset-bottom) + 20px)}
+.bar{display:flex;align-items:center;gap:12px}
+.icn{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;border:0;color:var(--tx);font-size:17px;cursor:pointer}
+.prog{flex:1;height:4px;border-radius:2px;background:var(--ln);overflow:hidden}
+.prog b{display:block;height:100%;background:var(--tx);border-radius:2px;transition:width .5s cubic-bezier(.2,.8,.2,1)}
+.step{flex:1;display:none;flex-direction:column;padding-top:34px}
+.step.on{display:flex;animation:in .5s cubic-bezier(.2,.8,.2,1)}
+@keyframes in{from{opacity:0;transform:translateX(24px);filter:blur(4px)}to{opacity:1;transform:none;filter:none}}
+.k{font-size:13px;color:var(--mu);margin-bottom:8px}
+.q{font-size:28px;font-weight:600;letter-spacing:-.6px;line-height:1.15}
+.h{font-size:15px;color:var(--mu);margin-top:8px;line-height:1.45}
+.field{margin-top:28px;border-radius:22px;padding:6px 6px 6px 18px;display:flex;align-items:center;gap:8px;transition:box-shadow .25s}
+.field:focus-within{box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 0 0 4px rgba(0,122,255,.15),0 4px 24px rgba(0,0,0,.06)}
+.field input{flex:1;border:0;background:transparent;font:inherit;font-size:19px;color:var(--tx);padding:14px 0;outline:none;min-width:0}
+.field input::placeholder{color:var(--mu)}
+.send{width:44px;height:44px;border-radius:50%;border:0;background:var(--tx);color:var(--bg);font-size:20px;cursor:pointer;transition:transform .2s,opacity .2s}
+.send:disabled{opacity:.25}
+.send:active{transform:scale(.92)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chip{border:0;border-radius:999px;padding:9px 14px;font:inherit;font-size:14px;color:var(--tx);cursor:pointer}
+.opts{display:grid;gap:10px;margin-top:26px}
+.opt{border-radius:20px;padding:16px 18px;display:flex;align-items:center;gap:14px;cursor:pointer;border:0;font:inherit;color:var(--tx);text-align:left;transition:transform .15s}
+.opt:active{transform:scale(.98)}
+.opt .r{width:22px;height:22px;border-radius:50%;border:1.5px solid var(--mu);margin-left:auto;flex:none;transition:.2s}
+.opt.sel .r{border:7px solid var(--tx)}
+.opt small{display:block;color:var(--mu);font-size:13px;margin-top:2px}
+.num{margin-top:30px;border-radius:28px;padding:22px;text-align:center}
+.num .v{font-size:64px;font-weight:600;letter-spacing:-2px;font-variant-numeric:tabular-nums}
+.num .u{font-size:20px;color:var(--mu);font-weight:400}
+.num .prev{font-size:14px;color:var(--mu);margin-top:2px}
+.pm{display:flex;gap:12px;justify-content:center;margin-top:18px}
+.pm button{width:64px;height:64px;border-radius:50%;font-size:28px;border:0;color:var(--tx);cursor:pointer;user-select:none}
+.pm button:active{transform:scale(.92)}
+.hint{margin-top:14px;font-size:14px;color:var(--mu);text-align:center}
+.ok{color:#248A3D}.warn{color:#C9340C}
+.foot{margin-top:auto;padding-top:20px;display:flex;gap:10px}
+.btn{flex:1;border:0;border-radius:999px;padding:16px;font:inherit;font-size:17px;font-weight:600;cursor:pointer}
+.btn.p{background:var(--tx);color:var(--bg)}
+.saved{font-size:12px;color:var(--mu);text-align:center;margin-top:10px;transition:opacity .3s}
+.sketch{display:flex;justify-content:center;margin-top:20px}
+@media (prefers-reduced-motion:reduce){.step.on{animation:none}}
+</style></head>
+<body>
+<div class="amb"><i></i><i></i></div>
+<div class="wrap">
+ <div class="bar">
+  <button class="icn glass" id="back" aria-label="Zurück">‹</button>
+  <div class="prog"><b id="pg" style="width:25%"></b></div>
+  <button class="icn glass" onclick="document.body.classList.toggle('dark')" aria-label="Hell/Dunkel">◐</button>
+ </div>
+
+ <section class="step on" data-p="25">
+  <p class="k">Neuer Kunde · 1 von 4</p>
+  <p class="q">Wie heißt der Kunde?</p>
+  <p class="h">Vor- und Nachname reichen. Alles andere kann später kommen.</p>
+  <div class="field glass"><input id="name" placeholder="z. B. Markus Weber" autocomplete="off"><button class="send" id="s1" disabled aria-label="Weiter">↑</button></div>
+  <div class="chips"><button class="chip glass">Aus Kontakten</button><button class="chip glass">Visitenkarte scannen</button></div>
+ </section>
+
+ <section class="step" data-p="50">
+  <p class="k">Neuer Kunde · 2 von 4</p>
+  <p class="q">Was wird gefittet?</p>
+  <div class="opts">
+   <button class="opt glass sel"><div><b>Rennrad</b><small>Straße, Endurance, Aero</small></div><span class="r"></span></button>
+   <button class="opt glass"><div><b>Gravel</b><small>Schotter, Bikepacking</small></div><span class="r"></span></button>
+   <button class="opt glass"><div><b>Mountainbike</b><small>XC, Trail</small></div><span class="r"></span></button>
+  </div>
+ </section>
+
+ <section class="step" data-p="75">
+  <p class="k">Messung · Sattel</p>
+  <p class="q">Sattelhöhe</p>
+  <p class="h">Tretlagermitte bis Satteloberkante, entlang des Sitzrohrs.</p>
+  <div class="sketch"><svg width="180" height="96" viewBox="0 0 180 96" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity=".55"><circle cx="40" cy="70" r="22"/><circle cx="140" cy="70" r="22"/><path d="M40 70 L82 70 L112 28 L64 28 Z M82 70 L64 22 M112 28 L140 70"/><path d="M54 20 H78" stroke-width="4"/><path d="M82 70 L64 22" stroke="#007AFF" stroke-width="3" opacity="1"/></svg></div>
+  <div class="num glass"><div class="v"><span id="v">778</span><span class="u"> mm</span></div><p class="prev">vorher 781 mm</p></div>
+  <div class="pm"><button class="glass" data-d="-1">−</button><button class="glass" data-d="1">+</button></div>
+  <p class="hint" id="hint"><span class="ok">●</span> Im empfohlenen Bereich (770–785 mm)</p>
+ </section>
+
+ <section class="step" data-p="100">
+  <p class="k">Fertig</p>
+  <p class="q">Kunde angelegt.</p>
+  <p class="h">Markus Weber · Rennrad. Die Sattelhöhe ist gespeichert.</p>
+  <div class="opts"><button class="opt glass"><div><b>Fitting fortsetzen</b><small>Weiter mit Sattelversatz</small></div><span style="margin-left:auto">›</span></button><button class="opt glass"><div><b>Termin eintragen</b><small>Nachkontrolle in 4 Wochen</small></div><span style="margin-left:auto">›</span></button></div>
+ </section>
+
+ <div class="foot"><button class="btn p" id="next">Weiter</button></div>
+ <p class="saved" id="saved">Automatisch gespeichert</p>
+</div>
+<script>
+const st=[...document.querySelectorAll('.step')],pg=document.getElementById('pg');let i=0;
+function go(n){if(n<0||n>=st.length)return;st[i].classList.remove('on');i=n;st[i].classList.add('on');pg.style.width=st[i].dataset.p+'%';document.getElementById('next').textContent=i===st.length-1?'Zur Übersicht':'Weiter';flash()}
+function flash(){const s=document.getElementById('saved');s.style.opacity=0;setTimeout(()=>s.style.opacity=1,300)}
+document.getElementById('next').onclick=()=>go(i===st.length-1?0:i+1);
+document.getElementById('back').onclick=()=>go(i-1);
+const nm=document.getElementById('name'),s1=document.getElementById('s1');nm.oninput=()=>s1.disabled=!nm.value.trim();s1.onclick=()=>go(1);nm.onkeydown=e=>{if(e.key==='Enter'&&nm.value.trim())go(1)};
+document.querySelectorAll('.opts').forEach(g=>g.addEventListener('click',e=>{const o=e.target.closest('.opt');if(!o||!o.querySelector('.r'))return;g.querySelectorAll('.opt').forEach(x=>x.classList.remove('sel'));o.classList.add('sel');flash()}));
+let v=778,t;const V=document.getElementById('v'),H=document.getElementById('hint');
+function set(d){v+=d;V.textContent=v;H.innerHTML=(v>=770&&v<=785?'<span class="ok">●</span> Im empfohlenen Bereich (770–785 mm)':'<span class="warn">●</span> Außerhalb des Bereichs (770–785 mm) – bitte nachmessen');flash()}
+document.querySelectorAll('.pm button').forEach(b=>{const d=+b.dataset.d;const start=()=>{set(d);let sp=350;const rep=()=>{set(d);sp=Math.max(60,sp*.8);t=setTimeout(rep,sp)};t=setTimeout(rep,sp)};const stop=()=>clearTimeout(t);b.addEventListener('pointerdown',start);['pointerup','pointerleave','pointercancel'].forEach(x=>b.addEventListener(x,stop))});
+</script>
+</body></html>
