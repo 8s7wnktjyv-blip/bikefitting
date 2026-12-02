@@ -64,3 +64,17 @@ Testergebnis Stufe 1: GitHub-Action läuft ab v.253 auf allen Branches – Ergeb
 2. 3a: Fit-Test im neuen Stil – braucht `fyf-test` (v.3, Hardware) in diesem Branch.
 3. 3b: geführter Ablauf für Neuer Kunde und Fitting-Messung.
 4. Tests: Ergebnis der GitHub-Action nach dem Push von `redesign-2-design`.
+
+
+## Rückmeldung aus der Vorschau (2.12., iPhone, hell)
+
+- Die Vorschau zeigt **noch die alte Leiste** (Start, Werkstatt, Kunden, Fitting, FYF Ride, Mehr), weil im Demo-Laden
+  **kein Ladentyp** gewählt ist – die fünf Bereiche erscheinen erst mit „Fitting-Studio“ (oder „Standard Fitting-Studio“).
+  Das ist so gewollt: kein Ladentyp = nichts wird umgestellt. Für ein Bild der Stufe 1 in der Vorschau einmal
+  „Fitting-Studio“ antippen.
+- Die Modul-Tabelle zeigt **39 Bereiche** (nicht 38): `VIEWS` hat eine Fassung mehr als die Navigationsliste.
+  Alle 39 sind erreichbar; die Zahl steht ehrlich in der Tabelle.
+- **Behoben (v.253):** Seitentitel lag halb unter der klebenden Kopfzeile, „Fahrradhändler“ lief aus der Kachel,
+  Häkchen waren blau. Jetzt: mehr Luft über dem Titel, Umbruch in Kacheln, Häkchen in Akzentfarbe.
+- **Offen:** 2b (Inline-Styles je Bereich), 3a (Fit-Test im neuen Stil, braucht `fyf-test`), 3b (ein Schritt je
+  Bildschirm für Neuer Kunde und Fitting-Messung), Tests (GitHub-Action).

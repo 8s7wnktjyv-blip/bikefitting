@@ -68,3 +68,13 @@ h3{ font-size:var(--fs-16) }
 /* Stufe 3: −/+ neben dem Feld (1 mm bzw. 0,5°), am Finger treffbar */
 .stepn{display:inline-flex;gap:6px;margin-top:6px}
 .stepn .btn{min-width:44px;min-height:40px;padding:0 12px;font-size:var(--fs-16);line-height:1}
+
+
+/* Rückmeldung aus der Vorschau (v.253): Titel lag unter der klebenden Kopfzeile, „Fahrradhändler“ lief aus der Kachel,
+   Häkchen waren blau. Drei ruhige Regeln, keine Funktion geändert. */
+.pagehead{margin-top:12px}
+.pagehead h1{padding-top:2px}
+.content{padding-top:36px}
+.tile{min-width:0}
+.tile b,.tile span,.shopTypes b{overflow-wrap:anywhere;hyphens:auto}
+input[type="checkbox"],input[type="radio"],select{accent-color:var(--d-accent)}
