@@ -2069,7 +2069,7 @@ const KEY = 'fitframe-demo-v3';
 const STORE={kind:'lokal im Browser (localStorage)',read(){ return localStorage.getItem(KEY); },write(json){ localStorage.setItem(KEY,json); return localStorage.getItem(KEY); }};
 let S;
 let storageOk = true;
-const APP_VER='2026-12-02.259';
+const APP_VER='2026-12-02.260';
 let loadIssue = null;
 function load(){
   let raw=null;
@@ -2355,7 +2355,7 @@ const modsOn=()=>{ const st=S.settings||{}; return Array.isArray(st.mods)?st.mod
 const modOn=k=>modsOn().includes(k);
 const routeOn=r=>!ROUTE_MOD[r]||modOn(ROUTE_MOD[r]);
 function shopTypeHtml(compact){ const st=(S.settings||{}).shopType;
-  return `<div class="stack" style="gap:10px">${compact?'<p class="muted" style="margin:0;font-size:14px">Was für ein Laden bist du? FYF zeigt dann nur die passenden Bereiche. Alles andere kannst du jederzeit unter Mehr → Ladentyp & Module einschalten.</p>':''}
+  return `<div class="stack gap10">${compact?'<p class="muted" style="margin:0;font-size:14px">Was für ein Laden bist du? FYF zeigt dann nur die passenden Bereiche. Alles andere kannst du jederzeit unter Mehr → Ladentyp & Module einschalten.</p>':''}
   <div class="tiles">${SHOP_TYPES.map(([k,l,d])=>`<button class="tile ${st===k?'main':''}" data-act="shopType" data-v="${k}"><b>${l}</b><span>${d}</span></button>`).join('')}</div>
   ${compact?'':`<div class="stack gap6"><div class="label">Module</div>${MODS.map(([k,l,d])=>`<label class="row" style="gap:8px;flex-wrap:nowrap;align-items:flex-start"><input type="checkbox" data-change="modSet" data-k="${k}" ${modOn(k)?'checked':''} style="margin-top:4px"><span><b>${l}</b><br><span class="muted13">${d}</span></span></label>`).join('')}</div>
   <div class="around"><button class="btn sm primary" data-act="modPreset">${ic('fit')}Standard Fitting-Studio</button><button class="btn sm" data-act="modAll">${ic('check')}Alles zeigen</button></div>
@@ -2983,7 +2983,7 @@ function bikeVizHtml(b,before,after,ctx){
   const rows=vizKeys(sel).map(k=>{ const b0=before&&before[k], a1=after&&after[k]; if(!b0&&!a1) return `<tr><td>${MK[k].label}</td><td class="r faint">nicht erfasst</td><td class="r faint">–</td><td class="r"></td><td class="src"></td></tr>`; const d=b0&&a1?Number(a1.value)-Number(b0.value):null; const r=a1||b0;
     return `<tr><td>${MK[k].label}</td><td class="r num">${b0?fmtNum(b0.value)+' '+MK[k].unit:'–'}</td><td class="r num">${a1?fmtNum(a1.value)+' '+MK[k].unit:'–'}</td><td class="r num">${d?(d>0?'+':'')+fmtNum(Math.round(d*10)/10):''}</td><td class="src">${esc(r.method||r.source||'')}</td></tr>`; }).join('');
   const meas=ctx&&ctx.sid?vizKeys(sel).filter(k=>MEASURE_NOW.includes(k))[0]:null;
-  return `<div class="stack" style="gap:10px"><div class="bviz-wrap">${svg}<div class="bviz-legend"><span><i class="lg-p"></i>${hasA?'nachher':'aktuell'}</span>${ghost?'<span><i class="lg-o"></i>vorher</span>':''}</div></div>
+  return `<div class="stack gap10"><div class="bviz-wrap">${svg}<div class="bviz-legend"><span><i class="lg-p"></i>${hasA?'nachher':'aktuell'}</span>${ghost?'<span><i class="lg-o"></i>vorher</span>':''}</div></div>
   <div class="chips">${Object.entries(VIZ_PARTS).map(([p,[l]])=>`<button class="chipbtn" data-act="vizPick" data-p="${p}" aria-pressed="${p===sel}">${l}</button>`).join('')}</div>
   <div class="tw"><table><thead><tr><th>${VIZ_PARTS[sel][0]}</th><th class="r">Vorher</th><th class="r">Nachher</th><th class="r">Δ</th><th>Methode</th></tr></thead><tbody>${rows}</tbody></table></div>
   ${meas?`<button class="btn sm" data-act="vizMeasure" data-id="${ctx.sid}" data-k="${meas}" style="align-self:flex-start">${MK[meas].label} messen</button>`:''}
@@ -3494,7 +3494,7 @@ function newBikeHtml(cid){
   const types=[...new Set(geoAll().map(g=>g.type))].filter(t=>['Rennrad','Gravel','Triathlon','MTB'].includes(t));
   const brands=[...new Set(geoAll().filter(g=>g.type===o.type).map(g=>g.brand))].sort();
   const R=newBikeMatches(c,o);
-  const head=`<div class="stack" style="gap:10px">
+  const head=`<div class="stack gap10">
     <div class="seg" role="group" aria-label="Radtyp">${types.map(t=>`<button data-act="nbSet" data-k="type" data-v="${t}" data-id="${cid}" aria-pressed="${o.type===t}">${t}</button>`).join('')}</div>
     <div class="seg" role="group" aria-label="Fahrstil"><button data-act="nbSet" data-k="style" data-v="" data-id="${cid}" aria-pressed="${!o.style}">Aus Ziel-Fragen</button><button data-act="nbSet" data-k="style" data-v="komfort" data-id="${cid}" aria-pressed="${o.style==='komfort'}">Komfort</button><button data-act="nbSet" data-k="style" data-v="mitte" data-id="${cid}" aria-pressed="${o.style==='mitte'}">Ausgewogen</button><button data-act="nbSet" data-k="style" data-v="aero" data-id="${cid}" aria-pressed="${o.style==='aero'}">Sportlich</button></div>
     <div class="field"><label for="nbBrand">Marke</label><select class="input" id="nbBrand" data-change="nbBrand" data-id="${cid}" style="width:auto"><option value="">Alle Marken</option>${brands.map(b=>`<option ${o.brand===b?'selected':''}>${esc(b)}</option>`).join('')}</select></div>`;
@@ -4707,7 +4707,7 @@ function exercisesFor(s){ const c=cust(s.customerId); const ch=s.check||{}; cons
   if(/nacken|schulter/.test(comp)) out.add('neck'); if(/rücken|lenden/.test(comp)||/rücken/.test((s.anamnesis&&s.anamnesis.limits||'').toLowerCase())){ out.add('back'); out.add('hipFlex'); }
   return [...out].slice(0,5).map(k=>({k,...EXERCISES[k]})); }
 function exercisesHtml(s,forReport){ const ex=exercisesFor(s); if(!ex.length) return forReport?'':'<p class="muted">Keine Übungen nötig – im Körpercheck und bei den Beschwerden ist nichts aufgefallen.</p>';
-  return `${forReport?'<div class="sec"><h3>Übungen für zu Hause</h3>':'<div class="stack" style="gap:10px"><p class="muted13">Passend zu Körpercheck und Beschwerden. Steht so auch im Bericht. Bei der Nachkontrolle neu messen: Wird es besser, kann die Position sportlicher werden.</p>'}
+  return `${forReport?'<div class="sec"><h3>Übungen für zu Hause</h3>':'<div class="stack gap10"><p class="muted13">Passend zu Körpercheck und Beschwerden. Steht so auch im Bericht. Bei der Nachkontrolle neu messen: Wird es besser, kann die Position sportlicher werden.</p>'}
   ${ex.map((e,i)=>`<div class="${forReport?'':'exc'}"><b>${i+1}. ${esc(e.t)}</b><div class="${forReport?'fine':'muted'}" style="font-size:13.5px">${esc(e.why)}</div><ol style="margin:4px 0 0;padding-left:18px;font-size:14px">${e.how.map(h=>`<li>${esc(h)}</li>`).join('')}</ol></div>`).join('')}
   <p class="${forReport?'fine':'faint'}" style="font-size:12px">Ohne Schmerz üben. Bei Beschwerden Physiotherapie fragen. Kein medizinischer Rat.</p></div>`; }
 
@@ -9021,7 +9021,7 @@ function payerSums(w){ const s={leasing:0,privat:0}; (w.positions||[]).forEach((
   const D=w.dmg||[]; h+=`<details class="more" ${D.length?'open':''}><summary>Vorschäden mit Foto${D.length?' · '+D.length:''}</summary><div class="stack" style="gap:8px;margin-top:8px">${D.length?bikeSketch(D.map(x=>x.spot)):''}<div class="around">${D.map((x,i)=>`<div style="width:110px"><img ${x.img?`src="${x.img}"`:`data-mid="${esc(x.mid||'')}"`} alt="Vorschaden ${i+1}" style="width:110px;height:82px;object-fit:cover;border-radius:8px"><div style="font-size:12px"><b>${i+1}</b> ${esc(x.spot)}${x.note?' · '+esc(x.note):''}</div><button class="btn sm ghost danger" data-act="dmgDel" data-id="${w.id}" data-i="${i}">Löschen</button></div>`).join('')}</div>
     ${D.length<8?`<div class="row" style="gap:6px;flex-wrap:wrap;align-items:flex-end"><div class="field"><label for="dm_s">Stelle</label><select class="input" id="dm_s">${opts(dmgSpots)}</select></div><div class="field"><label for="dm_n">Notiz</label><input class="input" id="dm_n" placeholder="z. B. Kratzer 3 cm"></div><label class="btn sm" for="dm_f">${ic('camera')}Foto</label><input class="vh" type="file" id="dm_f" accept="image/*" capture="environment" data-change="dmgPhoto" data-id="${w.id}"></div>`:'<span class="faint13">Maximal 8 Fotos je Auftrag.</span>'}
     <div><button class="btn sm ghost" data-act="intakePdf" data-id="${w.id}">Annahmeprotokoll (PDF)</button></div><p class="faint" style="font-size:12px;margin:0">Fotos liegen im Dateispeicher (mit Cloud-Speicherung auch auf dem Server), nicht im Auftrag selbst. Vorschäden vor der Arbeit festhalten schützt vor Streit bei der Abholung.</p></div></details>`;
-  box.insertAdjacentHTML('beforeend',`<hr><div class="stack" style="gap:10px" data-v115>${h}</div>`); }; }
+  box.insertAdjacentHTML('beforeend',`<hr><div class="stack gap10" data-v115>${h}</div>`); }; }
 
 Object.assign(FORMS,{
   async eDiag(f,d){ const w=S.workshop.find(x=>x.id===f.dataset.id); if(!w) return; const b=bike(w.bikeId); const g=k=>String(d.get(k)||'').trim();
@@ -9162,7 +9162,7 @@ function vdocOpen(){ const s=sellerInfo(), A=archState(); const w=docWin(); if(!
   <p class="m">Änderungshistorie: ${ph('Datum – Änderung – Name')}</p></html>`); w.document.close(); }
 // ---------- Rechnungs-Ansicht: Archiv, DATEV, Verfahrensdoku ----------
 { const VRe=VIEWS.rechnungen; VIEWS.rechnungen=()=>{ const A=archState(); const y=today().slice(0,4); const cfg=S.datev||{};
-  return VRe()+panel('Archiv & Steuerberater',`<div class="stack" style="gap:10px">
+  return VRe()+panel('Archiv & Steuerberater',`<div class="stack gap10">
    <div><b>Rechnungsarchiv (unveränderbar):</b> ${A.ok} von ${A.all} abgelegt${A.open?` · <span style="color:var(--warn)">${A.open} offen</span>`:''}${A.err?` · <span style="color:var(--bad)">${A.err} mit Fehler</span>`:''}${A.diff?` · <span style="color:var(--bad)">${A.diff} weicht vom Archiv ab</span>`:''}
     <div class="faint13">${!cloudReady()?'Braucht die Cloud-Speicherung (Einstellungen).':!['admin','fitter'].includes(CL.role)?'Ablegen dürfen nur Admin und Fitter.':dbSchema!==null&&dbSchema<21?'Erst die Datenbank aktualisieren (Stand 21).':'Jede neue Rechnung wird automatisch abgelegt; Ändern und Löschen sind auf dem Server gesperrt.'}</div></div>
    <div class="around"><button class="btn sm" data-act="archNow">Jetzt ablegen</button><button class="btn sm ghost" data-act="archVerify">Archiv prüfen</button><button class="btn sm ghost" data-act="archExport">Archiv exportieren</button><button class="btn sm ghost" data-act="vdoc">Verfahrensdokumentation (Vorlage)</button></div><div id="archOut" class="faint13"></div>
@@ -9186,7 +9186,7 @@ function csvParse(t){ t=String(t||'').replace(/^﻿/,''); const first=t.split(/\
 const IMP_F={kunden:[['name','Name',/^(name|kunde|kundenname|vor.*nach|nachname)/i],['first','Vorname (falls getrennt)',/^vorname|first/i],['email','E-Mail',/mail/i],['phone','Telefon',/tel|phone|handy|mobil/i],['street','Straße',/stra|street|adresse/i],['zip','PLZ',/^plz|zip|postleit/i],['city','Ort',/^ort|city|stadt/i],['company','Firma',/firma|company|unternehmen/i],['brand','Rad: Marke',/marke|hersteller|brand/i],['model','Rad: Modell',/modell|model/i],['frame','Rad: Rahmennummer',/rahmen|frame/i],['year','Rad: Baujahr',/baujahr|year|jahr/i],['type','Rad: Art',/^art$|typ|type|kategorie/i]],
   artikel:[['sku','Artikelnummer',/art.*nr|artikelnummer|sku|best.*nr|nummer/i],['name','Bezeichnung',/bezeich|name|artikel$|beschreibung/i],['ean','EAN',/ean|gtin|barcode/i],['price','VK-Preis (brutto)',/vk|verkauf|preis|uvp|price/i],['ek','EK-Preis',/^ek|einkauf|cost/i],['stock','Bestand',/bestand|menge|stock|lager/i],['cat','Kategorie',/kategorie|gruppe|warengruppe|cat/i]]};
 let IMP={kind:'kunden',p:null,map:{}};
-function impHtml(){ const F=IMP_F[IMP.kind], P=IMP.p; return `<div class="stack" style="gap:10px"><div class="field"><label for="im_k">Was importieren?</label><select class="input" id="im_k" data-change="impKind">${opts([['kunden','Kunden (mit Rad)'],['artikel','Artikel / Preisliste vom Lieferanten']],IMP.kind)}</select></div>
+function impHtml(){ const F=IMP_F[IMP.kind], P=IMP.p; return `<div class="stack gap10"><div class="field"><label for="im_k">Was importieren?</label><select class="input" id="im_k" data-change="impKind">${opts([['kunden','Kunden (mit Rad)'],['artikel','Artikel / Preisliste vom Lieferanten']],IMP.kind)}</select></div>
   <label class="btn" for="im_f">${ic('doc')}CSV-Datei wählen</label><input class="vh" type="file" id="im_f" accept=".csv,text/csv,text/plain" data-change="impFile">
   <p class="faint13 m0">Export aus dem alten Programm als CSV (Excel: „Speichern unter → CSV“). Trennzeichen und Spalten werden erkannt, du ordnest sie unten zu.${IMP.kind==='artikel'?' Vorhandene Artikel (gleiche Artikelnummer oder EAN) werden aktualisiert: Name, Preise, EAN; Bestand nur, wenn die Spalte zugeordnet ist.':' Vorhandene Kunden (gleiche E-Mail oder gleicher Name) werden nicht doppelt angelegt.'}</p>
   ${P?`<div class="faint13">${P.rows.length} Zeilen · Trennzeichen „${P.sep==='\t'?'Tab':P.sep}“</div>${F.map(([k,l])=>`<div class="field"><label for="im_${k}">${l}</label><select class="input" id="im_${k}" data-change="impMap" data-k="${k}">${opts([['','– nicht übernehmen –'],...P.head.map((h,i)=>[String(i),h||('Spalte '+(i+1))])],IMP.map[k]??'')}</select></div>`).join('')}
@@ -9276,7 +9276,7 @@ setTimeout(()=>hitD('app_offen'),3000);
 let PUSE={at:0,list:[],days:30};
 { const PH2=platformHtml; platformHtml=function(){ const h=PH2(); if(dbSchema!==null&&dbSchema<22) return h; if(!PUSE.at){ setTimeout(async()=>{ try{ PUSE.list=await clApi('/rest/v1/rpc/usage_stats',{method:'POST',body:JSON.stringify({p_days:PUSE.days})})||[]; }catch(e){ PUSE.list=[]; } PUSE.at=Date.now(); render(); },40); return h+panel('Nutzung','<p class="muted">Wird geladen …</p>'); }
   const by=a=>PUSE.list.filter(x=>x.app===a); const tbl=a=>{ const L=by(a); return L.length?`<div class="tw"><table><thead><tr><th>${a==='pass'?'Fahrradpass':'Laden-App'}</th><th class="r">Geräte-Tage</th><th class="r">heute</th></tr></thead><tbody>${L.slice(0,25).map(x=>`<tr><td>${esc(x.event)}</td><td class="r num">${x.n}</td><td class="r num">${x.today||0}</td></tr>`).join('')}</tbody></table></div>`:`<p class="muted13">${a==='pass'?'Fahrradpass':'Laden-App'}: noch keine Daten.</p>`; };
-  return h+panel(`Nutzung (letzte ${PUSE.days} Tage)`,`<div class="stack" style="gap:10px">${tbl('pass')}${tbl('laden')}<p class="faint" style="font-size:12px;margin:0">Anonym: Jedes Gerät zählt ein Ereignis höchstens einmal pro Tag. Keine Codes, keine Personen. „app_offen“ ≈ aktive Geräte.</p><div><button class="btn sm ghost" data-act="useReload">Neu laden</button></div></div>`); }; }
+  return h+panel(`Nutzung (letzte ${PUSE.days} Tage)`,`<div class="stack gap10">${tbl('pass')}${tbl('laden')}<p class="faint" style="font-size:12px;margin:0">Anonym: Jedes Gerät zählt ein Ereignis höchstens einmal pro Tag. Keine Codes, keine Personen. „app_offen“ ≈ aktive Geräte.</p><div><button class="btn sm ghost" data-act="useReload">Neu laden</button></div></div>`); }; }
 ACT.useReload=()=>{ PUSE.at=0; render(); };
 /* ===== v.118 Kalender: Termine immer beim Kunden, Ansichten Woche/Liste/Monat, iPhone-Kalender (Abo-Link + .ics) ===== */
 function apptNorm(s){ return String(s||'').toLowerCase().replace(/\s+/g,' ').trim(); }

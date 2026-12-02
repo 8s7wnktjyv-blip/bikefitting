@@ -177,3 +177,7 @@ input[type="checkbox"],input[type="radio"],select{accent-color:var(--d-accent)}
 .mb8{margin:0 0 8px}
 .mb6{margin:0 0 6px}
 .mt4{margin-top:4px}
+
+.gap10{gap:10px}
+.ctabs{padding-top:6px}
+.dw-ctl{margin-bottom:6px}
