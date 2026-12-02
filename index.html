@@ -389,7 +389,7 @@ details.more[open] summary::before{content:"▾ "}
   .side.open{transform:none;box-shadow:0 0 40px rgba(0,0,0,.25)}
   .iconbtn.menu-btn{display:grid}
   .content{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
-  .bottomnav{display:grid;grid-template-columns:repeat(6,1fr);position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--glass);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:6px max(6px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(6px,env(safe-area-inset-left,0px))}
+  .bottomnav{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--glass);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:6px max(6px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(6px,env(safe-area-inset-left,0px))}
   .bottomnav button{background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11.5px;font-weight:600;color:var(--muted);padding:5px 0;cursor:pointer}
   .bottomnav button svg{width:23px;height:23px}
   .bottomnav button[aria-current="page"]{color:var(--accent-strong)}
@@ -2068,7 +2068,7 @@ const KEY = 'fitframe-demo-v3';
 const STORE={kind:'lokal im Browser (localStorage)',read(){ return localStorage.getItem(KEY); },write(json){ localStorage.setItem(KEY,json); return localStorage.getItem(KEY); }};
 let S;
 let storageOk = true;
-const APP_VER='2026-12-02.253';
+const APP_VER='2026-12-02.254';
 let loadIssue = null;
 function load(){
   let raw=null;
@@ -2305,12 +2305,15 @@ const sessOf = cid => S.sessions.filter(s=>s.customerId===cid).sort((a,b)=>a.dat
 const val = (rec) => rec ? rec.value : null;
 
 /* ---------- Navigation ---------- */
-const MAIN_ALL=[['dashboard','Start','dash'],['werkstatt','Werkstatt','wrench'],['kunden','Kunden','users'],['fitting','Fitting','fit'],['fyfRide','FYF Ride','bike'],['mehr','Mehr','more']];
+const MAIN_ALL=[['dashboard','Start','dash'],['werkstatt','Werkstatt','wrench'],['kunden','Kunden','users'],['fitting','Fitting','fit'],['mehr','Mehr','more']];
+/* v.254: FYF Ride ist ein Modul (standardmäßig aus) und kein eigener Hauptmenüpunkt mehr. */
 const FIT_HUB=['sitzung','koerper','vermessung','quickfit','motion','verlauf','followup','berichte','ki','portal'];
 const MAIN=MAIN_ALL;
 /* Stufe 1 (v.252): Fitting-Studio zeigt Start, Kunden, Fitting, Berichte, Termine – alles andere unter „Module“. */
 const STUDIO_NAV=[['dashboard','Start','dash'],['kunden','Kunden','users'],['fitting','Fitting','fit'],['berichte','Berichte','doc'],['termine','Termine','history'],['mehr','Mehr','more']];
-const mainNav=()=>{ if((S&&S.settings||{}).shopType==='studio') return STUDIO_NAV; let L=MAIN_ALL.slice(); if(!modOn('werkstatt')) L=L.map(m=>m[0]==='werkstatt'?['geometrie','Geometrie','grid']:m); const st=(S.settings||{}).shopType;
+/* v.254: Ohne gewählten Ladentyp gilt Fitting-Studio als Standard (auch im Demo-Laden). */
+const shopKind=()=>(((S&&S.settings)||{}).shopType)||'studio';
+const mainNav=()=>{ if(shopKind()==='studio') return STUDIO_NAV; let L=MAIN_ALL.slice(); if(!modOn('werkstatt')) L=L.map(m=>m[0]==='werkstatt'?['geometrie','Geometrie','grid']:m); const st=(S.settings||{}).shopType;
   if(!modOn('fitting')) L=L.map(m=>m[0]==='fitting'?(modOn('quickfit')?['quickfit','Quick-Fit','handover']:['geometrie','Geometrie','grid']):m);
   if(modOn('fahrwerk')&&(st==='werkstatt'||st==='ebike')) L=L.map(m=>m[0]==='geometrie'||(m[0]==='werkstatt'&&st!=='werkstatt')?['fahrwerk','Fahrwerk','susp']:m);
   if(st==='werkstatt'&&modOn('werkstatt')&&!L.some(m=>m[0]==='werkstatt')) L=L.map(m=>m[0]==='kunden'?['werkstatt','Werkstatt','wrench']:m);
@@ -2343,10 +2346,10 @@ const NAV_AREAS=(()=>{ const all=Object.fromEntries(NAV_AREAS0.flatMap(([,it])=>
   return out.concat(Object.entries(merged)).filter(([,it])=>it.length); })();
 /* --- Ladentyp und Module: jeder Laden sieht nur, was er braucht --- */
 const SHOP_TYPES=[['haendler','Fahrradhändler','Verkauf, Größenberatung, Übergabe'],['ebike','E-Bike / Pendler','Übergabe, Werkstatt, Fahrwerk'],['werkstatt','Werkstatt','Aufträge, Fahrwerk, Fahrradakte'],['studio','Fitting-Studio','Komplettes Bikefitting']];
-const MODS=[['fitting','Bikefitting','Fitting-Ablauf, Körperanalyse, Vergleich, Nachkontrollen, Berichte'],['quickfit','Quick-Fit Übergabe','Neues Rad in 10 Minuten einstellen'],['fahrwerk','Fahrwerk','Gabel und Dämpfer einstellen und dokumentieren'],['verkauf','Verkauf & Produkte','Größenberatung, Preise, Angebote, Produktdatenbank'],['werkstatt','Werkstatt','Aufträge und Lager']];
+const MODS=[['fitting','Bikefitting','Fitting-Ablauf, Körperanalyse, Vergleich, Nachkontrollen, Berichte'],['quickfit','Quick-Fit Übergabe','Neues Rad in 10 Minuten einstellen'],['fahrwerk','Fahrwerk','Gabel und Dämpfer einstellen und dokumentieren'],['verkauf','Verkauf & Produkte','Größenberatung, Preise, Angebote, Produktdatenbank'],['werkstatt','Werkstatt','Aufträge und Lager'],['ride','FYF Ride','Indoor-Ride mit Live-Werten, Missionen und Berichten']];
 const MOD_DEFAULT={haendler:['quickfit','verkauf','werkstatt'],ebike:['quickfit','verkauf','werkstatt','fahrwerk'],werkstatt:['werkstatt','fahrwerk','quickfit'],studio:['fitting']};
-const ROUTE_MOD={fitting:'fitting',sitzung:'fitting',verlauf:'fitting',followup:'fitting',koerper:'fitting',vermessung:'fitting',motion:'fitting',berichte:'fitting',quickfit:'quickfit',fahrwerk:'fahrwerk',preise:'verkauf',lager:'verkauf',produktdb:'verkauf',werkstatt:'werkstatt'};
-const modsOn=()=>{ const st=S.settings||{}; return Array.isArray(st.mods)?st.mods:MODS.map(m=>m[0]); };
+const ROUTE_MOD={fitting:'fitting',sitzung:'fitting',verlauf:'fitting',followup:'fitting',koerper:'fitting',vermessung:'fitting',motion:'fitting',berichte:'fitting',quickfit:'quickfit',fahrwerk:'fahrwerk',preise:'verkauf',lager:'verkauf',produktdb:'verkauf',werkstatt:'werkstatt',fyfRide:'ride'};
+const modsOn=()=>{ const st=S.settings||{}; return Array.isArray(st.mods)?st.mods:[...(MOD_DEFAULT[st.shopType||'studio']||['fitting'])]; };
 const modOn=k=>modsOn().includes(k);
 const routeOn=r=>!ROUTE_MOD[r]||modOn(ROUTE_MOD[r]);
 function shopTypeHtml(compact){ const st=(S.settings||{}).shopType;
@@ -2361,7 +2364,7 @@ const MORE=NAV_AREAS.filter(([a])=>a!=='Dashboard').map(([a,items])=>[a,items]);
 const AREA_OF=Object.fromEntries(NAV_AREAS.flatMap(([a,items])=>items.map(m=>[m[0],a])));
 const TITLES=Object.fromEntries([...MAIN.map(m=>[m[0],m[1]]),...MORE.flatMap(g=>g[1].map(m=>[m[0],m[1]]))]); TITLES.fitting='Bikefitting'; AREA_OF.fitting='Bikefitting'; if(!TITLES.werkstatt) TITLES.werkstatt='Werkstatt';
 /* --- Stufe 1 (v.252): „Module“ listet alle Bereiche; Fitting-Studio fünf Punkte, Rest standardmäßig aus --- */
-const isStudio=()=>((S&&S.settings||{}).shopType==='studio');
+const isStudio=()=>shopKind()==='studio';
 /* Seitenmenü im Studio: die fünf Bereiche, Rest unter „Module & Einstellungen“. */
 const STUDIO_AREAS=[
   ['Start',[['dashboard','Start','dash']]],
@@ -2386,7 +2389,7 @@ function moduleSwitchHtml(){
 /* Einmalig: Studio-Läden auf „nur Fitting“ – umkehrbar über „Alles zeigen“ und die Schalter. */
 const MODS_MIGRATED=2;
 function modsMigrate(){ const s=S&&(S.settings||(S.settings={})); if(!s) return false;
-  if(s.shopType!=='studio') return false;
+  if(s.shopType&&s.shopType!=='studio') return false;
   if(Number(s.modsMigrated)>=MODS_MIGRATED) return false;
   s.mods=[...(MOD_DEFAULT.studio||['fitting'])]; s.modsMigrated=MODS_MIGRATED; return true; }
 try{ if(modsMigrate()) save(); }catch(e){}
@@ -5732,7 +5735,7 @@ function frameFinder(s){
 
 /* ---------- Ladenprofil, Export, Zahlen ---------- */
 const EXTRA_ROUTES=['portal','hardware','ki','qualitaet'];
-const showExtra=()=>{ const s=S.settings||{}; if(s.shopType==='studio'&&s.extra!==true) return false; return s.extra!==false; };
+const showExtra=()=>{ const s=S.settings||{}; if(shopKind()==='studio'&&s.extra!==true) return false; return s.extra!==false; };
 const DEMO_IDS={customers:['c1','c2','c3','c4']};
 const isDemoCust=id=>DEMO_IDS.customers.includes(id)&&!S.demoRemoved;
 function shopName(){ return (S.shop&&S.shop.name)||''; }
