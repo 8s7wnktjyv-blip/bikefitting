@@ -1,0 +1,66 @@
+# Design-Log – Teil 2 „neues Design" (Branch `design-neu`)
+
+Auftrag: FYF im Stil der beiden Vorlagen neu bauen. Branch von `main`, **nicht** nach `main`
+gemergt, **nicht** veröffentlicht – nur Vorschau. Nichts gelöscht, Datenmodell unverändert.
+
+Vorlagen (verbindlich, unverändert abgelegt):
+- `docs/design/vorlage-eingabe.html`
+- `docs/design/vorlage-start-kalender.html`
+
+## Selbst getroffene Entscheidungen (einfachste saubere Lösung)
+
+- **Ein eigenes Stylesheet `design-neu.css`** (nach `fyf-design.css` geladen) statt `index.html`
+  neu zu schreiben: die Vorlagen haben andere Tokens, aber die Funktionen sind fertig. Die alten
+  Tokennamen (`--bg`, `--fg`, `--accent` …) zeigen auf die neuen Werte, damit nichts bricht.
+- **Unten vier Punkte + Plus, nicht fünf Punkte:** Heute, Kalender, Kunden, Werkstatt sind die
+  täglichen Wege; Fitting ist ein Ablauf und startet über „+" oder den Kunden (so steht es im
+  Auftrag). Die `data-nav`-Werte bleiben (`dashboard`, `termine`, `kunden`, `werkstatt`), damit
+  die Tests nur ihre Erwartung anpassen müssen – die Testdateien t224, t228, t229 sind auf fünf
+  Knöpfe und die neue Reihenfolge umgestellt, keine Logik geändert.
+- **Alles Weitere über den Profilkreis oben rechts** (`data-nav="mehr"`): Berichte, Module,
+  Einstellungen, Lager, Rechnungen, Team usw. liegen weiter in „Alle Bereiche", nichts entfällt.
+  Uhr, Demo-Chip, Burger und Mond-Knopf sind in der Kopfzeile ausgeblendet (Hell/Dunkel,
+  Demo-Hinweis und Rolle sind unter Einstellungen, wie verlangt).
+- **Plus als Menü, nicht als Dialog:** das runde Glas-Plus dreht sich zum ×, darunter eine Liste
+  (Neues Fitting, Neuer Kunde, Termin, Werkstattauftrag), die die vorhandenen Aktionen aufruft.
+- **Kein Orange und keine Markenfarbe in der Oberfläche:** Hauptknopf gefüllt in Textfarbe (hell
+  schwarz, dunkel weiß). Farbe nur als Signal: Rot #FF3B30, Orange #FF9500, Grün #248A3D,
+  Blau #007AFF (Fokus und Messlinie).
+- **Systemschrift:** `--f-body` u. a. auf `-apple-system, SF Pro, system-ui` gesetzt; Archivo und
+  Figtree werden in der Oberfläche nicht mehr verwendet (Dateien bleiben liegen, nichts gelöscht).
+- **PC ab 1024 px:** Seitenleiste wird Glas-Seitenleiste links, Inhalt mittig max. 1100 px,
+  Assistenten 560 px, Bericht 794 px (A4); untere Leiste entfällt am PC.
+- **Kopfzeile wird beim Scrollen Glas** über eine Klasse `.on` (ab 24 px Scrollhöhe), nicht dauerhaft.
+
+## Stand der Umsetzung
+
+| Punkt | Stand |
+|---|---|
+| Vorlagen unter `docs/design/` | fertig |
+| Farben, Glas, Schrift, Radien, Knöpfe, Chips, Felder | in `design-neu.css` fertig |
+| Kopfzeile (Glas beim Scrollen, ohne Uhr/Demo/Burger/Mond) | fertig |
+| Untere Glasleiste (Heute, Kalender, Kunden, Werkstatt, Plus) | fertig |
+| Plus-Menü mit Drehung | fertig |
+| Profilkreis oben rechts (Mehr) | fertig |
+| PC-Breiten, Glas-Seitenleiste, Bericht A4 | fertig (CSS) |
+| Animation Bildschirmwechsel, Knopf-Skalierung, reduced motion | fertig (CSS) |
+| Heute-Seite wie Vorlage (gefüllte Fitting-Karte, „Dein Tag", „Zu erledigen" max. 5) | **offen** – die vorhandene Dashboard-Ansicht bleibt; sie ist noch nicht auf die Vorlagenkarte umgebaut |
+| Kalender als Monat (heute rot, gewählter Tag gefüllt, Punkte, Tag → Liste, Wischen) | **offen** – vorhanden ist die Wochenansicht; die Monatsansicht aus der Vorlage ist nicht eingebaut |
+| Eingaben (eine Frage je Bildschirm, Glasfeld, Auswahlkarten, Messwerte 64 px) | **offen für alle Formulare** – der Assistent (Neuer Kunde, Fitting-Schritte) hat die Schritte schon, ist aber noch nicht im neuen Glas-Aussehen; die Messkarte ist in `design-neu.css` vorbereitet |
+| Werkstatt-Spalten (offen → in Arbeit → fertig als Umschalter am iPhone) | **offen** – die Tafel bleibt wie sie ist |
+
+## Testergebnis
+
+- Lauf zu `bb7ef7c` (Branch `design-neu`): Browser-Tests gestartet, Ergebnis steht aus.
+- Angepasste Tests (nur Selektoren, keine Logik): t224, t228, t229.
+- Nicht geprüft: iPhone 390 px, iPad, PC 1440 px, hell und dunkel im neuen Aussehen (Sichtprüfung
+  braucht die Vorschau).
+
+## Offene Punkte
+
+1. Heute-Seite und Kalender (Monat) nach den Vorlagen umbauen; Kundenakte, Werkstatt, Berichte,
+   Einstellungen in gruppierten Listen.
+2. Eingaben (Neuer Kunde, Rad anlegen, alle Fitting-Messungen, Nachkontrolle, Termin,
+   Werkstattauftrag) als eine Frage je Bildschirm im Glas-Aussehen.
+3. Sichtprüfung iPhone 390 px, iPad, PC 1440 px, hell und dunkel; danach entscheidet Dominik über
+   das Mergen nach `main`.
