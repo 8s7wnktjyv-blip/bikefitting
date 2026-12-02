@@ -112,3 +112,5 @@ input[type="checkbox"],input[type="radio"],select{accent-color:var(--d-accent)}
 .loadbar{margin:6px 0;height:8px;border-radius:4px;background:var(--line);overflow:hidden}
 .loadbar-fill{height:100%}
 .ink{color:var(--ink)}
+
+.act-time{font-size:var(--fs-13);color:var(--faint);min-width:86px}
