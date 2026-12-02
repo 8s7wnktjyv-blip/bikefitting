@@ -5,7 +5,7 @@ Bei jedem Lauf „Stand“ und „Nächster Schritt“ aktualisieren.
 
 ## Stand
 
-- Live (GitHub Pages aus Branch **`main`**): Händlersoftware `index.html` **v.260** (APP_VER 2026-12-02.260), Service-Worker-Cache `fyf-app-v1-p162`, Datenbank **Stand 32** (eingespielt laut v.240).
+- Live (GitHub Pages aus Branch **`main`**): Händlersoftware `index.html` **v.261** (APP_VER 2026-12-02.261), Service-Worker-Cache `fyf-app-v1-p163`, Datenbank **Stand 32** (eingespielt laut v.240).
 - Demo: https://8s7wnktjyv-blip.github.io/bikefitting/ · Pass: `rad.html` · Händlerfinder: `finder.html`
 - Browser-Tests: `sh tests/e2e/run.sh` (alle `t*.js`, iPhone-13-Größe, gegen `mock.js`), laufen bei jedem Push als GitHub-Action „Tests“.
 - Weitere Branches: `plattform-neu` (Neubau, **nicht live**), `master-auftrag` (in `main` übernommen), `v59-cloud` (alt).
