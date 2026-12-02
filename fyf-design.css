@@ -76,7 +76,7 @@ h3{ font-size:var(--fs-16) }
 .pagehead h1{padding-top:2px}
 .content{padding-top:36px}
 .tile{min-width:0}
-.tile b,.tile span,.shopTypes b{overflow-wrap:anywhere;hyphens:auto}
+.tile b,.tile span,.shopTypes b{overflow-wrap:break-word;hyphens:none}
 input[type="checkbox"],input[type="radio"],select{accent-color:var(--d-accent)}
 
 
