@@ -74,3 +74,5 @@ Prüfen die wichtigsten Abläufe in iPhone-Größe gegen `mock.js` (Nachbau der 
 - `t224.js` – FYF Ride als eigener Hauptmenüpunkt auf Desktop, Tablet und iPhone; Start aus dem Fitting übernimmt Sitzung und Zurücknavigation (v.250)
 
 Läuft automatisch bei jedem Push (GitHub → Actions → „Tests“). Lokal: `sh tests/e2e/run.sh`.
+
+- `t227.js` – Fit-Test: Rechenwege (Auswertung ohne erste Minute, Watt pro Puls, Schwankung, Differenz in %), Speichern, Vergleich (automatisch vor/nach, Komfort, Schmerzen), Ablauf mit Start/Pause/Abbruch und klar angesagtem Demo-Modus

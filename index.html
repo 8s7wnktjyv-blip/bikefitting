@@ -15,6 +15,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preload" href="fonts/figtree.woff" as="font" type="font/woff" crossorigin>
 <link rel="stylesheet" href="ride.css">
+<link rel="stylesheet" href="fit-test.css">
 <style>
 /* Schriften liegen auf dem eigenen Server (keine Verbindung zu Google, DSGVO). Lizenz: SIL OFL, siehe fonts/OFL-*.txt */
 @font-face{font-family:"Figtree";src:url(fonts/figtree.woff) format("woff");font-weight:300 900;font-display:swap}
@@ -2332,7 +2333,8 @@ const NAV_AREAS0=[
   ['Berichte',[['berichte','Berichte','doc','Alle Fitting-Berichte öffnen und drucken'],['ki','Schreibhilfe','ai','Zusammenfassung, Kundennachricht (Textvorlagen)'],['portal','Kundenportal','portal','So sehen Kunden ihre Berichte (Vorschau)']]],
   ['Datenbanken',[['geometrie','Geometrie-Bibliothek','grid','Rahmenmaße nach Hersteller, Größenberatung'],['messmittel','Messmittel','ruler','Geräte, Genauigkeit, Prüfdatum'],['produktdb','Produktdatenbank','tag','Sättel, Einlagen, Cleats mit Quelle'],['wissen','Wissen','book','Fachbegriffe, Messverfahren, Tests']]],
   ['Händlernetzwerk',[['netz','Händlerprofil & Anfragen','users','Öffentliches Profil, Anfragen von Kunden, QR-Code'],['auftritte','Filialen & Marken','grid','Zweite Filiale und eigene Marke im selben Konto – ein Dashboard für alle Anfragen'],['boerse','Händlerbörse','box','Restposten unter geprüften Händlern (B2B)'],['academy','Academy','book','Lernpfade fürs Team, Teilnahmebestätigung']]],
-  ['Einstellungen',[['mehr','Einstellungen & Daten','gear','Laden, Sicherung, Darstellung'],['betrieb','Zahlen & Team','ops','Kennzahlen pro Monat, Team'],['qualitaet','Messdaten & Qualität','quality','Herkunft und Vollständigkeit aller Werte'],['hardware','Hardware Lab','hw','Geplante eigene Messhilfen (Konzept)'],['module','Stand aller Funktionen','grid','Was fertig ist, was teilweise, was fehlt']]]
+  ['Einstellungen',[['mehr','Einstellungen & Daten','gear','Laden, Sicherung, Darstellung'],['betrieb','Zahlen & Team','ops','Kennzahlen pro Monat, Team'],['qualitaet','Messdaten & Qualität','quality','Herkunft und Vollständigkeit aller Werte'],['hardware','Hardware Lab','hw','Geplante eigene Messhilfen (Konzept)'],['module','Stand aller Funktionen','grid','Was fertig ist, was teilweise, was fehlt']]],
+  ['Fit-Test',[['fitTest','Fit-Test','fit','Messung vorher/nachher: Werte groß, Speichern, Vergleich, Export']]]
 ];
 // Neuordnung: Werkstatt und Kunden vorn, Bikefitting als ein Bereich unter mehreren. Keine Funktion entfällt.
 const NAV_AREAS=(()=>{ const all=Object.fromEntries(NAV_AREAS0.flatMap(([,it])=>it).map(m=>[m[0],m])), used=new Set();
@@ -10054,5 +10056,6 @@ window.__fitframe={invXml:i=>invXml(i),invoices:()=>invoices(),reminders:()=>rem
 })();
 </script>
 <script type="module" src="ride.js"></script>
+<script type="module" src="fit-test.js"></script>
 </body>
 </html>
