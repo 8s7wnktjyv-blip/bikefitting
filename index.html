@@ -9358,7 +9358,7 @@ function calSyncHtml(){ const has=!!ui.calTok, on=cloudReady();
       :`<button class="btn primary" data-act="calFeed" data-v="get">Abo-Link erstellen</button>`}
     <hr><div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn sm" data-act="calIcsAll">Alle Termine als Datei (.ics)</button></div><p class="faint" style="font-size:12px;margin:6px 0 0">Datei = einmaliger Stand (öffnen → „Alle hinzufügen“). Einzelne Termine: im Termin auf „In Kalender eintragen“.</p>`); }
 { const T=VIEWS.termine; VIEWS.termine=()=>{ try{ apptLinkAll(); }catch(e){} let h=T(); const m=calMode(); hitD('kal_'+m);
-    const ns=h.indexOf('<div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn sm" data-act="calNav"'); const pe=h.indexOf('<p class="faint" style="font-size:12px;margin:8px 0 0">Auslastung');
+    const ns=h.indexOf('<div class="around"><button class="btn sm" data-act="calNav"'); const pe=h.indexOf('<p class="faint13 mt8">Auslastung');
     if(ns>=0){ if(m==='woche') h=h.slice(0,ns)+calSwitch()+h.slice(ns); else if(pe>ns){ const end=h.indexOf('</p>',pe)+4; h=h.slice(0,ns)+calSwitch()+(m==='liste'?calListHtml():calMonthHtml())+h.slice(end); } }
     const k=h.indexOf('<section class="panel ',h.indexOf('<section class="panel ')+1); const sync=calSyncHtml(); return k>0?h.slice(0,k)+sync+h.slice(k):h+sync; }; }
 { const AD=apptDrawer; apptDrawer=function(id,pre){ AD(id,pre); if(!id) return; try{ const f=document.querySelector('#drawerBody form[data-form="apptSave"] .wide.row'); if(f&&!f.querySelector('[data-act="apptIcs"]')) f.insertAdjacentHTML('beforeend',`<button class="btn ghost" type="button" data-act="apptIcs" data-id="${esc(id)}">In Kalender eintragen</button>`);
