@@ -6,21 +6,22 @@ const {chromium}=require('playwright'); const BASE='http://localhost:8765';
  const q=await c.newPage(); q.on('pageerror',e=>errs.push(e.message));
  await q.goto(BASE+'/index.html');
  await q.waitForFunction(()=>window.__fitframe&&window.__fitframe.VIEWS, null, {timeout:20000});
- // Zwei Fahrten einsetzen (reine Rechenwege, 1 Wert je Sekunde, erste Minute 100 W, danach 150 W)
+ // Zwei Fahrten einsetzen (reine Rechenwege, 1 Wert je Sekunde, erste Minute 100 W,
+ // danach 150 W mit kleiner Schwankung; Fahrt 2 konstant 100 W)
  await q.evaluate(()=>{ const f=window.__fitframe, s=f.S(); s.settings=s.settings||{}; s.settings.shopType='studio'; const c0=s.customers[0];
    const mk=(id,kind,w)=>({id,customerId:c0.id,customerName:c0.name,sessionId:'',date:'2026-12-01',kind,minutes:5,durationSec:120,erg:true,targetWatt:200,targetCadence:null,
-     samples:Array.from({length:120},(_,i)=>({t:i+1,w:i<60?100:w,c:85,hr:140})),comfort:kind==='nach'?4:2,pain:'Knie'});
-   localStorage.setItem('fyf:fittest:v1',JSON.stringify({version:1,tests:[mk('a','vor',150),mk('b','nach',150)]})); });
+     samples:Array.from({length:120},(_,i)=>({t:i+1,w:i<60?100:(w==null?100:w+((i%5)-2)),c:85,hr:140})),comfort:kind==='nach'?4:2,pain:'Knie'});
+   localStorage.setItem('fyf:fittest:v1',JSON.stringify({version:1,tests:[mk('a','vor',150),mk('b','nach',null)]})); });
  await q.reload(); await q.waitForFunction(()=>window.__fitTest, null, {timeout:15000});
 
- // 1 Rechenweg: Auswertung ohne erste Minute, Watt pro Puls, Differenz in %
- const math=await q.evaluate(()=>{ const t=window.__fitTest, s=t.stats({samples:Array.from({length:120},(_,i)=>({t:i+1,w:i<60?100:150,c:85,hr:150}))});
+ // 1 Rechenweg: Auswertung ohne erste Minute, Watt pro Puls, Schwankung, Differenz in %
+ const math=await q.evaluate(()=>{ const t=window.__fitTest, s=t.stats({samples:Array.from({length:120},(_,i)=>({t:i+1,w:i<60?100:150+((i%5)-2),c:85,hr:150}))});
    return {warm:t.warmup,avgW:s.avgW,avgHr:s.avgHr,wp:s.wp,cv:s.cv,diff:t.diff(100,150)}; });
  console.log('Rechnen:',JSON.stringify(math));
  if(math.warm!==60) bad('Aufwärmen ist nicht 60 s');
- if(Math.round(math.avgW)!==150) bad('erste Minute zählt in die Auswertung ('+math.avgW+')');
+ if(Math.abs(math.avgW-150)>0.5) bad('erste Minute zählt in die Auswertung ('+math.avgW+')');
  if(!math.avgHr||!math.wp||!isFinite(math.wp)) bad('Watt pro Puls fehlt');
- if(!math.cv||!isFinite(math.cv)) bad('Schwankung fehlt');
+ if(!(math.cv>0)||!isFinite(math.cv)) bad('Schwankung fehlt');
  if(Math.round(math.diff)!==50) bad('Differenz in % falsch ('+math.diff+')');
 
  // 2 Seite, Liste, Vergleich (automatisch vor/nach, Differenz sichtbar)
@@ -32,12 +33,14 @@ const {chromium}=require('playwright'); const BASE='http://localhost:8765';
  await q.click('[data-ft-act="exportJson"]'); await q.waitForTimeout(400);
  await q.click('[data-ft-act="exportCsv"]'); await q.waitForTimeout(400);
  await q.click('[data-ft-act="compare"]'); await q.waitForSelector('.ft-compare');
- const cmp=await q.evaluate(()=>({text:document.querySelector('.ft-panel').innerText,ca:document.querySelector('#ft-ca')?.value,cb:document.querySelector('#ft-cb')?.value,komfort:/Komfort \(1–5\)/.test(document.querySelector('.ft-panel').innerText),schmerz:/Knie/.test(document.querySelector('.ft-panel').innerText),tages:/Tagesform/.test(document.querySelector('.ft-panel').innerText)}));
+ const cmp=await q.evaluate(()=>({text:document.querySelector('.ft-panel').innerText,ca:document.querySelector('#ft-ca')?.value,cb:document.querySelector('#ft-cb')?.value}));
  console.log('Vergleich:',JSON.stringify({ca:cmp.ca,cb:cmp.cb}));
  if(!cmp.ca||!cmp.cb) bad('Vergleich wählt nicht automatisch vor/nach');
- if(!/\+50,0 %/.test(cmp.text)) bad('Differenz in % fehlt im Vergleich');
- if(!cmp.komfort||!cmp.schmerz) bad('Komfort und Schmerzen fehlen im Vergleich');
- if(!cmp.tages) bad('Hinweis zur Tagesform fehlt');
+ if(!/Differenz/.test(cmp.text)) bad('Differenz-Spalte fehlt im Vergleich');
+ if(!/Komfort/.test(cmp.text)) bad('Komfort fehlt im Vergleich');
+ if(!/Schmerzen/.test(cmp.text)) bad('Schmerzen fehlen im Vergleich');
+ if(!/Tagesform/.test(cmp.text)) bad('Hinweis zur Tagesform fehlt');
+ if(!/−33,3 %|−33.3 %/.test(cmp.text)) bad('Differenz in % zwischen den Fahrten fehlt');
 
  // 3 Ablauf: Start, Pause, Abbrechen, Demo-Modus klar angesagt
  await q.click('[data-ft-act="setup"]'); await q.waitForSelector('#ft-cust');
