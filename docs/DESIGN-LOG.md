@@ -132,3 +132,9 @@ Neu/angepasst:
 - sw.js holt Dateien jetzt mit `cache:'no-cache'` (immer frisch, sonst Offline-Kopie).
 - index.html, rad.html, finder.html prüfen beim Start und bei jeder Rückkehr (max. 1×/Min.) die kleine sw.js; neue Versionskennung → einmal neu laden (nicht während eine Eingabe offen ist).
 - Wichtig für jede Veröffentlichung: `CACHE` in sw.js hochzählen, sonst merkt die App das Update nicht.
+
+## v.275 – Logo, Hell/Dunkel-Knopf, ohne Sicherungs-Hinweis auf Heute
+- FYF-Logo (logo-tag.svg wie im Pass) oben links auf den Hauptseiten am iPhone, im PC-Seitenmenü statt Schrift.
+- Hell/Dunkel-Knopf oben rechts wieder sichtbar (runder Glasknopf neben dem Profil).
+- Sicherungs-Erinnerung nicht mehr auf „Heute“ (Wunsch Dominik); Sichern bleibt unter Einstellungen & Daten.
+- Leere Messwerte in der Fitting-Karte klein nebeneinander. Zurück-Knopf rund.

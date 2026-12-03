@@ -860,6 +860,7 @@ input:focus,select:focus,textarea:focus{outline:none!important;border-color:var(
     <header class="topbar">
       <button class="iconbtn menu-btn" data-act="menu" aria-label="Menü öffnen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
       <button class="iconbtn back-btn" id="backBtn" data-act="navBack" aria-label="Zurück" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <span class="dn-logo" role="img" aria-label="FYF – Fit your Frame"></span>
       <div class="crumb" id="crumb">FYF</div>
       <div class="spacer"></div>
       <button class="savepill" id="savePill" data-act="saveInfo" aria-label="Speicherstatus"></button>
@@ -2072,7 +2073,7 @@ const KEY = 'fitframe-demo-v3';
 const STORE={kind:'lokal im Browser (localStorage)',read(){ return localStorage.getItem(KEY); },write(json){ localStorage.setItem(KEY,json); return localStorage.getItem(KEY); }};
 let S;
 let storageOk = true;
-const APP_VER='2026-12-03.274';
+const APP_VER='2026-12-03.275';
 let loadIssue = null;
 function load(){
   let raw=null;
@@ -10168,7 +10169,7 @@ Object.assign(ACT,{
     /* Hinweise (Speicher, Sicherung, Einrichtung) wie früher oben */
     const notes=[safe(()=>(!storageOk||inAppBrowser)?`<div class="notice warn">${ic('warn')}<div><b>${!storageOk?'Achtung: Hier wird nichts gespeichert.':'Achtung: eingebetteter Browser.'}</b> ${!storageOk?'Wahrscheinlich privater Modus.':'Daten können verloren gehen.'} Öffne den Link direkt in Safari oder Chrome.</div></div>`:''),
       safe(()=>loadIssue?`<div class="notice warn">${ic('warn')}<div><b>${esc2(loadIssue)}</b> Eine Kopie wurde gesichert.</div></div>`:''),
-      safe(()=>backupNudge())].join('');
+      ''].join(''); /* Sicherungs-Erinnerung nicht mehr auf „Heute“ (Wunsch Dominik, v.275) – steht unter Einstellungen & Daten */
     const setupBox=safe(()=>setupHtml());
     /* Kennzahlen */
     const m0=td.slice(0,7);
