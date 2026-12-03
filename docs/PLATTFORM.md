@@ -26,7 +26,7 @@ Umsetzung des Master-Auftrags „Ausbau zur Fahrradhandelsplattform“. Stand je
 | Hinweis auf neue Anfragen | Dashboard + Zahl am Menüpunkt (Abfrage alle 60 s und beim Zurückkehren in die App) | `inquiries` | netz.sql |
 | Kostenvoranschlag per Link | Werkstatt → Auftrag → „Kostenvoranschlag an Kunden senden“; Kundenseite `freigabe.html` | `kva_links` (Schlüssel 32 Zeichen, 30 Tage gültig, einmal beantwortbar); `wo.kva` | freigabe.sql |
 | Datenbank-Lesekopie | – | `fyf_customers`, `fyf_bikes`, `fyf_sessions`, `fyf_invoices`, `fyf_products` per Trigger | netz.sql |
-| News im Marktplatz | Pass-App `rad.html#news` (Reiter „News“), öffentlich `finder.html#news`, Software → Händlernetzwerk → Newsfeed & Anzeigen | `fyf_products.created_at` in `public_products`, `market_posts` (creator, handle, source, device, price), `market_feed()` | stand35.sql + stand36.sql |
+| News (nur Beiträge) | Pass-App `rad.html#news` (Reiter „News“), öffentlich `finder.html#news`, Software → Händlernetzwerk → Newsfeed & Anzeigen | `market_posts` (creator, handle, source, device, price), `market_feed()` | stand36.sql |
 | Posten von Influencern/Firmen | Pass → News → „＋ Beitrag posten“ (ohne Konto, 3 je Gerät/Tag, Link Pflicht) | `creator_post_save`, `creator_posts_mine`, `creator_post_del` | stand36.sql |
 | Angebote der Läden | Software → Newsfeed & Anzeigen → Art „Angebot (mit Preis)“ | `market_post_save` (kind `angebot`, `price`), `market_feed()` (Preis, `byShop`) | stand36.sql |
 | Beiträge freigeben | Newsfeed & Anzeigen (nur Plattform-Admin) | `market_post_list`, `market_post_set` | stand35.sql |

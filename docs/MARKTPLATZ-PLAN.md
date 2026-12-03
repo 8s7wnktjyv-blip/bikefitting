@@ -31,6 +31,8 @@ Ein Marktplatz für **Räder, Teile und Zubehör** von **Privatleuten (aus dem P
 Jeder Schritt getestet und veröffentlicht; Datenbank-Erweiterungen spielt Dominik ein.
 
 ## Stand 35: Newsfeed (Wunsch Dominik 03.12.2026, umgesetzt v.300)
+**Korrektur v.304:** Der Reiter **News** zeigt **keine Artikel** aus dem Marktplatz mehr – nur Beiträge
+von Läden, Magazinen, Influencern und Firmen (Wunsch Dominik). Die Artikel-Liste bleibt im Marktplatz.
 „Neu im Marktplatz“ und Beiträge von Marken/Redaktionen – eigener Plan `docs/NEWSFEED-PLAN.md`:
 - Automatisch: die zuletzt eingestellten Artikel (`fyf_products.created_at`, Sicht `public_products`),
   sichtbar in `finder.html#news` (Reiter „Neu“) und in der Pass-App. Kein neuer Preis.

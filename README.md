@@ -30,7 +30,7 @@ Klickbare Demo einer Bikefitting-Software für Fahrradläden. Eine einzige Datei
 - Fotos und Videos je Kunde und je Rad. Nur mit eigener Einwilligung für Fotos/Videos. Gespeichert auf dem Gerät (IndexedDB, Fotos bis 15 MB, Videos bis 80 MB); mit Cloud zusätzlich im privaten Supabase-Speicher „media“ (bis 50 MB je Datei, `docs/supabase/media.sql`).
 - Plattform (v.65, Details in `docs/PLATTFORM.md`): Fahrrad-Lebenslauf, Lieferanten/Wareneingang/Inventur, Zahlungen je Rechnung, Filialen, CSV-Import/Export, Academy; mit Cloud: Händlerprofil, öffentliche Händlersuche `finder.html` mit Anfragen, Händlerbörse für geprüfte Läden (`docs/supabase/netz.sql`).
 - Team (mit Cloud): Mitarbeiter per E-Mail einladen, Rollen Admin/Fitter/Mitarbeiter vom Server, Rechnungs- und Löschschutz auf dem Server, Protokoll (`docs/supabase/team.sql`).
-- News im Marktplatz (v.300, im Pass v.303, `docs/NEWSFEED-PLAN.md`): Reiter **News** im Pass (`rad.html#news`) und auf `finder.html#news` – „Neu im Marktplatz“ automatisch, dazu Beiträge von **Influencern und Firmen** (ohne Konto, mit Link von Instagram oder der eigenen Website) und **Angebote der Läden** (mit Preis), freigegeben durch die Plattform, Werbung als „Anzeige“ gekennzeichnet (`docs/supabase/stand36.sql`).
+- News (v.304, `docs/NEWSFEED-PLAN.md`): Reiter **News** im Pass (`rad.html#news`) und auf `finder.html#news` – **nur Beiträge** von Läden, Magazinen, **Influencern und Firmen** (ohne Konto, mit Link von Instagram oder der eigenen Website, Anzeigen als „Anzeige“), freigegeben durch die Plattform; Läden posten zusätzlich **Angebote** mit Preis. Artikel und Räder stehen im **Marktplatz**, nicht in den News (`docs/supabase/stand36.sql`).
 
 ## Geführter Ablauf und Vorlagen (ab v.45)
 

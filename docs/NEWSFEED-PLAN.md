@@ -133,3 +133,21 @@ und „Läden können in den News auch Angebote posten“. Gebaut: v.303, Datenb
   Vorschaubild selbst wählen oder Screenshot).
 - Keine Konten für Creator: Posten je Gerät, Freigabe von Hand – wie bei „Wünsch dir was“.
 - Gegen echtes Supabase noch nicht getestet (nur Nachbau).
+
+
+## Korrektur v.304: News ist nur für Beiträge
+
+Wunsch Dominik (03.12.2026): „Warum werden Sachen vom Marktplatz in den News angezeigt? News ist nur
+für Posts für Läden, Magazine oder Influencer gedacht.“
+
+- **Entfernt:** „Zuletzt eingestellt“ / „Neu im Marktplatz“ (die Artikel selbst) stand in den News im
+  Pass und auf `finder.html#news`. Beides ist raus – News zeigt **nur Beiträge** von Läden, Magazinen,
+  Influencern und Firmen. Artikel und Räder stehen ausschließlich im **Marktplatz** („Neu im Marktplatz“
+  ist damit kein eigener Punkt mehr).
+- Die Seite sagt es jetzt selbst: „News ist nur für Beiträge … Artikel und Räder stehen im Marktplatz.“
+- Kein Datenverlust: `fyf_products.created_at` und die Sicht bleiben in der Datenbank (Stand 35) – sie
+  werden von News nur nicht mehr abgefragt. Wer die Liste später wieder braucht, kann sie im Marktplatz
+  sortieren.
+- Angebote der Läden (Art „Angebot“ mit Preis) sind **Beiträge** und bleiben in den News.
+- Test `t262.js` prüft jetzt das Gegenteil: keine Artikel, kein „Zuletzt eingestellt“, keine
+  Marktplatz-Überschrift in den News.

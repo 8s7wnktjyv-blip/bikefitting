@@ -2114,7 +2114,7 @@ const KEY = 'fitframe-demo-v3';
 const STORE={kind:'lokal im Browser (localStorage)',read(){ return localStorage.getItem(KEY); },write(json){ localStorage.setItem(KEY,json); return localStorage.getItem(KEY); }};
 let S;
 let storageOk = true;
-const APP_VER='2026-12-03.303';
+const APP_VER='2026-12-03.304';
 let loadIssue = null;
 function load(){
   let raw=null;
@@ -7046,7 +7046,7 @@ const FEATURES=[
  ['Öffentliche Händlersuche','Händlerprofil mit Leistungen und Öffnungszeiten, Suche nach Ort, PLZ und Leistung, freie Termine, Anfrage ohne Konto, Bewertungen (finder.html)',1],
  ['Öffentlicher Marktplatz','Angebote aller Bikey-Läden mit Foto, Kategorie, Marke, Preis und Anfrage; Räder mit Fahrradpass. Ohne Bestellung und Bezahlung',1],
  ['Anfragen','Anfrage an den Laden ohne Konto, Spam-Schutz, Posteingang im Laden',1],
- ['Newsfeed im Marktplatz','„Neu im Marktplatz“ automatisch aus den Zeitstempeln der Artikel; Beiträge und Anzeigen von Filialen, Marken und Redaktionen erst nach Freigabe der Plattform, als „Anzeige“ gekennzeichnet (finder.html#news)',6],
+ ['Newsfeed im Marktplatz','News ist nur für Beiträge von Läden, Magazinen, Influencern und Firmen – keine Artikel aus dem Marktplatz. Freigabe durch die Plattform, „Anzeige“ und „Angebot“ gekennzeichnet, Links von Instagram oder der eigenen Website (finder.html#news, rad.html#news)',6],
  ['Händlerbörse (B2B)','Nur geprüfte Läden: Angebote, Anfragen, Annehmen/Ablehnen, Kontakt. Ohne Bezahlung',1],
  ['Partnerstatus','„Partner“ automatisch mit Profil; „Bikey Certified Fitter“ beantragen, Prüfung durch die Plattform im Admin, Abzeichen in Händlersuche und Pass',1],
  ['Academy','Lernpfade zur Software, Kontrollfragen, Fortschritt je Konto, Teilnahmebestätigung zum Drucken',1],
@@ -9773,7 +9773,7 @@ Object.assign(ACT,{
     audit(`Marktplatz-Artikel gelöscht: ${p.name}`); save(); closeDrawer(); render(); toast('Gelöscht'); } });
 /* ===== v.300 Newsfeed im Marktplatz (Plan docs/NEWSFEED-PLAN.md) =====
    Filialen, Marken und Redaktionen schreiben Beiträge und Anzeigen; die Plattform gibt frei.
-   Schritt 1 „Neu im Marktplatz“ (Artikel selbst) zeigt die Pass-App: finder.html#news. */
+   Schritt 1 („Neu im Marktplatz“ aus Created_at) wird in den News NICHT mehr gezeigt (Wunsch Dominik, v.304): News = nur Beiträge. */
 const POST_KINDS=[['beitrag','Beitrag'],['neu','Kurznews'],['angebot','Angebot (mit Preis)'],['anzeige','Anzeige / Werbung']];
 let FEED={at:0,mine:null,adm:null,err:'',busy:false};
 Object.assign(errMap,{FYF_BAD_LINK:'Ein Link muss mit https:// beginnen',FYF_TOO_LONG:'Text kürzen (höchstens 1500 Zeichen)',FYF_BAD_PRICE:'Ein Angebot braucht einen Preis über 0',FYF_BAD_DEVICE:'Gerät nicht erkannt – App neu öffnen'});

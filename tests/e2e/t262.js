@@ -1,11 +1,10 @@
-// v.303 News: Reiter „News“ im Pass und öffentlich – Influencer/Firmen posten mit Instagram-/Website-Link,
-// Läden posten Angebote mit Preis. Geprüft: nur freigegebene Posts, „Anzeige“ und „Angebot“ gekennzeichnet,
+// v.304 News: Reiter „News“ im Pass und öffentlich – NUR Beiträge (Läden, Magazine, Influencer, Firmen),
+// keine Artikel aus dem Marktplatz. Geprüft: nur freigegebene Posts, „Anzeige“ und „Angebot“ gekennzeichnet,
 // Posten ohne Konto („Meine Posts“ mit Status), Karte und Reiter im Pass, Bereich in der Software.
 const {chromium,devices}=require('playwright'); const BASE='http://localhost:8765';
 (async()=>{ const b=await chromium.launch(); const errs=[]; const log=(...a)=>console.log(...a); const bad=m=>{ errs.push(m); log('  FEHLT: '+m); };
  const E=encodeURIComponent, cfg=Buffer.from(JSON.stringify({u:BASE,k:'sb_publishable_TESTKEY_1234567890abc'})).toString('base64url');
  const seed=async(qs,p)=>{ try{ const r=await fetch(BASE+(p||'/__post?')+qs); if(!r.ok) bad('Testdaten fehlen ('+(p||'/__post')+' '+r.status+')'); }catch(e){ bad('Testdaten fehlen: '+e.message); } };
- await seed('tenant=t-cun&slug=cunuma&name='+E('Cunuma Laufräder')+'&city=Erlangen','/__shop?');
  await seed('title='+E('Neue AR40 ab Lager')+'&pub='+E('Cunuma Laufräder')+'&shop=t-cun&ad=1&at=2026-12-02T09:00:00.000Z');
  await seed('title='+E('Rennrad-Test im Schnee')+'&creator='+E('Rennrad Max')+'&handle=rennrad.max&source=instagram&link='+E('https://www.instagram.com/p/xyz/')+'&at=2026-12-01T09:00:00.000Z');
  await seed('title='+E('Angebot: Sattel 611 Ergowave')+'&pub='+E('carbo Laufräder')+'&shop=t-carbo&kind=angebot&price=149&until=2030-12-31&at=2026-11-30T09:00:00.000Z');
@@ -27,6 +26,8 @@ const {chromium,devices}=require('playwright'); const BASE='http://localhost:876
  if(!/Angebot/.test(t)||!/149/.test(t)) bad('Angebot ohne Preis');
  if(/Noch nicht freigegeben/.test(t)) bad('Nicht freigegebener Beitrag steht im Feed');
  if(/Abgelaufene Aktion/.test(t)) bad('Abgelaufener Beitrag steht im Feed');
+ if(/Zuletzt eingestellt/.test(t)) bad('Marktplatz-Artikel stehen in den News');
+ if(/AR40 Laufradsatz/.test(t)) bad('Marktplatz-Artikel in den News');
  const tb=await q.evaluate(()=>[...document.querySelectorAll('#tabs a')].map(a=>({t:a.innerText.trim(),on:a.classList.contains('on')})));
  log('2 Reiter:',JSON.stringify(tb));
  if(tb.length!==5||!tb.some(x=>x.t==='News')) bad('Reiter „News“ fehlt');

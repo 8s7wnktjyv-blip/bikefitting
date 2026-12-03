@@ -385,7 +385,7 @@ function revChip(r){ if(!r||!r.n) return ''; return r.avg!=null?`<span class="ch
    Schritt 1: die zuletzt eingestellten Artikel der Bikey-Läden (Zeitstempel created_at, Datenbank Stand 35).
    Schritt 2: freigegebene Beiträge von Filialen, Marken und Redaktionen; „Anzeige“ ist gekennzeichnet.
    Ohne Stand 35 fehlt der Zeitstempel – dann steht die Liste nach Name, ohne Fehler. */
-let FEEDP=null, FEEDL=null, FEED_OLD=false;
+let FEEDP=null;
 const feDay=v=>{ const d=new Date(String(v||'')); return isNaN(d.getTime())?'':d.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit',year:'numeric'}); };
 const feToday=()=>new Date().toISOString().slice(0,10);
 const feImg=v=>/^data:image\/|^https:\/\//.test(String(v||''))?String(v):'';
@@ -394,12 +394,6 @@ async function feedPosts(){ if(FEEDP!==null) return FEEDP;
   try{ const r=await api('/rest/v1/rpc/market_feed',{method:'POST',body:'{}'}); FEEDP=Array.isArray(r)?r:[]; }
   catch(e){ FEEDP=[]; }
   return FEEDP; }
-async function feedNewest(){ if(FEEDL!==null) return FEEDL;
-  try{ FEEDL=await api('/rest/v1/public_products?select=slug,id,cat,name,price,note,seller&order=created_at.desc&limit=8')||[]; }
-  catch(e){ FEED_OLD=true;
-    try{ FEEDL=await api('/rest/v1/public_products?select=slug,id,cat,name,price,note,seller&order=name&limit=8')||[]; }
-    catch(e2){ FEEDL=[]; } }
-  return FEEDL; }
 const feSrcLabel=s=>({instagram:'Auf Instagram ansehen',youtube:'Auf YouTube ansehen',tiktok:'Auf TikTok ansehen',facebook:'Auf Facebook ansehen'}[s]||'Zur Website');
 function feedCard(p){ const im=feImg(p.img), ad=!!p.ad, offer=p.kind==='angebot', who=p.handle?('@'+String(p.handle).replace(/^@/,'')):'';
   return `<div class="card">
@@ -411,14 +405,14 @@ function feedCard(p){ const im=feImg(p.img), ad=!!p.ad, offer=p.kind==='angebot'
     ${p.link?`<p style="margin:10px 0 0"><a class="btn ghost" style="display:inline-flex;padding:9px 14px;font-size:15px" href="${esc(p.link)}" target="_blank" rel="noopener nofollow">${esc(feSrcLabel(p.source))} ›</a></p>`:''}
     <p class="faint" style="font-size:12px;margin:10px 0 0">${esc(feDay(p.created_at))}${offer?' · Angebot des Ladens, ohne Gewähr':''}${ad?' · bezahlte Anzeige, vom Absender gekennzeichnet':''}${p.until&&!offer?` · bis ${esc(feDay(p.until))}`:''}</p>
   </div>`; }
-async function feed(){ setHash('',0,1); tabs('news'); document.title='Bikey Newsfeed'; scrollTo(0,0);
+async function feed(){ setHash('',0,1); tabs('news'); document.title='Bikey News'; scrollTo(0,0);
   app.innerHTML='<div class="skel"></div><div class="skel" style="height:150px"></div>';
-  const [posts,newest]=await Promise.all([feedPosts(),feedNewest()]);
-  const P=feOpen(posts), N=Array.isArray(newest)?newest:[];
-  app.innerHTML=`<p class="muted small" style="margin:0;letter-spacing:.1em;font-weight:700">BIKEY</p><h1>News</h1><p class="muted" style="margin:-6px 0 12px">Was Läden, Marken, Influencer und Firmen gerade zeigen – und was neu im Marktplatz ist.</p>
-   ${helpBox('Wer postet hier?','<b>Influencer und Firmen</b> posten in der Bikey-Pass-App (News → „＋ Beitrag posten“) – ohne Konto, mit Link zum Beitrag (Instagram, YouTube, TikTok oder eigene Website). Es wird nichts von Instagram eingebettet und kein fremdes Skript geladen. <b>Läden</b> posten Beiträge und <b>Angebote</b> (mit Preis) in der Bikey-Software (Händlernetzwerk → Newsfeed &amp; Anzeigen). <b>Neu im Marktplatz</b> sind die zuletzt eingestellten Artikel – automatisch. Jeder Beitrag wird vorher geprüft, Werbung ist als <b>Anzeige</b> gekennzeichnet. FYF verkauft keine Werbung und verwahrt kein Geld – Kauf und Bezahlung laufen direkt beim Laden.')}
-   ${P.length?`<div class="stack">${P.map(feedCard).join('')}</div>`:'<div class="card"><b>Noch keine Beiträge.</b><p class="muted small" style="margin:4px 0 0">Marken und Redaktionen kündigen hier an, was neu ist – freigegeben von der Plattform.</p></div>'}
-   ${N.length?`<div class="card"><h2>Zuletzt eingestellt</h2>${N.map(p=>`<div class="prod"><span><b>${esc(p.name)}</b><br><span class="muted small">${esc(p.cat||'')}${p.seller?' · '+esc(p.seller):''}</span></span><span style="text-align:right;white-space:nowrap"><b>${eur(p.price)}</b></span></div>`).join('')}<p class="faint" style="font-size:12px;margin:8px 0 6px">${FEED_OLD?'Reihenfolge nach Name – den Zeitstempel gibt es erst mit dem Datenbank-Update (Stand 35).':'Das Neueste oben.'}</p><a class="small" href="finder.html#markt=1${cfgQ()}">Alles im Marktplatz ›</a></div>`:'<div class="card"><h2>Zuletzt eingestellt</h2><p class="muted small" style="margin:0">Gerade keine Artikel im Marktplatz.</p></div>'}
+  const posts=await feedPosts();
+  const P=feOpen(posts);
+  app.innerHTML=`<p class="muted small" style="margin:0;letter-spacing:.1em;font-weight:700">BIKEY</p><h1>News</h1><p class="muted" style="margin:-6px 0 12px">Was Läden, Magazine, Influencer und Firmen posten.</p>
+   ${helpBox('Wer postet hier?','<b>News ist nur für Beiträge</b> von Läden, Magazinen, Influencern und Firmen – keine Artikel aus dem Marktplatz. <b>Influencer und Firmen</b> posten in der Bikey-Pass-App (News → „＋ Beitrag posten“) – ohne Konto, mit Link zum Beitrag (Instagram, YouTube, TikTok oder eigene Website). Es wird nichts von Instagram eingebettet und kein fremdes Skript geladen. <b>Läden</b> posten Beiträge und <b>Angebote</b> (mit Preis) in der Bikey-Software (Händlernetzwerk → Newsfeed &amp; Anzeigen). Jeder Beitrag wird vorher geprüft, Werbung ist als <b>Anzeige</b> gekennzeichnet. Artikel und Räder stehen im <b>Marktplatz</b>.')}
+   ${P.length?`<div class="stack">${P.map(feedCard).join('')}</div>`:'<div class="card"><b>Noch keine Beiträge.</b><p class="muted small" style="margin:4px 0 0">Läden, Magazine und Influencer kündigen hier an, was neu ist – freigegeben von der Plattform.</p></div>'}
+   <p class="muted small" style="text-align:center;margin:14px 0 0"><a class="small" href="finder.html#markt=1${cfgQ()}">Artikel und Räder im Marktplatz ›</a></p>
    ${foot}`; }
 start();
 try{ if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js'); }catch(e){}
