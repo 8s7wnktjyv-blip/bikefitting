@@ -636,15 +636,32 @@ main.content>.row .btn .mono{opacity:.6;margin-left:4px}
 /* Tabellen als ruhige Listenzeilen (iPhone) */
 @media (max-width:1023px){
   .tw:has(table.rcard){padding:0!important}
-  html:not([data-route="kunden"]) table.rcard tbody tr{position:relative;display:flex!important;flex-wrap:wrap;align-items:center;gap:3px 0;padding:14px 16px!important;margin:0!important;border:0!important;border-bottom:0.5px solid var(--ln)!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
-  html:not([data-route="kunden"]) table.rcard tbody tr:last-child{border-bottom:0!important}
-  html:not([data-route="kunden"]) table.rcard td{display:inline-flex!important;align-items:center;width:auto!important;padding:0!important;border:0!important;text-align:left!important;font-size:13px;color:var(--mu);justify-content:flex-start!important}
-  html:not([data-route="kunden"]) table.rcard td::before{content:none!important;display:none!important}
-  html:not([data-route="kunden"]) table.rcard td:first-child{width:100%!important;font-size:12px;font-weight:500;color:var(--mu)}
-  html:not([data-route="kunden"]) table.rcard td:nth-child(2){width:100%!important;font-size:16px;font-weight:600;color:var(--tx);padding-right:100px!important}
-  html:not([data-route="kunden"]) table.rcard td:nth-child(n+3):not(.r):not(:last-child)::after{content:"·";margin:0 6px;opacity:.6}
-  html:not([data-route="kunden"]) table.rcard td.r{position:absolute;right:16px;top:14px;font-size:15px;font-weight:600;color:var(--tx)}
+  html:not([data-route="kunden"]) table.rcard:not(.wide) tbody tr{position:relative;display:flex!important;flex-wrap:wrap;align-items:center;gap:3px 0;padding:14px 16px!important;margin:0!important;border:0!important;border-bottom:0.5px solid var(--ln)!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
+  html:not([data-route="kunden"]) table.rcard:not(.wide) tbody tr:last-child{border-bottom:0!important}
+  html:not([data-route="kunden"]) table.rcard:not(.wide) td{display:inline-flex!important;align-items:center;width:auto!important;padding:0!important;border:0!important;text-align:left!important;font-size:13px;color:var(--mu);justify-content:flex-start!important}
+  html:not([data-route="kunden"]) table.rcard:not(.wide) td::before{content:none!important;display:none!important}
+  html:not([data-route="kunden"]) table.rcard:not(.wide) td:first-child{width:100%!important;font-size:12px;font-weight:500;color:var(--mu)}
+  html:not([data-route="kunden"]) table.rcard:not(.wide) td:nth-child(2){width:100%!important;font-size:16px;font-weight:600;color:var(--tx);padding-right:100px!important}
+  html:not([data-route="kunden"]) table.rcard:not(.wide) td:nth-child(n+3):not(.r):not(:last-child)::after{content:"·";margin:0 6px;opacity:.6}
+  html:not([data-route="kunden"]) table.rcard:not(.wide) td.r{position:absolute;right:16px;top:14px;font-size:15px;font-weight:600;color:var(--tx)}
   html:not([data-route="kunden"]) table.rcard td .chip{margin:0}
+}
+/* v.311 Seitenvergleich im Fitting: je Merkmal eine Zeile – Name und Unterschied oben,
+   Zahlen links/rechts darunter. Vorher lagen die Spalten übereinander, Zahlen waren unlesbar. */
+@media (max-width:1023px){
+  table.cmp{border-collapse:collapse;width:100%}
+  table.cmp thead{display:none}
+  table.cmp,table.cmp tbody{display:block;width:100%}
+  table.cmp tbody tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,auto);gap:2px 12px;padding:10px 2px;border-bottom:0.5px solid var(--ln)}
+  table.cmp tbody tr:last-child{border-bottom:0}
+  table.cmp td{display:block;width:auto;border:0;padding:0;text-align:left;white-space:normal;overflow-wrap:anywhere}
+  table.cmp td.cmp-n{grid-column:1;grid-row:1;font-size:15px;font-weight:600;color:var(--tx)}
+  table.cmp td.cmp-d{grid-column:2;grid-row:1;justify-self:end;font-size:13px;text-align:right;color:var(--mu)}
+  table.cmp td.cmp-l{grid-column:1;grid-row:2;font-size:15px;color:var(--tx);font-variant-numeric:tabular-nums}
+  table.cmp td.cmp-r{grid-column:2;grid-row:2;justify-self:end;font-size:15px;color:var(--tx);text-align:right;font-variant-numeric:tabular-nums}
+  table.cmp td.cmp-l::before{content:"links";display:block;font-size:12px;font-weight:500;color:var(--mu)}
+  table.cmp td.cmp-r::before{content:"rechts";display:block;font-size:12px;font-weight:500;color:var(--mu);text-align:right}
+  table.cmp td .chip{font-size:12px;white-space:nowrap}
 }
 
 /* Berichte und ähnliche Listen: Datum klein oben, Name, Status rechts */
@@ -764,3 +781,18 @@ html[data-route="dashboard"] .dn-logo,html[data-route="termine"] .dn-logo,html[d
 .dn-cmode .seg{display:flex;width:100%}
 .dn-cmode .seg button{flex:1}
 .field[hidden]{display:none!important}
+
+
+/* v.311 Tabellen mit vier und mehr Spalten (Fitting: Seitenvergleich, Messwerte, Vergleich, Geometrie):
+   je Zeile eine Liste – Bezeichnung links, Wert rechts. Vorher lagen die Zahlen übereinander. */
+@media (max-width:1023px){
+  html:not([data-route="kunden"]) table.rcard.wide thead{display:none}
+  html:not([data-route="kunden"]) table.rcard.wide tbody tr{display:block!important;position:static!important;padding:12px 16px!important;margin:0!important;border:0!important;border-bottom:0.5px solid var(--ln)!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
+  html:not([data-route="kunden"]) table.rcard.wide tbody tr:last-child{border-bottom:0!important}
+  html:not([data-route="kunden"]) table.rcard.wide td{display:flex!important;align-items:baseline;justify-content:space-between!important;gap:12px;position:static!important;width:auto!important;padding:2px 0!important;border:0!important;text-align:right!important;font-size:13px;color:var(--tx)}
+  html:not([data-route="kunden"]) table.rcard.wide td::before{content:attr(data-l)!important;display:block!important;color:var(--mu);font-size:13px;font-weight:400;text-align:left;flex:none;max-width:52%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  html:not([data-route="kunden"]) table.rcard.wide td:first-child{display:block!important;font-size:15px;font-weight:600;color:var(--tx);text-align:left!important;padding:0 0 3px!important}
+  html:not([data-route="kunden"]) table.rcard.wide td:first-child::before{content:none!important;display:none!important}
+  html:not([data-route="kunden"]) table.rcard.wide td:empty{display:none!important}
+  html:not([data-route="kunden"]) table.rcard.wide td .chip{margin:0}
+}

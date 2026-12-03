@@ -2114,7 +2114,7 @@ const KEY = 'fitframe-demo-v3';
 const STORE={kind:'lokal im Browser (localStorage)',read(){ return localStorage.getItem(KEY); },write(json){ localStorage.setItem(KEY,json); return localStorage.getItem(KEY); }};
 let S;
 let storageOk = true;
-const APP_VER='2026-12-03.309';
+const APP_VER='2026-12-03.311';
 let loadIssue = null;
 function load(){
   let raw=null;
@@ -2510,8 +2510,9 @@ function applyTheme(){
 }
 function labelTables(root){
   (root||document).querySelectorAll('table').forEach(t=>{
-    if(t.closest('.report')||t.closest('.invdoc')||t.classList.contains('ft-compare')||t.classList.contains('geo-table')) return; const ths=[...t.querySelectorAll('thead th')]; if(!ths.length) return;
+    if(t.closest('.report')||t.closest('.invdoc')||t.classList.contains('ft-compare')||t.classList.contains('geo-table')||t.classList.contains('cmp')) return; const ths=[...t.querySelectorAll('thead th')]; if(!ths.length) return;
     t.classList.add('rcard');
+    if(ths.length>3) t.classList.add('wide');
     t.querySelectorAll('tbody tr').forEach(tr=>[...tr.children].forEach((td,i)=>{ if(!td.hasAttribute('data-l')) td.setAttribute('data-l',(ths[i]||{}).textContent||''); }));
   });
 }
@@ -3265,7 +3266,7 @@ function sideRows(s,c){ const B=(c&&c.body)||{}; const v=(k,sd)=>chkVal(s,k,sd);
 function sideCmpHtml(s,c){ const R=sideRows(s,c); if(!R.length) return '';
   const f=(x,u)=>x===undefined||x===null||x===''?'–':typeof x==='number'||(!isNaN(Number(x))&&String(x).trim()!=='')?`${fmtNum(Number(x))}${u?' '+u:''}`:esc(String(x));
   const d=(a,b,u)=>{ if([a,b].some(x=>x===undefined||x===null||x==='')) return '<span class="faint">–</span>'; const na=Number(a), nb=Number(b); if(!isNaN(na)&&!isNaN(nb)&&String(a).trim()!==''&&String(b).trim()!==''){ const x=Math.round((nb-na)*10)/10; return x?`<span class="chip c-info nodot">${x>0?'R +':'L +'}${fmtNum(Math.abs(x))}${u?' '+u:''}</span>`:'gleich'; } return a===b?'gleich':'<span class="chip c-info nodot">verschieden</span>'; };
-  return `<div class="stack gap6"><h4 style="margin:0">Seitenvergleich links / rechts</h4><div class="tw"><table><thead><tr><th>Merkmal</th><th class="r">Links</th><th class="r">Rechts</th><th class="r">Unterschied</th></tr></thead><tbody>${R.map(([l,u,a,b])=>`<tr><td>${esc(l)}</td><td class="r">${f(a,u)}</td><td class="r">${f(b,u)}</td><td class="r">${d(a,b,u)}</td></tr>`).join('')}</tbody></table></div><p class="faint" style="font-size:12px;margin:0">Unterschiede sind Beobachtungen, keine Bewertung. Video-Werte sind Orientierungswerte.</p></div>`; }
+  return `<div class="stack gap6"><h4 style="margin:0">Seitenvergleich links / rechts</h4><div class="tw"><table class="cmp"><thead><tr><th>Merkmal</th><th class="r">Links</th><th class="r">Rechts</th><th class="r">Unterschied</th></tr></thead><tbody>${R.map(([l,u,a,b])=>`<tr><td class="cmp-n">${esc(l)}</td><td class="r cmp-l">${f(a,u)}</td><td class="r cmp-r">${f(b,u)}</td><td class="r cmp-d">${d(a,b,u)}</td></tr>`).join('')}</tbody></table></div><p class="faint" style="font-size:12px;margin:0">Unterschiede sind Beobachtungen, keine Bewertung. Video-Werte sind Orientierungswerte.</p></div>`; }
 /* --- Gemeinsame Terminhistorie --- */
 function timelineHtml(c){ const ss=sessOf(c.id), bs=bikesOf(c.id).map(b=>b.id); const bn=id=>{ const b=bike(id)||{}; return ((b.brand||'')+' '+(b.model||'')).trim(); }; const E=[];
   ss.forEach(s=>{ E.push({d:s.date,k:'Fitting',t:`${s.type} · ${bn(s.bikeId)}`,sub:`${s.changes.length} Änderungen · ${s.status}`,a:`data-act="openSession" data-id="${s.id}"`}); (s.followUps||[]).forEach(f=>E.push({d:f.due,k:'Nachkontrolle',t:`Nach ${f.days} Tagen · ${bn(s.bikeId)}`,sub:f.status==='offen'&&f.due<today()?'überfällig':f.status,a:`data-act="openSession" data-id="${s.id}"`})); (s.feedback||[]).forEach(fb=>E.push({d:fb.date,k:'Feedback',t:`${fb.kind||'Rückmeldung'} · ${fb.score}/10`,sub:fb.text||'',a:`data-act="openSession" data-id="${s.id}"`})); });
@@ -7509,7 +7510,7 @@ function apptDrawer(id,pre={}){ const a=id?appts().find(x=>x.id===id):{date:pre.
    <div class="field"><label for="ap_m">Mitarbeiter</label><select class="input" id="ap_m" name="staff"><option value="">–</option>${opts(capCfg().staff.map(s=>s.name),a.staff)}</select></div>
    <div class="field wide"><label for="ap_x">Notiz</label><input class="input" id="ap_x" name="note" value="${esc(a.note||'')}" maxlength="300"></div>
    <div class="wide row" style="gap:6px;flex-wrap:wrap"><button class="btn primary" type="submit">Speichern</button>${id?`<button class="btn ghost" type="button" data-act="apptDel" data-id="${esc(id)}">Löschen</button>`:''}</div></form>
-   ${id?`<hr><div class="stack"><b style="font-size:14px">Termin an den Kunden senden</b><p class="faint13" style="margin:0">Der Text enthält einen Link: Der Kunde trägt den Termin damit mit einem Tipp in seinen Kalender ein – iPhone/iPad, Google oder Outlook.</p>${msgButtons(apptText(a),a.customerId?cust(a.customerId):{name:a.name,phone:/@/.test(a.contact||'')?'':a.contact,email:/@/.test(a.contact||'')?a.contact:''})}<div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn sm primary" type="button" data-act="apptShare" data-id="${esc(id)}">${ic('cal')}Kalender-Datei teilen</button><button class="btn sm ghost" type="button" data-act="apptIcs" data-id="${esc(id)}">.ics laden</button><button class="btn sm ghost" type="button" data-act="apptCalPreview" data-id="${esc(id)}">Kalender-Link</button></div></div>`:''}`); }
+   ${id?`<hr><div class="stack"><b style="font-size:14px">Terminbestätigung</b><p class="faint13" style="margin:0">Der Text enthält einen Link: Der Kunde trägt den Termin damit mit einem Tipp in seinen Kalender ein – iPhone/iPad, Google oder Outlook.${a.confirm?` <b>Hinterlegt am ${esc(fmtDate(a.confirm.at))}${a.confirm.time?' · '+esc(a.confirm.time):''}.</b>`:' <b>Noch nicht hinterlegt.</b>'}</p>${msgButtons(apptText(a),a.customerId?cust(a.customerId):{name:a.name,phone:/@/.test(a.contact||'')?'':a.contact,email:/@/.test(a.contact||'')?a.contact:''})}<div class="row" style="gap:6px;flex-wrap:wrap">${a.confirm?`<button class="btn sm ghost" type="button" data-act="apptUnconfirm" data-id="${esc(id)}">Bestätigung zurücknehmen</button>`:`<button class="btn sm primary" type="button" data-act="apptConfirm" data-id="${esc(id)}">${ic('check')}Als Terminbestätigung hinterlegen</button>`}<button class="btn sm" type="button" data-act="apptShare" data-id="${esc(id)}">${ic('cal')}Kalender-Datei teilen</button><button class="btn sm ghost" type="button" data-act="apptIcs" data-id="${esc(id)}">.ics laden</button><button class="btn sm ghost" type="button" data-act="apptCalPreview" data-id="${esc(id)}">Kalender-Link</button></div></div>`:''}`); }
 /* v.309: Termin gleich in den Kalender des Kunden – der Link steht in der WhatsApp-Nachricht.
    Der Kunde öffnet termin.html und trägt den Termin dort mit einem Tipp ein (iPhone/iPad als
    Kalender-Datei, Google Kalender, Outlook). Datum, Uhrzeit, Dauer, Art und Ort stehen im Link. */
@@ -9387,7 +9388,7 @@ const apptWho=a=>{ const c=a.customerId&&cust(a.customerId); return c&&c.id?c.na
 const apptDate=(d,o)=>new Date(d+'T12:00').toLocaleDateString('de-DE',o||{weekday:'short',day:'2-digit',month:'2-digit'});
 function apptRow(a,withDate){ const c=a.customerId&&cust(a.customerId);
   return `<div class="li click" style="padding:8px 0;align-items:flex-start" data-act="apptOpen" data-id="${esc(a.id)}"><span class="mono" style="font-size:12px;min-width:${withDate?'92':'44'}px">${withDate?esc(apptDate(a.date))+'<br>':''}${esc(a.start)}</span>
-    <div class="grow"><div class="t" style="font-size:14px">${esc(a.kind)} · ${esc(apptWho(a))}${a.inq?' <span class="chip nodot" style="font-size:11px">online</span>':''}</div>
+    <div class="grow"><div class="t" style="font-size:14px">${esc(a.kind)} · ${esc(apptWho(a))}${a.inq?' <span class="chip nodot" style="font-size:11px">online</span>':''}${a.confirm?' <span class="chip c-ok nodot" style="font-size:11px">bestätigt</span>':' <span class="chip c-warn nodot" style="font-size:11px">Bestätigung fehlt</span>'}</div>
     <div class="sub">${fmtNum(Number(a.dur)||60)} Min.${a.staff?' · '+esc(a.staff):''}${c&&c.phone?' · '+esc(c.phone):a.contact&&!c?' · '+esc(a.contact):''}${a.note?' · '+esc(String(a.note).slice(0,60)):''}</div></div></div>`; }
 /* Kundenakte: Termine */
 { const CD=customerDrawer; customerDrawer=function(id,tab){ CD(id,tab); try{ if(ui.custTab!=='uebersicht') return; const b=document.getElementById('drawerBody'); if(!b||b.querySelector('[data-cappts]')) return;
@@ -9395,7 +9396,7 @@ function apptRow(a,withDate){ const c=a.customerId&&cust(a.customerId);
     const h=document.createElement('div'); h.innerHTML=`<hr><div class="stack" data-cappts><div class="row" style="justify-content:space-between;gap:6px"><h3 style="margin:0">Termine</h3><button class="btn sm" data-act="apptNewFor" data-cust="${esc(id)}">${ic('plus')}Termin</button></div>
       ${up.length?up.map(a=>apptRow(a,true)).join(''):'<span class="muted">Kein kommender Termin.</span>'}
       ${past.length?`<details><summary class="faint13">Letzte Termine (${past.length})</summary>${past.map(a=>apptRow(a,true)).join('')}</details>`:''}</div>`;
-    try{ const dt=[...b.querySelectorAll('dl.dl dt')].find(x=>x.textContent.trim()==='Letztes Fitting'); if(dt){ const n=up[0]; dt.insertAdjacentHTML('beforebegin',`<dt>Nächster Termin</dt><dd>${n?`<a href="#" data-act="apptOpen" data-id="${esc(n.id)}">${esc(apptDate(n.date))} ${esc(n.start)} · ${esc(n.kind)}</a>`:'<span class="faint">–</span>'}</dd>`); } }catch(e){}
+    try{ const dt=[...b.querySelectorAll('dl.dl dt')].find(x=>x.textContent.trim()==='Letztes Fitting'); if(dt){ const n=up[0]; dt.insertAdjacentHTML('beforebegin',`<dt>Nächster Termin</dt><dd>${n?`<a href="#" data-act="apptOpen" data-id="${esc(n.id)}">${esc(apptDate(n.date))} ${esc(n.start)} · ${esc(n.kind)}</a>${n.confirm?' <span class="chip c-ok nodot">Terminbestätigung hinterlegt</span>':' <span class="chip c-warn nodot">Terminbestätigung fehlt</span>'}`:'<span class="faint">–</span>'}</dd>`); } }catch(e){}
     const bikesH=[...b.querySelectorAll('h3')].find(x=>x.textContent.trim()==='Fahrräder'); const st=bikesH&&bikesH.closest('.stack'); const hr=st&&st.previousElementSibling;
     if(hr&&hr.tagName==='HR') hr.before(...h.childNodes); else b.append(...h.childNodes); }catch(e){ console.error(e); } }; }
 ACT.apptNewFor=function(el){ apptDrawer(null,{customerId:el.dataset.cust}); };
@@ -9436,6 +9437,16 @@ ACT.apptIcs=function(el){ const a=appts().find(x=>x.id===el.dataset.id); if(!a) 
 ACT.apptShare=async function(el){ const a=appts().find(x=>x.id===el.dataset.id); if(!a) return; const name=`termin-${a.date}.ics`, ics=icsOf([a]);
   try{ const f=new File([ics],name,{type:'text/calendar'}); if(navigator.canShare&&navigator.canShare({files:[f]})){ await navigator.share({files:[f],title:'Termin'}); return; } }catch(e){ if(e&&e.name==='AbortError') return; }
   download(name,ics,'text/calendar'); toast('Kalender-Datei geladen – jetzt in WhatsApp anhängen'); };
+/* v.310: Terminbestätigung wird hinterlegt – Datum, Uhrzeit und Textstand bleiben am Termin,
+   der Nachweis steht in den Aktivitäten. Sichtbar im Termin, in der Terminliste und in der Kundenakte. */
+ACT.apptConfirm=function(el){ const a=appts().find(x=>x.id===el.dataset.id); if(!a) return;
+  a.confirm={at:today(),time:nowStamp(),text:apptText(a).slice(0,2000)};
+  audit(`Terminbestätigung hinterlegt: ${a.kind} ${fmtDate(a.date)} ${a.start} · ${apptWho(a)}`);
+  save(); apptDrawer(a.id); render(); toast('Terminbestätigung hinterlegt'); };
+ACT.apptUnconfirm=function(el){ const a=appts().find(x=>x.id===el.dataset.id); if(!a||!a.confirm) return;
+  const at=a.confirm.at; delete a.confirm;
+  audit(`Terminbestätigung zurückgenommen: ${a.kind} ${fmtDate(a.date)} (hinterlegt ${fmtDate(at)})`);
+  save(); apptDrawer(a.id); render(); toast('Terminbestätigung zurückgenommen'); };
 ACT.apptCalPreview=function(el){ const a=appts().find(x=>x.id===el.dataset.id); if(!a) return; const u=apptCalLink(a);
   openDrawer('Kalender-Link zum Termin',`<div class="stack"><p class="muted" style="margin:0;font-size:13.5px">Der Link steht schon in der Nachricht oben. Der Kunde tippt ihn an und trägt den Termin dort in seinen Kalender ein – iPhone/iPad (Kalender-Datei), Google oder Outlook.</p><textarea class="input" readonly rows="3">${esc(u)}</textarea><div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn sm primary" type="button" data-act="msgCopy" data-t="${esc(u)}">Link kopieren</button><a class="btn sm" href="${esc(u)}" target="_blank" rel="noopener">Link öffnen</a></div></div>`); };
 ACT.calIcsAll=function(){ const t=iso(new Date(Date.now()-30*864e5)); const L=appts().filter(a=>a.date>=t); if(!L.length) return toast('Keine Termine zum Exportieren',true); download(`fyf-termine-${today()}.ics`,icsOf(L),'text/calendar'); toast(`${L.length} Termine exportiert`); };
