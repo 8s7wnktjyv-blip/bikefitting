@@ -865,6 +865,12 @@ html body #view>.row>.btn{flex:0 0 auto!important;max-width:100%!important}
 html body .panel-h{flex-wrap:wrap!important;overflow:visible!important;row-gap:8px;min-width:0}
 html body .panel-h>*{min-width:0}
 html body .panel-h .input.search{flex:1 1 180px!important;min-width:0!important;max-width:100%!important}
+/* v.300: Geometrie-Tabelle bleibt eine echte Tabelle (keine gestapelten Zellen), seitlich im Kasten wischbar */
+html body .geo-table{min-width:640px;font-size:12.5px}
+html body .geo-table th,html body .geo-table td{padding:6px 6px;white-space:nowrap}
+html body .geo-table tr{display:table-row!important}
+html body .geo-table td{display:table-cell!important;position:static!important;padding-left:6px!important}
+html body .geo-table td[data-l]{display:table-cell!important}
 html body .seg{max-width:100%}
 /* v.296: unten Platz, damit die feste untere Leiste keinen Inhalt verdeckt (z. B. „Abonnieren“ im Kalender) */
 @media (max-width:1023px){
@@ -2105,7 +2111,7 @@ const KEY = 'fitframe-demo-v3';
 const STORE={kind:'lokal im Browser (localStorage)',read(){ return localStorage.getItem(KEY); },write(json){ localStorage.setItem(KEY,json); return localStorage.getItem(KEY); }};
 let S;
 let storageOk = true;
-const APP_VER='2026-12-03.299';
+const APP_VER='2026-12-03.300';
 let loadIssue = null;
 function load(){
   let raw=null;
@@ -2501,7 +2507,7 @@ function applyTheme(){
 }
 function labelTables(root){
   (root||document).querySelectorAll('table').forEach(t=>{
-    if(t.closest('.report')||t.closest('.invdoc')||t.classList.contains('ft-compare')) return; const ths=[...t.querySelectorAll('thead th')]; if(!ths.length) return;
+    if(t.closest('.report')||t.closest('.invdoc')||t.classList.contains('ft-compare')||t.classList.contains('geo-table')) return; const ths=[...t.querySelectorAll('thead th')]; if(!ths.length) return;
     t.classList.add('rcard');
     t.querySelectorAll('tbody tr').forEach(tr=>[...tr.children].forEach((td,i)=>{ if(!td.hasAttribute('data-l')) td.setAttribute('data-l',(ths[i]||{}).textContent||''); }));
   });
@@ -2684,7 +2690,7 @@ function heroHtml(greet,todays,upcoming,attN){
 VIEWS.geometrie = () => {
   const q=(ui.geoSearch||'').toLowerCase(); const list=geoAll().filter(g=>!q||(g.brand+' '+g.model+' '+g.type).toLowerCase().includes(q));
   return `${head('Geometrie-Bibliothek','Rahmenmaße aus Herstellerangaben. Tippe ein Modell an, um alle Größen zu sehen.',`<button class="btn primary" data-act="newGeo">${ic('plus')}Modell eintragen</button>`)}
-  <div class="notice">${ic('info')}<div>${GEO.length} Modelle von ${[...new Set(GEO.map(g=>g.brand))].join(', ')}, von den Herstellerseiten übernommen (Stand 25.–27.10.2026; Cube: alle aktuellen Rahmenplattformen), jeweils mit Quelle. Hersteller ändern Geometrien zwischen Modelljahren: vor einer Kaufberatung kurz auf der Herstellerseite prüfen. Fehlt ein Modell, trag es selbst ein. Es ist dann bei jedem Fahrrad auswählbar.</div></div>
+  <div class="notice">${ic('info')}<div>${geoAll().length} Modelle von ${[...new Set(geoAll().map(g=>g.brand))].join(', ')}, von den Herstellerseiten übernommen (Stand 03.12.2026; Cube: alle aktuellen Rahmenplattformen), jeweils mit Quelle. Hersteller ändern Geometrien zwischen Modelljahren: vor einer Kaufberatung kurz auf der Herstellerseite prüfen. Fehlt ein Modell, trag es selbst ein. Es ist dann bei jedem Fahrrad auswählbar.</div></div>
   <section class="panel"><div class="panel-h"><input class="input search" type="search" id="geoSearch" placeholder="Marke oder Modell suchen" value="${esc(ui.geoSearch||'')}" data-input="geoSearch"><span class="muted13">${list.length} Modelle</span></div>
   ${list.length?`<div class="tw"><table><thead><tr><th>Modell</th><th>Typ</th><th>Größen</th><th>Quelle</th></tr></thead><tbody>${list.map(g=>`<tr class="click" data-act="openGeo" data-id="${g.id}"><td><b>${esc(g.brand)}</b> ${esc(g.model)}${g.year?` <span class="faint">(${g.year})</span>`:''}</td><td>${esc(g.type)}</td><td>${g.rows.map(r=>esc(r[0])).join(', ')||'–'}</td><td>${g.own?'<span class="chip c-acc nodot">eigener Eintrag</span>':'<span class="chip nodot">Hersteller</span>'}</td></tr>`).join('')}</tbody></table></div>`:`<div class="empty">${ic('grid')}<span>Kein Modell gefunden.</span><button class="btn sm primary" data-act="newGeo">Modell eintragen</button></div>`}</section>`;
 };
@@ -2692,7 +2698,7 @@ function geoDrawer(id){
   const g=geoById(id); drawerCtx={type:'geo',id};
   const cols=Object.keys(GLABEL).filter(k=>g.rows.some(r=>r[GCOLS.indexOf(k)]!=null));
   const body=`<dl class="dl"><dt>Typ</dt><dd>${esc(g.type)}</dd>${g.year?`<dt>Modelljahr</dt><dd>${g.year}</dd>`:''}<dt>Quelle</dt><dd>${g.src?`<a href="${esc(g.src)}" target="_blank" rel="noopener">${g.own?'eigene Angabe':'Herstellerseite öffnen'}</a>`:'eigene Angabe'}</dd>${g.note?`<dt>Hinweis</dt><dd>${esc(g.note)}</dd>`:''}</dl>
-  ${g.rows.length?`<div class="tw"><table><thead><tr><th>Größe</th>${cols.map(k=>`<th class="r">${GLABEL[k][0]} (${GLABEL[k][1]})</th>`).join('')}${g.own?'<th></th>':''}</tr></thead><tbody>${g.rows.map((r,i)=>`<tr><td><b>${esc(r[0])}</b></td>${cols.map(k=>`<td class="r num">${r[GCOLS.indexOf(k)]!=null?fmtNum(r[GCOLS.indexOf(k)]):'–'}</td>`).join('')}${g.own?`<td class="r"><button class="btn sm ghost danger" data-act="delGeoRow" data-id="${g.id}" data-i="${i}" aria-label="Größe löschen">${ic('x')}</button></td>`:''}</tr>`).join('')}</tbody></table></div>`:'<p class="muted">Noch keine Größe eingetragen.</p>'}
+  ${g.rows.length?`<div class="tw"><table class="geo-table"><thead><tr><th>Größe</th>${cols.map(k=>`<th class="r">${GLABEL[k][0]} (${GLABEL[k][1]})</th>`).join('')}${g.own?'<th></th>':''}</tr></thead><tbody>${g.rows.map((r,i)=>`<tr><td><b>${esc(r[0])}</b></td>${cols.map(k=>`<td class="r num">${r[GCOLS.indexOf(k)]!=null?fmtNum(r[GCOLS.indexOf(k)]):'–'}</td>`).join('')}${g.own?`<td class="r"><button class="btn sm ghost danger" data-act="delGeoRow" data-id="${g.id}" data-i="${i}" aria-label="Größe löschen">${ic('x')}</button></td>`:''}</tr>`).join('')}</tbody></table></div>`:'<p class="muted">Noch keine Größe eingetragen.</p>'}
   ${g.own?`<hr><div class="stack"><h3>Größe hinzufügen</h3>
   <details class="more" open><summary>Wo finde ich die Werte?</summary><ol style="margin:8px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:4px"><li>Herstellerseite des Modells öffnen.</li><li>Abschnitt „Geometrie“ oder „Geometry“ suchen, oft unten auf der Seite oder als PDF.</li><li>Am wichtigsten sind Stack, Reach, Lenkwinkel und Sitzwinkel. Die übrigen Werte sind optional.</li><li>Längen in Millimetern, Winkel in Grad eintragen.</li></ol></details>
   <form class="form" data-form="geoRow" data-id="${g.id}"><div class="field"><label for="gr_size">Größe</label><input class="input" id="gr_size" name="size" required placeholder="z. B. M oder 54"></div>
