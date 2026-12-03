@@ -2076,7 +2076,7 @@ const KEY = 'fitframe-demo-v3';
 const STORE={kind:'lokal im Browser (localStorage)',read(){ return localStorage.getItem(KEY); },write(json){ localStorage.setItem(KEY,json); return localStorage.getItem(KEY); }};
 let S;
 let storageOk = true;
-const APP_VER='2026-12-03.282';
+const APP_VER='2026-12-03.283';
 let loadIssue = null;
 function load(){
   let raw=null;
@@ -10569,6 +10569,64 @@ ACT.dzCfgGo=function(){ closeDrawer(); go('dzBrauche'); };
 /* Titel der neuen Seiten (Navigation und Zurück-Knopf) */
 try{ if(typeof TITLES==='object'){ TITLES.dzBrauche='Was brauche ich?'; TITLES.dzRoi='ROI-Rechner'; } }catch(e){}
 try{ setTimeout(function(){ Object.assign(window.__fitframe||{},{invPayState:invPayState,kasseAdapter:kasseAdapter,dzDupGroups:dzDupGroups,dzOrderGroups:dzOrderGroups,dzPayMatch:dzPayMatch,dzPayPreview:dzPayPreview,dzPayImpHtml:dzPayImpHtml,openDrawer:openDrawer,closeDrawer:closeDrawer,render:render,save:save}); },0); }catch(e){}
+/* ---------- Aufgaben: merken und abends erinnern ----------
+   FYF verschickt nichts automatisch. Die Liste steht auf „Heute“: ab 17 Uhr alles Offene,
+   vorher nur, was heute oder früher fällig ist. Speicher: wie bisher im Gerät/Laden-Stand. */
+function tasks(){ S.tasks=Array.isArray(S.tasks)?S.tasks:[]; return S.tasks; }
+function dzTasksSeed(){ if(S.dzTasksSeeded) return false; S.dzTasksSeeded=true; if(tasks().length) return false;
+  const t=d=>addDays(today(),d);
+  [['Tests laufen lassen: sh tests/e2e/run.sh (t232–t237)',0,1,'Rot? Fehlermeldung schicken.'],
+   ['Sicherung ziehen: Mehr → Deine Daten sichern',0,1,'Vor jedem größeren Schritt.'],
+   ['Cloud-Rechte einspielen: Actions → „Datenbank aktualisieren“',1,1,'stand33.sql · Secret SUPABASE_DB_URL nötig.'],
+   ['Rollen in Supabase setzen (memberships.role)',1,1,'buchhaltung / verkauf / filialleitung.'],
+   ['E-Rechnung durch den KoSIT-Validator prüfen',3,1,'Erst danach an eine Firma senden.'],
+   ['Branch ausbau-dez freigeben (erst nach grünen Tests)',3,1,'Nicht gemergt, nichts veröffentlicht.'],
+   ['Kasse/TSE entscheiden: Kasse und Anbieter wählen',7,0,'docs/KASSE-TSE-PLAN.md'],
+   ['Veloconnect: Händler-Zugang beantragen',7,0,'docs/VELOCONNECT-PLAN.md'],
+   ['Paket 2: Teile reservieren – Bestand erst bei „fertig“?',7,0,'Deine Entscheidung.'],
+   ['Paket 5/7/8 planen: Heute, Kundenakte, Design, Pass-PDF',14,0,'Siehe docs/AUSBAU-DEZ.md']
+  ].forEach(function(x){ tasks().push({id:uid('task'),text:x[0],due:t(x[1]),done:false,big:!!x[2],note:x[3]||'',created:nowStamp()}); });
+  return true; }
+function dzEvening(){ const h=new Date().getHours(); return h>=17||h<4; }
+function dzTaskRow(t){
+  return '<div class="dn-row" style="align-items:flex-start;flex-wrap:wrap"><button class="btn sm ghost" data-act="dzTaskDone" data-id="'+esc(t.id)+'" style="min-height:44px;min-width:44px" aria-label="'+(t.done?'wieder offen':'erledigt')+'">'+(t.done?ic('check'):'○')+'</button>'+
+    '<div style="flex:1 1 160px"><p'+(t.done?' style="opacity:.55"':'')+'>'+esc(t.text)+'</p><p class="s">'+(t.due?'fällig '+esc(fmtDate(t.due)):'ohne Datum')+(t.big?' · wichtig':'')+(t.note?' · '+esc(t.note):'')+'</p></div>'+
+    '<button class="btn sm ghost" data-act="dzTaskDel" data-id="'+esc(t.id)+'" style="min-height:44px">löschen</button></div>'; }
+function dzTasksHtml(){
+  const L=tasks().filter(function(t){ return !t.done; }); const ev=dzEvening();
+  const show=(ev?L:L.filter(function(t){ return t.due&&t.due<=today(); })).slice(0,8);
+  if(!show.length&&!ev) return '';
+  return '<p class="dn-sec">'+(ev?'Feierabend – das ist noch offen':'Aufgaben heute')+(L.length?' · '+L.length:'')+'</p>'+
+    '<div class="dn-grp">'+(show.length?show.map(dzTaskRow).join(''):'<div class="dn-row" style="cursor:default"><p class="s">Nichts offen.</p></div>')+'</div>'+
+    '<div class="row" style="padding:0 14px 10px"><button class="btn sm ghost" data-act="dzTaskList" style="min-height:44px">Alle Aufgaben</button></div>'; }
+VIEWS.aufgaben=function(){ const L=tasks().slice().sort(function(a,b){ if(a.done!==b.done) return a.done?1:-1; if(!!a.big!==!!b.big) return a.big?-1:1; return String(a.due||'').localeCompare(String(b.due||'')); });
+  const open=L.filter(function(t){ return !t.done; }), done=L.filter(function(t){ return t.done; });
+  return head('Aufgaben','Was noch offen ist. Ab 17 Uhr zeigt „Heute“ alles Offene als Feierabend-Liste. FYF verschickt keine Nachricht von selbst.')+
+  '<div class="dn-grp" style="padding:12px"><div class="dn-sec">Neue Aufgabe</div><form class="form" data-form="dzTask">'+
+  '<div class="field wide"><label for="dz_t">Aufgabe</label><input class="input" id="dz_t" name="text" required maxlength="200" placeholder="z. B. Kasse beim Lieferanten anfragen"></div>'+
+  '<div class="field"><label for="dz_d">Fällig</label><input class="input" id="dz_d" name="due" type="date" value="'+today()+'"></div>'+
+  '<div class="field"><label class="row" style="gap:6px;min-height:44px;align-items:center"><input type="checkbox" id="dz_b" name="big"> wichtig</label></div>'+
+  '<div class="field wide"><label for="dz_n">Notiz (optional)</label><input class="input" id="dz_n" name="note" maxlength="200"></div>'+
+  '<div class="wide"><button class="btn primary" type="submit" style="min-height:44px">Aufgabe speichern</button></div></form></div>'+
+  '<p class="dn-sec">Offen · '+open.length+'</p><div class="dn-grp">'+(open.length?open.map(dzTaskRow).join(''):'<div class="dn-row" style="cursor:default"><p class="s">Nichts offen. Alles erledigt.</p></div>')+'</div>'+
+  (done.length?'<p class="dn-sec">Erledigt · '+done.length+'</p><div class="dn-grp">'+done.slice(0,20).map(dzTaskRow).join('')+'</div>':'')+
+  '<p class="faint" style="font-size:12px;margin:12px 0 0">Gespeichert nur auf diesem Gerät (bzw. im Laden-Stand). Keine Push-Nachricht – die Liste steht ab 17 Uhr auf „Heute“. Ausführlich: docs/AUFGABEN.md</p>'; };
+ACT.dzTaskDone=function(el){ const t=tasks().filter(function(x){ return x.id===el.dataset.id; })[0]; if(!t) return; t.done=!t.done; t.doneAt=t.done?nowStamp():null; audit('Aufgabe '+(t.done?'erledigt':'wieder offen')+': '+String(t.text).slice(0,60)); save(); render(); };
+ACT.dzTaskDel=function(el){ const t=tasks().filter(function(x){ return x.id===el.dataset.id; })[0]; if(!t) return;
+  if(el.dataset.ok!=='1'){ el.dataset.ok='1'; el.textContent='Wirklich?'; return; }
+  S.tasks=tasks().filter(function(x){ return x!==t; }); audit('Aufgabe gelöscht: '+String(t.text).slice(0,60)); save(); render(); toast('Aufgabe gelöscht'); };
+ACT.dzTaskList=function(){ closeDrawer(); go('aufgaben'); };
+FORMS.dzTask=function(f,d){ const t=String(d.get('text')||'').trim(); if(t.length<3){ toast('Bitte die Aufgabe eintragen',true); return; }
+  const due=String(d.get('due')||'');
+  tasks().push({id:uid('task'),text:t.slice(0,200),due:/^\d{4}-\d{2}-\d{2}$/.test(due)?due:today(),done:false,big:!!d.get('big'),note:String(d.get('note')||'').trim().slice(0,200),created:nowStamp()});
+  audit('Aufgabe angelegt: '+t.slice(0,60)); save(); render(); toast('Aufgabe gespeichert'); };
+{ const VD2=VIEWS.dashboard; VIEWS.dashboard=function(){ let h=''; try{ h=VD2.apply(this,arguments); }catch(e){ return ''; } try{ h+=dzTasksHtml(); }catch(e){} return h; }; }
+{ const VM2=VIEWS.mehr; VIEWS.mehr=function(){ let h=''; try{ h=VM2.apply(this,arguments); }catch(e){ return ''; }
+  try{ const n=tasks().filter(function(t){ return !t.done; }).length;
+    h+='<section class="dn-grp" style="margin-top:14px"><div class="dn-row" style="align-items:flex-start"><div><p>Aufgaben</p><p class="s">'+(n?n+' offen · ab 17 Uhr auf „Heute“':'nichts offen')+'</p></div></div><div class="row" style="gap:6px;padding:0 14px 12px"><button class="btn sm" data-act="dzTaskList" style="min-height:44px">Aufgaben öffnen</button><span class="faint13">Liste auch in docs/AUFGABEN.md</span></div></section>'; }catch(e){} return h; }; }
+try{ if(typeof TITLES==='object') TITLES.aufgaben='Aufgaben'; }catch(e){}
+try{ if(dzTasksSeed()) save(); }catch(e){}
+try{ setTimeout(function(){ Object.assign(window.__fitframe||{},{tasks:tasks,dzTasksHtml:dzTasksHtml,dzTasksSeed:dzTasksSeed}); },0); }catch(e){}
 /* Erste Ansicht nach allen Ergänzungen neu zeichnen (sonst zeigt der Start das alte Dashboard). */
 try{ render(); }catch(e){ console.error(e); }
 window.__fitframe={invXml:i=>invXml(i),invoices:()=>invoices(),reminders:()=>reminders(),copilotItems:()=>copilotItems(),recallsD:()=>recallsD(),passPayload:b=>passPayload(b),storeVideoKnee,save,kneeOf,kneeRefH,saddleModel,computePlan,targetFit,simInputs,kneeMaxAt,kneeTarget,saddleAdvice,simCalc,simApply,simState,simUnits,trainerHtml,hoodTarget,leverAdvice,coords0,coordChecks,makerValues,stockBar,bikeParts,kpis,woMsg,offerBuild,passData,passLink,passImport,unb64u,exercisesFor,painAreas,frontFrame,frontTrack,frontResult,footAdvice,tilt,tiltHandler,tiltValue,bodyType,newBikeMatches,bodyTarget,frameSetup,bodySetupForSession,goalPreview,computePlan,targetFit,liveInfo,fitProfile,liveModel,fitCircle,fitHarm,transferPlan,coords,live,liveFrame,liveTrack,liveResult,saddleAdvice,kin,simInputs,sessionsCsv,partsAdvice,removeDemo,fitSuggestions,scan,scanCalc,SCAN,GEO,IL,measureRange,rangeFor,S:()=>S,ui,go,ACT,VIEWS,quality,sizeAdvice,geoById,sess,FORMS,CHG,ride:{state:kr,panel:krPanel,session:id=>sess(id),sessions:()=>S.sessions,plan:ridePlan,avg:rideAvg,now:nowStamp}};
