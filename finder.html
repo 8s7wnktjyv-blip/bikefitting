@@ -175,7 +175,7 @@ function tabs(on){ const c=(()=>{ const x=new URLSearchParams((location.hash||''
   const T=(k,href,icon,label)=>`<a href="${href}" class="${on===k?'on':''}"><svg viewBox="0 0 24 24">${I[icon]}</svg>${label}</a>`;
   let el=document.getElementById('tabs'); if(!el){ el=document.createElement('nav'); el.id='tabs'; el.className='tabs'; el.setAttribute('aria-label','Bikey Pass'); document.body.appendChild(el); }
   el.innerHTML=T('meine','rad.html#meine'+c,'bike','Garage')+T('pruefen','rad.html#pruefen'+c,'scan','Rad prüfen')+T('werk','finder.html#w=1'+c,'shop','Werkstätten')+T('markt','finder.html#markt=1'+c,'tag','Marktplatz')+T('news','finder.html#news'+c,'news','News');
-  el.querySelectorAll('a').forEach(x=>x.onclick=e=>{ if(x.href===location.href){ e.preventDefault(); const h=new URLSearchParams((location.hash||'').slice(1)); if(h.get('news')) feed(); else if(h.get('markt')) market(); else list(); } }); }
+  el.querySelectorAll('a').forEach(x=>x.onclick=e=>{ if(x.href===location.href){ e.preventDefault(); const h=new URLSearchParams((location.hash||'').slice(1)); if(h.has('news')) feed(); else if(h.get('markt')) market(); else list(); } }); }
 
 const foot=`<footer class="muted"><a href="${LEGAL.impressum}">Impressum</a> · <a href="${LEGAL.datenschutz}">Datenschutz</a> · Angaben der Händler ohne Gewähr. Preise inkl. MwSt.; Kauf und Bezahlung direkt beim Händler.</footer>`;
 let ALL=[], USED=[], Q={q:'',svc:'',feat:/(^|[#&])want=fitting/.test(location.hash)?'fitting':'',want:(/(^|[#&])want=service/.test(location.hash)?'service':'')};
@@ -203,8 +203,8 @@ async function start(){
   try{ try{ ALL=await api(`/rest/v1/dealer_profiles?published=eq.true&select=${F},slots,features&order=name`)||[]; }catch(eF){ try{ ALL=await api(`/rest/v1/dealer_profiles?published=eq.true&select=${F},slots&order=name`)||[]; }catch(e0){ ALL=await api(`/rest/v1/dealer_profiles?published=eq.true&select=${F}&order=name`)||[]; } } }
   catch(e){ app.innerHTML=`<h1>Bikey-Partner finden</h1><div class="card note">Gerade nicht erreichbar. Bitte später noch einmal.</div>${foot}`; return; }
   try{ USED=await api(`/rest/v1/public_products?cat=eq.Gebrauchtrad&select=slug,id,name,price,note&order=price`)||[]; }catch(e){ USED=[]; }
-  if(d) return dealer(d); if(new URLSearchParams((location.hash||'').slice(1)).get('news')) return feed(); if(new URLSearchParams((location.hash||'').slice(1)).get('markt')) return market(); list(); }
-window.addEventListener('hashchange',()=>{ const h=new URLSearchParams((location.hash||'').slice(1)); if(h.get('news')) feed(); else if(h.get('markt')&&!h.get('d')) market(); else if(h.get('w')) list(); });
+  if(d) return dealer(d); if(new URLSearchParams((location.hash||'').slice(1)).has('news')) return feed(); if(new URLSearchParams((location.hash||'').slice(1)).get('markt')) return market(); list(); }
+window.addEventListener('hashchange',()=>{ const h=new URLSearchParams((location.hash||'').slice(1)); if(h.has('news')) feed(); else if(h.get('markt')&&!h.get('d')) market(); else if(h.get('w')) list(); });
 function list(){ setHash(''); tabs('werk'); document.title='Bikey-Partner finden';
   const svcs=[...new Set(ALL.flatMap(x=>x.services||[]))].sort(); const q=Q.q.toLowerCase().trim();
   const featOk=x=>!Q.feat||(x.features||[]).includes(Q.feat)||(Q.feat==='fitting'&&svcFit(x).length>0);
