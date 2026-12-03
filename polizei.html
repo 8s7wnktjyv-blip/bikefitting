@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>FYF – Polizei-Ansicht (Demo)</title>
+<meta name="theme-color" content="#F5F5F7">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="pass-neu.css">
+<style>
+ main{max-width:900px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 16px 60px}
+ .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+ .between{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+ label{display:block;font-size:13px;color:var(--muted);margin:0 0 6px}
+ input,select{width:100%;padding:13px 14px;font-size:16px;min-height:48px}
+ .btn{min-height:46px;padding:12px 18px;font-size:15px}
+ .kv{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:15px;margin:0}
+ .kv dt{color:var(--muted)} .kv dd{margin:0;font-weight:500}
+ .fine{font-size:12.5px;color:var(--muted);line-height:1.5}
+ .st{display:inline-flex;align-items:center;gap:7px}
+ .st::before{content:"";width:8px;height:8px;border-radius:50%;background:#34C759}
+ .st.g::before{background:#FF3B30} .st.f::before{background:#FF9500}
+ h1{font-size:30px;margin:8px 0 2px}
+ .muted{color:var(--muted)}
+ .demo{display:inline-block;padding:6px 12px;border-radius:999px;background:rgba(255,149,0,.16);font-size:12.5px;font-weight:600}
+ table{width:100%;border-collapse:collapse;font-size:14px}
+ th,td{text-align:left;padding:9px 6px;border-bottom:1px solid var(--line)}
+ th{font-size:12.5px;color:var(--muted);font-weight:500}
+ @media(max-width:520px){ td:nth-child(4),th:nth-child(4){display:none} }
+</style>
+</head>
+<body>
+<main id="app">
+ <div class="between">
+  <a class="btn ghost" href="rad.html" style="text-decoration:none">‹ FYF Pass</a>
+  <div class="row"><button class="btn ghost" id="lang" type="button">English</button></div>
+ </div>
+ <h1 id="h1">Polizei-Ansicht</h1>
+ <p class="muted" id="lead">Ein aufgefundenes Rad prüfen: Rahmennummer, Pass-Code, ADFC-Code oder QR-Code. Besitzerdaten werden nie angezeigt.</p>
+ <p class="demo" id="demoBadge">Demo – fiktive Daten, keine echten Räder</p>
+
+ <div class="row" style="margin:14px 0 6px" role="tablist">
+  <button class="btn" id="tab1" type="button" aria-pressed="true" style="min-height:46px">Rad prüfen</button>
+  <button class="btn ghost" id="tab2" type="button" aria-pressed="false" style="min-height:46px">Liste gestohlener Räder</button>
+  <button class="btn ghost" id="tab3" type="button" aria-pressed="false" style="min-height:46px">Protokoll</button>
+ </div>
+
+ <section id="v1">
+  <div class="card" style="margin-top:10px">
+   <div style="margin-bottom:10px"><label for="q" id="lq">Rahmennummer, Pass-Code oder ADFC-Code</label>
+    <input id="q" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="z. B. WS-XY-123456, ABCD-EF23, DE-2026-000123"></div>
+   <div class="row"><button class="btn" id="go" type="button" style="flex:1 1 140px">Prüfen</button>
+    <button class="btn ghost" id="scan" type="button" style="flex:1 1 140px">QR scannen</button></div>
+   <p class="fine" id="mode" style="margin:10px 0 0"></p>
+  </div>
+  <div id="out" style="margin-top:14px"></div>
+ </section>
+
+ <section id="v2" hidden>
+  <div class="card" style="margin-top:10px">
+   <div class="row"><div style="flex:1 1 140px"><label for="plz" id="lplz">PLZ-Bereich (Anfang)</label><input id="plz" inputmode="numeric" maxlength="2" placeholder="z. B. 91"></div>
+    <div style="flex:1 1 140px"><label for="days" id="ldays">Zeitraum</label><select id="days"><option value="30">30 Tage</option><option value="90">90 Tage</option><option value="365">1 Jahr</option></select></div></div>
+   <div class="row" style="margin-top:10px"><button class="btn" id="listGo" type="button" style="min-height:46px">Liste zeigen</button>
+    <button class="btn ghost" id="csv" type="button" style="min-height:46px">CSV exportieren</button></div>
+   <p class="fine" id="listHint" style="margin:10px 0 0">Nur Räder, deren Besitzer beim Melden „für Polizei sichtbar“ angehakt haben. Keine Namen, keine Adressen.</p>
+  </div>
+  <div id="listOut" style="margin-top:14px"></div>
+ </section>
+
+ <section id="v3" hidden>
+  <div class="card" style="margin-top:10px"><div id="logOut"></div></div>
+ </section>
+
+ <p class="fine" style="margin-top:18px" id="fine">Diese Ansicht ist für eine Polizeidienststelle gedacht, nicht für den öffentlichen Betrieb. Demo-Modus: fiktive Räder, sofort vorführbar. Echter Modus: nur mit Dienststellen-Zugang (Rolle <b>polizei</b>, wird vom Plattform-Admin vergeben) – hier <b>nicht angebunden</b>. Jede Abfrage wird protokolliert.</p>
+ <p class="fine" style="margin-top:10px"><a href="pruefen.html">Öffentliche Prüfseite</a> · <a href="impressum.html">Impressum</a> · <a href="datenschutz.html">Datenschutz</a></p>
+ <input type="file" id="photo" accept="image/*" capture="environment" hidden>
+</main>
+
+<script>
+(function(){
+ 'use strict';
+ var LANG=(function(){ try{ return localStorage.getItem('fyf-polizei-lang')==='en'?'en':'de'; }catch(e){ return 'de'; } })();
+ var TXT={de:{h1:'Polizei-Ansicht',lead:'Ein aufgefundenes Rad prüfen: Rahmennummer, Pass-Code, ADFC-Code oder QR-Code. Besitzerdaten werden nie angezeigt.',
+   demoBadge:'Demo – fiktive Daten, keine echten Räder',tab1:'Rad prüfen',tab2:'Liste gestohlener Räder',tab3:'Protokoll',
+   lq:'Rahmennummer, Pass-Code oder ADFC-Code',ph:'z. B. WS-XY-123456, ABCD-EF23, DE-2026-000123',go:'Prüfen',scan:'QR scannen',
+   mode:'Demo-Modus: fiktive Räder. Echter Modus nur mit Dienststellen-Zugang (Rolle polizei) – nicht angebunden.',
+   none:'Nicht gefunden. Bitte Zeichen für Zeichen vergleichen.',bad:'Bitte mindestens 6 Zeichen eingeben.',
+   reg:'Registriert',yes:'ja',no:'nein',status:'Status',brand:'Marke',model:'Modell',color:'Farbe',
+   aktiv:'aktiv',gestohlen:'als gestohlen gemeldet',gefunden:'als gefunden gemeldet',verkauft:'verkauft / übertragen',
+   rep:'Gemeldet am',place:'Ort (wie angegeben)',caseNo:'Aktenzeichen',adfc:'ADFC-Codierung',codiert:'codiert',nicht:'nicht codiert',
+   notify:'Besitzer benachrichtigen: Rad aufgefunden',sent:'Vermerk gespeichert. Der Besitzer bekommt eine Nachricht im Pass und meldet sich selbst bei der Dienststelle. Es wird nichts automatisch versendet.',
+   info:'Besitzerdaten werden nie angezeigt. Der Besitzer wird über den Pass informiert.',
+   plz:'PLZ-Bereich (Anfang)',days:'Zeitraum',listGo:'Liste zeigen',csv:'CSV exportieren',
+   listHint:'Nur Räder, deren Besitzer beim Melden „für Polizei sichtbar“ angehakt haben. Keine Namen, keine Adressen.',
+   empty:'Keine Räder im gewählten Bereich und Zeitraum.',cnt:'Räder',logEmpty:'Noch keine Abfrage.',logH:'Abfragen (nur auf diesem Gerät)',
+   scanNo:'QR-Scan geht nur im Browser mit Kamera-Unterstützung. Bitte die Rahmennummer eingeben.',
+   fine:'Diese Ansicht ist für eine Polizeidienststelle gedacht, nicht für den öffentlichen Betrieb. Demo-Modus: fiktive Räder, sofort vorführbar. Echter Modus: nur mit Dienststellen-Zugang (Rolle polizei, wird vom Plattform-Admin vergeben) – hier nicht angebunden. Jede Abfrage wird protokolliert.',language:'Deutsch'},
+  en:{h1:'Police view',lead:'Check a found bike: frame number, pass code, ADFC code or QR code. Owner data is never shown.',
+   demoBadge:'Demo – fictitious data, no real bikes',tab1:'Check bike',tab2:'Stolen bikes',tab3:'Log',
+   lq:'Frame number, pass code or ADFC code',ph:'e.g. WS-XY-123456, ABCD-EF23, DE-2026-000123',go:'Check',scan:'Scan QR',
+   mode:'Demo mode: fictitious bikes. Real mode only with station access (role polizei) – not connected.',
+   none:'Not found. Please compare character by character.',bad:'Please enter at least 6 characters.',
+   reg:'Registered',yes:'yes',no:'no',status:'Status',brand:'Brand',model:'Model',color:'Colour',
+   aktiv:'active',gestohlen:'reported stolen',gefunden:'reported found',verkauft:'sold / transferred',
+   rep:'Reported on',place:'Place (as given)',caseNo:'Case number',adfc:'ADFC coding',codiert:'coded',nicht:'not coded',
+   notify:'Notify the owner: bike found',sent:'Note stored. The owner gets a message in the pass and will contact the station. Nothing is sent automatically.',
+   info:'Owner data is never shown. The owner is informed through the pass.',
+   plz:'Postcode area (start)',days:'Period',listGo:'Show list',csv:'Export CSV',
+   listHint:'Only bikes whose owner ticked “visible for police” when reporting. No names, no addresses.',
+   empty:'No bikes in this area and period.',cnt:'bikes',logEmpty:'No checks yet.',logH:'Checks (this device only)',
+   scanNo:'QR scanning needs a browser with camera support. Please enter the frame number.',
+   fine:'This view is meant for a police station, not for public use. Demo mode: fictitious bikes, ready to show. Real mode: only with station access (role polizei, given by the platform admin) – not connected here. Every check is logged.',language:'German'}
+ };
+ var t=function(k){ return (TXT[LANG][k]||TXT.de[k]||''); };
+ /* Demo-Räder: erfunden. policeShow = „für Polizei sichtbar“ beim Melden angehakt. */
+ var DEMO=[
+  {frame:'WS-XY-123456',code:'ABCD-EF23',brand:'Canyon',model:'Grail CF 7',color:'Grau',status:'gestohlen',reported:'2026-11-28',place:'91054 Erlangen',caseNo:'ST-2026-4711',plz:'91',policeShow:true,adfc:'DE-2026-000123'},
+  {frame:'WS-GH-654321',code:'GHJK-LM45',brand:'Cube',model:'Nuroad C:62',color:'Schwarz',status:'gestohlen',reported:'2026-11-12',place:'90402 Nürnberg',caseNo:'',plz:'90',policeShow:true,adfc:''},
+  {frame:'WS-AB-999999',code:'NOPQ-RS67',brand:'Giant',model:'Revolt Advanced',color:'Blau',status:'aktiv',reported:null,place:null,caseNo:'',plz:'91',policeShow:false,adfc:'DE-2025-998877'}
+ ];
+ function store(k,v){ try{ if(v==null) return localStorage.getItem(k); localStorage.setItem(k,v); }catch(e){ return null; } }
+ function norm(s){ return String(s||'').trim().toUpperCase().replace(/\s+/g,''); }
+ function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]; }); }
+ function localPasses(){ var out=[]; try{ for(var i=0;i<localStorage.length;i++){ var k=localStorage.key(i); if(!/^fyf-pass-/.test(k)) continue; var v=JSON.parse(localStorage.getItem(k)||'null'); if(v&&v.frame) out.push(v); } }catch(e){} return out; }
+ function allBikes(){ return DEMO.concat(localPasses()); }
+ function find(q){ var n=norm(q); if(!n) return null; var A=allBikes();
+  for(var i=0;i<A.length;i++){ var b=A[i]; if(norm(b.frame)===n||norm(b.code)===n||(b.adfc&&norm(b.adfc)===n)) return b; } return null; }
+ function log(who,what){ try{ var L=JSON.parse(store('fyf-polizei-log')||'[]'); L.unshift({at:new Date().toISOString(),who:who,what:what}); store('fyf-polizei-log',JSON.stringify(L.slice(0,100))); }catch(e){} }
+ function statusText(s){ return t(s==='gestohlen'?'gestohlen':s==='gefunden'?'gefunden':s==='verkauft'?'verkauft':'aktiv'); }
+ function statusCls(s){ return s==='gestohlen'?'g':s==='gefunden'?'f':''; }
+ function renderTexts(){
+  document.getElementById('lang').textContent=t('language');
+  document.getElementById('h1').textContent=t('h1'); document.getElementById('lead').textContent=t('lead');
+  document.getElementById('demoBadge').textContent=t('demoBadge');
+  document.getElementById('tab1').textContent=t('tab1'); document.getElementById('tab2').textContent=t('tab2'); document.getElementById('tab3').textContent=t('tab3');
+  document.getElementById('lq').textContent=t('lq'); document.getElementById('q').placeholder=t('ph');
+  document.getElementById('go').textContent=t('go'); document.getElementById('scan').textContent=t('scan');
+  document.getElementById('mode').textContent=t('mode'); document.getElementById('fine').textContent=t('fine');
+  document.getElementById('lplz').textContent=t('plz'); document.getElementById('ldays').textContent=t('days');
+  document.getElementById('listGo').textContent=t('listGo'); document.getElementById('csv').textContent=t('csv');
+  document.getElementById('listHint').textContent=t('listHint'); document.documentElement.lang=LANG;
+ }
+ function tab(n){ [1,2,3].forEach(function(i){ var v=document.getElementById('v'+i), b=document.getElementById('tab'+i);
+   if(v) v.hidden=(i!==n); if(b){ b.setAttribute('aria-pressed',String(i===n)); b.classList.toggle('ghost',i!==n); } });
+  if(n===2) listShow(); if(n===3) logShow(); }
+ function bikeHtml(b,withAction){
+  var rows='<dt>'+esc(t('reg'))+'</dt><dd>'+esc(t('yes'))+'</dd>'+
+   '<dt>'+esc(t('status'))+'</dt><dd><span class="st '+statusCls(b.status)+'">'+esc(statusText(b.status))+'</span></dd>'+
+   '<dt>'+esc(t('brand'))+'</dt><dd>'+esc(b.brand||'–')+'</dd>'+
+   '<dt>'+esc(t('model'))+'</dt><dd>'+esc(b.model||'–')+'</dd>'+
+   '<dt>'+esc(t('color'))+'</dt><dd>'+esc(b.color||'–')+'</dd>'+
+   '<dt>'+esc(t('adfc'))+'</dt><dd>'+esc(b.adfc?t('codiert'):t('nicht'))+'</dd>';
+  if(b.status==='gestohlen'){ rows+='<dt>'+esc(t('rep'))+'</dt><dd>'+esc(b.reported||'–')+'</dd>'+
+    '<dt>'+esc(t('place'))+'</dt><dd>'+esc(b.place||'–')+'</dd>'+(b.caseNo?'<dt>'+esc(t('caseNo'))+'</dt><dd>'+esc(b.caseNo)+'</dd>':''); }
+  return '<section class="card"><div class="between" style="margin-bottom:8px"><b style="font-size:19px">'+esc((b.brand||'')+' '+(b.model||''))+'</b><span class="chip">'+esc(b.code||'')+'</span></div>'+
+   '<p class="fine" style="margin:0 0 10px">'+esc(b.frame)+'</p><dl class="kv">'+rows+'</dl>'+
+   (withAction?'<div class="row" style="margin-top:14px"><button class="btn" id="notify" type="button" style="min-height:46px">'+esc(t('notify'))+'</button></div><p class="fine" style="margin:8px 0 0">'+esc(t('info'))+'</p>':'')+'</section>';
+ }
+ function showResult(b){ var o=document.getElementById('out'); if(!b){ o.innerHTML='<p class="fine">'+esc(t('none'))+'</p>'; return; }
+  o.innerHTML=bikeHtml(b,true);
+  var n=document.getElementById('notify');
+  if(n) n.onclick=function(){ log('Dienststelle (Demo)','Fund gemeldet: '+norm(b.frame)); o.insertAdjacentHTML('beforeend','<p class="hint" style="margin-top:10px">'+esc(t('sent'))+'</p>'); n.disabled=true; }; }
+ function check(){ var q=document.getElementById('q').value; var n=norm(q);
+  if(n.length<6){ showResult(null); return; }
+  var b=find(q); log('Dienststelle (Demo)','Abfrage: '+n.slice(0,24)); showResult(b); }
+ function listShow(){
+  var pre=String(document.getElementById('plz').value||'').replace(/\D/g,'').slice(0,2);
+  var days=Number(document.getElementById('days').value)||30; var from=new Date(Date.now()-days*864e5).toISOString().slice(0,10);
+  var L=allBikes().filter(function(b){ return b.status==='gestohlen'&&b.policeShow!==false&&(!pre||String(b.plz||b.place||'').indexOf(pre)===0)&&(!b.reported||b.reported>=from); });
+  var rows=L.map(function(b){ return '<tr><td>'+esc(b.frame)+'</td><td>'+esc(b.brand+' '+b.model)+'</td><td>'+esc(b.color||'')+'</td><td>'+esc(b.reported||'')+'</td><td>'+esc(b.place||'')+'</td><td>'+esc(b.caseNo||'')+'</td></tr>'; }).join('');
+  document.getElementById('listOut').innerHTML='<section class="card"><div class="between" style="margin-bottom:8px"><b>'+esc(t('cnt')+': '+L.length)+'</b></div>'+
+   (L.length?'<div style="overflow-x:auto"><table><thead><tr><th>Rahmennummer</th><th>Rad</th><th>Farbe</th><th>Gemeldet</th><th>Ort</th><th>Aktenzeichen</th></tr></thead><tbody>'+rows+'</tbody></table></div>':'<p class="fine">'+esc(t('empty'))+'</p>')+'</section>';
+  log('Dienststelle (Demo)','Liste: '+L.length+' Räder');
+ }
+ function csv(){ var pre=String(document.getElementById('plz').value||'').replace(/\D/g,'').slice(0,2);
+  var days=Number(document.getElementById('days').value)||30; var from=new Date(Date.now()-days*864e5).toISOString().slice(0,10);
+  var L=allBikes().filter(function(b){ return b.status==='gestohlen'&&b.policeShow!==false&&(!pre||String(b.plz||b.place||'').indexOf(pre)===0)&&(!b.reported||b.reported>=from); });
+  var out=['Rahmennummer;Rad;Farbe;Gemeldet;Ort;Aktenzeichen;ADFC']; L.forEach(function(b){ out.push([b.frame,(b.brand||'')+' '+(b.model||''),b.color||'',b.reported||'',b.place||'',b.caseNo||'',b.adfc||''].join(';')); });
+  var blob=new Blob([out.join('\n')],{type:'text/csv;charset=utf-8'}); var a=document.createElement('a');
+  a.href=URL.createObjectURL(blob); a.download='gestohlene-raeder-'+new Date().toISOString().slice(0,10)+'.csv';
+  document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); },1000);
+  log('Dienststelle (Demo)','CSV exportiert: '+L.length); }
+ function logShow(){ var L=[]; try{ L=JSON.parse(store('fyf-polizei-log')||'[]'); }catch(e){}
+  document.getElementById('logOut').innerHTML='<b>'+esc(t('logH'))+'</b>'+(L.length?'<div style="margin-top:8px">'+L.slice(0,30).map(function(x){ return '<p class="fine" style="margin:0 0 6px">'+esc(String(x.at).slice(0,16).replace('T',' '))+' · '+esc(x.what)+'</p>'; }).join('')+'</div>':'<p class="fine">'+esc(t('logEmpty'))+'</p>'); }
+ document.getElementById('tab1').onclick=function(){ tab(1); };
+ document.getElementById('tab2').onclick=function(){ tab(2); };
+ document.getElementById('tab3').onclick=function(){ tab(3); };
+ document.getElementById('go').onclick=check;
+ document.getElementById('q').addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); check(); } });
+ document.getElementById('lang').onclick=function(){ LANG=LANG==='de'?'en':'de'; try{ localStorage.setItem('fyf-polizei-lang',LANG); }catch(e){} renderTexts(); };
+ document.getElementById('listGo').onclick=listShow;
+ document.getElementById('csv').onclick=csv;
+ document.getElementById('scan').onclick=function(){
+  var inp=document.getElementById('photo');
+  if(!('BarcodeDetector' in window)||!window.createImageBitmap){ alert(t('scanNo')); return; }
+  inp.onchange=function(){ var f=inp.files&&inp.files[0]; if(!f) return;
+   createImageBitmap(f).then(function(img){ return new window.BarcodeDetector({formats:['qr_code']}).detect(img); })
+   .then(function(r){ inp.value=''; if(!r||!r.length){ showResult(null); return; } document.getElementById('q').value=r[0].rawValue||''; check(); })
+   .catch(function(){ alert(t('scanNo')); }); };
+  inp.click();
+ };
+ var p=new URLSearchParams(location.search||''); var pre=p.get('q')||''; if(pre) document.getElementById('q').value=pre;
+ renderTexts(); if(pre) check();
+})();
+</script>
+</body>
+</html>
