@@ -32,26 +32,29 @@ const {chromium,devices}=require('playwright'); const BASE='http://localhost:876
  await tap('ncNext');
  console.log('4 nach Weiter:',await vis());
  if(await vis()!=='1') bad('„Weiter“ zeigt nicht den zweiten Schritt');
- await q.fill('#nc_w','78'); await tap('ncNext');
+ /* v.268 neuer Ablauf: 0 Name, 1 Disziplin, 2 Kontakt, 3 Körpermaße, 4 Gewicht/Geburt, 5 Abschluss */
+ await tap('ncNext'); await tap('ncNext');
  await q.fill('#nc_height','178'); await q.fill('#nc_inseam','84'); await tap('ncNext');
+ await q.fill('#nc_w','78'); await tap('ncNext');
  const last=await q.evaluate(()=>({vis:[...document.querySelectorAll('#ncForm .wizstep')].filter(x=>!x.hidden).map(x=>x.dataset.step).join(','),next:(document.getElementById('ncNext')||{}).textContent,skip:!!(document.getElementById('ncSkip')&&!document.getElementById('ncSkip').hidden)}));
  console.log('5 letzter Schritt:',JSON.stringify(last));
- if(last.vis!=='3') bad('Der letzte Schritt erscheint nicht');
+ if(last.vis!=='5') bad('Der letzte Schritt erscheint nicht');
  if(!/anlegen/.test(last.next||'')) bad('Der letzte Schritt heißt nicht „Kunde anlegen“');
  if(last.skip) bad('Im letzten Schritt wird noch „Überspringen“ angeboten');
 
  // 4 Plausibilität am Feld: 300 cm Körpergröße wird abgefangen
  await tap('ncBack');
  console.log('6 nach Zurück:',await vis());
- if(await vis()!=='2') bad('„Zurück“ führt nicht einen Schritt zurück');
+ if(await vis()!=='4') bad('„Zurück“ führt nicht einen Schritt zurück');
+ await tap('ncBack');
  await q.fill('#nc_height','300'); await tap('ncNext');
  const s5=await q.evaluate(()=>({n:window.__fitframe.S().customers.length,step:Number(window.__fitframe.ui.ncI)||0}));
  console.log('7 unplausibler Wert: Schritt',s5.step,'Kunden',s5.n);
- if(s5.step!==2||s5.n!==n0) bad('Unplausible Körpergröße wird nicht am Feld abgefangen');
+ if(s5.step!==3||s5.n!==n0) bad('Unplausible Körpergröße wird nicht am Feld abgefangen');
  await q.fill('#nc_height','178');
 
  // 5 Kunde anlegen
- await tap('ncNext'); await tap('ncNext'); await q.waitForTimeout(500);
+ await tap('ncNext'); await tap('ncNext'); await tap('ncNext'); await q.waitForTimeout(500);
  const done=await q.evaluate(()=>{ const S=window.__fitframe.S(); const c=S.customers[S.customers.length-1]; return {n:S.customers.length,name:c.name,height:c.body.height,weight:c.weight,drawer:!!document.querySelector('.drawer'),draft:JSON.parse(localStorage.getItem('fyf:wizdraft:v1')||'{}')['nc']||null}; });
  console.log('8 angelegt:',JSON.stringify({n:done.n,name:done.name,height:done.height,weight:done.weight,drawer:done.drawer,draft:!!done.draft}));
  if(done.n!==n0+1) bad('Kunde wurde nicht angelegt');

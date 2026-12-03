@@ -203,7 +203,7 @@ input,select,textarea,.input{font-family:var(--f-body);font-size:17px}
 @media (max-width:1023px){.side{display:none}}
 /* Animation: Bildschirmwechsel gleiten und einblenden */
 .anim-in,.anim-next,.anim-prev{animation:dn-in .48s cubic-bezier(.2,.8,.2,1)}
-@keyframes dn-in{from{opacity:0;transform:translateX(18px);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
+@keyframes dn-in{from{opacity:0;transform:translateY(10px);filter:blur(4px)}to{opacity:1;transform:none;filter:none}}
 /* Dunkel: Signalfarben etwas kräftiger */
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
   --red:#FF453A; --orange:#FF9F0A; --green:#30D158; --blue:#0A84FF;
@@ -408,7 +408,7 @@ body:has(.drawer) .bottomnav,body:has(.drawer) .dn-sheet{display:none!important}
 .stepnav .btn:disabled{visibility:hidden}
 .wiz-top .savepill{display:none!important}
 /* FYF Ride ist ein Modul (aus): Knopf in der Fitting-Kopfzeile ausblenden */
-[data-ride-action="open-session"]{display:none!important}
+/* Testfahrt (FYF Ride) bleibt am Fitting erreichbar */
 .sesshead h1{font-size:24px;line-height:1.15}
 /* Dunkel: alte Akzent-Variablen (Orange) ebenfalls neutral überschreiben */
 :root[data-theme="dark"]{--accent:var(--fill);--accent-ink:var(--onfill);--accent-strong:var(--tx);--accent-soft:rgba(127,127,127,.2);--accent-line:var(--ln);
@@ -695,3 +695,13 @@ main.content>.row .btn .mono{opacity:.6;margin-left:4px}
 .li.li-pad>.grow{order:1!important}
 .c360-wv summary{opacity:1!important;color:var(--tx)!important}
 .drawer .eyebrow,.drawer h4,.drawer .sec-h{text-transform:none!important;letter-spacing:0!important}
+/* v.272 Kalender: Monat/Woche/Liste + Abonnieren */
+.dn-calbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px}
+.dn-calbar .btn{border-radius:999px!important}
+/* Einblend-Animation darf kein seitliches Scrollen erzeugen (iPhone) */
+html{overflow-x:clip}
+/* Status „In Arbeit“ eigener Punkt, damit alle Status unterscheidbar bleiben */
+.chip.c-work:before,.chip.c-work .dot{background:#5E5CE6!important}
+.dn-saved .savepill{all:unset;font:inherit;color:inherit}
+.dn-calbar .btn{background:rgba(255,255,255,.55)!important;border:0.5px solid rgba(255,255,255,.8)!important;backdrop-filter:blur(20px) saturate(180%);-webkit-backdrop-filter:blur(20px) saturate(180%);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 2px 10px rgba(0,0,0,.04)!important;padding:9px 15px!important}
+:root[data-theme="dark"] .dn-calbar .btn{background:rgba(44,44,46,.55)!important;border-color:rgba(255,255,255,.12)!important;box-shadow:none!important}

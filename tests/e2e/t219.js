@@ -11,7 +11,7 @@ const {chromium,devices}=require('playwright'); const BASE='http://localhost:876
   await q.waitForTimeout(700);
   await q.evaluate(()=>{ const b=document.querySelector('[data-act="shopType"][data-v="haendler"]'); if(b) b.click(); });
   await q.waitForTimeout(800);
-  const nav=async id=>{ await q.evaluate(id=>{ const n=[...document.querySelectorAll(`[data-nav="${id}"]`)].pop(); if(n) n.click(); },id); await q.waitForTimeout(700); };
+  const nav=async id=>{ await q.evaluate(id=>{ let n=[...document.querySelectorAll(`[data-nav="${id}"]`)].pop(); if(!n){ window.__fitframe.go('mehr',{noPush:true}); n=[...document.querySelectorAll(`[data-nav="${id}"]`)].pop(); } if(n) n.click(); },id); await q.waitForTimeout(700); }; // neues Menü: seltene Bereiche über „Alle Bereiche“
   const txt=async()=>await q.evaluate(()=>document.body.innerText.replace(/\s+/g,' '));
   await nav('erinnerung');
   let t=await txt(); log('1 Service-Erinnerung:',t.slice(0,160));

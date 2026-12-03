@@ -18,6 +18,7 @@ http.createServer((req,res)=>{
     if(u.pathname==='/pass-en.js'){ res.writeHead(200,{'Content-Type':'text/javascript'}); return res.end(fs.readFileSync(ROOT+'/pass-en.js')); }
     if(u.pathname==='/fyf-basis.css'){ res.writeHead(200,{'Content-Type':'text/css'}); return res.end(fs.readFileSync(ROOT+'/fyf-basis.css')); }
     if(u.pathname==='/pass-theme.css'){ res.writeHead(200,{'Content-Type':'text/css'}); return res.end(fs.readFileSync(ROOT+'/pass-theme.css')); }
+    if(u.pathname==='/pass-neu.css'){ res.writeHead(200,{'Content-Type':'text/css'}); return res.end(fs.readFileSync(ROOT+'/pass-neu.css')); }
     if(u.pathname==='/logo-tag.svg'){ res.writeHead(200,{'Content-Type':'image/svg+xml'}); return res.end(fs.readFileSync(ROOT+'/logo-tag.svg')); }
     if(u.pathname==='/data/rueckrufe.json'){ res.writeHead(200,{'Content-Type':'application/json'}); return res.end(fs.readFileSync(ROOT+'/data/rueckrufe.json')); }
     if(u.pathname==='/finder.html'){ res.writeHead(200,{'Content-Type':'text/html'}); return res.end(fs.readFileSync(ROOT+'/finder.html')); }

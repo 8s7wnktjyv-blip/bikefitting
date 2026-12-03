@@ -16,7 +16,7 @@ const ft = {
 const ftNum = v => v == null || !Number.isFinite(Number(v)) ? null : Number(v);
 const ftFmt = v => v == null || !Number.isFinite(Number(v)) ? '–' : String(Math.round(Number(v)));
 const ftEsc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const ftPct = v => v == null || !Number.isFinite(Number(v)) ? '–' : `${v > 0 ? '+' : ''}${v.toFixed(1).replace('.', ',')} %`;
+const ftPct = v => v == null || !Number.isFinite(Number(v)) ? '–' : `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v).toFixed(1).replace('.', ',')} %`;
 const ftDate = iso => { try { return new Date(iso).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: '2-digit' }); } catch (e) { return String(iso || ''); } };
 const ftIsIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 

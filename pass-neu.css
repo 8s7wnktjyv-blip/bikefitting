@@ -1,0 +1,109 @@
+/* FYF Pass – neutraler Glas-Stil wie die Werkstatt-Software (v.272).
+   Grau/Weiß/Schwarz, iPhone-Glas, blauer Schleier im Hintergrund, keine bunten Flächen.
+   Wird nach pass-theme.css geladen und überschreibt nur das Aussehen. */
+:root,:root[data-theme="light"]{--bg:#F5F5F7;--card:rgba(255,255,255,.62);--card2:rgba(118,118,128,.10);--ink:#1D1D1F;--muted:#86868B;--line:rgba(0,0,0,.08);--acc:#1D1D1F;--acc2:#3A3A3C;--onacc:#F5F5F7;--ok:#34C759;--bad:#FF3B30;--r:22px;
+  --gl:rgba(255,255,255,.55);--glb:rgba(255,255,255,.78);--glh:inset 0 1px 0 rgba(255,255,255,.9),0 6px 26px rgba(0,0,0,.06);--sh:var(--glh);color-scheme:light}
+:root[data-theme="dark"]{--bg:#0B0B0C;--card:rgba(28,28,30,.66);--card2:rgba(118,118,128,.2);--ink:#F5F5F7;--muted:#8E8E93;--line:rgba(255,255,255,.1);--acc:#F5F5F7;--acc2:#D1D1D6;--onacc:#1D1D1F;--ok:#30D158;--bad:#FF453A;
+  --gl:rgba(44,44,46,.55);--glb:rgba(255,255,255,.12);--glh:inset 0 1px 0 rgba(255,255,255,.08),0 6px 26px rgba(0,0,0,.4);--sh:var(--glh);color-scheme:dark}
+
+html{background:var(--bg)!important}
+body{background:transparent!important;color:var(--ink)!important;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif!important;-webkit-font-smoothing:antialiased}
+:root[data-theme="dark"] body{background:transparent!important}
+/* blauer Schleier – liegt hinter allem, nicht über der Tab-Leiste */
+body::before{content:""!important;position:fixed!important;top:0!important;left:0!important;right:0!important;bottom:0!important;height:auto!important;width:auto!important;z-index:-1!important;pointer-events:none;display:block!important;
+  background:radial-gradient(560px 560px at 8% -4%,rgba(157,184,217,.85),transparent 70%),radial-gradient(460px 460px at 104% 46%,rgba(217,199,184,.7),transparent 70%),radial-gradient(420px 420px at -6% 96%,rgba(157,184,217,.6),transparent 70%)!important;
+  filter:blur(40px);opacity:.6;-webkit-mask:none!important;mask:none!important;border:0!important;border-radius:0!important}
+:root[data-theme="dark"] body::before{opacity:.22}
+main,#app{position:relative;z-index:1}
+
+/* Glasflächen */
+.card,.tool,.hero,.bikecard,details.more,.actions.qa>*,.gl-t:not(.gl-val),.ck-rider,.bdg,.pc-f,.ns,.sheet>div,.sheet .card,.help{
+  background:var(--gl)!important;backdrop-filter:blur(30px) saturate(180%)!important;-webkit-backdrop-filter:blur(30px) saturate(180%)!important;
+  border:0.5px solid var(--glb)!important;box-shadow:var(--glh)!important;color:var(--ink)!important;border-radius:var(--r)!important}
+details.more .card,.card .card{background:rgba(127,127,127,.06)!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.bikepic{background:transparent!important}
+.hero .bikepic{background:linear-gradient(180deg,rgba(255,255,255,.35),rgba(255,255,255,0))!important}
+:root[data-theme="dark"] .hero .bikepic{background:linear-gradient(180deg,rgba(255,255,255,.05),transparent)!important}
+
+/* Überschriften ruhig, keine Großbuchstaben */
+h1{letter-spacing:-.8px!important;font-weight:700!important}
+h2,.ns-h{font-size:13px!important;font-weight:500!important;color:var(--muted)!important;text-transform:none!important;letter-spacing:0!important}
+.brand,main>p.muted.small:first-child{text-transform:none!important;letter-spacing:0!important}
+
+/* Knöpfe: schwarz/weiß gefüllt oder Glas */
+button.btn,a.btn,.btn,input[type="submit"]{background:var(--acc)!important;color:var(--onacc)!important;border-radius:999px!important;border:0!important;box-shadow:none!important}
+.btn.ghost,button.btn.ghost,a.btn.ghost{background:var(--gl)!important;color:var(--ink)!important;border:0.5px solid var(--glb)!important;backdrop-filter:blur(20px) saturate(180%);-webkit-backdrop-filter:blur(20px) saturate(180%);box-shadow:var(--glh)!important}
+.actions.qa>.btn,.actions.qa>a.btn,.actions.qa>button{background:var(--gl)!important;color:var(--ink)!important;border-radius:20px!important}
+.photo-btn{background:rgba(255,255,255,.55)!important;color:var(--ink)!important;border:0.5px solid var(--glb)!important;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+:root[data-theme="dark"] .photo-btn{background:rgba(0,0,0,.4)!important;color:#fff!important}
+button:not([class]),button[class=""]{background:var(--card2)!important;color:var(--ink)!important;border:0!important;border-radius:999px!important}
+button[class=""][aria-pressed="true"],button[class=""].on{background:var(--acc)!important;color:var(--onacc)!important}
+a{color:var(--ink)}
+.linkbtn{color:var(--ink)!important;text-decoration:underline;text-underline-offset:3px}
+
+/* Symbole in den Schnellaktionen: einfarbig grau statt bunt */
+.qa-i,.qa-qr,.qa-nfc,.qa-svc,.qa-fit,.qa-sticker,.qa-add{background:rgba(118,118,128,.14)!important;color:var(--ink)!important}
+.ns-i,.ns-c-bad,.ns-c-warn,.ns-c-info,.ns-c-ok{background:rgba(118,118,128,.14)!important;color:var(--ink)!important;position:relative}
+.ns-c-bad::after,.ns-c-warn::after{content:"";position:absolute;top:-2px;right:-2px;width:9px;height:9px;border-radius:50%;border:2px solid var(--bg)}
+.ns-c-bad::after{background:#FF3B30}.ns-c-warn::after{background:#FF9500}
+
+/* Chips: Glas-Pille, Farbe nur als Punkt */
+.chip,.gchip{background:var(--card2)!important;color:var(--ink)!important;border:0!important}
+.chip.ok::before,.gchip.ok::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:#34C759;margin-right:6px;vertical-align:middle}
+.chip.f,.gchip.new,.gchip.warn{background:var(--card2)!important;color:var(--ink)!important}
+.chip.f::before,.gchip.new::before,.gchip.warn::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:#FF9500;margin-right:6px;vertical-align:middle}
+.chip.on{background:var(--acc)!important;color:var(--onacc)!important}
+.hint{background:var(--gl)!important;color:var(--ink)!important;border:0.5px solid var(--glb)!important;backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px)}
+.hv{border:0!important;text-transform:none!important;letter-spacing:0!important;font-weight:600!important;font-size:12px!important;border-radius:999px!important;padding:4px 10px!important;background:rgba(255,255,255,.14)!important;color:inherit!important}
+.hv::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:6px;vertical-align:middle;background:currentColor}
+.hv-almost::before{background:#0A84FF}.hv-ready::before{background:#30D158}.hv-stau::before{background:#FF9F0A}.hv-risk::before{background:#FF453A}
+
+/* Gefüllte Karte (Zustand) wie die „Fitting läuft“-Karte der Software */
+.cockpit{background:var(--acc)!important;color:var(--onacc)!important;border:0!important;box-shadow:0 14px 40px rgba(0,0,0,.18)!important;border-radius:26px!important}
+:root[data-theme="dark"] .cockpit{background:#F5F5F7!important;color:#1D1D1F!important}
+.cockpit .ck-ring b{background:var(--acc)!important;color:var(--onacc)!important}
+:root[data-theme="dark"] .cockpit .ck-ring b{background:#F5F5F7!important;color:#1D1D1F!important}
+
+/* Eingaben als Glas */
+input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea{background:var(--gl)!important;color:var(--ink)!important;border:0.5px solid var(--glb)!important;border-radius:14px!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.7)!important;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);transition:box-shadow .2s}
+input:focus,select:focus,textarea:focus{outline:0!important;box-shadow:0 0 0 4px rgba(10,132,255,.18),inset 0 1px 0 rgba(255,255,255,.7)!important}
+input::placeholder,textarea::placeholder{color:var(--muted)!important}
+input[type=checkbox],input[type=radio]{accent-color:var(--acc)}
+
+/* Tab-Leiste: deckendes Glas, Schleier läuft nicht darüber */
+.tabs,nav.tabs{background:rgba(255,255,255,.86)!important;border:0.5px solid rgba(255,255,255,.9)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 10px 30px rgba(0,0,0,.1)!important;border-radius:999px!important}
+:root[data-theme="dark"] .tabs{background:rgba(30,30,32,.88)!important;border-color:rgba(255,255,255,.1)!important}
+.tabs a{color:var(--muted)!important}
+.tabs a.on,.tabs a[aria-current]{color:var(--ink)!important;background:rgba(118,118,128,.16)!important;border-radius:999px}
+.tabs a.on::after{display:none!important}
+
+/* Unterseiten (Werkzeuge) */
+.tpage{background:var(--bg)!important}
+.tp-top{background:rgba(245,245,247,.72)!important;backdrop-filter:blur(24px) saturate(180%);-webkit-backdrop-filter:blur(24px) saturate(180%)}
+:root[data-theme="dark"] .tp-top{background:rgba(11,11,12,.72)!important}
+.tp-back{background:var(--gl)!important;color:var(--ink)!important;border:0.5px solid var(--glb)!important;border-radius:999px!important}
+.step b.n,.n{background:var(--acc)!important;color:var(--onacc)!important}
+.intro .dots i.on{background:var(--ink)!important}
+.kv{border-color:var(--line)!important}
+
+/* Stärkere Regeln gegen ältere „html body …“-Regeln im Pass */
+html body .actions .qa-i,html body .qa-i.qa-qr,html body .qa-i.qa-nfc,html body .qa-i.qa-svc,html body .qa-i.qa-fit,html body .qa-i.qa-sticker,html body .qa-i.qa-add{background:rgba(118,118,128,.14)!important;color:var(--ink)!important}
+html body span[style*="--c:"]:not(.nr-i):not(.pc-fi){--c:#636366!important;background:var(--card2)!important;color:var(--ink)!important;border:0!important}
+html body .ck-rider.hero-rider{background:rgba(255,255,255,.55)!important;color:var(--ink)!important;border:0.5px solid rgba(255,255,255,.8)!important;backdrop-filter:blur(16px) saturate(180%)!important;-webkit-backdrop-filter:blur(16px) saturate(180%)!important}
+html body .ck-rider.hero-rider *{color:var(--ink)!important}
+html body .ck-rider.hero-rider a,html body .ck-rider.hero-rider button,html body .ck-rider button{color:var(--ink)!important;text-decoration:underline;text-underline-offset:3px}
+:root[data-theme="dark"] body .ck-rider.hero-rider{background:rgba(0,0,0,.45)!important}
+:root[data-theme="dark"] body .ck-rider.hero-rider *{color:#fff!important}
+html body .cockpit{background:#1D1D1F!important;color:#F5F5F7!important}
+:root[data-theme="dark"] body .cockpit{background:#F5F5F7!important;color:#1D1D1F!important}
+html body .cockpit .ck-ring b{background:#1D1D1F!important;color:#F5F5F7!important}
+:root[data-theme="dark"] body .cockpit .ck-ring b{background:#F5F5F7!important;color:#1D1D1F!important}
+html body .hv{background:rgba(127,127,127,.2)!important;color:inherit!important;border:0!important}
+html body .tabs a.on,html body .tabs a[aria-current]{color:var(--ink)!important}
+html body .tabs a.on svg,html body .tabs a svg{color:currentColor}
+/* dunkel: Zustandskarte als dunkles Glas mit heller Schrift */
+:root[data-theme="dark"] body .cockpit{background:rgba(44,44,46,.82)!important;color:#F5F5F7!important;border:0.5px solid rgba(255,255,255,.12)!important}
+:root[data-theme="dark"] body .cockpit .ck-ring b{background:#2C2C2E!important;color:#F5F5F7!important}
+html body .ck-l,html body .ck-stats span{text-transform:none!important;letter-spacing:0!important}
+:root[data-theme="dark"] body .hv,:root[data-theme="dark"] body .hv[class*="hv-"]{color:inherit!important;border:0!important}
+html{overflow-x:clip}

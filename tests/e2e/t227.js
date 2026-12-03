@@ -35,7 +35,7 @@ const {chromium}=require('playwright'); const BASE='http://localhost:8765';
  await q.click('[data-ft-act="compare"]'); await q.waitForSelector('.ft-compare'); await q.waitForTimeout(300);
  // Bewusst die Vergleichstabelle selbst lesen: auf der Seite liegen zwei Fenster
  // (Liste und Vergleich), das erste .ft-panel ist die Liste und hat diese Zeilen nicht.
- const cmp=await q.evaluate(()=>({text:document.querySelector('.ft-compare').innerText,ca:document.querySelector('#ft-ca')?.value,cb:document.querySelector('#ft-cb')?.value}));
+ const cmp=await q.evaluate(()=>({text:(()=>{ const t=document.querySelector('.ft-compare'); const box=t.closest('.ft-panel')||t.parentElement; return box.innerText; })(),ca:document.querySelector('#ft-ca')?.value,cb:document.querySelector('#ft-cb')?.value}));
  console.log('Vergleich:',JSON.stringify({ca:cmp.ca,cb:cmp.cb}));
  if(!cmp.ca||!cmp.cb) bad('Vergleich wählt nicht automatisch vor/nach');
  if(!/Differenz/.test(cmp.text)) bad('Differenz-Spalte fehlt im Vergleich');

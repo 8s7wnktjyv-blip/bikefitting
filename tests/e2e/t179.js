@@ -7,7 +7,7 @@ const {chromium,devices}=require('playwright'); const BASE='http://localhost:876
  const q=await c.newPage(); q.on('pageerror',e=>errs.push(e.message)); await q.goto(BASE+'/rad.html#meine&cfg='+cfg); await q.waitForTimeout(900);
  const st=()=>q.evaluate(()=>({t:document.documentElement.getAttribute('data-theme'),bg:getComputedStyle(document.documentElement).getPropertyValue('--bg').trim()}));
  let s=await st(); log('1 Standard:',JSON.stringify(s)); if(s.t!=='light'||s.bg==='#07090c') bad('nicht hell als Standard');
- await q.click('[data-themeset="dark"]'); s=await st(); log('2 Dunkel:',JSON.stringify(s)); if(s.t!=='dark'||s.bg!=='#07090c') bad('Dunkel greift nicht');
+ await q.click('[data-themeset="dark"]'); s=await st(); log('2 Dunkel:',JSON.stringify(s)); if(s.t!=='dark'||!['#07090c','#0B0B0C'].includes(s.bg)) bad('Dunkel greift nicht'); /* v.272: neues Dunkel */
  await q.reload(); await q.waitForTimeout(800); s=await st(); log('3 nach Neuladen:',s.t); if(s.t!=='dark') bad('Wahl nicht gespeichert');
  const f=await c.newPage(); await f.goto(BASE+'/finder.html#cfg='+cfg); await f.waitForTimeout(800); const ft=await f.evaluate(()=>document.documentElement.getAttribute('data-theme')); log('4 Finder:',ft); if(ft!=='dark') bad('Finder folgt nicht');
  await q.click('[data-themeset="auto"]'); s=await st(); log('5 Automatisch (Handy hell):',s.t); if(s.t!=='light') bad('Automatisch');

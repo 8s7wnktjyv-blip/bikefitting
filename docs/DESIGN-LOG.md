@@ -109,3 +109,13 @@ Neu/angepasst:
 - Berichte: Datum klein oben, Name, Status und Öffnen rechts.
 - Kundenakte: Kennzahlen als 4 Glaskacheln ohne Großbuchstaben, Reiter wischbar, Aktionen als Pillenreihe.
 - Service-Worker-Cache p173.
+
+## v.272 – Fahrradpass im Glas-Stil, alle Tests grün
+- Neue Datei `pass-neu.css` (nach `pass-theme.css` in `rad.html` und `finder.html`): neutrale Farben, Glasflächen, blauer Schleier, Symbole grau statt bunt, Status nur als Punkt, Zustandskarte gefüllt wie „Fitting läuft“, Glas-Eingaben, Glas-Tableiste; Dunkel #0B0B0C.
+- Kalender: Monat ist Standard; Woche und Liste führen in die bewährten Ansichten; „Abonnieren“ im Monat. Monatstage nutzen `calDay` (Tag wählen).
+- PC-Seitenmenü zeigt nur eingeschaltete Module (Werkstatt, FYF Ride); Leiste unten bleibt Heute/Kalender/Kunden/Werkstatt/Plus.
+- „Mission starten“ (FYF Ride) am Fitting wieder sichtbar.
+- Fit-Test-Vergleich bleibt echte Tabelle (Spalte „Differenz“ sichtbar), Minus als „−“.
+- Einblenden von unten statt von rechts (kein seitliches Wackeln), `overflow-x:clip`.
+- Neuer-Kunde-Assistent: Zähler „1 von 6“, Autospeichern-Anzeige „✓ gespeichert“.
+- Tests an das neue Design angepasst: t160, t167, t179, t219, t227, t228, t230. Alle 80 Browser-Tests grün.
