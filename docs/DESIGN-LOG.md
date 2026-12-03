@@ -119,3 +119,10 @@ Neu/angepasst:
 - Einblenden von unten statt von rechts (kein seitliches Wackeln), `overflow-x:clip`.
 - Neuer-Kunde-Assistent: Zähler „1 von 6“, Autospeichern-Anzeige „✓ gespeichert“.
 - Tests an das neue Design angepasst: t160, t167, t179, t219, t227, t228, t230. Alle 80 Browser-Tests grün.
+
+## v.273 – Heute wieder ausführlich, PC-Menü mit allen Bereichen
+- Wunsch Dominik: „zu viele Elemente, die davor sinnvoll waren, verschwunden“.
+- Heute: Sicherungs-/Speicher-Hinweise oben, Kennzahlen (Kunden, offene Aufträge, Fittings im Monat, Nachkontrollen, offene Rechnungen), Schnellzugriffe (Neues Fitting, Neuer Kunde, Rad annehmen, Termin, Quick-Fit, Fahrwerk, Werkstatt-Tafel, Rechnungen, Kunde suchen, Letzter Bericht, Alle Bereiche), Dein Tag, alle Aufgaben wie früher (Nachkontrollen, überfällige Aufträge, fehlende Teile, Rechnungen überfällig, Freigaben, Service fällig, Lager knapp, Wiedervorlagen, neue Anfragen, abholbereit) mit „Alle anzeigen“, Demnächst, Letzte Fittings, Einrichtung unten.
+- Fitting-Karte: fehlende Messwerte als „noch nicht gemessen“ statt großer Striche.
+- PC-Seitenmenü: unter den Hauptpunkten alle eingeschalteten Bereiche gruppiert.
+- Neue Symbole: search, cal.

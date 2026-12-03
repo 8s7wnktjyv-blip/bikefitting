@@ -886,6 +886,8 @@ const I = {
   gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/>',
   tag:'<path d="M3 12V3.5h8.5L21 13l-8 8z"/><circle cx="7.6" cy="8" r="1.4"/>',
   dash:'<path d="M4 13h6V4H4zM14 20h6v-9h-6zM14 4h6v5h-6zM4 20h6v-3H4z"/>',
+  search:'<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/>',
+  cal:'<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
   users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.8c1.8.7 3 2.4 3.5 5.2"/>',
   bike:'<circle cx="6" cy="16" r="3.6"/><circle cx="18" cy="16" r="3.6"/><path d="M6 16l4-8h5l3 8M10 8l2.5 8H6M9 5h3M15 8l-1.5-3H16"/>',
   fit:'<path d="M12 3v4M12 17v4M3 12h4M17 12h4"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/>',
@@ -2070,7 +2072,7 @@ const KEY = 'fitframe-demo-v3';
 const STORE={kind:'lokal im Browser (localStorage)',read(){ return localStorage.getItem(KEY); },write(json){ localStorage.setItem(KEY,json); return localStorage.getItem(KEY); }};
 let S;
 let storageOk = true;
-const APP_VER='2026-12-03.272';
+const APP_VER='2026-12-03.273';
 let loadIssue = null;
 function load(){
   let raw=null;
@@ -10081,7 +10083,10 @@ Object.assign(ACT,{
         const items=[['dashboard','Heute',IH],['termine','Kalender',ICAL],['kunden','Kunden',IUS],['werkstatt','Werkstatt',IWR]];
         const side=document.getElementById('side');
         if(side){ const sItems=[...items,...((typeof modOn==='function'&&modOn('ride'))?[['fyfRide','FYF Ride','<circle cx="6" cy="16.5" r="3.5"/><circle cx="18" cy="16.5" r="3.5"/><path d="M6 16.5 9.5 9h6l2.5 7.5M9.5 9 12 16.5h-6M14 6h2.5"/>']]:[]),['berichte','Berichte','<path d="M7 3.5h7l4 4V20a.5.5 0 0 1-.5.5h-10A.5.5 0 0 1 7 20z"/><path d="M14 3.5V8h4M9.5 12.5h5M9.5 16h5"/>'],['mehr','Alle Bereiche','<rect x="4" y="4" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="2"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="2"/>']];
-          side.innerHTML=`<div class="dn-brand"><b>FYF</b><small>Fit your Frame</small></div>`+sItems.filter((x,i,a)=>a.findIndex(y=>y[0]===x[0])===i&&(x[0]!=='berichte'||MOD('fitting'))&&(x[0]!=='werkstatt'||MOD('werkstatt'))).map(([r,l,i])=>`<button class="dn-side" data-nav="${r}" ${ui.route===r?'aria-current="page"':''}>${SV(i)}<span>${l}</span></button>`).join('')+`<button class="dn-side dn-new" data-act="plusMenu">${SV('<path d="M12 5v14M5 12h14"/>')}<span>Neu</span></button>`; }
+          side.innerHTML=`<div class="dn-brand"><b>FYF</b><small>Fit your Frame</small></div>`+sItems.filter((x,i,a)=>a.findIndex(y=>y[0]===x[0])===i&&(x[0]!=='berichte'||MOD('fitting'))&&(x[0]!=='werkstatt'||MOD('werkstatt'))).map(([r,l,i])=>`<button class="dn-side" data-nav="${r}" ${ui.route===r?'aria-current="page"':''}>${SV(i)}<span>${l}</span></button>`).join('')+`<button class="dn-side dn-new" data-act="plusMenu">${SV('<path d="M12 5v14M5 12h14"/>')}<span>Neu</span></button>`
+            +(()=>{ try{ const shown=new Set(sItems.map(x=>x[0]).concat(['dashboard','mehr','sitzung']));
+              return NAV_AREAS.map(([g,it])=>{ const L=navVisible(it).filter(m=>!shown.has(m[0])&&(shown.add(m[0]),true)); if(!L.length) return '';
+                return `<p class="dn-sgrp">${esc(g)}</p>`+L.map(m=>`<button class="dn-side dn-sub" data-nav="${m[0]}" ${ui.route===m[0]?'aria-current="page"':''}>${ic(m[2])}<span>${esc(m[1])}</span></button>`).join(''); }).join(''); }catch(e){ return ''; } })(); }
         bar.innerHTML=items.map(([r,l,i])=>`<button data-nav="${r}" ${ui.route===r?'aria-current="page"':''}>${SV(i)}<span class="lb">${l}</span></button>`).join('')+`<button class="plus" data-act="plusMenu" aria-label="Neu">${SV('<path d="M12 5v14M5 12h14"/>')}</button>`;
       }
       try{ document.documentElement.dataset.route=ui.route||''; }catch(e){}
@@ -10131,29 +10136,76 @@ Object.assign(ACT,{
     const hm=t=>{ const m=String(t||'').match(/^(\d{1,2}):(\d{2})$/); return m?Number(m[1])+Number(m[2])/60:null; };
     const H0=8,H1=18,pos=t=>{ const h=hm(t); return h==null?null:Math.max(0,Math.min(100,(h-H0)/(H1-H0)*100)); };
     const nowP=pos(new Date().toTimeString().slice(0,5))||0;
-    const todo=[];
-    (S.sessions||[]).forEach(s=>{ (s.followUps||[]).filter(f=>f.status==='offen'&&f.due<=td).forEach(f=>todo.push({dot:'#FF3B30',t:`Nachkontrolle ${cust(s.customerId)?cust(s.customerId).name:''}`,s:'fällig seit '+fmtDate(f.due),a:`data-act="openSession" data-id="${s.id}"`})); });
-    (S.workshop||[]).filter(w=>!woIsDone(w.status)&&w.due&&w.due<td).forEach(w=>todo.push({dot:'#FF3B30',t:w.title,s:(cust(w.customerId)?cust(w.customerId).name:'')+' · überfällig',a:`data-act="openWO" data-id="${w.id}"`}));
-    (S.sessions||[]).filter(s=>s.status==='in Arbeit').forEach(s=>{ let qn=0; try{ qn=(quality(s)||[]).filter(x=>x[0]!=='info').length; }catch(e){} if(qn) todo.push({dot:'#FF9500',t:`${cust(s.customerId)?cust(s.customerId).name:''}: ${qn} offene Punkte`,s:s.type+' · '+fmtDate(s.date),a:`data-act="openSession" data-id="${s.id}"`}); });
-    (S.workshop||[]).filter(w=>w.status==='Freigabe ausstehend').forEach(w=>todo.push({dot:'#FF9500',t:w.title,s:(cust(w.customerId)?cust(w.customerId).name:'')+' · Freigabe fehlt',a:`data-act="openWO" data-id="${w.id}"`}));
-    const tdq=(S.workshop||[]).filter(w=>!woIsDone(w.status)&&w.due===td).map(w=>({dot:'#86868B',t:w.title,s:'heute fällig',a:`data-act="openWO" data-id="${w.id}"`}));
-    const TODOS=[...todo,...tdq].slice(0,5);
+    const safe=f=>{ try{ return f(); }catch(e){ return ''; } };
+    const MOD=k=>{ try{ return typeof modOn!=='function'||modOn(k); }catch(e){ return true; } };
+    const cn=id=>{ const c=cust(id); return c?c.name:''; };
+    /* Aufgaben: alles, was früher unter „Braucht deine Aufmerksamkeit“ stand */
+    const todo=[]; const R='#FF3B30',O='#FF9500',G='#34C759',B='#0A84FF',N='#86868B';
+    (S.sessions||[]).forEach(s=>{ (s.followUps||[]).filter(f=>f.status==='offen'&&f.due<=td).forEach(f=>todo.push({r:0,dot:R,t:`Nachkontrolle ${cn(s.customerId)}`,s:'fällig seit '+fmtDate(f.due),a:`data-act="openSession" data-id="${s.id}"`})); });
+    (S.workshop||[]).filter(w=>!woIsDone(w.status)&&w.due&&w.due<td).forEach(w=>todo.push({r:0,dot:R,t:w.title,s:cn(w.customerId)+' · überfällig seit '+fmtDate(w.due),a:`data-act="openWO" data-id="${w.id}"`}));
+    safe(()=>copilotItems().filter(x=>/^(Teil fehlt|Rechnung überfällig|Garantiefall offen)$/.test(x.k)).forEach(x=>todo.push({r:x.k==='Teil fehlt'?1:0,dot:x.k==='Teil fehlt'?O:R,t:x.t,s:x.sub||x.k,a:x.act?`data-act="${x.act}" data-id="${esc2(x.id)}"`:`data-nav="${x.nav}"`})));
+    (S.sessions||[]).filter(s=>s.status==='in Arbeit').forEach(s=>{ let qn=0; try{ qn=(quality(s)||[]).filter(x=>x[0]!=='info').length; }catch(e){} if(qn) todo.push({r:1,dot:O,t:`${cn(s.customerId)}: ${qn} offene Punkte im Fitting`,s:s.type+' · '+fmtDate(s.date),a:`data-act="openSession" data-id="${s.id}"`}); });
+    (S.workshop||[]).filter(w=>w.status==='Freigabe ausstehend').forEach(w=>todo.push({r:1,dot:O,t:w.title,s:cn(w.customerId)+' muss den Kostenvoranschlag freigeben',a:`data-act="openWO" data-id="${w.id}"`}));
+    (S.services||[]).forEach((x,i)=>{ const bk=x.bikeId&&bike(x.bikeId); if(x.next&&x.next<=dayOff(7)&&bk) todo.push({r:1,dot:O,t:`${bk.model}: ${x.task}`,s:cn(bk.customerId)+' · fällig '+fmtDate(x.next),a:`data-act="svcRemind" data-i="${i}"`}); });
+    (S.inventory||[]).filter(x=>x.stock<x.min).forEach(x=>todo.push({r:1,dot:O,t:`${x.name} nachbestellen`,s:`noch ${x.stock}, Minimum ${x.min}`,a:'data-nav="lager"'}));
+    safe(()=>(S.customers||[]).forEach(c=>(c.wv||[]).filter(w=>!w.done&&w.due<=td).forEach(w=>todo.push({r:1,dot:O,t:`Wiedervorlage ${c.name}`,s:(w.text||w.note||'')+' · '+fmtDate(w.due),a:`data-act="openCustomer" data-id="${c.id}"`}))));
+    safe(()=>{ const n=(cloudReady()&&NET.newCount)||0; if(n) todo.push({r:1,dot:B,t:n===1?'1 neue Anfrage':n+' neue Anfragen',s:'Von Kunden über Pass oder Profil',a:'data-nav="netz"'}); });
+    (S.workshop||[]).filter(w=>w.status==='Abholbereit').forEach(w=>todo.push({r:2,dot:G,t:`${w.title} ist fertig`,s:cn(w.customerId)+' kann abholen',a:`data-act="openWO" data-id="${w.id}"`}));
+    (S.workshop||[]).filter(w=>!woIsDone(w.status)&&w.due===td).forEach(w=>todo.push({r:2,dot:N,t:w.title,s:'heute fällig',a:`data-act="openWO" data-id="${w.id}"`}));
+    todo.sort((a,b)=>a.r-b.r);
+    const TODOS=ui.dnAllTodo?todo:todo.slice(0,6);
+    /* Hinweise (Speicher, Sicherung, Einrichtung) wie früher oben */
+    const notes=[safe(()=>(!storageOk||inAppBrowser)?`<div class="notice warn">${ic('warn')}<div><b>${!storageOk?'Achtung: Hier wird nichts gespeichert.':'Achtung: eingebetteter Browser.'}</b> ${!storageOk?'Wahrscheinlich privater Modus.':'Daten können verloren gehen.'} Öffne den Link direkt in Safari oder Chrome.</div></div>`:''),
+      safe(()=>loadIssue?`<div class="notice warn">${ic('warn')}<div><b>${esc2(loadIssue)}</b> Eine Kopie wurde gesichert.</div></div>`:''),
+      safe(()=>backupNudge())].join('');
+    const setupBox=safe(()=>setupHtml());
+    /* Kennzahlen */
+    const m0=td.slice(0,7);
+    const K=[['kunden',(S.customers||[]).length,'Kunden',(S.bikes||[]).length+' Fahrräder']];
+    if(MOD('werkstatt')) K.push(['werkstatt',(S.workshop||[]).filter(w=>!woIsDone(w.status)).length,'Offene Aufträge',(S.workshop||[]).filter(w=>w.status==='Abholbereit').length+' abholbereit']);
+    if(MOD('fitting')) K.push(['berichte',(S.sessions||[]).filter(s=>(s.date||'').startsWith(m0)&&s.status!=='abgesagt').length,'Fittings im Monat',(S.sessions||[]).filter(s=>s.date>=td&&s.status!=='abgesagt'&&s.status!=='abgeschlossen').length+' geplant']);
+    const fuDue=(S.sessions||[]).flatMap(s=>s.followUps||[]).filter(f=>f.status==='offen'&&f.due<=td).length;
+    if(MOD('fitting')) K.push(['followup',fuDue,'Nachkontrollen','fällig']);
+    safe(()=>{ const inv=invoices().filter(x=>x.type!=='storno'&&!x.paid&&x.status!=='bezahlt'&&x.status!=='storniert'); if(inv.length) K.push(['rechnungen',inv.length,'Rechnungen offen','']); });
+    /* Schnellzugriffe */
+    const QA=[];
+    if(MOD('fitting')) QA.push(['data-act="newSession"','fit','Neues Fitting']);
+    QA.push(['data-act="newCustomer"','users','Neuer Kunde']);
+    if(MOD('werkstatt')) QA.push(['data-act="intakeNew"','wrench','Rad annehmen']);
+    QA.push(['data-act="apptNew"','cal','Termin']);
+    if(MOD('quickfit')) QA.push(['data-nav="quickfit"','handover','Quick-Fit']);
+    if(MOD('fahrwerk')) QA.push(['data-nav="fahrwerk"','susp','Fahrwerk']);
+    if(MOD('werkstatt')) QA.push(['data-nav="tafel"','grid','Werkstatt-Tafel']);
+    QA.push(['data-nav="rechnungen"','doc','Rechnungen']);
+    QA.push(['data-act="findCustomer"','search','Kunde suchen']);
+    if(MOD('fitting')) QA.push(['data-act="lastReport"','doc','Letzter Bericht']);
+    /* Demnächst und letzte Fittings */
+    const nextL=[...(typeof appts==='function'?appts():[]).filter(a=>a.date>td).map(a=>({d:a.date,t:a.start,n:a.customerId&&cust(a.customerId)?cust(a.customerId).name:(a.name||'Termin'),k:a.kind||'Termin',a:`data-act="apptOpen" data-id="${a.id}"`})),
+      ...(S.sessions||[]).filter(x=>x.date>td&&x.status!=='abgesagt').map(x=>({d:x.date,t:x.time,n:cn(x.customerId),k:x.type,a:`data-act="openSession" data-id="${x.id}"`}))].sort((a,b)=>(a.d+(a.t||'')).localeCompare(b.d+(b.t||''))).slice(0,4);
+    const lastF=MOD('fitting')?(S.sessions||[]).filter(x=>x.status==='abgeschlossen').sort((a,b)=>String(b.date).localeCompare(String(a.date))).slice(0,3):[];
     return `<p class="dn-k">${esc2(wd())}</p><p class="dn-title">Heute</p>
+    ${notes?`<div class="dn-notes">${notes}</div>`:''}
     ${run?`<div class="dn-live">
       <div style="display:flex;justify-content:space-between"><span class="m">Fitting läuft${run.time?' · seit '+esc2(run.time):''}</span><span class="m">${doneN} von 5</span></div>
       <p class="who">${esc2(c?c.name:'Kunde')}</p>
       <p class="sub2">${esc2(b?[b.brand,b.model,b.size?'Größe '+b.size:''].filter(Boolean).join(' · '):'')}</p>
       <div class="dn-st">${bars}</div>
       <div class="dn-lb">${labels}</div>
-      <div class="dn-vals"><div><p class="lbl">Sattelhöhe</p><p class="v">${fmtMm(mv('saddleHeight'))}</p></div><div><p class="lbl">Sattelversatz</p><p class="v">${fmtMm(mv('saddleSetback'))}</p></div></div>
+      <div class="dn-vals"><div><p class="lbl">Sattelhöhe</p>${mv('saddleHeight')==null?'<p class="v dn-nv">noch nicht gemessen</p>':`<p class="v">${fmtMm(mv('saddleHeight'))}</p>`}</div><div><p class="lbl">Sattelversatz</p>${mv('saddleSetback')==null?'<p class="v dn-nv">noch nicht gemessen</p>':`<p class="v">${fmtMm(mv('saddleSetback'))}</p>`}</div></div>
       <div class="dn-acts"><button class="b p" data-act="openSession" data-id="${run.id}">Weiter</button><button class="b" data-nav="werkstatt">Pause</button></div></div>`
     :`<div class="dn-live"><p class="m">Kein Fitting läuft</p><p class="who">Bereit für den nächsten Kunden</p><p class="sub2">Fitting starten oder Kunden wählen.</p><div class="dn-acts"><button class="b p" data-act="newSession">Neues Fitting</button><button class="b" data-act="newCustomer">Neuer Kunde</button></div></div>`}
+    ${K.length?`<div class="dn-kpis">${K.map(([nav,v,l,sub])=>`<button class="dn-kpi" data-nav="${nav}"><b>${esc2(v)}</b><span>${esc2(l)}</span>${sub?`<i>${esc2(sub)}</i>`:''}</button>`).join('')}</div>`:''}
+    <p class="dn-sec">Schnell</p>
+    <div class="dn-quick">${QA.map(([a,icn,l])=>`<button class="dn-q1" ${a}><span>${ic(icn)}</span><b>${esc2(l)}</b></button>`).join('')}<button class="dn-q1" data-nav="mehr"><span>${ic('grid')}</span><b>Alle Bereiche</b></button></div>
     <p class="dn-sec">Dein Tag</p>
     <div class="dn-tl glass">${blocks.map(x=>{ const p=pos(x.t); if(p==null) return ''; const w=Math.max(7,Math.min(100-p,x.dur/60/(H1-H0)*100)); return `<div class="blk${x.m?'':' l'}" style="left:${Math.max(0,Math.min(93,p))}%;width:${w}%"><span>${esc2(x.t)}</span></div>`; }).join('')}<div class="now" style="left:${nowP}%"></div></div>
     <div class="dn-hrs">${[8,10,12,14,16,18].map(h=>'<span>'+h+'</span>').join('')}</div>
     <div class="dn-grp dn-agenda">${blocks.length?blocks.map(x=>`<button class="dn-row" ${x.a}><span class="dn-time">${esc2(x.t)}</span><span class="dn-bar" style="opacity:${x.m?1:.35}"></span><div><p>${esc2(x.n||x.lab)}</p><p class="s">${esc2(x.lab)}${x.dur?' · '+x.dur+' min':''}</p></div><span class="r">›</span></button>`).join(''):'<div class="dn-row" style="cursor:default"><p class="s">Heute keine Termine.</p></div>'}</div>
-    <p class="dn-sec">Zu erledigen${TODOS.length?'':' · nichts'}</p>
-    <div class="dn-grp">${TODOS.length?TODOS.map(x=>`<button class="dn-row" ${x.a||''}><span class="dn-dot" style="background:${x.dot}"></span><div><p>${esc2(x.t)}</p><p class="s">${esc2(x.s)}</p></div><span class="r">›</span></button>`).join(''):'<div class="dn-row" style="cursor:default"><p class="s">Alles erledigt.</p></div>'}</div>`;
+    <p class="dn-sec">Zu erledigen${todo.length?' · '+todo.length:''}</p>
+    <div class="dn-grp">${TODOS.length?TODOS.map(x=>`<button class="dn-row" ${x.a||''}><span class="dn-dot" style="background:${x.dot}"></span><div><p>${esc2(x.t)}</p><p class="s">${esc2(x.s)}</p></div><span class="r">›</span></button>`).join(''):'<div class="dn-row" style="cursor:default"><p class="s">Alles erledigt.</p></div>'}${todo.length>6?`<button class="dn-row dn-more" data-act="dnAllTodo"><p>${ui.dnAllTodo?'Weniger anzeigen':'Alle '+todo.length+' anzeigen'}</p></button>`:''}</div>
+    ${nextL.length?`<p class="dn-sec">Demnächst</p><div class="dn-grp">${nextL.map(x=>`<button class="dn-row" ${x.a}><span class="dn-time dn-date">${esc2(new Date(x.d+'T12:00').toLocaleDateString('de-DE',{weekday:'short',day:'2-digit',month:'2-digit'}))}</span><div><p>${esc2(x.n)}</p><p class="s">${esc2([x.t,x.k].filter(Boolean).join(' · '))}</p></div><span class="r">›</span></button>`).join('')}</div>`:''}
+    ${lastF.length?`<p class="dn-sec">Letzte Fittings</p><div class="dn-grp">${lastF.map(x=>`<button class="dn-row" data-act="openSession" data-id="${x.id}"><span class="dn-av">${esc2((cn(x.customerId)||'?').split(' ').map(w=>w[0]).join('').slice(0,2))}</span><div><p>${esc2(cn(x.customerId))}</p><p class="s">${esc2(x.type+' · '+fmtDate(x.date))}</p></div><span class="r">›</span></button>`).join('')}</div>`:''}
+    ${setupBox?`<div class="dn-notes" style="margin-top:28px">${setupBox}</div>`:''}`;
   };
 
   /* — Kalender: Monat als Standard, Wochenansicht als Zusatz — */
@@ -10186,6 +10238,7 @@ Object.assign(ACT,{
   ACT.calDay=function(el){ if(el&&el.closest&&el.closest('.dn-cal')){ ui.dnDay=el.dataset.date||el.dataset.d; render(); return; } return OLD_CALDAY?OLD_CALDAY.apply(this,arguments):undefined; };
   Object.assign(ACT,{
     dnDay(el){ ui.dnDay=el.dataset.d; render(); },
+    dnAllTodo(){ ui.dnAllTodo=!ui.dnAllTodo; render(); },
     dnPrev(){ const m=new Date((ui.calMonthK||ui.dnMonth||today().slice(0,7))+'-15T12:00'); m.setMonth(m.getMonth()-1); ui.dnMonth=ui.calMonthK=m.toISOString().slice(0,7); ui.dnDay=null; render(); },
     dnNext(){ const m=new Date((ui.calMonthK||ui.dnMonth||today().slice(0,7))+'-15T12:00'); m.setMonth(m.getMonth()+1); ui.dnMonth=ui.calMonthK=m.toISOString().slice(0,7); ui.dnDay=null; render(); },
     dnView(el){ ui.calMode=el.dataset.v==='woche'?'woche':'monat'; render(); }
