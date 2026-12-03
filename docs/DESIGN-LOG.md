@@ -82,3 +82,9 @@ Neu/angepasst:
 - Assistent: Knöpfe in einer Zeile, Formular ohne Kasten, Speicherstatus ausgeblendet.
 - FYF-Ride-Knopf („Mission starten“) in der Fitting-Kopfzeile ausgeblendet (Modul aus).
 - Daten, Funktionen und Datenmodell unverändert.
+
+## v.268 (Claude, 03.12.2026) – Neuer Kunde wie die Vorlage
+- Vollbild statt Seitenfenster, eine Frage je Bildschirm (6 Schritte): Name (Glasfeld mit Pfeil, Enter = weiter), Disziplin als Glas-Karten, Kontakt, Körpermaße, weitere Angaben, Abschluss mit Häkchen-Karten.
+- Oben Zurück-Kreis, Fortschrittslinie, Schließen-Kreis; unten großer „Weiter“-Knopf, „Automatisch gespeichert“. Schleier auch im Vollbild.
+- Enter legt den Kunden nicht mehr vorzeitig an, sondern geht einen Schritt weiter. Geprüft: Kunde wird mit gewählter Disziplin gespeichert.
+- Menüs (untere Leiste, Seitenleiste, Plus-Menü) deckender, damit der Schleier sie nicht einfärbt.
