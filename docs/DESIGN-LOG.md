@@ -159,3 +159,13 @@ Neu/angepasst:
 ## v.280 – Kalender: Termin anlegen, neuer Kunde direkt im Termin
 - Kalender: runder „+“-Knopf oben und großer Knopf „Termin am … anlegen“ unter der Tagesliste (Tag vorausgefüllt).
 - Termin-Fenster: Umschalter „Bestehender Kunde / Neuer Kunde“. Neuer Kunde = Name + Handynummer oder E-Mail; beim Speichern legt FYF den Kunden ohne Maße an.
+
+
+## v.281 (03.12.2026) – Geometrie-Datenbank
+- Neue Datei `geo-db.js` mit `window.FYF_GEO` und 19 neuen Rennrad-/Gravel-Einträgen (Modelljahr ≥ 2025), Werte von Herstellerseiten (Canyon, Trek, Giant, Liv, Cervélo, Focus).
+- `index.html` lädt `geo-db.js` vor dem Hauptskript; neue Einträge werden an `GEO` angehängt, doppelte `id` übersprungen, bestehende Einträge haben Vorrang; Ladefehler durch try/catch abgefangen (App läuft auch ohne `geo-db.js` weiter).
+- `sw.js`: `geo-db.js` in `CORE`, `CACHE` auf p184 hochgezählt.
+- `tests/e2e/mock.js`: `geo-db.js` als ausgelieferte Datei (`application/javascript`) eingetragen.
+- `tests/e2e/t231.js`: neuer Playwright-Test (iPhone 13, gegen `mock.js`) prüft Laden, vorhandene 23 Einträge, Validität neuer Einträge, keine doppelten `id`, Plausibilitätsbereiche und Suche nach Tarmac/Grizl/Revolt.
+- `docs/GEO-QUELLEN.md`: Quellenliste mit Modellanzahl pro Marke und fehlenden Modellen mit Grund angelegt.
+- `APP_VER` auf 2026-12-03.281 hochgezählt.

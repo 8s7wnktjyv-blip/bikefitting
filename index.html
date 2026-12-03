@@ -874,6 +874,7 @@ input:focus,select:focus,textarea:focus{outline:none!important;border-color:var(
 <div id="overlay"></div>
 <div class="toasts" id="toasts" aria-live="polite"></div>
 
+<script src="geo-db.js"></script>
 <script>
 (function(){
 "use strict";
@@ -1854,6 +1855,8 @@ const GEO=[
  {id:'radon-spire-2015',brand:'Radon',model:'Spire 7.0',year:2015,type:'Rennrad',src:'https://bikeinsights.com/bike-geometries/6599d0a4d71eb6001b3bd3da-2014-radon-bikes-spire-70-se-56cm',note:'Nur Größe 56 gefunden, Daten vom Modell 2014 (Spire 7.0 SE, Bike Insights). Ob 2015 gleich ist, ist nicht geprüft. Radon-Rahmen fallen laut TOUR eher klein aus. Andere Größen bitte am Rad messen.',rows:[
   ['56',545,387,545,540,73.5,72.5,145,405,981,67,765,_,420,172.5]]}
 ];
+try{ (window.FYF_GEO||[]).forEach(g=>{ if(!GEO.some(x=>x.id===g.id)) GEO.push(g); }); }catch(e){ console.warn('geo-db nicht geladen: '+e); }
+window.GEO = GEO;
 const geoAll=()=>[...GEO.map(g=>({...g,own:false})),...(S.geoCustom||[]).map(g=>({...g,own:true}))];
 const geoById=id=>geoAll().find(g=>g.id===id);
 const geoRow=(g,size)=>{ const r=(g.rows||[]).find(r=>String(r[0])===String(size)); if(!r) return null; const o={}; GCOLS.forEach((c,i)=>o[c]=r[i]); return o; };
@@ -2073,7 +2076,7 @@ const KEY = 'fitframe-demo-v3';
 const STORE={kind:'lokal im Browser (localStorage)',read(){ return localStorage.getItem(KEY); },write(json){ localStorage.setItem(KEY,json); return localStorage.getItem(KEY); }};
 let S;
 let storageOk = true;
-const APP_VER='2026-12-03.280';
+const APP_VER='2026-12-03.281';
 let loadIssue = null;
 function load(){
   let raw=null;
