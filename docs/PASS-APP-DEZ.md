@@ -26,7 +26,7 @@ Getestet wurde in dieser Umgebung **nicht** (kein Shell-Zugriff): bitte `sh test
 | 8 Vertrauens-Texte | **teilweise** | „Kein Hersteller/Versicherer/Leasinggeber“, „Daten in der EU, E-Mail-Code, keine Werbung, kein Tracking“, „ergänzt die ADFC-Codierung“ – auf den neuen Seiten verwendet; im Pass-Onboarding und in der Werbung noch nicht geprüft |
 | 9 Polizei-Ansicht | **teilweise** | `polizei.html`: Demo sofort vorführbar (groß „Demo – fiktive Daten“), zwei Ansichten (Rad prüfen, Liste gestohlener Räder mit PLZ-Filter, Zeitraum, CSV), Protokoll, Deutsch/Englisch, nie Besitzerdaten. **Echter Modus nicht angebunden** (Rolle `polizei` fehlt, siehe `stand34.sql`) |
 | 10 Bewusst nicht gebaut | **wie gefordert** | keine KI-Bilderkennung (Marke/Modell aus Auswahl), keine Hotspot-Karte; als späterer Punkt notiert |
-| 11 Newsfeed im Marktplatz | **fertig (Pass v.302, wirkt ab Stand 35)** | Reiter „Neu“ im Pass (`rad.html#news`) und Karte in der Garage: „Neu im Marktplatz“ (Zeitstempel der Artikel) und freigegebene Beiträge/Anzeigen von Filialen, Marken und Redaktionen, Werbung als „Anzeige“ gekennzeichnet; öffentlich auch `finder.html#news`; schreiben und freigeben in der Software (`docs/NEWSFEED-PLAN.md`) |
+| 11 News im Marktplatz | **fertig (Reiter „News“ v.303, wirkt ab Stand 36)** | Reiter „News“ im Pass (`rad.html#news`) und Karte in der Garage: „Neu im Marktplatz“ (Zeitstempel der Artikel), Beiträge von Influencern und Firmen (ohne Konto, Instagram-/Website-Link, nichts eingebettet) und Angebote der Läden mit Preis; Werbung als „Anzeige“, Angebot als „Angebot“ gekennzeichnet; öffentlich auch `finder.html#news`; schreiben und freigeben in der Software (`docs/NEWSFEED-PLAN.md`) |
 
 ## Neue Dateien
 

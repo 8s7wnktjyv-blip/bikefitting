@@ -79,3 +79,57 @@ Tabelle `market_posts`:
   (deshalb 900 px). Für viele Beiträge wäre ein Speicher besser (`docs/supabase/media.sql`).
 - Keine Begründung beim Ablehnen gespeichert; der Laden sieht nur „abgelehnt“.
 - Redaktionen als eigene Kontoart, bezahlte Platzierungen, Statistik je Beitrag: nicht gebaut.
+
+
+## Stand 36: „News“ – Influencer und Firmen posten, Läden bieten an
+
+Wunsch Dominik (03.12.2026): „Unten im Menü soll ein Punkt News sein und dort können Influencer oder
+Firmen ihre Posts posten und diese am besten von Instagram oder ihrer Website leicht verbinden“ –
+und „Läden können in den News auch Angebote posten“. Gebaut: v.303, Datenbank Stand 36.
+
+### Reiter „News“ (unten im Menü)
+
+- Der Reiter heißt jetzt **News** (vorher „Neu“) – im Pass (`rad.html#news`) und auf der öffentlichen
+  Seite (`finder.html#news`). Karte „News“ in der Garage.
+- Oben: **„＋ Beitrag posten“**. Darunter die Beiträge, dann „Zuletzt eingestellt“ (Artikel) und –
+  auf dem Gerät – **„Meine Posts“** mit Status (offen / freigegeben / abgelehnt) und Löschen.
+
+### Posten von Influencern und Firmen (ohne Konto)
+
+- Formular: Name/Firma (Pflicht), Handle (optional, z. B. `@rennrad.max`), **Link (Pflicht)**,
+  Titel (Pflicht), Text, Bild (auf 900 px verkleinert), Häkchen „Das ist Werbung“.
+- **Leicht verbinden:** Der Link zum Beitrag ist der Weg – „Instagram öffnen“ und „Link einfügen“
+  (Instagram → Beitrag → ⋯ → „Link kopieren“, zurück in die App, einfügen). Aus dem Link erkennt
+  die Datenbank die Quelle: Instagram, YouTube, TikTok, Facebook oder eigene Website. Der Knopf im
+  Beitrag heißt dann „Auf Instagram ansehen“ bzw. „Zur Website“.
+- **Nichts wird eingebettet:** kein Instagram-Skript, kein fremder iframe, kein Nachladen bei
+  Instagram. Der Link öffnet den Beitrag in der App des Anbieters. Das ist auch der Grund: fremde
+  Skripte verraten IP-Adressen und Blockierer, und die App lädt alles von unserem Speicher.
+- Höchstens 3 Posts je Gerät und Tag (Gerätekennung zufällig auf dem Gerät, `fyfpass:newsdev`, ohne
+  Personenbezug). Jeder Post startet als „offen“ und erscheint erst nach der Freigabe der Plattform.
+
+### Angebote der Läden
+
+- Läden posten weiter in der Software (Händlernetzwerk → Newsfeed & Anzeigen) – neu mit der Art
+  **„Angebot (mit Preis)“**: Titel, Text, Bild, Preis, „zeigen bis“. Ein Angebot ohne Preis wird
+  abgelehnt (`FYF_BAD_PRICE`).
+- In den News: Chip **„Angebot“**, der Preis groß, „bis …“, „Angebot des Ladens, ohne Gewähr“.
+  Kauf und Bezahlung laufen direkt beim Laden. Creator (ohne Laden) können keine Angebote posten.
+- Anzeigen bleiben als „Anzeige“ gekennzeichnet; FYF verkauft keine Werbung.
+
+### Datenbank (Stand 36)
+
+- `market_posts`: `tenant_id` darf leer sein; neu `creator`, `handle`, `source`, `device`, `price`;
+  Art „Angebot“ erlaubt (Prüfregel ersetzt, keine Daten).
+- `creator_post_save()` (anon, Gerät), `creator_posts_mine()`, `creator_post_del()` (nur eigenes
+  Gerät). `market_feed()` liefert Creator, Handle, Quelle, Preis und `byShop`; Prüfregel: Laden
+  geprüft **oder** Creator-Post.
+- `market_post_save()` nimmt „angebot“ mit Preis; `market_post_list()` zeigt Creator und Preis.
+- Tests: `docs/supabase/tests/stand36_test.sql`, `tests/e2e/t262.js`.
+
+### Ehrlich offen
+
+- Kein Instagram-Login und keine automatische Übernahme von Bildern aus Instagram (nur der Link;
+  Vorschaubild selbst wählen oder Screenshot).
+- Keine Konten für Creator: Posten je Gerät, Freigabe von Hand – wie bei „Wünsch dir was“.
+- Gegen echtes Supabase noch nicht getestet (nur Nachbau).

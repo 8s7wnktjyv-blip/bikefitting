@@ -73,7 +73,7 @@ Prüfen die wichtigsten Abläufe in iPhone-Größe gegen `mock.js` (Nachbau der 
 - `t223.js` – FYF Ride: Demo-Telemetrie, Mission starten/abschließen und strukturierter Vorher/Nachher-Bericht in den Live-Notizen (v.249)
 - `t224.js` – FYF Ride als eigener Hauptmenüpunkt auf Desktop, Tablet und iPhone; Start aus dem Fitting übernimmt Sitzung und Zurücknavigation (v.250)
 
-- `t262.js` – Newsfeed: im Pass (Reiter „Neu“, Karte in der Garage) und öffentlich „Neu im Marktplatz“ mit den neuesten Artikeln (Zeitstempel), nur freigegebene Beiträge, „Anzeige“ gekennzeichnet, abgelaufene weg; Bereich „Newsfeed & Anzeigen“ in der Software (v.300, Pass v.302)
+- `t262.js` – News: Reiter „News“ im Pass und öffentlich, „Neu im Marktplatz“ mit Zeitstempel, Influencer-Post mit Instagram-Link („Auf Instagram ansehen“), Angebot des Ladens mit Preis, „Anzeige“ gekennzeichnet, abgelaufene und ungeprüfte weg, Posten ohne Konto („Meine Posts“, Status offen), Bereich „Newsfeed & Anzeigen“ in der Software (v.303)
 
 Läuft automatisch bei jedem Push (GitHub → Actions → „Tests“). Lokal: `sh tests/e2e/run.sh`.
 
