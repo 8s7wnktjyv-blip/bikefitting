@@ -11,7 +11,7 @@ http.createServer((req,res)=>{
     if(u.pathname==='/portal.html'){ res.writeHead(200,{'Content-Type':'text/html'}); return res.end(fs.readFileSync(ROOT+'/portal.html')); }
     if(u.pathname==='/freigabe.html'){ res.writeHead(200,{'Content-Type':'text/html'}); return res.end(fs.readFileSync(ROOT+'/freigabe.html')); }
     if(/^\/[A-Za-z0-9]{8}$/.test(u.pathname)){ res.writeHead(404,{'Content-Type':'text/html'}); return res.end(fs.readFileSync(ROOT+'/404.html')); }
-    if(u.pathname==='/status.html'||u.pathname==='/rad.html'||u.pathname==='/kauf.html'||u.pathname==='/impressum.html'||u.pathname==='/pruefen.html'||u.pathname==='/polizei.html'){ res.writeHead(200,{'Content-Type':'text/html'}); return res.end(fs.readFileSync(ROOT+''+u.pathname)); }
+    if(u.pathname==='/status.html'||u.pathname==='/rad.html'||u.pathname==='/kauf.html'||u.pathname==='/impressum.html'||u.pathname==='/pruefen.html'||u.pathname==='/polizei.html'||u.pathname==='/termin.html'){ res.writeHead(200,{'Content-Type':'text/html'}); return res.end(fs.readFileSync(ROOT+''+u.pathname)); }
     if(u.pathname==='/__setfeat'){ const t=u.searchParams.get('t'); if(db.prof[t]&&u.searchParams.has('f')) db.prof[t].features=(u.searchParams.get('f')||'').split(',').filter(Boolean); return send(res,200,{ok:1,f:db.prof[t]&&db.prof[t].features}); }
     if(u.pathname==='/__setth'){ const c=u.searchParams.get('c'), t=u.searchParams.get('t'); if(db.pass[c]) db.pass[c].th=require('crypto').createHash('sha256').update(t).digest('hex'); return send(res,200,{ok:!!db.pass[c]}); }
     if(u.pathname==='/__shop'){ db.prof=db.prof||{}; db.state=db.state||{}; const q=u.searchParams, t=q.get('tenant')||'t-shop';

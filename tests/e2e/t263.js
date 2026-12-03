@@ -1,0 +1,21 @@
+// v.309: Termin an den Kunden senden – Seite termin.html legt den Termin in den Kalender (iPhone, Google, Outlook).
+const {chromium,devices}=require('playwright'); const BASE='http://localhost:8765';
+(async()=>{ const b=await chromium.launch(); const errs=[]; const log=(...a)=>console.log(...a); const bad=m=>{ errs.push(m); log('  FEHLT: '+m); };
+ const c=await b.newContext({...devices['iPhone 13'],locale:'de-DE'}); const q=await c.newPage(); q.on('pageerror',e=>errs.push('Seite: '+e.message));
+ await q.goto(BASE+'/termin.html#d=2030-06-09&s=10%3A00&m=90&k=Fitting&o=Bikey%20Testladen&a=Musterstra%C3%9Fe%201'); await q.waitForTimeout(500);
+ const r=await q.evaluate(()=>{ const el=id=>document.getElementById(id); return { t:el('title').textContent, shop:el('shop').textContent, d:el('d').textContent, s:el('s').textContent, a:el('a').textContent, ics:el('ics').getAttribute('href')||'', dl:el('ics').getAttribute('download')||'', g:el('gcal').getAttribute('href')||'', ol:el('ol').getAttribute('href')||'', past:!el('past').hidden }; });
+ log('Termin:',r.t,'·',r.d,'·',r.s,'·',r.a,'· Datei:',r.dl);
+ if(!/Fitting/.test(r.t)) bad('Art „Fitting“');
+ if(!/2030/.test(r.d)) bad('Datum');
+ if(!/10:00/.test(r.s)||!/11:30/.test(r.s)) bad('Uhrzeit 10:00–11:30');
+ if(!/Musterstraße 1/.test(r.a)) bad('Ort');
+ if(!/Testladen/.test(r.shop)) bad('Laden');
+ if(!/^blob:/.test(r.ics)) bad('Kalender-Datei (ics)');
+ if(!/^termin-2030-06-09\.ics$/.test(r.dl)) bad('Dateiname der Kalender-Datei');
+ if(!/calendar\.google\.com/.test(r.g)||!/Fitting/.test(decodeURIComponent(r.g))) bad('Google-Kalender-Link');
+ if(!/outlook\.live\.com/.test(r.ol)) bad('Outlook-Link');
+ if(r.past) bad('Termin als vergangen gemeldet, obwohl 2030');
+ await q.goto(BASE+'/termin.html'); await q.waitForTimeout(300);
+ const t2=await q.evaluate(()=>document.getElementById('title').textContent);
+ if(!/unvollständig/.test(t2)) bad('Hinweis bei unvollständigem Link');
+ log('Fehler:',errs.length?errs:'keine'); await b.close(); process.exit(errs.length?1:0); })();

@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#e8620f">
+<title>Termin · Bikey</title>
+<!-- v.309: Ziel des Links, den der Laden per WhatsApp schickt. Der Kunde trägt den Termin hier
+     mit einem Tipp in seinen Kalender ein – iPhone/iPad (Kalender-Datei), Google Kalender, Outlook.
+     Alles im Browser, ohne Konto, ohne Server: Datum, Uhrzeit und Ort stehen im Link. -->
+<style>
+:root{ --bg:#f6f5f2; --surface:#fff; --line:#e7e3dc; --fg:#1c1f22; --muted:#5c626a; --accent:#e8620f; --accent-ink:#fff; --bad:#c23b3b; --r:12px; --rf:8px; }
+@media (prefers-color-scheme:dark){ :root{ --bg:#111214; --surface:#1a1c1f; --line:#2e3236; --fg:#eeece8; --muted:#a6abb2; --accent:#ff7d2e; --accent-ink:#1a0c02; --bad:#f27777; } }
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:16px;line-height:1.45}
+main{max-width:560px;margin:0 auto;padding:22px 16px 40px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px}
+h1{font-size:22px;margin:0 0 4px}
+.sub{color:var(--muted);margin:0 0 14px;font-size:15px}
+dl{display:grid;grid-template-columns:auto 1fr;gap:8px 12px;margin:0}
+dt{color:var(--muted);font-size:14px}
+dd{margin:0;font-weight:600}
+.stack{display:flex;flex-direction:column;gap:10px}
+.btn{display:flex;align-items:center;justify-content:center;min-height:48px;padding:12px 16px;border-radius:var(--rf);border:1px solid var(--line);background:var(--surface);color:var(--fg);font-size:16px;font-weight:600;text-decoration:none;width:100%}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.hint{color:var(--muted);font-size:13.5px;margin:12px 0 0}
+.warn{color:var(--bad);font-size:14px;margin:10px 0 0}
+footer{color:var(--muted);font-size:13px;text-align:center;margin-top:18px}
+</style>
+</head>
+<body>
+<main>
+  <div class="card">
+    <h1 id="title">Termin</h1>
+    <p class="sub" id="shop">&nbsp;</p>
+    <dl><dt>Datum</dt><dd id="d">–</dd><dt>Uhrzeit</dt><dd id="s">–</dd><dt>Ort</dt><dd id="a">–</dd></dl>
+    <p class="warn" id="past" hidden>Dieser Termin liegt in der Vergangenheit. Bitte in der Werkstatt einen neuen ausmachen.</p>
+    <div class="stack" style="margin-top:16px">
+      <a class="btn primary" id="ics" href="#" download="termin.ics">In den Kalender eintragen</a>
+      <a class="btn" id="gcal" href="https://calendar.google.com/calendar/render?action=TEMPLATE" target="_blank" rel="noopener">Google Kalender</a>
+      <a class="btn" id="ol" href="https://outlook.live.com/calendar/0/deeplink/compose" target="_blank" rel="noopener">Outlook</a>
+    </div>
+    <p class="hint" id="hint">iPhone/iPad: auf <b>In den Kalender eintragen</b> tippen, dann in <b>Dateien</b> die geladene Datei antippen und <b>Zum Kalender hinzufügen</b> wählen. Google und Outlook öffnen den Termin direkt.</p>
+  </div>
+  <footer id="foot">Mit Bikey gesendet</footer>
+</main>
+<script>
+(function(){
+  'use strict';
+  const q=new URLSearchParams(String(location.hash||'').replace(/^#/,''));
+  const val=k=>String(q.get(k)||'');
+  const date=val('d'), start=/^\d{1,2}:\d{2}$/.test(val('s'))?val('s'):'09:00', dur=Math.max(5,Math.min(600,Number(val('m'))||60));
+  const kind=val('k')||'Termin', shop=val('o'), addr=val('a');
+  const okDate=/^\d{4}-\d{2}-\d{2}$/.test(date);
+  const st=okDate?new Date(date+'T'+start+':00'):null, en=st?new Date(st.getTime()+dur*60000):null;
+  const el=id=>document.getElementById(id);
+  const icsDT=x=>x.toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'');
+  const icsTx=s=>String(s||'').replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\r?\n/g,'\\n');
+  if(!st||isNaN(st.getTime())){
+    el('title').textContent='Termin-Link unvollständig';
+    el('shop').textContent='Bitte den Link aus der Nachricht der Werkstatt noch einmal öffnen.';
+    ['ics','gcal','ol'].forEach(id=>{ el(id).hidden=true; });
+    el('hint').hidden=true; el('foot').textContent=shop||'Bikey';
+    return;
+  }
+  const title=kind+(shop?' · '+shop:'');
+  const when=st.toLocaleDateString('de-DE',{weekday:'long',day:'2-digit',month:'long',year:'numeric'});
+  const time=st.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})+' – '+en.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})+' Uhr';
+  const desc=['Termin: '+kind,shop?'Werkstatt: '+shop:'',addr?'Adresse: '+addr:'','Dauer: '+dur+' Minuten'].filter(Boolean).join('\n');
+  document.title=kind+' · Termin';
+  el('title').textContent=kind+(dur?' · '+dur+' Minuten':'');
+  el('shop').textContent=shop||'Deine Werkstatt';
+  el('d').textContent=when;
+  el('s').textContent=time;
+  el('a').textContent=addr||'–';
+  el('foot').textContent=shop?'Mit Bikey gesendet · '+shop:'Mit Bikey gesendet';
+  if(st.getTime()<Date.now()) el('past').hidden=false;
+  const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Bikey//Termin//DE','CALSCALE:GREGORIAN','METHOD:PUBLISH',
+    'BEGIN:VEVENT','UID:'+icsDT(st)+'-'+icsTx(kind).slice(0,20).replace(/[^A-Za-z0-9]/g,'')+'@bikey',
+    'DTSTAMP:'+icsDT(new Date()),'DTSTART:'+icsDT(st),'DTEND:'+icsDT(en),
+    'SUMMARY:'+icsTx(title),addr?'LOCATION:'+icsTx(addr):'','DESCRIPTION:'+icsTx(desc),
+    'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+icsTx(kind),'TRIGGER:-PT30M','END:VALARM','END:VEVENT','END:VCALENDAR'].filter(Boolean).join('\r\n')+'\r\n';
+  el('ics').download='termin-'+date+'.ics';
+  try{ el('ics').href=URL.createObjectURL(new Blob([ics],{type:'text/calendar;charset=utf-8'})); }
+  catch(e){ el('ics').href='data:text/calendar;charset=utf-8,'+encodeURIComponent(ics); }
+  el('gcal').href='https://calendar.google.com/calendar/render?action=TEMPLATE&ctz=Europe%2FBerlin'
+    +'&text='+encodeURIComponent(title)+'&dates='+icsDT(st)+'/'+icsDT(en)
+    +'&details='+encodeURIComponent(desc)+(addr?'&location='+encodeURIComponent(addr):'');
+  el('ol').href='https://outlook.live.com/calendar/0/deeplink/compose?path=%2Fcalendar%2Faction%2Fcompose&rru=addevent'
+    +'&subject='+encodeURIComponent(title)+'&startdt='+encodeURIComponent(st.toISOString())+'&enddt='+encodeURIComponent(en.toISOString())
+    +'&body='+encodeURIComponent(desc)+(addr?'&location='+encodeURIComponent(addr):'');
+})();
+</script>
+</body>
+</html>

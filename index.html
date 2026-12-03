@@ -2114,7 +2114,7 @@ const KEY = 'fitframe-demo-v3';
 const STORE={kind:'lokal im Browser (localStorage)',read(){ return localStorage.getItem(KEY); },write(json){ localStorage.setItem(KEY,json); return localStorage.getItem(KEY); }};
 let S;
 let storageOk = true;
-const APP_VER='2026-12-03.308';
+const APP_VER='2026-12-03.309';
 let loadIssue = null;
 function load(){
   let raw=null;
@@ -7509,9 +7509,13 @@ function apptDrawer(id,pre={}){ const a=id?appts().find(x=>x.id===id):{date:pre.
    <div class="field"><label for="ap_m">Mitarbeiter</label><select class="input" id="ap_m" name="staff"><option value="">–</option>${opts(capCfg().staff.map(s=>s.name),a.staff)}</select></div>
    <div class="field wide"><label for="ap_x">Notiz</label><input class="input" id="ap_x" name="note" value="${esc(a.note||'')}" maxlength="300"></div>
    <div class="wide row" style="gap:6px;flex-wrap:wrap"><button class="btn primary" type="submit">Speichern</button>${id?`<button class="btn ghost" type="button" data-act="apptDel" data-id="${esc(id)}">Löschen</button>`:''}</div></form>
-   ${id?`<hr><div class="stack"><b style="font-size:14px">Bestätigung an den Kunden</b>${msgButtons(apptText(a),a.customerId?cust(a.customerId):{name:a.name,phone:/@/.test(a.contact||'')?'':a.contact,email:/@/.test(a.contact||'')?a.contact:''})}</div>`:''}`); }
+   ${id?`<hr><div class="stack"><b style="font-size:14px">Termin an den Kunden senden</b><p class="faint13" style="margin:0">Der Text enthält einen Link: Der Kunde trägt den Termin damit mit einem Tipp in seinen Kalender ein – iPhone/iPad, Google oder Outlook.</p>${msgButtons(apptText(a),a.customerId?cust(a.customerId):{name:a.name,phone:/@/.test(a.contact||'')?'':a.contact,email:/@/.test(a.contact||'')?a.contact:''})}<div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn sm primary" type="button" data-act="apptShare" data-id="${esc(id)}">${ic('cal')}Kalender-Datei teilen</button><button class="btn sm ghost" type="button" data-act="apptIcs" data-id="${esc(id)}">.ics laden</button><button class="btn sm ghost" type="button" data-act="apptCalPreview" data-id="${esc(id)}">Kalender-Link</button></div></div>`:''}`); }
+/* v.309: Termin gleich in den Kalender des Kunden – der Link steht in der WhatsApp-Nachricht.
+   Der Kunde öffnet termin.html und trägt den Termin dort mit einem Tipp ein (iPhone/iPad als
+   Kalender-Datei, Google Kalender, Outlook). Datum, Uhrzeit, Dauer, Art und Ort stehen im Link. */
+const apptCalLink=a=>pageUrl('termin.html',['d='+encodeURIComponent(a.date),'s='+encodeURIComponent(a.start||'09:00'),'m='+(Number(a.dur)||60),'k='+encodeURIComponent(a.kind||'Termin'),'o='+encodeURIComponent(shopName()||''),'a='+encodeURIComponent((S.shop&&S.shop.addr)||'')].join('&'));
 function apptText(a){ const n=a.customerId?firstName(cust(a.customerId)):(String(a.name||'').split(' ')[0]); const d=new Date(a.date+'T12:00').toLocaleDateString('de-DE',{weekday:'long',day:'2-digit',month:'2-digit'});
-  return `Hallo ${n},\nwir bestätigen deinen Termin (${a.kind}) am ${d} um ${a.start} Uhr.\n${(S.shop&&S.shop.addr)?'Adresse: '+S.shop.addr+'\n':''}Bis dann!\n${shopName()||''}`; }
+  return `Hallo ${n},\nwir bestätigen deinen Termin (${a.kind}) am ${d} um ${a.start} Uhr.\n${(S.shop&&S.shop.addr)?'Adresse: '+S.shop.addr+'\n':''}Termin in deinen Kalender eintragen (iPhone, Google, Outlook):\n${apptCalLink(a)}\n\nBis dann!\n${shopName()||''}`; }
 /* Bestand je Filiale */
 function stockLocHtml(){ const L=locations(); if(!L.length) return '';
   const row=x=>{ const by=x.byLoc||{}; const sum=L.reduce((a,l)=>a+(Number(by[l.id])||0),0); return `<tr><td>${esc(x.name)}</td>${L.map(l=>`<td class="r num">${Number(by[l.id])||0}</td>`).join('')}<td class="r num">${Math.max(0,x.stock-sum)}</td><td class="r num"><b>${x.stock}</b></td></tr>`; };
@@ -7584,7 +7588,7 @@ Object.assign(FORMS,{
     const clash=appts().find(a=>a.id!==f.dataset.id&&a.date===rec.date&&a.staff&&a.staff===rec.staff&&hm(a.start)<hm(rec.start)+rec.dur&&hm(rec.start)<hm(a.start)+(Number(a.dur)||0)); if(clash) toast(`Überschneidung mit ${clash.kind} um ${clash.start}`,true);
     let id=f.dataset.id; if(id) Object.assign(appts().find(a=>a.id===id),rec); else { id=uid('ap'); appts().push({id,...rec,source:f.dataset.inq?'Anfrage':'manuell'}); }
     if(f.dataset.inq){ clApi('/rest/v1/rpc/set_inquiry_status',{method:'POST',body:JSON.stringify({p_id:f.dataset.inq,p_status:'in Arbeit'})}).then(()=>{ const q=(NET.inq||[]).find(x=>x.id===f.dataset.inq); if(q) q.status='in Arbeit'; NET.newList=(NET.inq||[]).filter(x=>x.status==='neu'); NET.newCount=NET.newList.length; }).catch(()=>{}); }
-    audit(`Termin ${rec.kind} ${fmtDate(rec.date)} ${rec.start}`); save(); render(); apptDrawer(id); toast('Termin gespeichert – unten die Bestätigung schicken'); },
+    audit(`Termin ${rec.kind} ${fmtDate(rec.date)} ${rec.start}`); save(); render(); apptDrawer(id); toast('Termin gespeichert – unten per WhatsApp senden, mit Kalender-Link'); },
   capSave(f,d){ const cap=capCfg(); const staff=[]; cap.staff.forEach((s,i)=>{ const n=String(d.get('sn'+i)||'').trim(), h=Number(d.get('sh'+i)); if(n&&h>0) staff.push({name:n,hours:h}); });
     const nn=String(d.get('snNew')||'').trim(), nh=Number(d.get('shNew')); if(nn&&nh>0) staff.push({name:nn,hours:nh});
     cap.staff=staff.length?staff:[{name:'Werkstatt',hours:8}]; cap.days=d.getAll('day').map(Number); cap.open=String(d.get('open')||'09:00'); cap.close=String(d.get('close')||'18:00'); audit('Kapazität geändert'); save(); render(); toast('Gespeichert'); },
@@ -7662,7 +7666,7 @@ function remMark(k,id){ const t=today();
 const dayTxt=d=>new Date(d+'T12:00').toLocaleDateString('de-DE',{weekday:'long',day:'2-digit',month:'2-digit'});
 const whenTxt=d=>!d?'':(d===today()?'heute, '+dayTxt(d):d===dayOff(1)?'morgen, '+dayTxt(d):'am '+dayTxt(d));
 function apptRemText(a,c){ const n=firstName(c);
-  return `Hallo ${n},\nkurze Erinnerung an deinen Termin (${a.kind||'Termin'}) ${whenTxt(a.date)}${a.start?', um '+a.start+' Uhr':''}.${S.shop&&S.shop.addr?'\nAdresse: '+S.shop.addr:''}${fitBringLine(a.kind,c)}\nFalls etwas dazwischenkommt, sag bitte kurz Bescheid.${sig2()}`; }
+  return `Hallo ${n},\nkurze Erinnerung an deinen Termin (${a.kind||'Termin'}) ${whenTxt(a.date)}${a.start?', um '+a.start+' Uhr':''}.${S.shop&&S.shop.addr?'\nAdresse: '+S.shop.addr:''}${fitBringLine(a.kind,c)}\nTermin in deinen Kalender eintragen: ${apptCalLink(a)}\nFalls etwas dazwischenkommt, sag bitte kurz Bescheid.${sig2()}`; }
 function fitRemText(s,c){ const n=firstName(c);
   return `Hallo ${n},\nkurze Erinnerung an dein Bikefitting (${s.type||'Fitting'}) ${whenTxt(s.date)}${s.time?', um '+s.time+' Uhr':''}.${S.shop&&S.shop.addr?'\nAdresse: '+S.shop.addr:''}\nBitte bring ${fitBringOf(c)} für die Probefahrt mit. Falls etwas dazwischenkommt, sag bitte kurz Bescheid.${sig2()}`; }
 function custRemindList(c){ const out=[], td=today();
@@ -9427,6 +9431,13 @@ function icsOf(list){ const now=new Date().toISOString().replace(/[-:]/g,'').rep
     return ['BEGIN:VEVENT','UID:'+icsTxt(a.id)+'@fyf','DTSTAMP:'+now,'DTSTART:'+icsDT(a.date,a.start),'DTEND:'+icsDT(a.date,a.start,Number(a.dur)||60),'SUMMARY:'+icsTxt(`${a.kind} · ${apptWho(a)}`),desc?'DESCRIPTION:'+icsTxt(desc):'',loc?'LOCATION:'+icsTxt(loc):'','BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+icsTxt(a.kind),'TRIGGER:-PT30M','END:VALARM','END:VEVENT'].filter(Boolean).join('\r\n'); });
   return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Bikey Bikey//Termine//DE','CALSCALE:GREGORIAN','METHOD:PUBLISH',...ev,'END:VCALENDAR'].join('\r\n')+'\r\n'; }
 ACT.apptIcs=function(el){ const a=appts().find(x=>x.id===el.dataset.id); if(!a) return; download(`termin-${a.date}-${String(apptWho(a)).replace(/[^\wäöüÄÖÜß-]+/g,'_').slice(0,30)}.ics`,icsOf([a]),'text/calendar'); };
+/* v.309: Kalender-Datei mit einem Tipp teilen (iPhone: Teilen → WhatsApp, Mail, AirDrop).
+   Ohne Teilen im Browser wird die Datei geladen – dann in WhatsApp als Anhang mitschicken. */
+ACT.apptShare=async function(el){ const a=appts().find(x=>x.id===el.dataset.id); if(!a) return; const name=`termin-${a.date}.ics`, ics=icsOf([a]);
+  try{ const f=new File([ics],name,{type:'text/calendar'}); if(navigator.canShare&&navigator.canShare({files:[f]})){ await navigator.share({files:[f],title:'Termin'}); return; } }catch(e){ if(e&&e.name==='AbortError') return; }
+  download(name,ics,'text/calendar'); toast('Kalender-Datei geladen – jetzt in WhatsApp anhängen'); };
+ACT.apptCalPreview=function(el){ const a=appts().find(x=>x.id===el.dataset.id); if(!a) return; const u=apptCalLink(a);
+  openDrawer('Kalender-Link zum Termin',`<div class="stack"><p class="muted" style="margin:0;font-size:13.5px">Der Link steht schon in der Nachricht oben. Der Kunde tippt ihn an und trägt den Termin dort in seinen Kalender ein – iPhone/iPad (Kalender-Datei), Google oder Outlook.</p><textarea class="input" readonly rows="3">${esc(u)}</textarea><div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn sm primary" type="button" data-act="msgCopy" data-t="${esc(u)}">Link kopieren</button><a class="btn sm" href="${esc(u)}" target="_blank" rel="noopener">Link öffnen</a></div></div>`); };
 ACT.calIcsAll=function(){ const t=iso(new Date(Date.now()-30*864e5)); const L=appts().filter(a=>a.date>=t); if(!L.length) return toast('Keine Termine zum Exportieren',true); download(`fyf-termine-${today()}.ics`,icsOf(L),'text/calendar'); toast(`${L.length} Termine exportiert`); };
 function calFeedUrl(tok,webcal){ const u=`${CL.url.replace(/\/$/,'')}/rest/v1/rpc/cal_feed?t=${encodeURIComponent(tok)}&apikey=${encodeURIComponent(CL.key)}`; return webcal?u.replace(/^https?:\/\//,'webcal://'):u; }
 ACT.calFeed=async function(el){ const act=el.dataset.v||'get'; if(!cloudReady()) return toast('Erst mit der Cloud verbinden (Einstellungen → Cloud)',true); if(!needDb(23)) return;

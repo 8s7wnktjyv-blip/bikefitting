@@ -74,6 +74,7 @@ Prüfen die wichtigsten Abläufe in iPhone-Größe gegen `mock.js` (Nachbau der 
 - `t224.js` – FYF Ride als eigener Hauptmenüpunkt auf Desktop, Tablet und iPhone; Start aus dem Fitting übernimmt Sitzung und Zurücknavigation (v.250)
 
 - `t262.js` – News: Reiter „News“ im Pass und öffentlich, **nur Beiträge** (Läden, Magazine, Influencer, Firmen), Influencer-Post mit Instagram-Link („Auf Instagram ansehen“), Angebot des Ladens mit Preis, „Anzeige“ gekennzeichnet, abgelaufene und ungeprüfte weg, **Artikel aus dem Marktplatz nicht in den News**, Posten ohne Konto („Meine Posts“, Status offen), Bereich „Newsfeed & Anzeigen“ in der Software (v.304)
+- `t263.js` – Termin an den Kunden: Seite `termin.html` legt den Termin in den Kalender (Kalender-Datei fürs iPhone, Google, Outlook), Datum/Uhrzeit/Ort aus dem Link, Hinweis bei unvollständigem Link (v.309)
 
 Läuft automatisch bei jedem Push (GitHub → Actions → „Tests“). Lokal: `sh tests/e2e/run.sh`.
 
