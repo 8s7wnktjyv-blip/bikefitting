@@ -2114,7 +2114,7 @@ const KEY = 'fitframe-demo-v3';
 const STORE={kind:'lokal im Browser (localStorage)',read(){ return localStorage.getItem(KEY); },write(json){ localStorage.setItem(KEY,json); return localStorage.getItem(KEY); }};
 let S;
 let storageOk = true;
-const APP_VER='2026-12-03.305';
+const APP_VER='2026-12-03.308';
 let loadIssue = null;
 function load(){
   let raw=null;
@@ -2888,19 +2888,19 @@ function customerDrawer(id,tab){
   const fus=ss.flatMap(s=>(s.followUps||[]).map((f,i)=>({...f,i,s}))).sort((a,b)=>a.due.localeCompare(b.due)); const openFu=fus.filter(f=>f.status==='offen');
   const tabs=`<div class="ctabs" role="tablist" aria-label="Bereiche der Kundenakte">${CTABS.map(([k,l])=>`<button role="tab" class="ctab" aria-selected="${k===T}" data-act="custTab" data-id="${c.id}" data-k="${k}">${l}${k==='nachkontrollen'&&openFu.length?` <span class="cnt">${openFu.length}</span>`:''}</button>`).join('')}</div>`;
   const consentRow=`<div class="row">${c.tags.map(t=>`<span class="chip nodot">${esc(t)}</span>`).join('')}${c.consent?'<span class="chip c-ok">Einwilligung liegt vor</span>':'<button class="btn sm" data-act="consent" data-id="'+c.id+'">Einwilligung erfassen</button>'}</div>`;
-  const prof=`<dt>Geburtsdatum</dt><dd>${c.birth?fmtDate(c.birth)+' ('+ageOf(c.birth)+' Jahre)':'<span class="faint">–</span>'}</dd><dt>Gewicht</dt><dd>${c.weight!=null?fmtNum(c.weight)+' kg':'<span class="faint">–</span>'}</dd><dt>Fahrprofil</dt><dd>${[c.hours!=null?fmtNum(c.hours)+' h/Woche':'',c.kmYear!=null?fmtNum(c.kmYear)+' km/Jahr':''].filter(Boolean).join(' · ')||'<span class="faint">–</span>'}</dd>${c.notes?`<dt>Ziele / Hinweise</dt><dd style="white-space:pre-wrap">${esc(c.notes)}</dd>`:''}`;
+  const prof=`<dt>Geburtsdatum</dt><dd>${c.birth?fmtDate(c.birth)+' ('+ageOf(c.birth)+' Jahre)':'<span class="faint">–</span>'}</dd><dt>Gewicht</dt><dd>${c.weight!=null?fmtNum(c.weight)+' kg':'<span class="faint">–</span>'}</dd><dt>Fahrprofil</dt><dd>${[c.hours!=null?fmtNum(c.hours)+' h/Woche':'',c.kmYear!=null?fmtNum(c.kmYear)+' km/Jahr':''].filter(Boolean).join(' · ')||'<span class="faint">–</span>'}</dd>${c.notes?`<dt>Ziele / Hinweise</dt><dd style="white-space:pre-wrap">${esc(c.notes)}</dd>`:''}${c.bring?`<dt>Mitbringen</dt><dd style="white-space:pre-wrap">${esc(c.bring)}</dd>`:''}`;
   const bikeList=bs.map(b=>`<div class="li click" style="padding:8px 0" data-act="openBike" data-id="${b.id}">${ic('bike','width="20" height="20"')}<div class="grow"><div class="t">${esc(b.brand+' '+b.model)}</div><div class="sub">${esc(b.type)} · Größe ${esc(b.size)} · ${fmtNum(b.km)} km</div></div></div>`).join('')||'<span class="muted">Noch kein Fahrrad.</span>';
   const sessRow=s=>`<div class="li click" style="padding:8px 0" data-act="openSession" data-id="${s.id}"><span class="mono faint13">${fmtDate(s.date)}</span><div class="grow"><div class="t">${esc(s.type)}</div><div class="sub">${esc(bike(s.bikeId).brand+' '+bike(s.bikeId).model)} · ${s.changes.length} Änderungen</div></div>${sessChip(s.status)}</div>`;
   const lastS=latestSess(ss);
   let body='';
   if(T==='uebersicht') body=`${consentRow}
     <dl class="dl"><dt>Disziplin</dt><dd>${esc(c.discipline)}</dd>${prof}<dt>Letztes Fitting</dt><dd>${lastS?`${fmtDate(lastS.date)} · ${esc(lastS.type)}`:'<span class="faint">–</span>'}</dd><dt>Nächste Nachkontrolle</dt><dd>${openFu[0]?fmtDate(openFu[0].due)+(openFu[0].due<today()?' <span class="chip c-bad nodot">überfällig</span>':''):'<span class="faint">–</span>'}</dd></dl>
-    <div class="around"><button class="btn sm primary" data-act="newSession" data-cust="${c.id}">${ic('plus')}Neues Fitting</button><button class="btn sm" data-act="editCustomer" data-id="${c.id}">Stammdaten bearbeiten</button><button class="btn sm" data-act="portalShare" data-id="${c.id}">${ic('portal')}Kundenportal-Link</button><button class="btn sm" data-act="feedbackAsk" data-id="${c.id}">Feedback anfragen</button><button class="btn sm" data-act="newBike" data-id="${c.id}">${ic('plus')}Fahrrad</button><button class="btn sm" data-act="purchaseNew" data-id="${c.id}">${ic('plus')}Kauf</button>${ss.length>1?`<button class="btn sm" data-act="compareCustomer" data-id="${c.id}">Sitzungen vergleichen</button>`:''}</div>
+    <div class="around"><button class="btn sm primary" data-act="newSession" data-cust="${c.id}">${ic('plus')}Neues Fitting</button><button class="btn sm" data-act="custRemind" data-id="${c.id}" aria-label="Erinnerung an Kunden senden">${ic('bell')}Erinnerung senden</button><button class="btn sm" data-act="editCustomer" data-id="${c.id}">Stammdaten bearbeiten</button><button class="btn sm" data-act="portalShare" data-id="${c.id}">${ic('portal')}Kundenportal-Link</button><button class="btn sm" data-act="feedbackAsk" data-id="${c.id}">Feedback anfragen</button><button class="btn sm" data-act="newBike" data-id="${c.id}">${ic('plus')}Fahrrad</button><button class="btn sm" data-act="purchaseNew" data-id="${c.id}">${ic('plus')}Kauf</button>${ss.length>1?`<button class="btn sm" data-act="compareCustomer" data-id="${c.id}">Sitzungen vergleichen</button>`:''}</div>
     <hr><div class="stack"><div class="row" style="justify-content:space-between;gap:6px"><h3 style="margin:0">Fahrräder</h3><button class="btn sm" data-act="newBike" data-id="${c.id}">${ic('plus')}Fahrrad</button></div>${bikeList}</div>
     <hr><div class="stack"><h3>Letzte Fittings</h3>${ss.slice(0,3).map(sessRow).join('')||'<span class="muted">Noch keine Sitzung.</span>'}${ss.length>3?`<button class="btn sm ghost" data-act="custTab" data-id="${c.id}" data-k="historie" style="align-self:flex-start">Alle ${ss.length} anzeigen</button>`:''}</div>`;
   else if(T==='person') body=`${consentRow}
     <dl class="dl"><dt>E-Mail</dt><dd>${esc(c.email)}</dd><dt>Telefon</dt><dd class="mono">${esc(c.phone)}</dd><dt>Kunde seit</dt><dd>${fmtDate(c.since)}</dd><dt>Disziplin</dt><dd>${esc(c.discipline)}</dd>${prof}${c.consentInfo?`<dt>Einwilligung</dt><dd>${esc(c.consentInfo.date||'')}${c.consentInfo.health?' · Gesundheitsangaben':''}${c.consentInfo.media?' · Fotos/Videos':''}${c.consentInfo.research?' · anonyme Auswertung':''}${c.consentInfo.remind?' · jährliche Service-Erinnerung':''}${c.consentInfo.sig?`<br><img src="${c.consentInfo.sig}" alt="Unterschrift" style="max-width:220px;height:auto;background:#fff;border:1px solid var(--line);border-radius:8px;margin-top:6px">`:''}</dd>`:''}</dl>
-    <div class="around"><button class="btn sm" data-act="editCustomer" data-id="${c.id}">Stammdaten bearbeiten</button>${c.consent?`<button class="btn sm ghost" data-act="consent" data-id="${c.id}">Einwilligung ändern</button>`:''}<button class="btn sm ghost" data-act="custExport" data-id="${c.id}">Daten exportieren (Auskunft)</button>${PERMANENT_IDS.includes(c.id)?'':`<button class="btn sm ghost danger" data-act="custDelete" data-id="${c.id}">Kunde löschen</button>`}</div>
+    <div class="around"><button class="btn sm" data-act="editCustomer" data-id="${c.id}">Stammdaten bearbeiten</button>${c.consent?`<button class="btn sm ghost" data-act="consent" data-id="${c.id}">Einwilligung ändern</button>`:''}<button class="btn sm" data-act="custRemind" data-id="${c.id}">${ic('bell')}Erinnerung senden</button><button class="btn sm ghost" data-act="custExport" data-id="${c.id}">Daten exportieren (Auskunft)</button>${PERMANENT_IDS.includes(c.id)?'':`<button class="btn sm ghost danger" data-act="custDelete" data-id="${c.id}">Kunde löschen</button>`}</div>
     <hr>${bodyTypeHtml(c)}<div class="stack"><div class="between"><h3>Körpermaße</h3><button class="btn sm" type="button" data-act="estBody" data-id="${c.id}">Fehlende aus Körpergröße schätzen</button></div><p class="faint13">Diese Maße speisen die Simulation. Eingetragene Werte haben Vorrang vor Schätzungen.</p>
     ${bodyFormHtml(c,'drawer')}</div>`;
   else if(T==='koerper') body=custBodyHtml(c,ss);
@@ -3291,7 +3291,7 @@ VIEWS.sitzung = () => {
   return `
   <div class="sesshead"><div class="grow1"><h1>${esc(c.name)}</h1>
     <p>${esc(s.type)} · ${esc(b.brand+' '+b.model)}, ${esc(b.size)} · ${fmtDate(s.date)}</p></div>
-    <div class="row nowrap gap6"><button class="btn sm primary" type="button" data-ride-action="open-session" data-session="${s.id}">${ic('bike')}<span>Mission starten</span></button><button class="btn sm" data-act="sessMenu" data-id="${s.id}" aria-label="Fitting wechseln oder neu anlegen">${ic('more')}<span class="hide-sm">Fitting wechseln</span></button></div></div>
+    <div class="row nowrap gap6"><button class="btn sm primary" type="button" data-ride-action="open-session" data-session="${s.id}">${ic('bike')}<span>Mission starten</span></button><button class="btn sm" data-act="custRemind" data-id="${c.id}" aria-label="Erinnerung an Kunden senden">${ic('bell')}<span class="hide-sm">Erinnerung</span></button><button class="btn sm" data-act="sessMenu" data-id="${s.id}" aria-label="Fitting wechseln oder neu anlegen">${ic('more')}<span class="hide-sm">Fitting wechseln</span></button></div></div>
   ${flowPanel(s,c)}
   <section class="panel"><div class="panel-h stepbar" style="padding:10px"><nav class="steps" aria-label="Schritte">${STEPS.map(([k,l],i)=>`<button class="step ${stepDone(s,c,k)?'done':''}" data-act="sessTab" data-v="${k}" ${k===ui.sessTab?'aria-current="step"':''}><i>${stepDone(s,c,k)&&k!==ui.sessTab?ic('check','width="14" height="14"'):i+1}</i><span class="lbl">${l}</span></button>`).join('')}</nav></div>
   <div class="panel-b stack">${SESSTAB[ui.sessTab](s,c,b)}
@@ -4848,7 +4848,7 @@ function reportHtml(s){
   const tools=(s.tools||[]).map(id=>(S.tools||[]).find(t=>t.id===id)).filter(Boolean);
   const diffRows=rows.filter(r=>r.a&&r.b&&Number(r.a.value)!==Number(r.b.value));
   return `<article class="report"><div class="rh"><div><h2 style="font-size:24px">Fitting-Bericht</h2><div>${esc(c.name)} · ${esc(b.brand+' '+b.model)}</div></div><div style="text-align:right">${S.shop&&S.shop.logo?`<img src="${S.shop.logo}" alt="" style="max-height:44px;max-width:150px;display:block;margin-left:auto;margin-bottom:4px">`:''}<b>${esc(shopName()||'Bikey')}</b>${S.shop&&(S.shop.addr||S.shop.phone)?`<div class="fine">${esc([S.shop.addr,S.shop.phone,S.shop.email,S.shop.web].filter(Boolean).join(' · '))}</div>`:''}<div class="fine">${fmtDate(s.date)} · ${esc(s.type)} · Version ${s.version}<br>Fitter: ${esc(s.fitter)}</div></div></div>
-  <div class="sec">${H('Kundendaten')}${tbl([tr('Name',esc(c.name)),tr('Alter',c.birth&&ageOf(c.birth)!=null?ageOf(c.birth)+' Jahre':''),tr('Disziplin',esc(c.discipline||'')),tr('Fahrprofil',[c.hours!=null?fmtNum(c.hours)+' h/Woche':'',c.kmYear!=null?fmtNum(c.kmYear)+' km/Jahr':''].filter(Boolean).join(' · '))])}</div>
+  <div class="sec">${H('Kundendaten')}${tbl([tr('Name',esc(c.name)),tr('Alter',c.birth&&ageOf(c.birth)!=null?ageOf(c.birth)+' Jahre':''),tr('Disziplin',esc(c.discipline||'')),tr('Fahrprofil',[c.hours!=null?fmtNum(c.hours)+' h/Woche':'',c.kmYear!=null?fmtNum(c.kmYear)+' km/Jahr':''].filter(Boolean).join(' · ')),tr('Mitbringen',esc(c.bring||''))])}</div>
   <div class="sec">${H('Fahrrad')}${tbl([tr('Modell',esc(b.brand+' '+b.model)),tr('Typ / Größe',esc([b.type,b.size].filter(Boolean).join(' · '))),tr('Baujahr',b.year||''),tr('Pedalsystem',esc(b.pedal||'')),tr('Sattel',b.saddle&&b.saddle!=='–'?esc(b.saddle):''),tr('Kurbellänge',mm(p.crank,'mm')),tr('Lenkerbreite',mm(p.bar,'mm')),tr('Vorbau',[mm(p.stem,'mm'),p.stemAngle!=null&&p.stemAngle!==''?fmtNum(p.stemAngle)+'°':''].filter(Boolean).join(' · ')),tr('Cleats',esc(p.cleats||''))])}</div>
   <div class="sec">${H('Anlass des Fittings')}<p><b>${esc(s.type)}.</b> ${esc(s.anamnesis.goal||'Ziel nicht dokumentiert.')}</p></div>
   <div class="sec">${H('Dokumentierte Beschwerden')}${s.anamnesis.complaints?`<p>${esc(s.anamnesis.complaints)}</p>`:'<p>Keine Beschwerden angegeben.</p>'}${sub(painHtml(s,true))}</div>
@@ -6669,6 +6669,7 @@ const ACT = {
     <div class="field"><label for="ec_h">Training (h/Woche)</label><input class="input num" id="ec_h" name="hours" type="number" step="0.5" min="0" max="60" inputmode="decimal" value="${c.hours??''}"></div>
     <div class="field"><label for="ec_km">Kilometer pro Jahr</label><input class="input num" id="ec_km" name="kmYear" type="number" step="100" min="0" max="100000" inputmode="numeric" value="${c.kmYear??''}"></div>
     <div class="field wide"><label for="ec_no">Ziele / Hinweise</label><textarea class="input" id="ec_no" name="notes" rows="3" placeholder="z. B. Ziel Alpencross, Knie links nach OP">${esc(c.notes||'')}</textarea></div>
+    <div class="field wide"><label for="ec_br">Mitbringen zum Fitting</label><textarea class="input" id="ec_br" name="bring" rows="2" placeholder="${esc(FIT_BRING)}">${esc(c.bring||'')}</textarea><span class="faint13">Steht so in der Erinnerung 24 h vorher. Leer lassen = Standard: ${esc(FIT_BRING)}.</span></div>
     <div class="wide row"><button class="btn primary" type="submit">Speichern</button><button class="btn ghost" type="button" data-act="openCustomer" data-id="${c.id}">Abbrechen</button></div>
     <p class="wide faint" style="font-size:12.5px">Leere Felder bleiben leer. Körpermaße änderst du direkt in der Kundenakte. Fittings, Fahrräder und Historie bleiben mit diesem Kunden verknüpft.</p></form>`); },
   editBike(el){ const b=bike(el.dataset.id); if(!b) return; const T=['Rennrad','Gravel','MTB','Triathlon','E-Bike','Trekking'], P=['Shimano SPD-SL','Shimano SPD','Look Keo','Wahoo Speedplay','Plattform'];
@@ -6892,10 +6893,10 @@ const FORMS = {
     if(data.get('est')==='on') estimateBody(c); S.customers.push(c); audit(`Kunde angelegt: ${c.name}`); save(); render(); customerDrawer(id); toast('Kunde angelegt – jetzt Fahrrad anlegen'); },
   customerEdit(f,data){ const c=cust(f.dataset.id); if(!c){ toast('Kunde nicht gefunden',true); return; } const name=String(data.get('name')||'').trim(); if(!name){ toast('Bitte einen Namen eingeben',true); return; }
     const nr=(k,lo,hi,lab)=>{ const v=String(data.get(k)??'').trim(); if(v==='') return null; const n=Number(v.replace(',','.')); if(!isFinite(n)||n<lo||n>hi) throw new Error(`${lab}: bitte einen Wert zwischen ${lo} und ${hi} eingeben`); return n; };
-    let ex; try{ const bd=String(data.get('birth')||''); if(bd&&(isNaN(new Date(bd))||bd>today()||bd<'1920-01-01')) throw new Error('Geburtsdatum prüfen'); ex={birth:bd||null,weight:nr('weight',25,250,'Gewicht'),hours:nr('hours',0,60,'Training'),kmYear:nr('kmYear',0,100000,'Kilometer pro Jahr'),notes:String(data.get('notes')||'').trim()}; }catch(e){ toast(e.message,true); return; }
-    const before={name:c.name,email:c.email||'',phone:c.phone||'',discipline:c.discipline||'',birth:c.birth||null,weight:c.weight??null,hours:c.hours??null,kmYear:c.kmYear??null,notes:c.notes||''}; const nw={name,email:String(data.get('email')||'').trim(),phone:String(data.get('phone')||'').trim(),discipline:data.get('discipline')||'',...ex};
+    let ex; try{ const bd=String(data.get('birth')||''); if(bd&&(isNaN(new Date(bd))||bd>today()||bd<'1920-01-01')) throw new Error('Geburtsdatum prüfen'); ex={birth:bd||null,weight:nr('weight',25,250,'Gewicht'),hours:nr('hours',0,60,'Training'),kmYear:nr('kmYear',0,100000,'Kilometer pro Jahr'),notes:String(data.get('notes')||'').trim(),bring:String(data.get('bring')||'').trim().slice(0,300)}; }catch(e){ toast(e.message,true); return; }
+    const before={name:c.name,email:c.email||'',phone:c.phone||'',discipline:c.discipline||'',birth:c.birth||null,weight:c.weight??null,hours:c.hours??null,kmYear:c.kmYear??null,notes:c.notes||'',bring:c.bring||''}; const nw={name,email:String(data.get('email')||'').trim(),phone:String(data.get('phone')||'').trim(),discipline:data.get('discipline')||'',...ex};
     const diff=Object.keys(nw).filter(k=>nw[k]!==before[k]); if(!diff.length){ customerDrawer(c.id); toast('Keine Änderung'); return; }
-    Object.assign(c,nw); audit(`Stammdaten geändert (${c.name}): ${diff.map(k=>({name:'Name',email:'E-Mail',phone:'Telefon',discipline:'Disziplin',birth:'Geburtsdatum',weight:'Gewicht',hours:'Training',kmYear:'km/Jahr',notes:'Ziele/Hinweise'})[k]).join(', ')}`,c.id); save(); render(); customerDrawer(c.id); toast('Stammdaten gespeichert'); },
+    Object.assign(c,nw); audit(`Stammdaten geändert (${c.name}): ${diff.map(k=>({name:'Name',email:'E-Mail',phone:'Telefon',discipline:'Disziplin',birth:'Geburtsdatum',weight:'Gewicht',hours:'Training',kmYear:'km/Jahr',notes:'Ziele/Hinweise',bring:'Mitbringen'})[k]).join(', ')}`,c.id); save(); render(); customerDrawer(c.id); toast('Stammdaten gespeichert'); },
   bikeEdit(f,data){ const b=bike(f.dataset.id); if(!b||!b.id){ toast('Fahrrad nicht gefunden',true); return; } const brand=String(data.get('brand')||'').trim(), model=String(data.get('model')||'').trim(); if(!brand||!model){ toast('Marke und Modell angeben',true); return; }
     const y=Number(data.get('year')); const nw={brand,model,name:model,type:data.get('type'),cockpit:data.get('cockpit')||'stem',pedal:data.get('pedal'),frameNo:String(data.get('frameNo')||'').trim()||'–',year:y>=1980&&y<=2100?y:b.year};
     if(!b.geo) nw.size=String(data.get('size')||'').trim();
@@ -7349,7 +7350,7 @@ Object.assign(ACT,{
     pv.rows.forEach(r=>{ if(r.email&&have.has(r.email.toLowerCase())) return; S.customers.push({id:uid('c'),name:r.name,email:r.email,phone:r.phone,since:today(),discipline:'',consent:false,imported:today()}); if(r.email) have.add(r.email.toLowerCase()); n++; });
     ui.impPreview=null; audit(`${n} Kunden importiert`); save(); render(); toast(`${n} Kunden übernommen`); },
   impCancel(){ ui.impPreview=null; render(); },
-  expCust(){ download('Kunden.csv','﻿'+[csvLine(['Name','E-Mail','Telefon','Kunde seit','Disziplin']),...S.customers.map(c=>csvLine([c.name,c.email,c.phone,c.since,c.discipline]))].join('\n'),'text/csv'); },
+  expCust(){ download('Kunden.csv','﻿'+[csvLine(['Name','E-Mail','Telefon','Kunde seit','Disziplin','Mitbringen']),...S.customers.map(c=>csvLine([c.name,c.email,c.phone,c.since,c.discipline,c.bring||'']))].join('\n'),'text/csv'); },
   expProd(){ download('Produkte.csv','﻿'+[csvLine(['ID','Kategorie','Name','Preis','Öffentlich']),...products().map(p=>csvLine([p.id,p.cat,p.name,String(p.price).replace('.',','),p.pub?'ja':'nein']))].join('\n'),'text/csv'); },
   expInv(){ download('Rechnungsliste.csv','﻿'+[csvLine(['Datum','Nummer','Art','Kunde','Netto','USt','Brutto','Status','bezahlt'])].concat(invoices().map(i=>{ const c=invCalc(i), s=i.type==='storno'?-1:1, f=v=>(s*v).toFixed(2).replace('.',','); return csvLine([fmtDate(i.date),i.no,i.type==='storno'?'Storno':'Rechnung',(i.buyer&&i.buyer.name)||'',f(c.basis),f(c.tax),f(c.total),i.status,paidOf(i).toFixed(2).replace('.',',')]); })).join('\n'),'text/csv'); },
   netReload(){ NET.at=0; render(); }, trReload(){ TR.at=0; render(); },
@@ -7621,6 +7622,13 @@ function leaseNext(b){ const l=b&&b.lease; if(!l||!l.provider) return ''; return
 function bikeName(b){ return [b&&b.brand,b&&b.model].filter(Boolean).join(' ')||'Fahrrad'; }
 
 // ---------- Erinnerungen ----------
+/* v.306: Was der Kunde zum Fitting mitbringt – Fahrrad, Radschuhe, Radkleidung und Helm für die Probefahrt.
+   Gilt für Termine der Art Fitting, Quick-Fit und Nachkontrolle sowie für geplante Fitting-Sitzungen.
+   v.307: je Kunde hinterlegt (Stammdaten → „Mitbringen zum Fitting“); leer = Standardtext unten. */
+const FIT_BRING='dein Fahrrad, deine Radschuhe, deine Radkleidung und deinen Helm';
+const fitBringOf=c=>String((c&&c.bring)||'').trim()||FIT_BRING;
+const fitKind=k=>/fitting|quick-?fit|nachkontrolle/i.test(String(k||''));
+const fitBringLine=(k,c)=>fitKind(k)?`\nBitte bring ${fitBringOf(c)} für die Probefahrt mit.`:'';
 function reminders(){ const out=[], td=today(), rv=S.shop&&/^https:\/\//.test(S.shop.reviewUrl||'');
   (S.services||[]).forEach((x,i)=>{ const b=bike(x.bikeId); if(!b||!b.id||!x.next||x.next>dayOff(14)||(x.reminded&&x.reminded>=dayOff(-30))) return;
     out.push({k:'svc',id:String(i),c:b.customerId,t:`${x.task} fällig`,sub:`${bikeName(b)} · ${fmtDate(x.next)}`,warn:x.next<td}); });
@@ -7631,7 +7639,7 @@ function reminders(){ const out=[], td=today(), rv=S.shop&&/^https:\/\//.test(S.
   return out.filter(r=>r.c&&cust(r.c)&&cust(r.c).id); }
 function remText(r){ const c=cust(r.c), n=firstName(c);
   if(r.k==='svc'){ const x=S.services[Number(r.id)], b=bike(x.bikeId); return `Hallo ${n},\nbei deinem ${bikeName(b)} steht „${x.task}“ an (fällig ${fmtDate(x.next)}). Sollen wir einen Termin ausmachen? Einfach kurz antworten.${sig2()}`; }
-  if(r.k==='appt'){ const a=appts().find(x=>x.id===r.id); const d=new Date(a.date+'T12:00').toLocaleDateString('de-DE',{weekday:'long',day:'2-digit',month:'2-digit'}); return `Hallo ${n},\nkurze Erinnerung an deinen Termin (${a.kind}) morgen, ${d}, um ${a.start} Uhr.${S.shop&&S.shop.addr?'\nAdresse: '+S.shop.addr:''}\nFalls etwas dazwischenkommt, sag bitte kurz Bescheid.${sig2()}`; }
+  if(r.k==='appt'){ const a=appts().find(x=>x.id===r.id); return a?apptRemText(a,c):''; }
   if(r.k==='pick'){ const w=S.workshop.find(x=>x.id===r.id); return `Hallo ${n},\ndein ${bikeName(bike(w.bikeId))} ist fertig und wartet auf dich. Wann passt dir die Abholung?${sig2()}`; }
   if(r.k==='lease'){ const b=bike(r.id); return `Hallo ${n},\nfür dein Dienstrad (${bikeName(b)}, ${b.lease.provider}) ist die jährliche Inspektion ${leaseNext(b)<today()?'überfällig':'bald fällig'} (${fmtDate(leaseNext(b))}). Sie ist für deinen Leasingvertrag wichtig. Wann passt dir ein Termin?${sig2()}`; }
   if(r.k==='review'){ const w=S.workshop.find(x=>x.id===r.id); return reviewText(w); }
@@ -7644,6 +7652,36 @@ function remMark(k,id){ const t=today();
   if(k==='svc'){ const x=S.services[Number(id)]; if(x) x.reminded=t; } if(k==='appt'){ const a=appts().find(x=>x.id===id); if(a) a.reminded=t; }
   if(k==='pick'){ const w=S.workshop.find(x=>x.id===id); if(w) w.pickRem=t; } if(k==='lease'){ const b=bike(id); if(b&&b.lease) b.lease.reminded=t; }
   if(k==='review'){ const w=S.workshop.find(x=>x.id===id); if(w){ w.reviewAsked=t; w.log.push({time:nowStamp(),text:'Um Google-Bewertung gebeten'}); } } }
+
+/* ---------- v.308: Erinnerung an einen Kunden selbst senden (Wunsch Dominik: „Ich finde nichts mit
+   Erinnerung senden an Kunden per WhatsApp“). Bisher stand die Erinnerung nur auf „Heute zu erledigen“ –
+   dort erscheint sie erst, wenn ein Termin auf morgen fällt. Jetzt gibt es „Erinnerung“ in der Kundenakte
+   (Übersicht und Person) und im Fitting: fertige Texte für den nächsten Termin, die nächste Fitting-Sitzung,
+   fälligen Service oder „Termin ausmachen“ – mit WhatsApp, SMS und E-Mail. Der Laden sendet selbst,
+   Bikey verschickt nichts. */
+const dayTxt=d=>new Date(d+'T12:00').toLocaleDateString('de-DE',{weekday:'long',day:'2-digit',month:'2-digit'});
+const whenTxt=d=>!d?'':(d===today()?'heute, '+dayTxt(d):d===dayOff(1)?'morgen, '+dayTxt(d):'am '+dayTxt(d));
+function apptRemText(a,c){ const n=firstName(c);
+  return `Hallo ${n},\nkurze Erinnerung an deinen Termin (${a.kind||'Termin'}) ${whenTxt(a.date)}${a.start?', um '+a.start+' Uhr':''}.${S.shop&&S.shop.addr?'\nAdresse: '+S.shop.addr:''}${fitBringLine(a.kind,c)}\nFalls etwas dazwischenkommt, sag bitte kurz Bescheid.${sig2()}`; }
+function fitRemText(s,c){ const n=firstName(c);
+  return `Hallo ${n},\nkurze Erinnerung an dein Bikefitting (${s.type||'Fitting'}) ${whenTxt(s.date)}${s.time?', um '+s.time+' Uhr':''}.${S.shop&&S.shop.addr?'\nAdresse: '+S.shop.addr:''}\nBitte bring ${fitBringOf(c)} für die Probefahrt mit. Falls etwas dazwischenkommt, sag bitte kurz Bescheid.${sig2()}`; }
+function custRemindList(c){ const out=[], td=today();
+  const ap=appts().filter(a=>a.customerId===c.id&&a.date>=td).sort((x,y)=>(x.date+(x.start||'')).localeCompare(y.date+(y.start||'')))[0];
+  if(ap) out.push({k:'appt',id:ap.id,t:'Nächsten Termin bestätigen',sub:`${ap.kind} · ${fmtDate(ap.date)}${ap.start?' · '+ap.start+' Uhr':''}`,text:apptRemText(ap,c)});
+  const se=(S.sessions||[]).filter(s=>s.customerId===c.id&&s.date>=td&&s.status!=='abgesagt'&&s.status!=='abgeschlossen').sort((x,y)=>x.date.localeCompare(y.date))[0];
+  if(se) out.push({k:'fit',id:se.id,t:'Fitting-Termin bestätigen',sub:`${se.type||'Fitting'} · ${fmtDate(se.date)}${se.time?' · '+se.time+' Uhr':''}`,text:fitRemText(se,c)});
+  const sv=(S.services||[]).map((x,i)=>({x,i})).filter(o=>{ const b=bike(o.x.bikeId); return b&&b.customerId===c.id&&o.x.next; }).sort((p,q)=>String(p.x.next).localeCompare(String(q.x.next)))[0];
+  if(sv) out.push({k:'svc',id:String(sv.i),t:'Service fällig',sub:`${bikeName(bike(sv.x.bikeId))} · ${sv.x.task} · ${fmtDate(sv.x.next)}`,text:remText({k:'svc',id:String(sv.i),c:c.id})});
+  out.push({k:'new',id:c.id,t:'Termin ausmachen',sub:'Kein Termin nötig – fragt nach einem Wunschtermin',text:`Hallo ${firstName(c)},\nwie sieht es bei dir aus – passt in den nächsten Wochen ein Termin für dein Fitting? Einfach kurz antworten.${sig2()}`});
+  return out; }
+function custRemindDrawer(cid,i){ const c=cust(cid); if(!c||!c.id) return; const L=custRemindList(c), p=i!=null&&i!==''?L[Number(i)]:null;
+  openDrawer('Erinnerung an '+(c.name||''), p
+    ? `<div class="stack"><p class="muted" style="margin:0;font-size:13.5px">${esc(p.t)} · ${esc(p.sub)}</p>${msgButtons(p.text,c)}<div class="row"><button class="btn sm primary" data-act="remDone" data-k="${esc(p.k)}" data-id="${esc(p.id)}">Erledigt – als erinnert vermerken</button><button class="btn sm ghost" data-act="remPick" data-c="${esc(c.id)}">Andere Nachricht</button></div></div>`
+    : `<div class="stack"><p class="muted" style="margin:0;font-size:13.5px">Fertige Nachricht antippen – WhatsApp, SMS oder E-Mail öffnet sich damit. <b>Du sendest selbst</b>, Bikey verschickt nichts.</p><div class="list">${L.map((x,k)=>`<div class="li li-pad"><div class="grow" style="min-width:0"><div style="font-weight:600">${esc(x.t)}</div><div class="faint13">${esc(x.sub)}</div></div><button class="btn sm" data-act="remPick" data-c="${esc(c.id)}" data-i="${k}">Nachricht</button></div>`).join('')}</div></div>`); }
+Object.assign(ACT,{
+  custRemind(el){ custRemindDrawer(el.dataset.id); },
+  remPick(el){ custRemindDrawer(el.dataset.c,el.dataset.i); }
+});
 
 // ---------- Freie Termine online ----------
 function freeSlots(days=14){ const cap=capCfg(), out=[]; const nStaff=Math.max(1,cap.staff.length), o=hm(cap.open), cl=hm(cap.close);
@@ -9646,7 +9684,7 @@ function svcmailHtml(){ const kh=b=>String(b.customerId||'');
   if(!S.bikes.some(b=>b.qr&&b.qr.code)) return panel('Service-Erinnerung per WhatsApp',`<p class="muted m0">Noch kein Rad mit Fahrradpass. Im Rad einen QR-Fahrradpass anlegen – dann kann Bikey erinnern und der Kunde bucht den Termin in der App.</p>`);
   const L=svcList(), ready=L.filter(x=>x.ok&&x.phone), noC=L.filter(x=>!x.ok).length, noP=L.filter(x=>x.ok&&!x.phone).length;
   return `<div class="grid g2">
-   ${panelFlush('Rundmail per WhatsApp',`<p class="muted" style="margin:0 0 10px;font-size:13.5px">Für Kunden mit Fahrradpass, die der Service-Erinnerung zugestimmt haben. Antippen öffnet WhatsApp mit fertigem Text und Buchungslink – <b>du schickst selbst</b>, Bikey versendet nichts.</p>
+   ${panelFlush('Rundmail per WhatsApp',`<p class="muted" style="margin:0 0 10px;font-size:13.5px">Für Kunden mit Fahrradpass, die der Service-Erinnerung zugestimmt haben. Antippen öffnet WhatsApp mit fertigem Text und Buchungslink – <b>du schickst selbst</b>, Bikey versendet nichts.</p><p class="faint13" style="margin:-4px 0 10px">Einzelne Erinnerung an einen Kunden (Termin, Fitting, Service): Kundenakte → <b>Erinnerung senden</b> – oder im Fitting oben rechts <b>Erinnerung</b>.</p>
     ${ready.length?`<div class="tw"><table><thead><tr><th>Kunde</th><th>Rad</th><th>Anlass</th><th>fällig</th><th></th></tr></thead><tbody>${ready.map(x=>`<tr><td>${esc(x.c.name)}<div class="faint13">${esc(x.c.phone||'')} · Pass ${esc(x.code)}${x.rem?' · erinnert '+esc(fmtDate(x.rem)):''}</div></td><td>${esc(bikeName(x.b))}<div class="faint13">${esc(x.due.interval||'')}</div></td><td>${esc(x.due.task)}${x.n>1?` <span class="chip c-warn nodot">+${x.n-1}</span>`:''}</td><td>${x.due.next<today()?`<span class="chip c-bad">${esc(fmtDate(x.due.next))}</span>`:esc(fmtDate(x.due.next))}</td><td class="r"><a class="btn sm" href="${esc(waLink(svcMailText(x),x.c))}" target="_blank" rel="noopener">WhatsApp</a> <button class="btn sm ghost" data-act="svcMailOne" data-id="${esc(x.b.id)}">Nur dieser Kunde</button></td></tr>`).join('')}</tbody></table></div><div class="row mt8"><button class="btn sm ghost" data-act="svcCsv">Liste als Tabelle (CSV)</button></div>`:'<div class="empty">'+ic('check')+'<span>Keine fällige Erinnerung – nichts zu tun.</span></div>'}
     ${noC?`<p class="faint" style="font-size:12.5px;margin:8px 0 0">${noC} Rad/Räder ohne Einwilligung – bitte nicht anschreiben. Einwilligung in der Kundenakte eintragen.</p>`:''}${noP?`<p class="faint" style="font-size:12.5px;margin:4px 0 0">${noP} ohne Mobilnummer – dort SMS oder E-Mail über „Nur dieser Kunde“.</p>`:''}`)}
    ${panelFlush('Service-Intervall (auch Leasing)',`<p class="muted" style="margin:0 0 10px;font-size:13.5px">Intervall je Rad festlegen. Bikey zeigt es dem Kunden im Fahrradpass, er bucht den Termin in der App. Beim Leasing ist der Service meist enthalten – dann anhaken.</p>
@@ -10374,14 +10412,14 @@ Object.assign(ACT,{
 /* ---------- v.276: Erinnerung 24 h vorher an den Kunden ----------
    Alle Termine von morgen (Fitting, Werkstatt-Abgabe, Abholung, Beratung, Quick-Fit, Nachkontrolle)
    und geplante Fittings stehen auf „Heute“ unter „Zu erledigen“. Antippen → fertiger Text per
-   WhatsApp, SMS oder E-Mail → „Erledigt“. Automatischer Versand braucht einen Versanddienst (noch nicht eingerichtet). */
+   WhatsApp, SMS oder E-Mail → „Erledigt“. Automatischer Versand braucht einen Versanddienst (noch nicht eingerichtet).
+   v.306: Beim Fitting steht im Text, was der Kunde mitbringt (Rad, Radschuhe, Radkleidung, Helm). */
 { const R0=reminders, T0=remText, M0=remMark;
   reminders=function(){ const out=R0.apply(this,arguments); try{ const tm=dayOff(1);
     const covered=new Set(appts().filter(a=>a.date===tm&&a.customerId).map(a=>a.customerId));
     (S.sessions||[]).filter(x=>x.date===tm&&x.status!=='abgesagt'&&x.status!=='abgeschlossen'&&!x.reminded&&!covered.has(x.customerId)).forEach(x=>{ if(cust(x.customerId)&&cust(x.customerId).id) out.push({k:'fit',id:x.id,c:x.customerId,t:`Termin morgen ${x.time||''}`.trim(),sub:`${x.type||'Fitting'} · ${cust(x.customerId).name}`}); });
   }catch(e){} return out; };
-  remText=function(r){ if(r&&r.k==='fit'){ const x=(S.sessions||[]).find(y=>y.id===r.id), c=cust(r.c), n=firstName(c); const d=new Date(x.date+'T12:00').toLocaleDateString('de-DE',{weekday:'long',day:'2-digit',month:'2-digit'});
-      return `Hallo ${n},\nkurze Erinnerung an dein Bikefitting (${x.type||'Fitting'}) morgen, ${d}${x.time?', um '+x.time+' Uhr':''}.${S.shop&&S.shop.addr?'\nAdresse: '+S.shop.addr:''}\nBitte bring dein Rad, deine Radschuhe und deine Radkleidung mit. Falls etwas dazwischenkommt, sag bitte kurz Bescheid.${sig2()}`; }
+  remText=function(r){ if(r&&r.k==='fit'){ const x=(S.sessions||[]).find(y=>y.id===r.id); if(x) return fitRemText(x,cust(r.c)); }
     return T0.apply(this,arguments); };
   remMark=function(k,id){ if(k==='fit'){ const x=(S.sessions||[]).find(y=>y.id===id); if(x) x.reminded=today(); return; } return M0.apply(this,arguments); };
 }
@@ -10628,7 +10666,7 @@ ACT.dzMerge=function(el){ const g=dzDupGroups()[Number(el.dataset.i)]; if(!g||g.
 ACT.dzMergeGo=function(el){ const g=dzDupGroups()[Number(el.dataset.i)]; if(!g||g.length<2) return;
   try{ localStorage.setItem('fitframe-before-merge-'+nowStamp().replace(/[^\d]/g,''),JSON.stringify(S)); }catch(e){}
   const keep=g[0];
-  g.slice(1).forEach(function(d){ ['email','phone','discipline','notes','birth','weight','hours','kmYear'].forEach(function(k){ if((keep[k]==null||keep[k]==='')&&d[k]!=null&&d[k]!=='') keep[k]=d[k]; });
+  g.slice(1).forEach(function(d){ ['email','phone','discipline','notes','bring','birth','weight','hours','kmYear'].forEach(function(k){ if((keep[k]==null||keep[k]==='')&&d[k]!=null&&d[k]!=='') keep[k]=d[k]; });
     S.bikes.forEach(function(b){ if(b.customerId===d.id) b.customerId=keep.id; });
     S.sessions.forEach(function(s){ if(s.customerId===d.id) s.customerId=keep.id; });
     S.workshop.forEach(function(w){ if(w.customerId===d.id) w.customerId=keep.id; });
