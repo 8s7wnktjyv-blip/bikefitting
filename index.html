@@ -10313,7 +10313,7 @@ function dzDate(s){ s=String(s||'').trim(); let m=s.match(/^(\d{1,2})\.(\d{1,2})
 /* ---------- Paket 1: Zahlungen, Kasse, E-Rechnung ---------- */
 /* Mehr Zahlarten: Leasing getrennt vom Eigenanteil, Kartenterminals einzeln benannt.
    Nichts wird umbenannt – nur ergänzt, damit alte Zahlungen lesbar bleiben. */
-['Leasing (JobRad)','Leasing (BusinessBike)','Leasing (Bikeleasing)','Dienstrad-Leasing','Karte (SumUp-Terminal)','Karte (Zettle)','Karte (myPOS)','Gutschein (Einlösung)','Überweisung (Kassenimport)'].forEach(function(m){ try{ if(PAY_METHODS.indexOf(m)<0) PAY_METHODS.push(m); }catch(e){} });
+;['Leasing (JobRad)','Leasing (BusinessBike)','Leasing (Bikeleasing)','Dienstrad-Leasing','Karte (SumUp-Terminal)','Karte (Zettle)','Karte (myPOS)','Gutschein (Einlösung)','Überweisung (Kassenimport)'].forEach(function(m){ try{ if(PAY_METHODS.indexOf(m)<0) PAY_METHODS.push(m); }catch(e){} });
 function invPayState(inv){ const tot=invCalc(inv).total, paid=Math.round(paidOf(inv)*100)/100, open=Math.round((tot-paid)*100)/100;
   return {tot:tot,paid:paid,open:open,part:paid>0.004&&open>0.004,done:tot-paid<=0.004,over:paid-tot>0.004}; }
 /* Status: offen / teilweise bezahlt / bezahlt – nur Anzeige, gespeichert bleibt der bisherige Stand. */
@@ -10568,7 +10568,7 @@ try{
 ACT.dzCfgGo=function(){ closeDrawer(); go('dzBrauche'); };
 /* Titel der neuen Seiten (Navigation und Zurück-Knopf) */
 try{ if(typeof TITLES==='object'){ TITLES.dzBrauche='Was brauche ich?'; TITLES.dzRoi='ROI-Rechner'; } }catch(e){}
-try{ setTimeout(function(){ Object.assign(window.__fitframe||{},{invPayState:invPayState,kasseAdapter:kasseAdapter,dzDupGroups:dzDupGroups,dzOrderGroups:dzOrderGroups,dzPayMatch:dzPayMatch,dzPayPreview:dzPayPreview,dzPayImpHtml:dzPayImpHtml}); },0); }catch(e){}
+try{ setTimeout(function(){ Object.assign(window.__fitframe||{},{invPayState:invPayState,kasseAdapter:kasseAdapter,dzDupGroups:dzDupGroups,dzOrderGroups:dzOrderGroups,dzPayMatch:dzPayMatch,dzPayPreview:dzPayPreview,dzPayImpHtml:dzPayImpHtml,openDrawer:openDrawer,closeDrawer:closeDrawer,render:render,save:save}); },0); }catch(e){}
 /* Erste Ansicht nach allen Ergänzungen neu zeichnen (sonst zeigt der Start das alte Dashboard). */
 try{ render(); }catch(e){ console.error(e); }
 window.__fitframe={invXml:i=>invXml(i),invoices:()=>invoices(),reminders:()=>reminders(),copilotItems:()=>copilotItems(),recallsD:()=>recallsD(),passPayload:b=>passPayload(b),storeVideoKnee,save,kneeOf,kneeRefH,saddleModel,computePlan,targetFit,simInputs,kneeMaxAt,kneeTarget,saddleAdvice,simCalc,simApply,simState,simUnits,trainerHtml,hoodTarget,leverAdvice,coords0,coordChecks,makerValues,stockBar,bikeParts,kpis,woMsg,offerBuild,passData,passLink,passImport,unb64u,exercisesFor,painAreas,frontFrame,frontTrack,frontResult,footAdvice,tilt,tiltHandler,tiltValue,bodyType,newBikeMatches,bodyTarget,frameSetup,bodySetupForSession,goalPreview,computePlan,targetFit,liveInfo,fitProfile,liveModel,fitCircle,fitHarm,transferPlan,coords,live,liveFrame,liveTrack,liveResult,saddleAdvice,kin,simInputs,sessionsCsv,partsAdvice,removeDemo,fitSuggestions,scan,scanCalc,SCAN,GEO,IL,measureRange,rangeFor,S:()=>S,ui,go,ACT,VIEWS,quality,sizeAdvice,geoById,sess,FORMS,CHG,ride:{state:kr,panel:krPanel,session:id=>sess(id),sessions:()=>S.sessions,plan:ridePlan,avg:rideAvg,now:nowStamp}};
