@@ -94,3 +94,10 @@ Neu/angepasst:
 - Schrittleiste klebt nicht mehr und überlagert keine Knöpfe.
 - Messwert-Felder groß (56 px, Systemschrift, ohne Pfeil-Spinner); Auswahllisten (Messmittel) normal groß.
 - −/+ als runde Glasknöpfe; Aktionen unter Seitentiteln als Glas-Pillen.
+
+## v.270 (Claude, 03.12.2026) – Glasfenster statt bunter Meldungen
+- Hinweise/Warnungen (.notice) als Glasfenster; Farbe nur im kleinen Symbol.
+- Status-Chips als Glas-Pillen mit farbigem Punkt; Kurzmeldungen als schwebende Glas-Pille oben.
+- Alle Eingabefenster: iPhone = Glasblatt von unten mit Griff, PC = schwebendes Glasfenster in der Mitte; Hintergrund weichgezeichnet.
+- Felder: Glas, Beschriftung klein darüber, blauer Fokus-Schein, eigener Pfeil bei Auswahllisten; Häkchen als iOS-Schalter.
+- Schnellauswahl (Art, Datum, Uhrzeit, Dauer) als Glas-Pillen, gewählt = gefüllt (kein Orange mehr).

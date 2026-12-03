@@ -523,3 +523,78 @@ input[type=number]{-moz-appearance:textfield;appearance:textfield}
 /* Aktionen unter Seitentiteln als Glas-Pillen nebeneinander */
 .pagehead .btn{display:inline-flex;width:auto;margin:6px 6px 0 0;border-radius:999px!important;background:var(--g-bg);border:0.5px solid var(--g-line);box-shadow:inset 0 1px 0 var(--g-in)}
 .pagehead .btn.primary{background:var(--fill)!important}
+
+/* ---------- v.270: Glasfenster statt bunter Meldungen, alle Eingabefenster im Glas-Stil ---------- */
+/* Meldungen (Hinweis, Warnung, Info): Glas, Farbe nur im kleinen Symbol */
+.notice,.notice.warn,.notice.acc,.notice.bad,.notice.ok,.statusbox{
+  background:var(--g-bg)!important;border:0.5px solid var(--g-line)!important;color:var(--tx)!important;border-radius:20px!important;
+  box-shadow:inset 0 1px 0 var(--g-in),0 4px 24px rgba(0,0,0,.06)!important;
+  backdrop-filter:blur(30px) saturate(180%);-webkit-backdrop-filter:blur(30px) saturate(180%);padding:14px 16px!important}
+.notice svg{width:20px;height:20px;flex:none;color:var(--blue)}
+.notice.warn svg{color:var(--orange)!important}.notice.bad svg{color:var(--red)!important}.notice.ok svg{color:var(--green)!important}
+.notice b{font-weight:600}
+/* Status-Chips: Glas-Pille, farbiger Punkt, Text in Textfarbe */
+.chip,.chip.c-ok,.chip.c-bad,.chip.c-warn,.chip.c-info,.chip.c-acc,.chip.c-work{
+  background:var(--g-bg)!important;color:var(--tx)!important;border:0.5px solid var(--g-line)!important;box-shadow:inset 0 1px 0 var(--g-in)!important;
+  display:inline-flex;align-items:center;gap:6px;font-weight:500}
+.chip:before,.chip .dot{content:"";width:7px;height:7px;border-radius:50%;background:var(--mu);flex:none}
+.chip.c-ok:before,.chip.c-ok .dot{background:var(--green)!important}
+.chip.c-bad:before,.chip.c-bad .dot{background:var(--red)!important}
+.chip.c-warn:before,.chip.c-warn .dot{background:var(--orange)!important}
+.chip.c-info:before,.chip.c-acc:before,.chip.c-work:before,.chip.c-info .dot,.chip.c-acc .dot,.chip.c-work .dot{background:var(--blue)!important}
+.chip .dot+*{margin:0}
+/* Kurzmeldungen (Toasts): schwebendes Glas oben in der Mitte */
+.toasts{left:50%!important;right:auto!important;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 12px)!important;bottom:auto!important;align-items:center!important;z-index:90}
+.toast,.toast.err{background:var(--g-bg)!important;color:var(--tx)!important;border:0.5px solid var(--g-line);border-radius:999px!important;padding:12px 18px!important;font-size:15px!important;
+  box-shadow:inset 0 1px 0 var(--g-in),0 10px 40px rgba(0,0,0,.18)!important;backdrop-filter:blur(30px) saturate(180%);-webkit-backdrop-filter:blur(30px) saturate(180%);animation:dntoast .45s cubic-bezier(.2,1.2,.3,1)}
+.toast.err{box-shadow:inset 0 1px 0 var(--g-in),0 0 0 1.5px rgba(255,59,48,.55),0 10px 40px rgba(0,0,0,.18)!important}
+.toast:before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--green);margin-right:10px;vertical-align:1px}
+.toast.err:before{background:var(--red)}
+@keyframes dntoast{from{opacity:0;transform:translateY(-14px) scale(.96)}to{opacity:1;transform:none}}
+/* Alle Fenster (Drawer) als Glasfenster: iPhone = Blatt von unten, PC = schwebendes Fenster */
+#overlay .scrim{background:rgba(0,0,0,.18)!important;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.drawer:not(:has(.dnwiz)){
+  background:var(--g-bg)!important;border:0.5px solid var(--g-line)!important;
+  box-shadow:inset 0 1px 0 var(--g-in),0 30px 80px rgba(0,0,0,.25)!important;
+  backdrop-filter:blur(40px) saturate(180%);-webkit-backdrop-filter:blur(40px) saturate(180%)}
+:root[data-theme="dark"] .drawer:not(:has(.dnwiz)){background:rgba(30,30,32,.78)!important}
+@media (max-width:1023px){
+  .drawer:not(:has(.dnwiz)){left:0!important;right:0!important;top:auto!important;bottom:0!important;width:100%!important;max-height:92vh;border-radius:28px 28px 0 0!important;animation:dnsheet .5s cubic-bezier(.2,1.1,.3,1)!important}
+  .drawer:not(:has(.dnwiz)) .drawer-h:before{content:"";position:absolute;left:50%;top:6px;width:38px;height:5px;margin-left:-19px;border-radius:3px;background:rgba(127,127,127,.4)}
+}
+@media (min-width:1024px){
+  .drawer:not(:has(.dnwiz)){top:50%!important;left:50%!important;right:auto!important;bottom:auto!important;transform:translate(-50%,-50%);width:min(640px,calc(100vw - 80px))!important;max-height:86vh;border-radius:28px!important;animation:dnwin .4s cubic-bezier(.2,1.1,.3,1)!important}
+}
+@keyframes dnsheet{from{transform:translateY(100%)}to{transform:none}}
+@keyframes dnwin{from{opacity:0;transform:translate(-50%,-46%) scale(.97)}to{opacity:1;transform:translate(-50%,-50%)}}
+.drawer-h{position:relative;background:transparent!important;border:0!important;padding:20px 20px 6px!important}
+.drawer-h h2{font-size:22px!important;font-weight:700!important;letter-spacing:-.4px}
+.drawer-b{background:transparent!important}
+/* Eingabe überall: Glasfelder, Beschriftung klein darüber, blauer Fokus-Schein */
+.form .field label,.field>label{font-size:13px;font-weight:600;color:var(--mu);margin-bottom:6px;display:block}
+.input,select.input,textarea.input{background:var(--g-bg)!important;border:0.5px solid var(--g-line)!important;border-radius:16px!important;
+  box-shadow:inset 0 1px 0 var(--g-in),0 2px 10px rgba(0,0,0,.04)!important;min-height:50px;padding:12px 16px!important;font-size:17px!important;color:var(--tx)!important;transition:box-shadow .25s,transform .15s}
+textarea.input{min-height:96px;line-height:1.45}
+.input:focus,select.input:focus,textarea.input:focus{outline:none!important;box-shadow:inset 0 1px 0 var(--g-in),0 0 0 4px rgba(0,122,255,.18),0 6px 24px rgba(0,122,255,.12)!important}
+select.input{appearance:none;-webkit-appearance:none;padding-right:42px!important;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2386868B' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 16px center!important}
+/* Häkchen als iOS-Schalter */
+input[type=checkbox]:not(.dn-opt input){appearance:none;-webkit-appearance:none;width:46px;height:28px;border-radius:999px;background:rgba(127,127,127,.28);position:relative;flex:none;cursor:pointer;transition:background .25s;vertical-align:middle;margin:0 10px 0 0;border:0}
+input[type=checkbox]:not(.dn-opt input):before{content:"";position:absolute;top:2px;left:2px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.25);transition:transform .25s cubic-bezier(.3,1.4,.5,1)}
+input[type=checkbox]:not(.dn-opt input):checked{background:var(--green)}
+input[type=checkbox]:not(.dn-opt input):checked:before{transform:translateX(18px)}
+.field label:has(input[type=checkbox]){display:flex;align-items:center;font-size:16px;font-weight:500;color:var(--tx)}
+/* Speichern-Knopf im Fenster: volle Breite, Pille */
+.drawer .form .wide>.btn.primary:only-child,.drawer .form>.btn.primary{width:100%;min-height:54px;font-size:17px}
+/* Schnellauswahl-Knöpfe (Art, Datum, Zeit): Glas, gewählt = gefüllt in Textfarbe (kein Orange) */
+.qp-b{border-radius:999px!important;background:var(--g-bg)!important;border:0.5px solid var(--g-line)!important;color:var(--tx)!important;box-shadow:inset 0 1px 0 var(--g-in)!important;--qc:var(--tx)!important;transition:transform .15s,background .2s}
+.qp-b:active{transform:scale(.95)}
+.qp-b.on{background:var(--fill)!important;color:var(--onfill)!important;border-color:transparent!important;box-shadow:0 6px 18px rgba(0,0,0,.15)!important}
+/* Abschnitte in Fenstern ohne Kasten und ohne GROSSBUCHSTABEN */
+.drawer fieldset,.drawer .fs,.drawer .group{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important}
+.drawer .form{background:transparent!important;border:0!important;box-shadow:none!important}
+legend,.fs-h,.drawer .sec-h{text-transform:none!important;letter-spacing:0!important;font-size:13px!important;color:var(--mu)!important}
+.fsec{text-transform:none!important;letter-spacing:0!important;font-size:13px!important;color:var(--mu)!important;font-weight:600}
+.form-pro{background:transparent!important;border:0!important;box-shadow:none!important;padding:4px 0 0!important}
+.drawer .btn,.drawer .btn.primary{border-radius:999px!important}
+.drawer .sticky,.drawer .formfoot,.drawer .form .wide:last-child{background:transparent!important;border:0!important;box-shadow:none!important}
