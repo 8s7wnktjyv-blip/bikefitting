@@ -54,5 +54,8 @@ window.FYF_GEO=[
   ['XL',633,403,597,575,73,72.5,219,415,1036,75,814,110,440,175]]},
  {id:'focus-atlas-6-9',brand:'Focus',model:'Atlas 6.9',year:2026,type:'Gravel',src:'https://www.focus-bikes.com/int/atlas-6-9',note:'abgerufen 03.12.2026. Focus Atlas 6.9 (Gravel/Allroad, Aluminium). Gilt für Atlas 6. Serie; Atlas 8. (Carbon) mit abweichender Geometrie nicht erfasst. Vorbau, Lenker und Kurbel laut Serienausstattung pro Größe.',rows:[
   ['XS',556,365,506,440,74.5,70,105,425,1015,75,757,70,380,165],['S',572,380,531,470,74,70.5,120,425,1031,75,778,70,400,170],['M',591,385,548,500,73.5,70.5,140,425,1042,75,802,80,420,172.5],['L',610,395,564,530,73.5,70.5,160,425,1059,75,825,90,440,172.5],
-  ['XL',638,410,593,560,73,70.5,190,425,1084,75,852,100,440,175]]}
+  ['XL',638,410,593,560,73,70.5,190,425,1084,75,852,100,440,175]]},
+ {id:'canyon-aeroad-cfr-2025',brand:'Canyon',model:'Aeroad CFR',year:2025,type:'Rennrad',src:'https://www.canyon.com/de-de/rennrad/aero-rennrad/aeroad/cfr/aeroad-cfr-di2/4480.html',note:'abgerufen 03.12.2026. Gilt für alle Aeroad CFR Ausstattungen (Di2 und AXS, gleiche Geometrie). Herstellerangabe für die CFR-Plattform; die Canyon-Seite nennt kein Modelljahr (Stand 2026). Vorbau, Lenker und Kurbel stehen nicht in der Geometrietabelle, daher leer. Canyon führt statt „Tretlagerabsenkung“ ein „Tretlager-Offset“ von 70 mm – als Tretlagerabsenkung übernommen.',rows:[
+  ['2XS',498,372,512,432,73.5,70,88,410,975,70,732,null,null,null],['XS',520,378,528,462,73.5,71.2,107,410,979,70,758,null,null,null],['S',539,390,549,492,73.5,72.8,121,410,982,70,782,null,null,null],['M',560,393,559,522,73.5,73.25,142,410,988,70,807,null,null,null],
+  ['L',580,401,572,552,73.5,73.3,162,413,1003,70,831,null,null,null],['XL',606,419,598,582,73.5,73.5,188,415,1029,70,858,null,null,null],['2XL',624,429,613,612,73.5,73.8,206,415,1042,70,882,null,null,null]]}
 ];
