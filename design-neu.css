@@ -754,3 +754,5 @@ html[data-route="dashboard"] .dn-logo,html[data-route="termine"] .dn-logo,html[d
 /* v.276 „Jetzt anlegen – Maße später“ */
 .dn-later{display:block;margin:12px auto 0;background:none;border:0;font:inherit;font-size:15px;font-weight:600;color:var(--tx);text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:8px}
 .dn-later[hidden]{display:none!important}
+/* v.277 WhatsApp-Zeichen in Erinnerungszeilen */
+.dn-wa{margin-left:auto;flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--fill);color:var(--onfill)}

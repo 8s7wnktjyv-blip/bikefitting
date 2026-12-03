@@ -143,3 +143,7 @@ Neu/angepasst:
 - Neuer Kunde: ab Schritt 2 Knopf „Jetzt anlegen – Maße später“ (für Werkstatt-Kunden und Fitting-Termine, Maße beim Fitting).
 - Erinnerungen am Vortag: alle Termine von morgen (Fitting, Werkstatt-Abgabe/-Abholung, Beratung, Quick-Fit, Nachkontrolle) und geplante Fittings stehen auf „Heute“ oben in „Zu erledigen“ („Erinnern: …“). Antippen → fertiger Text per WhatsApp/SMS/E-Mail → „Erledigt“. Fitting-Text mit Hinweis auf Rad, Schuhe, Radkleidung.
 - Kein automatischer Versand: braucht einen Versanddienst (z. B. E-Mail über Supabase-Funktion + Mail-Anbieter) – erst nach Zustimmung.
+
+## v.277 – Erinnerung mit einem Tipp per WhatsApp
+- Erinnerungszeile (Heute und Werkstatt „Nachricht“) antippen: hat der Kunde eine Handynummer, öffnet WhatsApp direkt mit fertigem Text und die Erinnerung wird abgehakt. Ohne Nummer: Fenster mit SMS, E-Mail, Kopieren wie bisher.
+- WhatsApp-Zeichen statt Pfeil, wenn eine Nummer da ist; sonst Hinweis „keine Handynummer“.
