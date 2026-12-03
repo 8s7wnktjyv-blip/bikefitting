@@ -1018,12 +1018,12 @@ const MK = {
   shoulderAngle:{label:'Schulterwinkel',unit:'°',group:'Bewegung',def:'Hüfte–Schulter–Ellbogen, Mittel über die Umdrehung'},
   elbowAngle:{label:'Ellbogenwinkel',unit:'°',group:'Bewegung',def:'Schulter–Ellbogen–Handgelenk, Mittel über die Umdrehung'},
   ankleRange:{label:'Fußgelenk-Bewegung',unit:'°',group:'Bewegung',def:'Spanne des Winkels Knie–Knöchel–Zehen über eine Umdrehung'},
-  hipRock:{label:'Becken wippt',unit:'mm',group:'Bewegung',def:'Auf und ab der Hüfte pro Umdrehung'},
+  hipRock:{label:'Becken wippt auf und ab (Seitenansicht)',unit:'mm',group:'Bewegung',def:'Auf und ab der Hüfte pro Umdrehung, aus der Seitenansicht'},
   kneeSwayL:{label:'Knie links pendelt',unit:'mm',group:'Bewegung',def:'Seitliches Pendeln des linken Knies, Video von vorn'},
   kneeSwayR:{label:'Knie rechts pendelt',unit:'mm',group:'Bewegung',def:'Seitliches Pendeln des rechten Knies, Video von vorn'},
   kneeInL:{label:'Knie links innen/außen',unit:'mm',group:'Bewegung',def:'Mittlere Lage zur Linie Hüfte–Knöchel; + = innen (Richtung Rahmen)'},
   kneeInR:{label:'Knie rechts innen/außen',unit:'mm',group:'Bewegung',def:'Mittlere Lage zur Linie Hüfte–Knöchel; + = innen (Richtung Rahmen)'},
-  pelvisRock:{label:'Becken kippt (von vorn)',unit:'°',group:'Bewegung',def:'Seitliches Kippen der Hüfte pro Umdrehung'}
+  pelvisRock:{label:'Becken kippt seitlich (Vorderansicht)',unit:'°',group:'Bewegung',def:'Seitliches Kippen der Hüfte pro Umdrehung, aus der Vorderansicht'}
 };
 const REQUIRED = ['saddleHeight','saddleSetback','reach','drop','crankLength','cleatFore']; // Kurbel meist vom Hersteller
 const METHODS = ['Maßband','Laser-Wasserwaage','Digitaler Winkelmesser','Goniometer','2D-Video (unkalibriert)','2D-Video (kalibriert)','2D-Video live (automatisch)','2D-Foto mit Messzeichen (Beta)','Herstellerangabe','Berechnet','CleatLab (Prototyp, nicht validiert)'];
@@ -1574,7 +1574,11 @@ function measureRange(k,c,b){
   const t=b?b.type:'';
   switch(k){
     case 'saddleHeight': return ins?{lo:Math.round(ins*10*0.85),hi:Math.round(ins*10*0.92),unit:'mm',basis:`etwa 85–92 % der Schrittlänge (${fmtNum(ins)} cm${c.body.inseam?'':', geschätzt'})`}:{need:'Schrittlänge'};
-    case 'saddleSetback': return t==='Triathlon'?{lo:-60,hi:40,unit:'mm',basis:'üblicher Bereich Triathlon'}:{lo:20,hi:110,unit:'mm',basis:'üblicher Bereich (Lot Tretlagermitte bis Sattelspitze)'};
+    case 'saddleSetback': {
+      if(t==='Triathlon') return {lo:-60,hi:40,unit:'mm',basis:'übler Bereich Triathlon (Sattel weiter vorn)'};
+      if(t==='MTB') return {lo:0,hi:70,unit:'mm',basis:'übler Bereich MTB (Sattelspitze eher weiter vorn)'};
+      if(t==='Trekking'||/e-?bike/i.test(t)) return {lo:10,hi:100,unit:'mm',basis:'übler Bereich Trekking und E-Bike (aufrechter)'};
+      return {lo:20,hi:110,unit:'mm',basis:'üblicher Bereich (Lot Tretlagermitte bis Sattelspitze)'}; }
     case 'saddleTilt': return {lo:-8,hi:4,unit:'°',basis:'üblicher Bereich'};
     case 'reach': { const tor=c.body.torso?Number(c.body.torso):null, arm=c.body.arm?Number(c.body.arm):null; if(tor&&arm) return {lo:Math.round((tor+arm)*10*0.36),hi:Math.round((tor+arm)*10*0.54),unit:'mm',basis:'aus Rumpf- und Armlänge'}; return {lo:350,hi:700,unit:'mm',basis:'üblicher Bereich'}; }
     case 'drop': return t==='Triathlon'?{lo:0,hi:180,unit:'mm',basis:'üblicher Bereich Triathlon'}:t==='E-Bike'||t==='Trekking'?{lo:-150,hi:40,unit:'mm',basis:'üblicher Bereich'}:{lo:-60,hi:150,unit:'mm',basis:'üblicher Bereich'};
@@ -1595,7 +1599,7 @@ function measureRange(k,c,b){
     case 'crankLength': return {lo:150,hi:180,unit:'mm',basis:'erhältliche Kurbellängen'};
     case 'cleatFore': return {lo:-3,hi:12,unit:'mm',basis:'üblicher Bereich (+ = Pedalachse hinter Großzehengrundgelenk)'};
     case 'cleatRotL': case 'cleatRotR': return {lo:-10,hi:10,unit:'°',basis:'üblicher Bereich'};
-    case 'kneeBDC': return {lo:125,hi:165,unit:'°',basis:'plausibler Bereich; häufig genannt: 140–150°'};
+    case 'kneeBDC': return {lo:130,hi:165,unit:'°',basis:'plausibler Bereich; Ziel meist 140–150°. Unter 130° ist der Sattel deutlich zu tief oder die Messung falsch'};
     case 'hipAngle': return {lo:30,hi:90,unit:'°',basis:'plausibler Bereich'};
     case 'torsoAngle': return {lo:5,hi:80,unit:'°',basis:'plausibler Bereich'};
     case 'kneeTDC': return {lo:50,hi:95,unit:'°',basis:'plausibler Bereich; Richtwert 65–80°'};
@@ -2114,7 +2118,7 @@ const KEY = 'fitframe-demo-v3';
 const STORE={kind:'lokal im Browser (localStorage)',read(){ return localStorage.getItem(KEY); },write(json){ localStorage.setItem(KEY,json); return localStorage.getItem(KEY); }};
 let S;
 let storageOk = true;
-const APP_VER='2026-12-03.312';
+const APP_VER='2026-12-03.313';
 let loadIssue = null;
 function load(){
   let raw=null;
@@ -3792,7 +3796,7 @@ function sideEffects(s,key,d){
       P('saddleSetback',d*A.cs,`Der Sattel fährt schräg (Sitzwinkel ${sa}°) und wandert dabei ${up?'nach hinten':'nach vorn'}.`);
       P('reach',d*A.cs,`Sattelspitze wandert ${up?'nach hinten':'nach vorn'}, der Abstand zum Lenker wird ${up?'größer':'kleiner'}.`);
       P('drop',d*A.ss,`Sattel ${up?'höher':'tiefer'}, Lenker bleibt: Überhöhung ${up?'steigt':'sinkt'}.`);
-      const a=saddleAdvice(s,145); if(a) P('kneeBDC',d*a.slope,`Kniewinkel unten ${up?'öffnet':'schließt'} sich (Rechenmodell).`);
+      const a=saddleAdvice(s,null); if(a) P('kneeBDC',d*a.slope,`Kniewinkel unten ${up?'öffnet':'schließt'} sich (Rechenmodell).`);
       P('kneeOverPedal',-d*A.cs,`Knie steht danach etwas ${up?'weiter hinten':'weiter vorn'} zur Pedalachse.`);
       break; }
     case 'saddleSetback': {
@@ -5457,7 +5461,7 @@ function crankOf(s){ const r=s.after.crankLength||s.before.crankLength; if(r) re
 /* ---------- Zielbereiche je Radtyp, Ziel und Beschwerden (Richtwerte aus der Fitting-Literatur) ---------- */
 const FIT_PROFILES={
   endurance:{label:'Rennrad Komfort',knee:[140,150],kneeTop:[65,80],hip:[50,65],torso:[45,55],shoulder:[80,95],elbow:[150,165]},
-  race:{label:'Rennrad sportlich',knee:[140,150],kneeTop:[65,80],hip:[45,55],torso:[35,45],shoulder:[85,100],elbow:[150,165]},
+  race:{label:'Rennrad sportlich',knee:[145,152],kneeTop:[65,80],hip:[45,55],torso:[35,45],shoulder:[85,100],elbow:[150,165]},
   tt:{label:'Triathlon / Zeitfahren',knee:[140,150],kneeTop:[65,80],hip:[40,55],torso:[10,28],shoulder:[80,100],elbow:[85,115]},
   gravel:{label:'Gravel / MTB',knee:[138,148],kneeTop:[65,80],hip:[55,70],torso:[45,60],shoulder:[75,90],elbow:[140,160]}
 };
@@ -5630,11 +5634,14 @@ function liveResult(){
 /* Rechenmodell: Wie viele Millimeter Sattelhöhe ändern den Kniewinkel unten um 1°? */
 function kneeMaxAt(P,h){ let m=0; for(let d=0;d<360;d+=2) m=Math.max(m,kin({...P,h:{v:h,src:''}},d*Math.PI/180).kneeAng); return m; }
 function saddleAdvice(s,knee){
-  if(knee==null) return null; const P=simInputs(s,'after'); const h=P.h.v; const T=kneeTarget(s);
+  const P=simInputs(s,'after'); if(!P||!P.h||P.h.v==null) return null; const h=P.h.v; const T=kneeTarget(s);
   let slope=(kneeMaxAt(P,h+10)-kneeMaxAt(P,h-10))/20; if(!(slope>0.1&&slope<1.5)) slope=0.45;
-  const mid=(T.lo+T.hi)/2, inRange=knee>=T.lo&&knee<=T.hi; const delta=inRange?0:Math.round((mid-knee)/slope);
-  const edgeT=knee<T.lo?T.lo+1.5:T.hi-1.5; // knapp innerhalb der nächsten Grenze
-  return {inRange,delta,slope,cur:h,newH:Math.round(h+delta),edge:inRange?0:Math.round((edgeT-knee)/slope),lo:T.lo,hi:T.hi,mid,label:T.label,why:T.why};
+  const mid=(T.lo+T.hi)/2;
+  /* v.313: ohne gemessenen Kniewinkel nur die Steigung (mm je Grad) – kein Vorschlag, welche Millimeter */
+  if(knee==null||knee===''||!isFinite(Number(knee))) return {inRange:null,delta:0,slope,cur:h,newH:null,edge:0,lo:T.lo,hi:T.hi,mid,label:T.label,why:T.why};
+  const k=Number(knee), inRange=k>=T.lo&&k<=T.hi; const delta=inRange?0:Math.round((mid-k)/slope);
+  const edgeT=k<T.lo?T.lo+1.5:T.hi-1.5; // knapp innerhalb der nächsten Grenze
+  return {inRange,delta,slope,cur:h,newH:Math.round(h+delta),edge:inRange?0:Math.round((edgeT-k)/slope),lo:T.lo,hi:T.hi,mid,label:T.label,why:T.why};
 }
 const sAdvText=a=>!a?'':a.inRange?`Kniewinkel im Zielbereich (${a.lo}–${a.hi}°, ${a.label}). Sattelhöhe passt.`:`Sattel ${a.edge>0?'+':''}${a.edge} mm ${a.edge>0?'höher':'tiefer'}, dann liegt das Knie knapp im Zielbereich ${a.lo}–${a.hi}° (${a.label}). Bis zur Mitte (${fmtNum(a.mid)}°): ${a.delta>0?'+':''}${a.delta} mm.${Math.abs(a.edge)>15?' Mehr als 15 mm: in zwei Schritten ändern und dazwischen fahren.':''}`;
 function kopsText(v){ if(v==null) return ''; const a=Math.abs(v); return a<=10?`Knie etwa über der Pedalachse (${v>0?'+':''}${v} mm).`:`Knie ${a} mm ${v>0?'vor':'hinter'} der Pedalachse.`; }
