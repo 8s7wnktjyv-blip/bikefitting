@@ -2076,7 +2076,7 @@ const KEY = 'fitframe-demo-v3';
 const STORE={kind:'lokal im Browser (localStorage)',read(){ return localStorage.getItem(KEY); },write(json){ localStorage.setItem(KEY,json); return localStorage.getItem(KEY); }};
 let S;
 let storageOk = true;
-const APP_VER='2026-12-03.291';
+const APP_VER='2026-12-03.292';
 let loadIssue = null;
 function load(){
   let raw=null;
@@ -10383,7 +10383,7 @@ function dzPayImpHtml(){
         '<label class="row" style="gap:6px;align-items:center;min-height:44px"><input type="checkbox" data-change="dzPayOk" data-n="'+n+'" '+(r.ok?'checked':'')+' '+(r.inv?'':'disabled')+'> übernehmen</label></div>'; }).join('')+
     '</div><div class="row" style="gap:6px;margin-top:10px;flex-wrap:wrap"><button class="btn primary" data-act="dzPayBook" style="min-height:44px">Zahlungen buchen ('+nOk+')</button><button class="btn ghost" data-act="close" style="min-height:44px">Abbrechen</button></div>'+
     '<p class="faint" style="font-size:12px;margin:8px 0 0">Ohne Häkchen wird nichts gebucht. Danach ist die Rechnung teilweise oder ganz bezahlt.</p>')
-   :''));
+   :'');
 }
 ACT.payImport=function(){ ui.dzPayImp={p:null,map:{},rows:null}; openDrawer('Zahlungen übernehmen',dzPayImpHtml()); };
 CHG.dzPayFile=async function(el){ const f=el.files&&el.files[0]; if(!f) return; if(f.size>3e6){ toast('Datei zu groß (max. 3 MB)',true); return; }
