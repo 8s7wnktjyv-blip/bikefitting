@@ -865,9 +865,11 @@ html body #view>.row>.btn{flex:0 0 auto!important;max-width:100%!important}
 html body .panel-h{flex-wrap:wrap!important;overflow:visible!important;row-gap:8px;min-width:0}
 html body .panel-h>*{min-width:0}
 html body .panel-h .input.search{flex:1 1 180px!important;min-width:0!important;max-width:100%!important}
-/* v.300: Geometrie-Tabelle bleibt eine echte Tabelle (keine gestapelten Zellen), seitlich im Kasten wischbar */
-html body .geo-table{min-width:640px;font-size:12.5px}
+/* v.301: Geometrie-Tabelle bleibt eine echte Tabelle (keine gestapelten Zellen), seitlich im Kasten wischbar.
+   Kopfzeile deckend, damit keine Zahlen durchscheinen (vorher lag die Zeile darunter sichtbar darunter). */
+html body .geo-table{min-width:540px;font-size:12.5px}
 html body .geo-table th,html body .geo-table td{padding:6px 6px;white-space:nowrap}
+html body .geo-table thead th{background:var(--bg,#f6f5f2)!important;position:sticky;top:0;z-index:2;box-shadow:0 1px 0 var(--line,#e7e3dc)}
 html body .geo-table tr{display:table-row!important}
 html body .geo-table td{display:table-cell!important;position:static!important;padding-left:6px!important}
 html body .geo-table td[data-l]{display:table-cell!important}
@@ -945,6 +947,7 @@ const I = {
   plus:'<path d="M12 5v14M5 12h14"/>',
   info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>',
   warn:'<path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/>',
+  bell:'<path d="M6 17V11a6 6 0 0 1 12 0v6l2 3H4z"/><path d="M10 20a2 2 0 0 0 4 0"/>',
   more:'<circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>',
   doc:'<path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4M9 13h6M9 17h6"/>',
   play:'<path d="M7 4l13 8-13 8z"/>', pause:'<path d="M7 4h4v16H7zM14 4h4v16h-4z"/>',
@@ -2111,7 +2114,7 @@ const KEY = 'fitframe-demo-v3';
 const STORE={kind:'lokal im Browser (localStorage)',read(){ return localStorage.getItem(KEY); },write(json){ localStorage.setItem(KEY,json); return localStorage.getItem(KEY); }};
 let S;
 let storageOk = true;
-const APP_VER='2026-12-03.300';
+const APP_VER='2026-12-03.301';
 let loadIssue = null;
 function load(){
   let raw=null;
@@ -2220,7 +2223,7 @@ async function cloudRoleCheck(){ const uid=clUid(); let m;
   if(!m||!m[0]){ CL.tenant=null; CL.role=null; CL.ver=0; CL.removed=true; await clClosedCheck(); clSave(); clStatus('setup'); render(); return false; }
   if(m[0].role!==CL.role){ CL.role=m[0].role; clSave(); render(); } return true; }
 // Datenbank-Stand prüfen: fyf_schema() kommt aus docs/supabase/alles.sql. Fehlt sie oder ist sie älter, zeigt die App, wie man aktualisiert.
-const DB_SCHEMA=34; let dbSchema=null;
+const DB_SCHEMA=35; let dbSchema=null;
 async function dbCheck(){ if(!(CL.url&&CL.key)) return;
   try{ const v=await clRaw('/rest/v1/rpc/fyf_schema',{method:'POST',body:'{}'},false); dbSchema=Number(v)||0; }
   catch(e){ if(e.offline) return; dbSchema=(e.status===404||/fyf_schema|could not find/i.test(String(e.message||'')))?0:null; }
@@ -2374,7 +2377,7 @@ const NAV_AREAS0=[
   ['Produktempfehlungen',[['preise','Produkte & Preise','tag','Fitting-Pakete, deine Produkte, Gutscheine'],['rechnungen','Rechnungen','doc','Rechnungen, E-Rechnung, offen und bezahlt'],['lager','Angebote & Lager','box','Angebote aus dem Fitting, Bestand'],['werkstatt','Werkstatt','wrench','Aufträge, Kunden benachrichtigen, Wartung'],['termine','Kalender','history','Termine, Kapazität und Werkstatt-Auslastung'],['erinnerung','Service-Erinnerung','loop','Kunden per WhatsApp an den Service erinnern, Service-Intervall und Leasing'],['marktartikel','Marktplatz-Artikel','tag','Teile, Zubehör und Laufräder im Marktplatz der Pass-App anbieten']]],
   ['Berichte',[['berichte','Berichte','doc','Alle Fitting-Berichte öffnen und drucken'],['ki','Schreibhilfe','ai','Zusammenfassung, Kundennachricht (Textvorlagen)'],['portal','Kundenportal','portal','So sehen Kunden ihre Berichte (Vorschau)']]],
   ['Datenbanken',[['geometrie','Geometrie-Bibliothek','grid','Rahmenmaße nach Hersteller, Größenberatung'],['messmittel','Messmittel','ruler','Geräte, Genauigkeit, Prüfdatum'],['produktdb','Produktdatenbank','tag','Sättel, Einlagen, Cleats mit Quelle'],['wissen','Wissen','book','Fachbegriffe, Messverfahren, Tests']]],
-  ['Händlernetzwerk',[['netz','Händlerprofil & Anfragen','users','Öffentliches Profil, Anfragen von Kunden, QR-Code'],['auftritte','Filialen & Marken','grid','Zweite Filiale und eigene Marke im selben Konto – ein Dashboard für alle Anfragen'],['boerse','Händlerbörse','box','Restposten unter geprüften Händlern (B2B)'],['academy','Academy','book','Lernpfade fürs Team, Teilnahmebestätigung']]],
+  ['Händlernetzwerk',[['netz','Händlerprofil & Anfragen','users','Öffentliches Profil, Anfragen von Kunden, QR-Code'],['auftritte','Filialen & Marken','grid','Zweite Filiale und eigene Marke im selben Konto – ein Dashboard für alle Anfragen'],['newsfeed','Newsfeed & Anzeigen','bell','Beiträge und Anzeigen von Filialen, Marken und Redaktionen – vorher freigegeben'],['boerse','Händlerbörse','box','Restposten unter geprüften Händlern (B2B)'],['academy','Academy','book','Lernpfade fürs Team, Teilnahmebestätigung']]],
   ['Einstellungen',[['mehr','Einstellungen & Daten','gear','Laden, Sicherung, Darstellung'],['betrieb','Zahlen & Team','ops','Kennzahlen pro Monat, Team'],['qualitaet','Messdaten & Qualität','quality','Herkunft und Vollständigkeit aller Werte'],['hardware','Hardware Lab','hw','Geplante eigene Messhilfen (Konzept)'],['module','Stand aller Funktionen','grid','Was fertig ist, was teilweise, was fehlt']]],
   ['Fit-Test',[['fitTest','Fit-Test','fit','Messung vorher/nachher: Werte groß, Speichern, Vergleich, Export']]]
 ];
@@ -7043,6 +7046,7 @@ const FEATURES=[
  ['Öffentliche Händlersuche','Händlerprofil mit Leistungen und Öffnungszeiten, Suche nach Ort, PLZ und Leistung, freie Termine, Anfrage ohne Konto, Bewertungen (finder.html)',1],
  ['Öffentlicher Marktplatz','Angebote aller Bikey-Läden mit Foto, Kategorie, Marke, Preis und Anfrage; Räder mit Fahrradpass. Ohne Bestellung und Bezahlung',1],
  ['Anfragen','Anfrage an den Laden ohne Konto, Spam-Schutz, Posteingang im Laden',1],
+ ['Newsfeed im Marktplatz','„Neu im Marktplatz“ automatisch aus den Zeitstempeln der Artikel; Beiträge und Anzeigen von Filialen, Marken und Redaktionen erst nach Freigabe der Plattform, als „Anzeige“ gekennzeichnet (finder.html#news)',6],
  ['Händlerbörse (B2B)','Nur geprüfte Läden: Angebote, Anfragen, Annehmen/Ablehnen, Kontakt. Ohne Bezahlung',1],
  ['Partnerstatus','„Partner“ automatisch mit Profil; „Bikey Certified Fitter“ beantragen, Prüfung durch die Plattform im Admin, Abzeichen in Händlersuche und Pass',1],
  ['Academy','Lernpfade zur Software, Kontrollfragen, Fortschritt je Konto, Teilnahmebestätigung zum Drucken',1],
@@ -9767,6 +9771,81 @@ Object.assign(ACT,{
     if(!(await fyfAsk('Artikel löschen?','Er verschwindet damit auch aus dem Marktplatz.','Löschen'))) return;
     const L=products(); const i=L.findIndex(x=>x.id===id); if(i>=0) L.splice(i,1);
     audit(`Marktplatz-Artikel gelöscht: ${p.name}`); save(); closeDrawer(); render(); toast('Gelöscht'); } });
+/* ===== v.300 Newsfeed im Marktplatz (Plan docs/NEWSFEED-PLAN.md) =====
+   Filialen, Marken und Redaktionen schreiben Beiträge und Anzeigen; die Plattform gibt frei.
+   Schritt 1 „Neu im Marktplatz“ (Artikel selbst) zeigt die Pass-App: finder.html#news. */
+const POST_KINDS=[['beitrag','Beitrag'],['neu','Kurznews'],['anzeige','Anzeige / Werbung']];
+let FEED={at:0,mine:null,adm:null,err:'',busy:false};
+Object.assign(errMap,{FYF_BAD_LINK:'Ein Link muss mit https:// beginnen',FYF_TOO_LONG:'Text kürzen (höchstens 1500 Zeichen)'});
+const db35=()=>dbSchema===null||dbSchema>=35;
+const postKind=k=>(POST_KINDS.find(x=>x[0]===k)||[k,k])[1];
+function postChip(st){ const c={offen:'c-warn',freigegeben:'c-ok',abgelehnt:'c-bad',beendet:''}[st]||''; return `<span class="chip nodot ${c}">${esc(st)}</span>`; }
+async function feedRefresh(force){ if(!cloudReady()||!db35()) return; if(FEED.busy) return;
+  if(!force&&FEED.at&&Date.now()-FEED.at<60000) return;
+  FEED.busy=true; FEED.err='';
+  try{ FEED.mine=await clApi('/rest/v1/rpc/market_posts_mine',{method:'POST',body:'{}'})||[]; }
+  catch(e){ FEED.mine=[]; FEED.err=e.offline?'Keine Verbindung.':netErr(e); }
+  try{ FEED.adm=await clApi('/rest/v1/rpc/market_post_list',{method:'POST',body:'{}'})||[]; }
+  catch(e){ FEED.adm=null; }
+  FEED.at=Date.now(); FEED.busy=false; if(ui.route==='newsfeed') render(); }
+function feedHtml(){ const L=FEED.mine||[], A=FEED.adm||[], off=A.filter(x=>x.status==='offen');
+  if(!cloudReady()) return noCloudHtml('Der Newsfeed');
+  if(!db35()) return `<div class="notice warn">${ic('warn')}<span><b>Datenbank braucht ein Update (Stand 35).</b> Beiträge und Anzeigen gehen erst danach. In GitHub: Actions → „Datenbank aktualisieren“ → Run workflow.</span></div>`;
+  if(FEED.mine===null){ if(!FEED.busy) setTimeout(()=>feedRefresh(),60);
+    return `<div class="notice">${ic('info')}<span>Wird geladen …</span></div>`; }
+  return `<div class="stack">
+   <p class="muted" style="margin:0;font-size:13.5px">Beiträge, Neuigkeiten und Anzeigen von <b>Filialen</b> und <b>Marken</b> aus „Filialen &amp; Marken“ – und von Redaktionen. Sie erscheinen im Newsfeed der Pass-App (<b>finder.html#news</b>), sobald die Plattform sie freigibt. Werbung muss als <b>Anzeige</b> gekennzeichnet sein; FYF verkauft keine Werbung und kassiert nichts.</p>
+   <div class="row"><button class="btn primary" data-act="feedNew">${ic('plus')}Neuer Beitrag</button><button class="btn sm ghost" data-act="feedLoad">Aktualisieren</button></div>
+   ${FEED.err?`<div class="notice warn">${ic('warn')}<span>${esc(FEED.err)}</span></div>`:''}
+   ${panel(`Eigene Beiträge (${L.length})`,L.length?`<div class="tw"><table><thead><tr><th>Beitrag</th><th>Art</th><th>Status</th><th>Datum</th><th></th></tr></thead><tbody>${L.map(m=>`<tr><td><b>${esc(m.title)}</b>${m.body?`<div class="faint13">${esc(String(m.body).slice(0,90))}${String(m.body).length>90?' …':''}</div>`:''}${m.link?`<div class="faint13">${esc(m.link)}</div>`:''}</td><td>${esc(postKind(m.kind))}${m.ad?'<div class="chip nodot c-warn">Anzeige</div>':''}</td><td>${postChip(m.status)}</td><td>${m.created_at?esc(fmtDate(String(m.created_at).slice(0,10))):'–'}</td><td class="r"><button class="btn sm ghost" data-act="feedEdit" data-id="${esc(m.id)}">Bearbeiten</button></td></tr>`).join('')}</tbody></table></div><p class="faint13 m0">Freigegeben steht der Beitrag im Newsfeed der Pass-App. Abgelehnt bleibt er hier sichtbar – warum, sagt dir die Plattform.</p>`:`<div class="empty">${ic('bell')}<span>Noch kein Beitrag. „Neuer Beitrag“ schreibt eine Ankündigung oder eine Anzeige.</span></div>`)}
+   ${FEED.adm===null?'':panel(`Freigabe durch die Plattform${off.length?` <span class="chip c-warn nodot">${off.length} offen</span>`:''}`,A.length?`<div class="tw"><table><thead><tr><th>Beitrag</th><th>Absender</th><th>Anzeige</th><th>Status</th><th></th></tr></thead><tbody>${A.slice(0,30).map(m=>`<tr><td><b>${esc(m.title)}</b>${m.body?`<div class="faint13">${esc(String(m.body).slice(0,120))}</div>`:''}${m.link?`<div class="faint13">${esc(m.link)}</div>`:''}</td><td>${esc(m.shop||'')}</td><td>${m.ad?'<span class="chip nodot c-warn">Anzeige</span>':'<span class="faint">nein</span>'}</td><td>${postChip(m.status)}</td><td class="r"><button class="btn sm primary" data-act="feedSet" data-id="${esc(m.id)}" data-s="freigegeben">Freigeben</button> <button class="btn sm ghost" data-act="feedSet" data-id="${esc(m.id)}" data-s="abgelehnt">Ablehnen</button></td></tr>`).join('')}</tbody></table></div><p class="faint13 m0">Nur die Plattform gibt frei. „Anzeige“ prüfen: Werbung muss in der App erkennbar sein.</p>`:'<div class="empty">'+ic('bell')+'<span>Nichts zu prüfen.</span></div>')}
+   <p class="faint13 m0">Schreiben dürfen nur geprüfte Läden mit Rolle Admin oder Fitter; höchstens 5 Beiträge je Tag. Jede Änderung wird neu geprüft.</p>
+  </div>`; }
+VIEWS.newsfeed=()=>`${head('Newsfeed & Anzeigen','Neue Angebote im Marktplatz und Beiträge von Filialen, Marken und Redaktionen – in der Pass-App sichtbar, nach Freigabe durch die Plattform.')}${feedHtml()}`;
+Object.assign(ACT,{
+  feedLoad(){ feedRefresh(true); },
+  feedNew(){ ACT.feedEdit({dataset:{id:''}}); },
+  feedCancel(){ closeDrawer(); },
+  feedImgDel(){ ui.feedImg=null; ACT.feedEdit({dataset:{id:ui.feedId||''}}); toast('Bild entfernt'); },
+  feedEdit(el){ const id=el.dataset.id||'', p=(FEED.mine||[]).find(x=>x.id===id)||{kind:'beitrag',title:'',body:'',link:'',ad:false};
+    ui.feedId=id; ui.feedImg=p.img||null; const img=ui.feedImg;
+    openDrawer(id?'Beitrag bearbeiten':'Neuer Beitrag im Marktplatz',`<div class="stack">
+      <div class="field wide"><label for="fdT">Titel</label><input class="input" id="fdT" maxlength="120" value="${esc(p.title||'')}" placeholder="z. B. Neue AR40 ab Lager"></div>
+      <div class="field wide"><label for="fdK">Art</label><select class="input" id="fdK">${POST_KINDS.map(([k,l])=>`<option value="${k}" ${p.kind===k?'selected':''}>${l}</option>`).join('')}</select></div>
+      <div class="field wide"><label for="fdB">Text</label><textarea class="input" id="fdB" rows="4" maxlength="1500" placeholder="Was ist neu? Kurz und konkret.">${esc(p.body||'')}</textarea></div>
+      <div class="field wide"><label for="fdL">Link (nur https, optional)</label><input class="input" id="fdL" maxlength="300" value="${esc(p.link||'')}" placeholder="https://…"></div>
+      <div class="field"><label for="fdFrom">Zeigen ab (optional)</label><input class="input" id="fdFrom" type="date" value="${esc(p.from_date?String(p.from_date).slice(0,10):'')}"></div>
+      <div class="field"><label for="fdUntil">Zeigen bis (optional)</label><input class="input" id="fdUntil" type="date" value="${esc(p.until_date?String(p.until_date).slice(0,10):'')}"></div>
+      <div class="field wide"><label for="fdAct">Absender (Auftritt)</label><select class="input" id="fdAct"><option value="">– wie Konto (${esc(shopName()||'Laden')}) –</option>${allActs().map(a=>`<option value="${esc(a.id)}" ${p.act===a.id?'selected':''}>${esc(a.name)}${a.kind==='marke'?' (Marke)':''}</option>`).join('')}</select></div>
+      <div class="field wide"><label>Bild (optional)</label>${img?`<img src="${img}" alt="" style="width:100%;max-width:300px;border-radius:12px;display:block;margin:0 0 8px">`:''}<label class="btn sm ghost" style="display:inline-block">${img?'Anderes Bild':'Bild wählen'}<input type="file" id="fdImg" accept="image/*" hidden></label> ${img?`<button class="btn sm ghost" type="button" data-act="feedImgDel">Bild entfernen</button>`:''}<p class="faint" style="font-size:12px;margin:6px 0 0">Wird auf dem Gerät verkleinert (max. 900 px) und beim Beitrag gespeichert.</p></div>
+      <label class="row" style="gap:8px;align-items:flex-start"><input type="checkbox" id="fdAd" ${p.ad?'checked':''} style="width:20px;height:20px;accent-color:var(--accent)"><span><b>Das ist Werbung</b> – erscheint in der Pass-App als „Anzeige“. FYF verkauft keine Werbung; der Platz wird direkt mit der Plattform geklärt.</span></label>
+      <div class="row"><button class="btn primary" data-act="feedSave" data-id="${esc(id)}">Speichern (wird geprüft)</button><button class="btn ghost" data-act="feedCancel">Abbrechen</button>${id?`<button class="btn ghost" data-act="feedDel" data-id="${esc(id)}">Löschen</button>`:''}</div></div>`);
+    const fi=document.getElementById('fdImg'); if(fi) fi.onchange=async()=>{ const f=fi.files&&fi.files[0]; if(!f) return; try{ ui.feedImg=await imgShrinkD(f,900,.7); ACT.feedEdit({dataset:{id}}); toast('Bild übernommen'); }catch(e){ toast('Bild konnte nicht geladen werden',true); } }; },
+  async feedSave(el){ const id=el.dataset.id||'';
+    const title=String((document.getElementById('fdT')||{}).value||'').trim();
+    if(title.length<3) return toast('Bitte einen Titel eingeben (3–120 Zeichen)',true);
+    const p={title,kind:(document.getElementById('fdK')||{}).value||'beitrag',
+      body:String((document.getElementById('fdB')||{}).value||'').trim().slice(0,1500),
+      link:String((document.getElementById('fdL')||{}).value||'').trim().slice(0,300),
+      from_date:String((document.getElementById('fdFrom')||{}).value||''),
+      until_date:String((document.getElementById('fdUntil')||{}).value||''),
+      act:String((document.getElementById('fdAct')||{}).value||''),
+      ad:!!((document.getElementById('fdAd')||{}).checked),img:ui.feedImg||null};
+    if(id) p.id=id;
+    try{ await clApi('/rest/v1/rpc/market_post_save',{method:'POST',body:JSON.stringify({p})});
+      audit(`Marktplatz-Beitrag gespeichert: ${title}`); FEED.at=0; closeDrawer(); await feedRefresh(true); render();
+      toast('Gespeichert – die Plattform prüft den Beitrag'); }
+    catch(e){ toast(e.offline?'Keine Verbindung':netErr(e),true); } },
+  async feedDel(el){ const id=el.dataset.id||'';
+    if(!(await fyfAsk('Beitrag löschen?','Er verschwindet damit auch aus dem Newsfeed der Pass-App.','Löschen'))) return;
+    try{ await clApi('/rest/v1/rpc/market_post_del',{method:'POST',body:JSON.stringify({p_id:id})});
+      audit('Marktplatz-Beitrag gelöscht'); FEED.at=0; closeDrawer(); await feedRefresh(true); render(); toast('Gelöscht'); }
+    catch(e){ toast(netErr(e),true); } },
+  async feedSet(el){ const id=el.dataset.id||'', st=el.dataset.s||'';
+    try{ await clApi('/rest/v1/rpc/market_post_set',{method:'POST',body:JSON.stringify({p_id:id,p_status:st})});
+      audit(`Marktplatz-Beitrag ${st}`); FEED.at=0; await feedRefresh(true); render();
+      toast(st==='freigegeben'?'Freigegeben – steht jetzt in der App':'Abgelehnt'); }
+    catch(e){ toast(netErr(e),true); } } });
 if(typeof TITLES==='object') TITLES.tafel='Werkstatt-Tafel';
 /* ===== v.131 Saison-Check (Freigabe 21.11.2026): Kunden mit Einwilligung vor der Saison erinnern – der Laden verschickt selbst ===== */
 function seasonKey(d){ const x=new Date((d||today())+'T12:00'), y=x.getFullYear(), m=x.getMonth()+1; return m>=10?`Frühjahr ${y+1}`:m<=4?`Frühjahr ${y}`:`Herbst ${y}`; }
