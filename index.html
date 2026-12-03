@@ -2114,7 +2114,7 @@ const KEY = 'fitframe-demo-v3';
 const STORE={kind:'lokal im Browser (localStorage)',read(){ return localStorage.getItem(KEY); },write(json){ localStorage.setItem(KEY,json); return localStorage.getItem(KEY); }};
 let S;
 let storageOk = true;
-const APP_VER='2026-12-03.311';
+const APP_VER='2026-12-03.312';
 let loadIssue = null;
 function load(){
   let raw=null;
@@ -9447,6 +9447,42 @@ ACT.apptUnconfirm=function(el){ const a=appts().find(x=>x.id===el.dataset.id); i
   const at=a.confirm.at; delete a.confirm;
   audit(`Terminbestätigung zurückgenommen: ${a.kind} ${fmtDate(a.date)} (hinterlegt ${fmtDate(at)})`);
   save(); apptDrawer(a.id); render(); toast('Terminbestätigung zurückgenommen'); };
+/* ---------- v.312: Dienstrad-Abrechnung tut immer etwas ----------
+   Vorher lief der Knopf ins Leere: ohne Dienstrad-Auftrag im Monat kam kein CSV und keine Erklärung.
+   Jetzt öffnet der Knopf ein Blatt mit Monat, Inhalt, Tabelle, „CSV herunterladen“ und „Kopieren“
+   (in der App-Vorschau startet kein Download – dort ist Kopieren der Weg). */
+function leaseCsvRows(ym){ return (S.workshop||[]).filter(w=>w.lease&&(!ym||String(w.doneAt||w.due||w.created||'').slice(0,7)===ym)); }
+const leaseSums=w=>{ try{ return payerSums(w); }catch(e){ return {leasing:0,privat:0}; } };
+function leaseCsvText(rows){ const q=v=>`"${String(v??'').replace(/"/g,'""')}"`, n=v=>Number(v||0).toFixed(2).replace('.',',');
+  const head=['Auftrag','Datum','Leasinggeber','Vertrag','Service-ID','Kunde','Fahrrad','Rahmennummer','Status','Leasing-Anteil brutto','Privat-Anteil brutto','Summe brutto'];
+  return [head.map(q).join(';')].concat(rows.map(w=>{ const b=bike(w.bikeId)||{}, c=cust(w.customerId)||{}, s=leaseSums(w);
+    return [w.id,w.doneAt||w.due||w.created||'',(w.lease&&w.lease.provider)||'',(w.lease&&w.lease.contract)||'',(b.lease&&b.lease.serviceId)||'',c.name||'',bikeName(b),b.frameNo||'',w.status||'',n(s.leasing),n(s.privat),n(Number(s.leasing||0)+Number(s.privat||0))].map(q).join(';'); })).join('\n'); }
+function leaseBikesCsv(){ const q=v=>`"${String(v??'').replace(/"/g,'""')}"`;
+  const L=S.bikes.filter(b=>b.lease&&b.lease.provider);
+  const head=['Fahrrad','Kunde','Rahmennummer','Leasinggeber','Vertrag','Service-ID','Nächste Inspektion','Offene Aufträge'];
+  return [head.map(q).join(';')].concat(L.map(b=>{ const c=cust(b.customerId)||{}; return [bikeName(b),c.name||'',b.frameNo||'',b.lease.provider,b.lease.contract||'',b.lease.serviceId||'',leaseNext(b)||'',S.workshop.filter(w=>w.bikeId===b.id&&w.status!=='Übergeben').map(w=>w.id).join(' ')].map(q).join(';'); })).join('\n'); }
+function leaseCsvDrawer(ym){
+  const mon=ym||today().slice(0,7), rows=leaseCsvRows(mon), bikes=S.bikes.filter(b=>b.lease&&b.lease.provider);
+  const label=new Date(mon+'-01T12:00').toLocaleDateString('de-DE',{month:'long',year:'numeric'});
+  const sum=rows.reduce((a,w)=>a+Number(leaseSums(w).leasing||0),0);
+  openDrawer('Dienstrad-Abrechnung · '+label,`<div class="stack">
+    <p class="muted" style="margin:0;font-size:13.5px">${rows.length?`${rows.length} Dienstrad-Auftrag${rows.length>1?'e':''} im ${esc(label)} · Leasing-Anteil ${eur(sum)}.`:`Kein Dienstrad-Auftrag im ${esc(label)}.`} ${bikes.length?`${bikes.length} Rad/Räder mit Leasinggeber.`:'Noch kein Rad mit Leasinggeber.'}</p>
+    <div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn sm primary" type="button" data-act="leaseCsvGo" data-ym="${esc(mon)}">${ic('doc')}CSV für ${esc(label)}</button><button class="btn sm" type="button" data-act="leaseCsvGo" data-ym="">Alle Monate</button><button class="btn sm ghost" type="button" data-act="leaseCsvCopy" data-ym="${esc(mon)}">Text kopieren</button><button class="btn sm ghost" type="button" data-act="leaseBikesCsvGo">Räder mit Leasing (CSV)</button></div>
+    ${rows.length?`<div class="tw"><table class="cmp"><thead><tr><th>Auftrag</th><th class="r">Leasinggeber</th><th class="r">Leasing-Anteil</th></tr></thead><tbody>${rows.slice(0,12).map(w=>{ const b=bike(w.bikeId)||{}; return `<tr><td class="cmp-n">${esc(w.id)} · ${esc(bikeName(b))}</td><td class="r cmp-l">${esc((w.lease&&w.lease.provider)||'–')}</td><td class="r cmp-r">${eur(leaseSums(w).leasing)}</td></tr>`; }).join('')}</tbody></table></div>`:''}
+    <p class="faint13" style="margin:0">Ein Auftrag steht hier, wenn am Rad ein Leasinggeber eingetragen ist (Fahrrad → Leasing) und ein Werkstattauftrag dazu existiert.${bikes.length?'':' Unter „Räder mit Leasing" siehst du, welche Räder schon einen Leasinggeber haben.'}</p>
+    <div class="row" style="gap:6px;flex-wrap:wrap">${bikes.length?'':`<button class="btn sm ghost" type="button" data-act="leaseCsvHelp">Wo trage ich den Leasinggeber ein?</button>`}</div>
+    <p class="faint13" style="margin:0">Startet in der App-Vorschau kein Download, dann <b>Text kopieren</b> und in Numbers, Excel oder eine E-Mail einfügen.</p>
+  </div>`);
+}
+Object.assign(ACT,{
+  leaseCsv(){ leaseCsvDrawer(today().slice(0,7)); },
+  leaseCsvHelp(){ openDrawer('Leasinggeber eintragen',`<div class="stack"><p class="muted" style="margin:0;font-size:13.5px">Öffne das Rad (Kundenakte → Fahrräder → Rad) und trage <b>Leasinggeber</b>, <b>Vertrag</b> und <b>Service-ID</b> ein. Danach einen Werkstattauftrag anlegen – er erscheint dann in der Dienstrad-Abrechnung.</p><div class="row" style="gap:6px"><button class="btn sm primary" type="button" data-nav="kunden">Zu den Kunden</button><button class="btn sm ghost" type="button" data-act="leaseBikesCsvGo">Räder mit Leasing (CSV)</button></div></div>`); },
+  leaseCsvGo(el){ const ym=el.dataset.ym||''; const rows=ym?leaseCsvRows(ym):leaseCsvRows(null);
+    try{ download('Dienstrad-Abrechnung-'+(ym||'alle')+'.csv','\ufeff'+leaseCsvText(rows),'text/csv;charset=utf-8'); toast(rows.length?`CSV mit ${rows.length} Auftrag${rows.length>1?'en':''} erstellt`:'CSV mit Kopfzeile erstellt'); }
+    catch(e){ copyText(leaseCsvText(rows)); toast('Kopiert – bitte in eine Datei einfügen'); } },
+  leaseCsvCopy(el){ const ym=el.dataset.ym||''; copyText(leaseCsvText(ym?leaseCsvRows(ym):leaseCsvRows(null))); },
+  leaseBikesCsvGo(){ const csv=leaseBikesCsv(); try{ download('Dienstrad-Raeder-'+today()+'.csv','\ufeff'+csv,'text/csv;charset=utf-8'); toast('CSV erstellt'); }catch(e){ copyText(csv); toast('Kopiert – bitte in eine Datei einfügen'); } }
+});
 ACT.apptCalPreview=function(el){ const a=appts().find(x=>x.id===el.dataset.id); if(!a) return; const u=apptCalLink(a);
   openDrawer('Kalender-Link zum Termin',`<div class="stack"><p class="muted" style="margin:0;font-size:13.5px">Der Link steht schon in der Nachricht oben. Der Kunde tippt ihn an und trägt den Termin dort in seinen Kalender ein – iPhone/iPad (Kalender-Datei), Google oder Outlook.</p><textarea class="input" readonly rows="3">${esc(u)}</textarea><div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn sm primary" type="button" data-act="msgCopy" data-t="${esc(u)}">Link kopieren</button><a class="btn sm" href="${esc(u)}" target="_blank" rel="noopener">Link öffnen</a></div></div>`); };
 ACT.calIcsAll=function(){ const t=iso(new Date(Date.now()-30*864e5)); const L=appts().filter(a=>a.date>=t); if(!L.length) return toast('Keine Termine zum Exportieren',true); download(`fyf-termine-${today()}.ics`,icsOf(L),'text/calendar'); toast(`${L.length} Termine exportiert`); };
