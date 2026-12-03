@@ -107,6 +107,3 @@ html body .tabs a.on svg,html body .tabs a svg{color:currentColor}
 html body .ck-l,html body .ck-stats span{text-transform:none!important;letter-spacing:0!important}
 :root[data-theme="dark"] body .hv,:root[data-theme="dark"] body .hv[class*="hv-"]{color:inherit!important;border:0!important}
 html{overflow-x:clip}
-/* Bikey-Logo ist breiter als das alte FYF-Logo */
-html body .brand::before,html body main>p.muted.small:first-child::before{width:72px!important}
-html body .intro::before{width:112px!important}
