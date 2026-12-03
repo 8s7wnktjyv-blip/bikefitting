@@ -1,4 +1,4 @@
-// v.254 FYF Ride ist ein Modul: standardmäßig aus und kein Hauptmenüpunkt.
+// v.254 Bikey Ride ist ein Modul: standardmäßig aus und kein Hauptmenüpunkt.
 // Erreichbar über Mehr → Ladentyp & Module; die Fahrt selbst läuft unverändert.
 const {chromium,devices}=require('playwright'); const BASE='http://localhost:8765';
 (async()=>{ const b=await chromium.launch(); const errs=[]; const bad=m=>{ errs.push(m); console.log('  FEHLT: '+m); };
@@ -9,18 +9,18 @@ const {chromium,devices}=require('playwright'); const BASE='http://localhost:876
  await q.evaluate(()=>{ const f=window.__fitframe,s=f.S(); s.settings.shopType='haendler'; s.settings.mods=['quickfit','verkauf','werkstatt']; f.save(); f.go('dashboard',{noPush:true}); });
  const off=await q.evaluate(()=>({side:!!document.querySelector('#side [data-nav="fyfRide"]'),nav:[...document.querySelectorAll('#bottomnav button')].map(x=>x.dataset.nav)}));
  console.log('1 ohne Modul:',JSON.stringify(off));
- if(off.side) bad('FYF Ride steht ohne Modul im Seitenmenü');
- if(off.nav.includes('fyfRide')) bad('FYF Ride steht in der Hauptnavigation');
+ if(off.side) bad('Bikey Ride steht ohne Modul im Seitenmenü');
+ if(off.nav.includes('fyfRide')) bad('Bikey Ride steht in der Hauptnavigation');
 
  // 2 Modul einschalten → eigener Menüpunkt mit Icon
  await q.evaluate(()=>{ const f=window.__fitframe,s=f.S(); s.settings.mods=[...s.settings.mods,'ride']; f.save(); f.go('dashboard',{noPush:true}); });
  const on=await q.evaluate(()=>{ const e=document.querySelector('#side [data-nav="fyfRide"]'); return e?{visible:!!(e.offsetWidth||e.offsetHeight),text:e.innerText,icon:!!e.querySelector('svg')}:null; });
- console.log('2 mit Modul:',JSON.stringify(on)); if(!on||!on.visible||!/FYF Ride/.test(on.text)||!on.icon) bad('FYF Ride erscheint eingeschaltet als Menüpunkt mit Icon');
+ console.log('2 mit Modul:',JSON.stringify(on)); if(!on||!on.visible||!/Bikey Ride/.test(on.text)||!on.icon) bad('Bikey Ride erscheint eingeschaltet als Menüpunkt mit Icon');
 
  // 3 Hauptnavigation bleibt ohne Modulpunkt
  await q.setViewportSize({width:820,height:1180});
  const tablet=await q.evaluate(()=>({display:getComputedStyle(document.querySelector('#bottomnav')).display,count:document.querySelectorAll('#bottomnav button').length,ride:!!document.querySelector('#bottomnav [data-nav="fyfRide"]')}));
- console.log('3 Tablet-Navigation:',JSON.stringify(tablet)); if(tablet.display==='none'||tablet.count!==5||tablet.ride) bad('FYF Ride gehört nicht in die Hauptnavigation');
+ console.log('3 Tablet-Navigation:',JSON.stringify(tablet)); if(tablet.display==='none'||tablet.count!==5||tablet.ride) bad('Bikey Ride gehört nicht in die Hauptnavigation');
  await q.setViewportSize({width:1280,height:900});
 
  // 4 Sitzungseinstieg: „Mission starten“ bleibt an der Sitzung
@@ -32,7 +32,7 @@ const {chromium,devices}=require('playwright'); const BASE='http://localhost:876
    if(entry!==sessionId) bad('Mission starten ist an die aktuelle Sitzung gebunden');
    await q.click('[data-ride-action="open-session"]'); await q.waitForSelector('.ride-root');
    const selected=await q.locator('#fyf-ride-session').inputValue();
-   console.log('4 Übernommene Sitzung:',selected); if(selected!==sessionId) bad('FYF Ride übernimmt die aktuelle Sitzung');
+   console.log('4 Übernommene Sitzung:',selected); if(selected!==sessionId) bad('Bikey Ride übernimmt die aktuelle Sitzung');
    await q.goBack(); await q.waitForFunction(()=>window.__fitframe.ui.route==='sitzung');
    if(await q.locator('[data-ride-action="open-session"]').count()!==1) bad('Zurücknavigation führt zur Sitzung zurück');
  }

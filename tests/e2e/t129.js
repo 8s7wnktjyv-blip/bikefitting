@@ -5,7 +5,7 @@ const login=async email=>{ await fetch(BASE+'/auth/v1/otp',H({email,create_user:
 (async()=>{ const b=await chromium.launch(); const errs=[]; const log=(...a)=>console.log(...a); const ts=Date.now(); const bad=m=>{ errs.push(m); log('  FEHLT: '+m); };
  await fetch(BASE+'/__schema?v=27');
  // Plattform-Admin mit eigenem Laden, Kunde „Kündiger-Laden“ mit Admin
- const pe='plat'+ts+'@test.de', P=await login(pe); const tp=await (await fetch(BASE+'/rest/v1/rpc/create_tenant',H({p_name:'FYF Plattform'},P.access_token))).json(); await fetch(BASE+'/__verify?admin='+encodeURIComponent(pe));
+ const pe='plat'+ts+'@test.de', P=await login(pe); const tp=await (await fetch(BASE+'/rest/v1/rpc/create_tenant',H({p_name:'Bikey Plattform'},P.access_token))).json(); await fetch(BASE+'/__verify?admin='+encodeURIComponent(pe));
  const K=await login('kd'+ts+'@test.de'); const tk=await (await fetch(BASE+'/rest/v1/rpc/create_tenant',H({p_name:'Kündiger-Laden'},K.access_token))).json();
  await fetch(BASE+'/rest/v1/rpc/save_state',H({p_tenant:tk,p_expected:0,p_data:{version:3,customers:[{id:'c1',name:'Erika'}],bikes:[],sessions:[],workshop:[]}},K.access_token));
  const ctx=async(S,T,role)=>{ const c=await b.newContext({...devices['iPhone 13'],acceptDownloads:true,locale:'de-DE'}); await c.addInitScript(([B,S,T,R])=>{ if(!localStorage.getItem('fyf-cloud')) localStorage.setItem('fyf-cloud',JSON.stringify({url:B,key:'sb_publishable_TESTKEY_1234567890abc',session:{...S,expires_at:Math.floor(Date.now()/1000)+3600},tenant:T,role:R,ver:0})); },[BASE,S,T,role]); const p=await c.newPage(); p.on('pageerror',e=>errs.push(role+': '+e.message)); return p; };

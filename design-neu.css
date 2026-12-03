@@ -765,3 +765,6 @@ html[data-route="dashboard"] .dn-logo,html[data-route="termine"] .dn-logo,html[d
 .dn-cmode .seg{display:flex;width:100%}
 .dn-cmode .seg button{flex:1}
 .field[hidden]{display:none!important}
+/* Bikey-Logo ist breiter als das alte FYF-Logo */
+.dn-logo{width:78px!important}
+.dn-brand b{width:92px!important}
