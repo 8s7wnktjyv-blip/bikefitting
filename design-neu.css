@@ -495,3 +495,31 @@ body::before{background:
 .dnwiz .dn-field .input:focus,.dnwiz .dn-field .input:focus-visible{outline:none!important;box-shadow:none!important;border:0!important;background:transparent!important}
 .dnwiz .btn.dn-next{border-radius:999px!important}
 .dnwiz .dn-field input.input,.dnwiz .dn-field input.input:hover{background:transparent!important;border:0!important;box-shadow:none!important}
+/* ---------- Fitting-Sitzung (v.269) ---------- */
+/* Im Fitting volle Konzentration: keine untere Leiste, Weiter-Leiste unten am Rand */
+html[data-route="sitzung"] .bottomnav{display:none!important}
+@media (max-width:1023px){html[data-route="sitzung"] .stepnav{bottom:calc(env(safe-area-inset-bottom,0px) + 12px)!important}
+  html[data-route="sitzung"] .content{padding-bottom:110px}}
+/* Schrittleiste nicht kleben lassen (überlagerte Kopfzeile und Knöpfe) */
+.panel-h.stepbar{position:static!important;top:auto!important}
+/* Nur Zahlenfelder groß – Auswahllisten (z. B. Messmittel) normal */
+.wiz select.input,.wiz select.input.num{font-size:17px!important;font-weight:400!important;letter-spacing:0!important;min-height:52px!important;text-align:left!important;border-radius:22px!important}
+.wiz input.input.num{font-size:56px;font-weight:600;letter-spacing:-1.5px;text-align:center;min-height:96px;border-radius:28px}
+.wiz input.input.num::placeholder{color:var(--mu);opacity:.5}
+input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+input[type=number]{-moz-appearance:textfield;appearance:textfield}
+/* −/+ als runde Glasknöpfe überall */
+.stepn .btn,.wiz .stepn .btn,[data-act="nudge"],[data-act="bump"]{border-radius:50%!important;width:60px;height:60px;min-height:60px;padding:0;background:var(--g-bg);border:0.5px solid var(--g-line);box-shadow:inset 0 1px 0 var(--g-in),var(--g-shadow);backdrop-filter:blur(30px) saturate(180%);-webkit-backdrop-filter:blur(30px) saturate(180%)}
+/* Weiter-Leiste: Glas statt nackter Knöpfe */
+@media (max-width:1023px){.stepnav{padding:8px!important;border-radius:999px!important;background:var(--g-bg)!important;border:0.5px solid var(--g-line)!important;box-shadow:inset 0 1px 0 var(--g-in),0 8px 30px rgba(0,0,0,.12)!important;backdrop-filter:blur(30px) saturate(180%);-webkit-backdrop-filter:blur(30px) saturate(180%);margin-inline:-4px}
+  .drawer .stepnav,.dnwiz .stepnav{background:transparent!important;border:0!important;box-shadow:none!important;backdrop-filter:none;-webkit-backdrop-filter:none}}
+.stepnav .btn:not(.primary){border-radius:999px!important}
+/* Fitting-Kopf: Glas-Menüknopf */
+.sesshead .btn:not(.primary){background:rgba(127,127,127,.25)!important;color:inherit!important;border:0!important;border-radius:999px!important}
+.wiz input.input.num::placeholder{font-size:17px;font-weight:400;letter-spacing:0}
+@media (max-width:1023px){.stepnav{margin-inline:0!important;gap:6px!important}.stepnav .btn.primary{min-height:48px!important;padding:0 20px!important}.stepnav .row{gap:4px}}
+.wiz input.input.num,.input.num{font-family:var(--f-body)!important}
+@media (max-width:1023px){.stepnav{padding:6px!important}}
+/* Aktionen unter Seitentiteln als Glas-Pillen nebeneinander */
+.pagehead .btn{display:inline-flex;width:auto;margin:6px 6px 0 0;border-radius:999px!important;background:var(--g-bg);border:0.5px solid var(--g-line);box-shadow:inset 0 1px 0 var(--g-in)}
+.pagehead .btn.primary{background:var(--fill)!important}

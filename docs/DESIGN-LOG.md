@@ -88,3 +88,9 @@ Neu/angepasst:
 - Oben Zurück-Kreis, Fortschrittslinie, Schließen-Kreis; unten großer „Weiter“-Knopf, „Automatisch gespeichert“. Schleier auch im Vollbild.
 - Enter legt den Kunden nicht mehr vorzeitig an, sondern geht einen Schritt weiter. Geprüft: Kunde wird mit gewählter Disziplin gespeichert.
 - Menüs (untere Leiste, Seitenleiste, Plus-Menü) deckender, damit der Schleier sie nicht einfärbt.
+
+## v.269 (Claude, 03.12.2026) – Fitting-Messung
+- In der Fitting-Sitzung keine untere Leiste (volle Konzentration), Weiter-Leiste als Glaspille unten.
+- Schrittleiste klebt nicht mehr und überlagert keine Knöpfe.
+- Messwert-Felder groß (56 px, Systemschrift, ohne Pfeil-Spinner); Auswahllisten (Messmittel) normal groß.
+- −/+ als runde Glasknöpfe; Aktionen unter Seitentiteln als Glas-Pillen.
