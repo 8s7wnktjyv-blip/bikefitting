@@ -126,3 +126,9 @@ Neu/angepasst:
 - Fitting-Karte: fehlende Messwerte als „noch nicht gemessen“ statt großer Striche.
 - PC-Seitenmenü: unter den Hauptpunkten alle eingeschalteten Bereiche gruppiert.
 - Neue Symbole: search, cal.
+
+## v.274 – App auf dem Home-Bildschirm aktualisiert sich selbst
+- Ursache: iOS weckt die Home-Bildschirm-App nur auf (kein Neuladen); GitHub Pages hält Dateien bis 10 Min. im Browser-Zwischenspeicher.
+- sw.js holt Dateien jetzt mit `cache:'no-cache'` (immer frisch, sonst Offline-Kopie).
+- index.html, rad.html, finder.html prüfen beim Start und bei jeder Rückkehr (max. 1×/Min.) die kleine sw.js; neue Versionskennung → einmal neu laden (nicht während eine Eingabe offen ist).
+- Wichtig für jede Veröffentlichung: `CACHE` in sw.js hochzählen, sonst merkt die App das Update nicht.

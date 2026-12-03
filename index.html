@@ -2072,7 +2072,7 @@ const KEY = 'fitframe-demo-v3';
 const STORE={kind:'lokal im Browser (localStorage)',read(){ return localStorage.getItem(KEY); },write(json){ localStorage.setItem(KEY,json); return localStorage.getItem(KEY); }};
 let S;
 let storageOk = true;
-const APP_VER='2026-12-03.273';
+const APP_VER='2026-12-03.274';
 let loadIssue = null;
 function load(){
   let raw=null;
@@ -9949,6 +9949,17 @@ document.addEventListener('drop',e=>{ const col=e.target.closest&&e.target.close
   if(!ch) return; const key=`data-act="openCustomer" data-id="${c.id}"`; const i=h.indexOf(key); if(i<0) return; const j=h.indexOf('<div>'+esc(c.name)+'</div>',i); if(j<0) return; const k=j+('<div>'+esc(c.name)+'</div>').length; h=h.slice(0,k)+`<div class="cl-flags">${ch}</div>`+h.slice(k); }); }catch(e){} return h; }; }
 { const st=document.createElement('style'); st.textContent=`.cl-flags{display:flex;gap:4px;flex-wrap:wrap;margin:3px 0 1px}.cl-flags .chip{font-size:11.5px;padding:1px 7px}`; document.head.appendChild(st); }
 try{ if('serviceWorker' in navigator && (location.protocol==='https:'||location.hostname==='localhost') && window.self===window.top) navigator.serviceWorker.register('sw.js').catch(()=>{}); }catch(e){}
+/* v.274: Home-Bildschirm-App aktualisiert sich selbst. iOS weckt die App nur auf, statt sie neu zu laden.
+   Beim Start und bei jedem Zurückkehren (höchstens jede Minute) wird die kleine sw.js geprüft;
+   hat sich die Versionskennung geändert, lädt die App einmal neu. Eingaben sind vorher schon gespeichert. */
+(()=>{ let base=null, last=0; const KEY=t=>((t||'').match(/const CACHE = '([^']+)'/)||[])[1]||null;
+  const check=async()=>{ if(Date.now()-last<60000) return; last=Date.now();
+    try{ const t=await (await fetch('sw.js?v='+Date.now(),{cache:'no-store'})).text(); const k=KEY(t); if(!k) return;
+      if(base===null){ base=k; return; }
+      if(k!==base){ base=k; try{ const r=await navigator.serviceWorker.getRegistration(); if(r) await r.update(); }catch(e){}
+        if(!document.querySelector('.drawer')&&!document.querySelector('.dnwiz')){ try{ toast('Neue Version – wird geladen'); }catch(e){} setTimeout(()=>location.reload(),600); }
+        else { try{ toast('Neue Version da – nach dem Speichern neu öffnen'); }catch(e){} } } }catch(e){} };
+  try{ check(); document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible') check(); }); window.addEventListener('focus',check); }catch(e){} })();
 /* ---------- Stufe 3 (v.254): Eingabe – Zahlentastatur, −/+, Autospeichern (500 ms) ---------- */
 const WIZ_DRAFT='fyf:wizdraft:v1';
 function wzDrafts(){ try{ return JSON.parse(localStorage.getItem(WIZ_DRAFT)||'{}')||{}; }catch(e){ return {}; } }
