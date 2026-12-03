@@ -704,7 +704,7 @@ main.content>.row .btn .mono{opacity:.6;margin-left:4px}
 .c360-wv summary{list-style:none;cursor:pointer;font-size:14px;font-weight:600;color:var(--tx);padding:10px 14px;border-radius:999px;display:inline-block;background:rgba(127,127,127,.12)}
 .c360-wv summary::-webkit-details-marker{display:none}
 .drawer .dl dt{color:var(--mu)}
-.drawer .around{display:flex;flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;gap:8px}
+.drawer .around{display:flex;flex-wrap:wrap!important;overflow-x:visible!important;gap:8px}
 .drawer .around>*{flex:none;white-space:nowrap}
 @media (max-width:420px){.c360 b{font-size:19px!important}}
 .li.li-pad>.btn{order:2!important;margin-left:auto}

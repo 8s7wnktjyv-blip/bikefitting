@@ -2118,7 +2118,7 @@ const KEY = 'fitframe-demo-v3';
 const STORE={kind:'lokal im Browser (localStorage)',read(){ return localStorage.getItem(KEY); },write(json){ localStorage.setItem(KEY,json); return localStorage.getItem(KEY); }};
 let S;
 let storageOk = true;
-const APP_VER='2026-12-03.314';
+const APP_VER='2026-12-03.316';
 let loadIssue = null;
 function load(){
   let raw=null;
@@ -2149,7 +2149,15 @@ function mergeData(d){
 }
 let lastSave=null;
 function save(){ try{ const back=JSON.parse(STORE.write(JSON.stringify(S))); storageOk=!!(back&&back.customers&&back.customers.length===S.customers.length); lastSave=new Date(); }catch(e){ storageOk=false; } savePill(); cloudQueue(); }
-function savePill(){ const b=document.getElementById('savePill'); if(!b) return; b.className='savepill '+(storageOk?'ok':'bad'); b.textContent=storageOk?(lastSave?`✓ gespeichert ${lastSave.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})}`:'✓ Speicher bereit'):'⚠ Nicht gespeichert'; if(storageOk&&lastSave){ const t=lastSave.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'}); b.innerHTML='✓ <span class="sp-w">gespeichert </span>'+t; b.title='Gespeichert um '+t; } if(storageOk&&typeof cloudOn==='function'&&cloudOn()){ const tm=CL.lastSync?new Date(CL.lastSync).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'}):''; b.textContent=CL.status==='busy'?'☁ speichert …':CL.status==='conflict'||CL.status==='err'?'⚠ Cloud prüfen':`✓ Cloud ${tm}`; if(CL.status==='conflict'||CL.status==='err') b.className='savepill bad'; } }
+function savePill(){ const b=document.getElementById('savePill'); const on=cloudOn(), st=CL.status, dirty=!!CL.dirty, tm=CL.lastSync?new Date(CL.lastSync).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'}):'';
+  /* v.316: sagt die Wahrheit – „nur Gerät" heißt: nicht in der Cloud (iPad/Handy holen es nicht) */
+  let cls='bad', txt='⚠ Nicht gespeichert', title='Nicht gespeichert';
+  if(!storageOk){ txt='⚠ Nicht gespeichert'; title='Der Browser konnte nicht speichern (privater Modus?)'; }
+  else if(!on){ cls='ok'; txt='✓ gespeichert · nur Gerät'; title='Nur auf diesem Gerät gespeichert – keine Cloud verbunden. Für iPad, Handy oder PC: Mehr → Cloud-Speicherung'; }
+  else if(st==='conflict'||st==='err'||st==='denied'){ cls='bad'; txt='✓ gespeichert · Cloud-Fehler'; title=(CL.msg||'Cloud-Fehler')+' – die Daten liegen auf diesem Gerät'; }
+  else if(st==='busy'||dirty){ cls='ok'; txt='… lädt in die Cloud'; title='Wird gerade in die Cloud gesichert'; }
+  else { cls='ok'; txt='☁ gespeichert'+(tm?' '+tm:''); title='In der Cloud gespeichert'+(tm?' um '+tm:''); }
+  [b,...document.querySelectorAll('.savepill[data-drawer]')].forEach(x=>{ if(!x) return; x.className='savepill '+cls; x.textContent=txt; x.title=title; }); }
 /* ---------- Cloud-Speicherung (optional, Supabase) ----------
    Aus, bis der Laden unter Mehr → Deine Daten sichern eine Supabase-Adresse und den öffentlichen Schlüssel einträgt und sich anmeldet.
    Gespeichert wird der komplette Stand je Laden (docs/supabase/start.sql). Fotos/Videos liegen als Dateien im privaten Speicher „media“ unter <Laden>/<id> (docs/supabase/media.sql). */
@@ -2174,7 +2182,7 @@ async function clRefresh(){ const s=CL.session; if(!s||!s.refresh_token) return;
   catch(e){ if(e.offline) throw e; CL.session=null; clSave(); throw new Error('Anmeldung abgelaufen. Bitte neu anmelden.'); } }
 async function clApi(path,opt){ await clRefresh(); return clRaw(path,opt,true); }
 function clStatus(st,msg){ CL.status=st; CL.msg=msg||''; clSave(); savePill(); const box=document.getElementById('cloudBox'); if(box) box.innerHTML=cloudBody(); }
-function cloudQueue(){ if(!cloudOn()) return; CL.dirty=true; clSave(); clearTimeout(clTimer); clTimer=setTimeout(cloudPush,2500); }
+function cloudQueue(){ if(!cloudOn()) return; CL.dirty=true; clSave(); clearTimeout(clTimer); clTimer=setTimeout(cloudPush,800); }
 async function cloudPush(force){
   if(!cloudOn()) return; if(clBusy){ clAgain=true; return; } if((CL.status==='conflict'||CL.status==='denied')&&!force) return;
   clBusy=true; clStatus('busy');
@@ -2263,6 +2271,7 @@ function cloudBody(){
     <div><button class="btn sm ghost" data-act="cloudLogout">Abmelden</button></div>`;
   const chip=st==='denied'?'<span class="chip nodot c-bad">abgelehnt</span>':st==='ok'?'<span class="chip nodot c-ok">gesichert</span>':st==='busy'?'<span class="chip nodot">speichert …</span>':st==='conflict'?'<span class="chip nodot c-warn">Konflikt</span>':st==='err'?'<span class="chip nodot c-bad">Fehler</span>':'<span class="chip nodot">bereit</span>';
   return `<div class="around">${chip}<span class="muted13">${esc(CL.session.email||'dieses Gerät (gekoppelt)')} · Stand ${Number(CL.ver)||0} · zuletzt ${esc(t)}</span></div>
+    <div class="row" style="gap:6px;margin-top:6px;flex-wrap:wrap"><button class="btn sm" data-act="cloudPushNow">Jetzt in die Cloud sichern</button><button class="btn sm ghost" data-act="cloudPullNow">Aus der Cloud laden</button></div>
     ${st==='err'?`<p class="notice warn" style="margin:0">${ic('warn')}<span>${esc(CL.msg||'Unbekannter Fehler')}. Deine Daten sind auf diesem Gerät gespeichert und werden später hochgeladen.</span></p>`:''}
     ${st==='denied'?`<div class="notice warn">${ic('warn')}<div><b>Nicht gespeichert: ${esc(CL.msg)}.</b><br>Der Server hat die Änderung abgelehnt. Übernimm den Stand aus der Cloud; deine Änderung wird vorher als Kopie im Browser gesichert.<div class="row" style="gap:6px;margin-top:8px"><button class="btn sm primary" data-act="cloudTakeServer">Stand aus der Cloud übernehmen</button></div></div></div>`:''}
     ${st==='conflict'?`<div class="notice warn">${ic('warn')}<div><b>${esc(CL.msg)}</b><br>Wähle, welcher Stand gilt. Der andere wird vorher als Kopie im Browser gesichert.<div class="row" style="gap:6px;margin-top:8px;flex-wrap:wrap"><button class="btn sm primary" data-act="cloudTakeServer">Stand aus der Cloud übernehmen</button><button class="btn sm" data-act="cloudTakeLocal">Meinen Stand hochladen</button></div></div></div>`:''}
@@ -2816,9 +2825,10 @@ VIEWS.kunden = () => {
   const list=S.customers.filter(c=>!q||(c.name+c.email+c.discipline).toLowerCase().includes(q));
   return `
   ${head('Kunden','Tippe auf einen Namen, um Maße, Fahrräder und Fittings zu sehen.',`<div class="seg"><button data-nav="kunden" aria-pressed="true">Kunden</button><button data-nav="fahrraeder" aria-pressed="false">Fahrräder</button></div><button class="btn primary" data-act="newCustomer" style="width:100%!important;min-height:44px!important;height:44px!important;justify-content:center">${ic('plus')}Kunde anlegen</button>`)}
+  ${!cloudOn()?`<div class="notice" style="margin:0 0 10px">${ic('info')}<div><b>${S.customers.length?`Diese ${S.customers.length} Kunde${S.customers.length===1?'':'n'} liegen nur auf diesem Gerät.`:'Noch keine Kunden – und keine Cloud verbunden.'}</b> Ein Datei-Backup holt sie nicht auf ein neues Gerät. Für iPad, Handy oder PC: <b>Mehr → Cloud-Speicherung</b> verbinden und mit deiner E-Mail anmelden.<div class="row" style="margin-top:6px;flex-wrap:wrap"><button class="btn sm" data-nav="mehr">Cloud-Speicherung öffnen</button></div></div></div>`:(S.customers.length?'':`<div class="notice" style="margin:0 0 10px">${ic('info')}<div><b>Noch keine Kunden auf diesem Gerät.</b> Der Stand aus der Cloud wird beim Öffnen geladen – oder jetzt holen.<div class="row" style="margin-top:6px;flex-wrap:wrap"><button class="btn sm" data-act="cloudPullNow">Aus der Cloud laden</button></div></div></div>`)}
   ${panelFlush('',`<div class="panel-h"><input class="input search" id="custSearch" type="search" placeholder="Name, E-Mail, Disziplin" value="${esc(ui.search)}" data-input="search"><span class="muted13">${list.length} von ${S.customers.length}</span></div>
   ${list.length?`<div class="tw"><table><thead><tr><th>Name</th><th>Disziplin</th><th>Fahrräder</th><th>Sitzungen</th><th>Letztes Fitting</th><th>Einwilligung</th></tr></thead><tbody>
-  ${list.map(c=>{const ss=sessOf(c.id).filter(s=>s.status==='abgeschlossen');const last=ss[ss.length-1];return `<tr class="click" data-act="openCustomer" data-id="${c.id}"><td><div class="row nowrap"><div class="avatar">${initials(c.name)}</div><div><div>${esc(c.name)}</div><div class="faint13">${esc(c.email)}</div></div></div></td><td>${esc(c.discipline)}</td><td class="num">${bikesOf(c.id).length}</td><td class="num">${sessOf(c.id).length}</td><td>${last?fmtDate(last.date):'–'}</td><td>${c.consent?'<span class="chip c-ok">liegt vor</span>':'<span class="chip c-bad">fehlt</span>'}</td></tr>`;}).join('')}
+  ${list.map(c=>{const ss=sessOf(c.id).filter(s=>s.status==='abgeschlossen');const last=ss[ss.length-1];return `<tr class="click" data-act="openCustomer" data-id="${c.id}"><td><div class="row nowrap" style="gap:8px"><div class="avatar">${initials(c.name)}</div><div class="grow" style="min-width:0"><div>${esc(c.name)}</div><div class="faint13">${esc(c.email)}</div></div>${allowed('custDelete')&&!PERMANENT_IDS.includes(c.id)?`<button class="btn sm ghost danger" type="button" data-act="custDelete" data-id="${c.id}" aria-label="Kunde ${esc(c.name)} löschen" title="Kunde löschen">${ic('x')}</button>`:''}</div></td><td>${esc(c.discipline)}</td><td class="num">${bikesOf(c.id).length}</td><td class="num">${sessOf(c.id).length}</td><td>${last?fmtDate(last.date):'–'}</td><td>${c.consent?'<span class="chip c-ok">liegt vor</span>':'<span class="chip c-bad">fehlt</span>'}</td></tr>`;}).join('')}
   </tbody></table></div>`:`<div class="empty">Kein Kunde passt zur Suche „${esc(ui.search)}“.<button class="btn sm" data-act="clearSearch">Suche zurücksetzen</button></div>`}`)}`;
 };
 
@@ -9513,6 +9523,15 @@ function drawerGrip(){
     const nw=Math.max(360,Math.min(window.innerWidth-16,cur)); d.style.width=nw+'px'; save(); });
 }
 { const OD=openDrawer; openDrawer=function(title,body,actions){ OD.apply(this,arguments); try{ drawerGrip(); }catch(e){} }; }
+/* ---------- v.316: Cloud sofort und ehrlich ----------
+   Vorher wartete der Upload 2,5 s – wurde die App früher geschlossen oder auf einem neuen Gerät geöffnet,
+   fehlte der Kunde in der Cloud. Jetzt: 0,8 s, sofort beim Verlassen, und „Jetzt sichern/laden“ in den Einstellungen. */
+Object.assign(ACT,{
+  cloudPushNow:async function(){ if(!cloudOn()) return toast('Erst die Cloud verbinden: Projekt-Adresse und mit E-Mail anmelden',true); await cloudPush(); render(); toast(CL.status==='ok'?'In der Cloud gesichert':(CL.status==='conflict'?CL.msg:(CL.status==='err'?'Nicht gesichert: '+(CL.msg||'Fehler'):'Gespeichert')),CL.status==='err'||CL.status==='conflict'); },
+  cloudPullNow:async function(){ if(!cloudOn()) return toast('Erst die Cloud verbinden: Projekt-Adresse und mit E-Mail anmelden',true); clStatus('busy'); await cloudPull(); }
+});
+window.addEventListener('pagehide',()=>{ try{ if(cloudOn()&&CL.dirty) cloudPush(); }catch(e){} });
+document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='hidden'){ try{ if(cloudOn()&&CL.dirty) cloudPush(); }catch(e){} } });
 ACT.apptCalPreview=function(el){ const a=appts().find(x=>x.id===el.dataset.id); if(!a) return; const u=apptCalLink(a);
   openDrawer('Kalender-Link zum Termin',`<div class="stack"><p class="muted" style="margin:0;font-size:13.5px">Der Link steht schon in der Nachricht oben. Der Kunde tippt ihn an und trägt den Termin dort in seinen Kalender ein – iPhone/iPad (Kalender-Datei), Google oder Outlook.</p><textarea class="input" readonly rows="3">${esc(u)}</textarea><div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn sm primary" type="button" data-act="msgCopy" data-t="${esc(u)}">Link kopieren</button><a class="btn sm" href="${esc(u)}" target="_blank" rel="noopener">Link öffnen</a></div></div>`); };
 ACT.calIcsAll=function(){ const t=iso(new Date(Date.now()-30*864e5)); const L=appts().filter(a=>a.date>=t); if(!L.length) return toast('Keine Termine zum Exportieren',true); download(`fyf-termine-${today()}.ics`,icsOf(L),'text/calendar'); toast(`${L.length} Termine exportiert`); };
