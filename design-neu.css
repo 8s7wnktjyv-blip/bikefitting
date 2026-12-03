@@ -758,3 +758,10 @@ html[data-route="dashboard"] .dn-logo,html[data-route="termine"] .dn-logo,html[d
 .dn-wa{margin-left:auto;flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--fill);color:var(--onfill)}
 /* v.279 Kundenakte: Überschriften ruhig, nicht in Großbuchstaben */
 .drawer h3,.drawer .stack>h3,.drawer .row>h3{text-transform:none!important;letter-spacing:0!important;font-size:17px!important;font-weight:600!important;color:var(--tx)!important}
+/* v.280 Kalender: Termin anlegen */
+.dn-apptbtn{display:flex!important;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:14px;padding:15px!important;border-radius:999px!important;font-size:16px!important}
+.dn-apptbtn svg{width:18px;height:18px}
+.dn-addappt{background:var(--fill)!important;color:var(--onfill)!important;font-size:20px!important;font-weight:400!important}
+.dn-cmode .seg{display:flex;width:100%}
+.dn-cmode .seg button{flex:1}
+.field[hidden]{display:none!important}

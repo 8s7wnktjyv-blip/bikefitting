@@ -155,3 +155,7 @@ Neu/angepasst:
 
 ## v.279 – Kundenakte: „+ Fahrrad“ direkt bei „Fahrräder“
 - Knopf „+ Fahrrad“ rechts neben der Überschrift Fahrräder (wie „+ Termin“); Überschriften in der Kundenakte ohne Großbuchstaben.
+
+## v.280 – Kalender: Termin anlegen, neuer Kunde direkt im Termin
+- Kalender: runder „+“-Knopf oben und großer Knopf „Termin am … anlegen“ unter der Tagesliste (Tag vorausgefüllt).
+- Termin-Fenster: Umschalter „Bestehender Kunde / Neuer Kunde“. Neuer Kunde = Name + Handynummer oder E-Mail; beim Speichern legt FYF den Kunden ohne Maße an.

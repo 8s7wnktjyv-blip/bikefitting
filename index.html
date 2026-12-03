@@ -2073,7 +2073,7 @@ const KEY = 'fitframe-demo-v3';
 const STORE={kind:'lokal im Browser (localStorage)',read(){ return localStorage.getItem(KEY); },write(json){ localStorage.setItem(KEY,json); return localStorage.getItem(KEY); }};
 let S;
 let storageOk = true;
-const APP_VER='2026-12-03.279';
+const APP_VER='2026-12-03.280';
 let loadIssue = null;
 function load(){
   let raw=null;
@@ -10235,11 +10235,12 @@ Object.assign(ACT,{
     }
     const dayList=byDate[sel]||[];
     const title=new Date(y,m,15).toLocaleDateString('de-DE',{month:'long'});
-    return `<div class="dn-calh"><div><p class="dn-k">${y}</p><p class="dn-title">${title}</p></div><div style="display:flex;gap:8px"><button class="icn glass" data-act="dnPrev" aria-label="Monat zurück">‹</button><button class="icn glass" data-act="dnNext" aria-label="Monat weiter">›</button></div></div>
+    return `<div class="dn-calh"><div><p class="dn-k">${y}</p><p class="dn-title">${title}</p></div><div style="display:flex;gap:8px"><button class="icn glass" data-act="dnPrev" aria-label="Monat zurück">‹</button><button class="icn glass" data-act="dnNext" aria-label="Monat weiter">›</button><button class="icn glass dn-addappt" data-act="dnApptNew" data-d="${sel}" aria-label="Termin anlegen">+</button></div></div>
     <div class="dn-grp" style="margin-top:14px;padding:0"><div class="dn-cal">${cells.join('')}</div></div>
     <div class="dn-calbar"><div class="seg"><button data-act="calMode" data-v="monat" aria-pressed="true">Monat</button><button data-act="calMode" data-v="woche" aria-pressed="false">Woche</button><button data-act="calMode" data-v="liste" aria-pressed="false">Liste</button></div><button class="btn sm ghost" data-act="calFeed" data-v="get">Abonnieren</button></div>
     <p class="dn-sec">${esc2(new Date(sel+'T12:00').toLocaleDateString('de-DE',{weekday:'long',day:'2-digit',month:'long'}))}</p>
-    <div class="dn-grp">${dayList.length?dayList.sort((a,b)=>String(a.t).localeCompare(String(b.t))).map(x=>`<button class="dn-row" data-act="apptOpen" data-date="${sel}"><span class="dn-bar" style="opacity:${x.kind==='Werkstatt'?0.3:1}"></span><span class="s" style="width:44px">${esc2(x.t||'')}</span><div><p>${esc2(x.n)}</p><p class="s">${esc2(x.kind||'')}</p></div><span class="r">›</span></button>`).join(''):'<div class="dn-row" style="cursor:default"><p class="s">Keine Termine</p></div>'}</div>`;
+    <div class="dn-grp">${dayList.length?dayList.sort((a,b)=>String(a.t).localeCompare(String(b.t))).map(x=>`<button class="dn-row" data-act="apptOpen" data-date="${sel}"><span class="dn-bar" style="opacity:${x.kind==='Werkstatt'?0.3:1}"></span><span class="s" style="width:44px">${esc2(x.t||'')}</span><div><p>${esc2(x.n)}</p><p class="s">${esc2(x.kind||'')}</p></div><span class="r">›</span></button>`).join(''):'<div class="dn-row" style="cursor:default"><p class="s">Keine Termine</p></div>'}</div>
+    <button class="btn primary dn-apptbtn" data-act="dnApptNew" data-d="${sel}">${ic('plus')}Termin am ${esc2(new Date(sel+'T12:00').toLocaleDateString('de-DE',{day:'numeric',month:'long'}))} anlegen</button>`;
   };
   const OLD_CALDAY=ACT.calDay;
   ACT.calDay=function(el){ if(el&&el.closest&&el.closest('.dn-cal')){ ui.dnDay=el.dataset.date||el.dataset.d; render(); return; } return OLD_CALDAY?OLD_CALDAY.apply(this,arguments):undefined; };
@@ -10276,6 +10277,27 @@ Object.assign(ACT,{
         setTimeout(()=>{ render(); try{ toast('WhatsApp geöffnet – als erinnert abgehakt'); }catch(e){} },400); return; } }catch(e){ console.error(e); }
     return RM.apply(this,arguments); };
 }
+/* v.280: Termin anlegen mit klarem Umschalter „Bestehender Kunde / Neuer Kunde“ (Wunsch Dominik).
+   Neuer Kunde: Name + Handynummer oder E-Mail – beim Speichern legt FYF den Kunden ohne Maße an (wie bisher über apptSave). */
+{ const AD=apptDrawer;
+  apptDrawer=function(id,pre){ AD.apply(this,arguments); try{
+    const f=document.querySelector('#drawerBody form[data-form="apptSave"]'); if(!f||f.querySelector('.dn-cmode')) return;
+    const sel=f.querySelector('#ap_c'), nm=f.querySelector('#ap_n'), ct=f.querySelector('#ap_t'); if(!sel||!nm||!ct) return;
+    const fs=sel.closest('.field'), fn=nm.closest('.field'), fc=ct.closest('.field');
+    const ln=fn.querySelector('label'), lc=fc.querySelector('label'); if(ln) ln.textContent='Name des neuen Kunden'; if(lc) lc.textContent='Handynummer oder E-Mail';
+    nm.placeholder='z. B. Markus Weber'; ct.placeholder='0171 … oder name@example.com'; ct.setAttribute('inputmode','email');
+    const o0=sel.querySelector('option[value=""]'); if(o0) o0.textContent='Kunde wählen …';
+    const box=document.createElement('div'); box.className='field wide dn-cmode';
+    box.innerHTML='<label>Kunde</label><div class="seg"><button type="button" data-cm="alt">Bestehender Kunde</button><button type="button" data-cm="neu">Neuer Kunde</button></div>';
+    fs.parentNode.insertBefore(box,fs);
+    const set=m=>{ box.querySelectorAll('[data-cm]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.cm===m)));
+      fs.hidden=m!=='alt'; fn.hidden=m!=='neu'; fc.hidden=m!=='neu'; if(m==='neu') sel.value=''; f.dataset.cmode=m;
+      const lab=fs.querySelector('label'); if(lab) lab.textContent='Bestehenden Kunden wählen'; };
+    box.addEventListener('click',e=>{ const b=e.target.closest('[data-cm]'); if(!b) return; set(b.dataset.cm); if(b.dataset.cm==='neu') setTimeout(()=>nm.focus(),30); });
+    set(sel.value?'alt':'neu');
+  }catch(e){ console.error(e); } };
+}
+Object.assign(ACT,{ dnApptNew(el){ apptDrawer(null,{date:(el&&el.dataset&&el.dataset.d)||ui.dnDay||today()}); } });
 /* Erste Ansicht nach allen Ergänzungen neu zeichnen (sonst zeigt der Start das alte Dashboard). */
 try{ render(); }catch(e){ console.error(e); }
 window.__fitframe={invXml:i=>invXml(i),invoices:()=>invoices(),reminders:()=>reminders(),copilotItems:()=>copilotItems(),recallsD:()=>recallsD(),passPayload:b=>passPayload(b),storeVideoKnee,save,kneeOf,kneeRefH,saddleModel,computePlan,targetFit,simInputs,kneeMaxAt,kneeTarget,saddleAdvice,simCalc,simApply,simState,simUnits,trainerHtml,hoodTarget,leverAdvice,coords0,coordChecks,makerValues,stockBar,bikeParts,kpis,woMsg,offerBuild,passData,passLink,passImport,unb64u,exercisesFor,painAreas,frontFrame,frontTrack,frontResult,footAdvice,tilt,tiltHandler,tiltValue,bodyType,newBikeMatches,bodyTarget,frameSetup,bodySetupForSession,goalPreview,computePlan,targetFit,liveInfo,fitProfile,liveModel,fitCircle,fitHarm,transferPlan,coords,live,liveFrame,liveTrack,liveResult,saddleAdvice,kin,simInputs,sessionsCsv,partsAdvice,removeDemo,fitSuggestions,scan,scanCalc,SCAN,GEO,IL,measureRange,rangeFor,S:()=>S,ui,go,ACT,VIEWS,quality,sizeAdvice,geoById,sess,FORMS,CHG,ride:{state:kr,panel:krPanel,session:id=>sess(id),sessions:()=>S.sessions,plan:ridePlan,avg:rideAvg,now:nowStamp}};
