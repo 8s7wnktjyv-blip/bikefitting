@@ -10692,6 +10692,16 @@ closeDrawer=function(){ let ok=true; try{ dz_cd0.apply(this,arguments); }catch(e
   try{ const o=document.getElementById('overlay'); if(o&&o.innerHTML) o.innerHTML=''; document.querySelectorAll('.scrim,.drawer').forEach(function(n){ n.remove(); }); document.body.style.overflow=''; }catch(e){} return ok; };
 const dz_cl0=ACT.close;
 ACT.close=function(){ try{ return dz_cl0.apply(this,arguments); }catch(e){ try{ closeDrawer(); }catch(e2){} return false; } };
+/* v.304: Das „×“ im Fensterkopf schließt immer – auch wenn ein Klick-Handler dabei eine Ausnahme
+   wirft (beim Geometrie-Fenster beobachtet). Aufräumen passiert direkt, vor allen anderen Handlern. */
+document.addEventListener('click',function(e){
+  const b=e.target&&e.target.closest?e.target.closest('.drawer-h [data-act="close"],.drawer-h .iconbtn'):null;
+  if(!b) return;
+  try{ const o=document.getElementById('overlay'); if(o) o.innerHTML=''; }catch(err){}
+  try{ document.querySelectorAll('.scrim,.drawer').forEach(function(n){ n.remove(); }); }catch(err){}
+  try{ document.body.style.overflow=''; }catch(err){}
+  try{ if(typeof drawerCtx!=='undefined') drawerCtx=null; }catch(err){}
+},true);
 try{ setTimeout(function(){ Object.assign(window.__fitframe||{},{invPayState:invPayState,kasseAdapter:kasseAdapter,dzDupGroups:dzDupGroups,dzOrderGroups:dzOrderGroups,dzPayMatch:dzPayMatch,dzPayPreview:dzPayPreview,dzPayImpHtml:dzPayImpHtml,openDrawer:openDrawer,closeDrawer:closeDrawer,render:render,save:save}); },0); }catch(e){}
 /* ---------- Aufgaben: merken und abends erinnern ----------
    Bikey verschickt nichts automatisch. Die Liste steht auf „Heute“: ab 17 Uhr alles Offene,
