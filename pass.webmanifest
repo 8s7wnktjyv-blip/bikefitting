@@ -1,6 +1,6 @@
 {
-  "name": "FYF Pass – digitaler Fahrradpass",
-  "short_name": "FYF Pass",
+  "name": "Bikey Pass – digitaler Fahrradpass",
+  "short_name": "Bikey Pass",
   "description": "Digitaler Fahrradpass: Service-Geschichte, QR-Code am Rad, Diebstahl melden, Service buchen",
   "lang": "de",
   "start_url": "./rad.html#meine",

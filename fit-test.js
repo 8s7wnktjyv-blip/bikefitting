@@ -1,4 +1,4 @@
-/* FYF Fit-Test – standardisierter Fitting-Test vorher/nachher (v.1).
+/* Bikey Fit-Test – standardisierter Fitting-Test vorher/nachher (v.1).
    Kein 3D, kein Video. Werte groß, fester Ablauf, Speichern, Vergleich.
    Echte Werte: nur mit verbundener Rolle (Chrome am PC, Web Bluetooth).
    iPhone/Safari: Demo-Modus (klar angesagt), kein Web Bluetooth. */
@@ -146,8 +146,8 @@ function ftDownload(name, type, text) {
   ftRerender();
 }
 function ftExportJson() {
-  const payload = { format: 'FYF-FitTest', version: 1, at: new Date().toISOString(), tests: ft.list };
-  ftDownload('FYF-FitTest-' + new Date().toISOString().slice(0, 10) + '.json', 'application/json', JSON.stringify(payload, null, 1));
+  const payload = { format: 'Bikey-FitTest', version: 1, at: new Date().toISOString(), tests: ft.list };
+  ftDownload('Bikey-FitTest-' + new Date().toISOString().slice(0, 10) + '.json', 'application/json', JSON.stringify(payload, null, 1));
 }
 function ftExportCsv() {
   const rows = [['Kunde', 'Datum', 'Art', 'Minuten', 'Sitzung', 'ERG', 'Ziel-Watt', 'Ziel-Tritt', 'Sekunden', 'ØWatt', 'ØPuls', 'W/Puls', 'ØTritt', 'Schwankung %', 'Komfort', 'Schmerzen']];
@@ -159,7 +159,7 @@ function ftExportCsv() {
       s.avgC == null ? '' : Math.round(s.avgC), s.cv == null ? '' : s.cv.toFixed(1), t.comfort || '', t.pain || '']);
   });
   const csv = rows.map(r => r.map(v => '"' + String(v).replace(/"/g, '""') + '"').join(';')).join('\n');
-  ftDownload('FYF-FitTest-' + new Date().toISOString().slice(0, 10) + '.csv', 'text/csv;charset=utf-8', '\ufeff' + csv);
+  ftDownload('Bikey-FitTest-' + new Date().toISOString().slice(0, 10) + '.csv', 'text/csv;charset=utf-8', '\ufeff' + csv);
 }
 
 /* ---------- Ansichten ---------- */

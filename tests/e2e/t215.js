@@ -5,7 +5,7 @@ const H=(o,t)=>({method:'POST',headers:{apikey:'k','Content-Type':'application/j
 const login=async email=>{ await fetch(BASE+'/auth/v1/otp',H({email,create_user:true})); const codes=await (await fetch(BASE+'/__codes')).json(); return (await fetch(BASE+'/auth/v1/verify',H({type:'email',email,token:codes[email]}))).json(); };
 (async()=>{ const b=await chromium.launch(); const errs=[]; const log=(...a)=>console.log(...a); const ts=Date.now(); const bad=m=>{ errs.push(m); log('  FEHLT: '+m); };
  await fetch(BASE+'/__schema?v=31');
- const pe='plat'+ts+'@test.de', P=await login(pe); const tp=await (await fetch(BASE+'/rest/v1/rpc/create_tenant',H({p_name:'FYF Plattform'},P.access_token))).json(); await fetch(BASE+'/__verify?admin='+encodeURIComponent(pe));
+ const pe='plat'+ts+'@test.de', P=await login(pe); const tp=await (await fetch(BASE+'/rest/v1/rpc/create_tenant',H({p_name:'Bikey Plattform'},P.access_token))).json(); await fetch(BASE+'/__verify?admin='+encodeURIComponent(pe));
  const osm='n'+String(ts).slice(-9);
  await fetch(BASE+'/rest/v1/rpc/shop_claim_submit',H({p_osm:osm,p_name:'Radhaus Test',p_kind:'entfernen',p_contact_name:'Max Muster',p_contact:'0911 123456',p_note:'Laden geschlossen'}));
  await fetch(BASE+'/rest/v1/rpc/test_wish_seed',H({list:[]})); await fetch(BASE+'/rest/v1/rpc/wish_submit',H({p_body:'Wunsch zum Freigeben',p_device:'devtest12345'})); await fetch(BASE+'/rest/v1/rpc/wish_submit',H({p_body:'Wunsch zum Ablehnen',p_device:'devtest12345'}));

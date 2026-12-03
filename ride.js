@@ -51,7 +51,7 @@ function showMetric(v, unit) {
 function reportMarkup(session) {
   const reports = missionReports(session).slice().reverse();
   if (!reports.length) return '<p class="ride-report-empty">Nach der ersten Mission erscheint hier der Vorher/Nachher-Bericht aus den Live-Notizen.</p>';
-  return `<div class="ride-report-list">${reports.map(r => `<article class="ride-report"><div class="ride-report-title"><div><span class="ride-eyebrow">${rideEscape(r.area || 'FYF CITY')}</span><h3>${rideEscape(r.title || 'Ride Mission')}</h3></div><span class="ride-report-date">${rideEscape(r.date || '')}</span></div>
+  return `<div class="ride-report-list">${reports.map(r => `<article class="ride-report"><div class="ride-report-title"><div><span class="ride-eyebrow">${rideEscape(r.area || 'Bikey CITY')}</span><h3>${rideEscape(r.title || 'Ride Mission')}</h3></div><span class="ride-report-date">${rideEscape(r.date || '')}</span></div>
     <div class="ride-compare"><div><span>VORHER</span><b>${showMetric(r.before && r.before.power, 'W')}</b><small>${showMetric(r.before && r.before.cadence, 'U/min')}</small></div><i>→</i><div><span>NACHHER</span><b>${showMetric(r.after && r.after.power, 'W')}</b><small>${showMetric(r.after && r.after.cadence, 'U/min')}</small></div></div>
     <div class="ride-report-foot"><span>${rideDistance(r.distanceKm)} km · ${rideClock(r.durationSec || 0)}</span><span>${r.average && r.average.power != null ? `Missionsmittel ${rideFmt(r.average.power)} W · ${rideFmt(r.average.cad)} U/min` : 'Keine Trittwerte für Mittelwert'}</span></div><p class="ride-report-note">${rideEscape(r.note || '')}</p></article>`).join('')}</div>`;
 }
@@ -66,10 +66,10 @@ function rideView() {
   return `<div class="ride-root">
     <header class="ride-head">
       <div class="ride-city" id="fyf-city-scene">
-        <canvas id="fyf-city-canvas" aria-label="3D-Fahrt durch FYF City, eine erfundene Küstenmetropole"></canvas>
+        <canvas id="fyf-city-canvas" aria-label="3D-Fahrt durch Bikey City, eine erfundene Küstenmetropole"></canvas>
         <div class="ride-city-shade"></div>
-        <div class="ride-brand"><span class="ride-mark">FYF</span><span>RIDE / CITY SERIES</span></div>
-        <div class="ride-minimap"><canvas id="fyf-city-minimap" aria-label="Runde Streckenkarte"></canvas><span>FYF CITY · R01</span></div>
+        <div class="ride-brand"><span class="ride-mark">Bikey</span><span>RIDE / CITY SERIES</span></div>
+        <div class="ride-minimap"><canvas id="fyf-city-minimap" aria-label="Runde Streckenkarte"></canvas><span>Bikey CITY · R01</span></div>
         <div class="ride-city-location"><span id="fyf-city-clock">GOLDEN HOUR · 19:42</span><b>PALM COAST</b></div>
         <div class="ride-city-hud"><div><b id="fyf-city-speed">–</b><span>KM/H</span></div><div><b id="fyf-city-power">–</b><span>WATT</span></div><div><b id="fyf-city-cadence">–</b><span>RPM</span></div></div>
         <div class="ride-city-mission"><span id="fyf-city-area">${rideEscape(featured.area)} · CHECKPOINT</span><h1 id="fyf-city-title">${rideEscape(featured.title)}</h1><p id="fyf-city-copy">${rideEscape(current ? current.target : 'Fahr los und entdecke die Küste.')}</p></div>
@@ -93,14 +93,14 @@ function rideView() {
         ${R.state.on ? `<button class="ride-secondary" type="button" data-ride-action="live">${rideState.rideOn && !rideState.demoOn ? 'Live-Ride pausieren' : 'Live-Ride tracken'}</button>` : ''}
         <span class="ride-status" id="fyf-ride-notice">${rideEscape(rideState.notice || (session ? `Bericht wird an ${session.type || 'diese Sitzung'} angehängt.` : 'Ohne Sitzung kannst du die Demo trotzdem ausprobieren.'))}</span></div>
     </section>
-    <section class="ride-missions"><div class="ride-section-head"><div><span class="ride-eyebrow">FYF CITY · ROUTE 01</span><h2>Wähl deine Mission.</h2></div><span class="ride-mission-tag">${current ? 'MISSION AKTIV' : '3 STRECKEN · 3 VIBES'}</span></div>
+    <section class="ride-missions"><div class="ride-section-head"><div><span class="ride-eyebrow">Bikey CITY · ROUTE 01</span><h2>Wähl deine Mission.</h2></div><span class="ride-mission-tag">${current ? 'MISSION AKTIV' : '3 STRECKEN · 3 VIBES'}</span></div>
       <div class="ride-mission-grid">${MISSIONS.map((m, i) => `<button class="ride-mission-card ${rideState.selectedMission === m.id ? 'selected' : ''} ${current && current.id === m.id ? 'active' : ''}" type="button" data-ride-action="select-mission" data-mission="${m.id}" ${rideState.activeMission && current && current.id !== m.id ? 'disabled' : ''}><span class="ride-mission-num">0${i + 1} · ${rideEscape(m.area)}</span><b>${rideEscape(m.title)}</b><span>${rideEscape(m.target)}</span><small>${rideDistance(m.goal)} KM · ${i === 1 ? 'ANSTIEG' : i === 2 ? 'NACHTFAHRT' : 'SPRINT'}</small></button>`).join('')}</div>
       <div class="ride-mission-live">${current ? `<div class="ride-mission-copy"><span class="ride-eyebrow">JETZT AUF DER STRECKE</span><h3>${rideEscape(current.title)}</h3><p>${rideEscape(current.target)} · noch ${rideDistance(Math.max(0, current.goal - (metrics.distance - rideState.activeMission.startDistance)))} km</p></div><div class="ride-progress"><div><span>MISSION-FORTSCHRITT</span><b>${progress}%</b></div><i><em style="width:${progress}%"></em></i></div><button class="ride-secondary" type="button" data-ride-action="finish-mission">Mission abschließen</button>` : `<div class="ride-mission-copy"><span class="ride-eyebrow">KURZMISSION</span><h3>Dein nächster Checkpoint wartet.</h3><p>${rideState.rideOn ? 'Du rollst. Mission auswählen und starten.' : 'Starte zuerst den Demo-Ride oder verbinde deine FTMS-Rolle.'}</p></div><button class="ride-cta" type="button" data-ride-action="start-mission" ${rideState.rideOn ? '' : 'disabled'}>Mission starten <span>→</span></button>`}</div>
     </section>
     <section class="ride-reports"><div class="ride-section-head"><div><span class="ride-eyebrow">LIVE NOTES · FITTING REPORT</span><h2>Vorher / Nachher</h2></div><span class="ride-mission-tag">${session ? rideEscape(session.date || 'Sitzung') : 'LOKALER DEMO-BERICHT'}</span></div><p class="ride-report-intro">Jeder Missionsabschluss landet als strukturierte Live-Notiz in der ausgewählten Fitting-Sitzung und fließt in deren Bericht ein.</p>${reportMarkup(session)}</section>
-    <section class="ride-bridge"><div><span class="ride-eyebrow">ERG TRAINING · FTMS</span><h2>Dein Trainer. Deine Watt.</h2><p>Die bestehende FYF-Rollensteuerung regelt die Last und speichert Messstufen direkt in den Live-Notizen des ausgewählten Fittings.</p></div></section>
+    <section class="ride-bridge"><div><span class="ride-eyebrow">ERG TRAINING · FTMS</span><h2>Dein Trainer. Deine Watt.</h2><p>Die bestehende Bikey-Rollensteuerung regelt die Last und speichert Messstufen direkt in den Live-Notizen des ausgewählten Fittings.</p></div></section>
     ${session ? `<section class="ride-trainer">${R.panel(session)}</section>` : '<section class="ride-trainer ride-empty"><b>Für eine Live-Messung zuerst ein Fitting anlegen.</b><span>Die Demo-Fahrt ist davon unabhängig. Live-ERG und Messbericht nutzen bewusst die bestehende Fitting-Sitzung.</span></section>'}
-    <footer class="ride-foot"><span>FYF RIDE · FICTIONAL WORLDS, REAL WATTS</span><span>Keine Trainings- oder medizinische Diagnose.</span></footer>
+    <footer class="ride-foot"><span>Bikey RIDE · FICTIONAL WORLDS, REAL WATTS</span><span>Keine Trainings- oder medizinische Diagnose.</span></footer>
   </div>`;
 }
 function startRide(demo) {
@@ -133,7 +133,7 @@ function saveMissionReport() {
     distanceKm: Math.max(0, after.distance - mission.startDistance), durationSec: Math.max(0, after.elapsed - mission.startElapsed), average: avg,
     note: `Mission ${definition.title} · Vorher ${rideFmt(mission.before.power)} W / ${rideFmt(mission.before.cadence)} U/min · Nachher ${rideFmt(after.power)} W / ${rideFmt(after.cadence)} U/min`
   };
-  const entry = { t: R.now(), x: `FYF Ride · ${report.note} · Ø ${avg ? `${avg.power} W / ${avg.cad} U/min` : 'keine Mittelwerte'} · ${rideDistance(report.distanceKm)} km`, kind: 'fyfRide', report };
+  const entry = { t: R.now(), x: `Bikey Ride · ${report.note} · Ø ${avg ? `${avg.power} W / ${avg.cad} U/min` : 'keine Mittelwerte'} · ${rideDistance(report.distanceKm)} km`, kind: 'fyfRide', report };
   const session = selectedRideSession();
   if (session) {
     session.liveNotes = Array.isArray(session.liveNotes) ? session.liveNotes : [];

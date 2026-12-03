@@ -1,4 +1,4 @@
-# FYF – Fit your Frame – Bikefitting-Demo
+# Bikey – Bikefitting-Demo
 
 Klickbare Demo einer Bikefitting-Software für Fahrradläden. Eine einzige Datei (`index.html`), ohne Server, ohne Kosten.
 
@@ -22,11 +22,11 @@ Klickbare Demo einer Bikefitting-Software für Fahrradläden. Eine einzige Datei
 - Fahrrad: Komponenten (Material, Schaltgruppe, Kurbel, Lenker, Vorbau, Sattel, Sattelbreite, Stütze, Cleats). Leere Felder bleiben leer; Kurbel, Lenker und Vorbau werden sonst aus dem letzten Fitting angezeigt und so gekennzeichnet.
 - Kundenakte in 8 Tabs (ab v.44): Übersicht, Persönliche Daten, Körperanalyse, Fahrräder, Fitting-Historie, Produkte, Dokumente, Nachkontrollen.
 - Körperanalyse (ab v.44):
-  - Sitzknochen mit bis zu 3 Einzelmessungen, Methode und Sitzhaltung. FYF bildet den Mittelwert; bei mehr als 5 mm Streuung erscheint ein Hinweis. Verlauf über alle Sitzungen.
+  - Sitzknochen mit bis zu 3 Einzelmessungen, Methode und Sitzhaltung. Bikey bildet den Mittelwert; bei mehr als 5 mm Streuung erscheint ein Hinweis. Verlauf über alle Sitzungen.
   - Füße links/rechts: Länge, Breite, Gewölbe, Vorfuß, Fußstellung, Kniespur.
   - Neue Tests: Fußbreite, Fußstellung, Beinachse, Hüftrotation, Rumpfstabilität, Einbeinstand – jeweils mit Anleitung und Skizze.
   - Jeder Auswahl-Test hat „nicht eindeutig“; das fließt nicht in die Auswertung ein.
-  - Messwert, Beobachtung und Einschätzung des Fitters werden getrennt gespeichert und angezeigt. Hinweise von FYF sind Faustregeln, keine Diagnose.
+  - Messwert, Beobachtung und Einschätzung des Fitters werden getrennt gespeichert und angezeigt. Hinweise von Bikey sind Faustregeln, keine Diagnose.
 - Fotos und Videos je Kunde und je Rad. Nur mit eigener Einwilligung für Fotos/Videos. Gespeichert auf dem Gerät (IndexedDB, Fotos bis 15 MB, Videos bis 80 MB); mit Cloud zusätzlich im privaten Supabase-Speicher „media“ (bis 50 MB je Datei, `docs/supabase/media.sql`).
 - Plattform (v.65, Details in `docs/PLATTFORM.md`): Fahrrad-Lebenslauf, Lieferanten/Wareneingang/Inventur, Zahlungen je Rechnung, Filialen, CSV-Import/Export, Academy; mit Cloud: Händlerprofil, öffentliche Händlersuche `finder.html` mit Anfragen, Händlerbörse für geprüfte Läden (`docs/supabase/netz.sql`).
 - Team (mit Cloud): Mitarbeiter per E-Mail einladen, Rollen Admin/Fitter/Mitarbeiter vom Server, Rechnungs- und Löschschutz auf dem Server, Protokoll (`docs/supabase/team.sql`).
@@ -44,7 +44,7 @@ Klickbare Demo einer Bikefitting-Software für Fahrradläden. Eine einzige Datei
 - Fahrradgrafik (im Schritt „Anpassen“ und unter Bike-Vermessung → „Grafik“): Sattel, Stütze, Lenker, Vorbau, Steuerrohr, Tretlager, Kurbeln, Pedale, Cleats antippen; Werte vorher/nachher; Vorher-Position gestrichelt. **Schematisch, nicht maßstäblich** – verbindlich sind nur die Zahlen.
 - Änderungsprotokoll: je Änderung wer, wann, warum und Bewertung (noch offen / Kunde: besser, gleich, schlechter); Balkengrafik der Summe je Einstellung.
 - Messmittel (Datenbanken → Messmittel): Bezeichnung, Art, Hersteller, Modell, Methode, Genauigkeit nur laut Hersteller mit Quelle, Kalibrier- und Prüfdatum. Zuordnung zur Sitzung im Schritt „Messen“.
-- Prüfung der Daten: zusätzlich fehlende Messmethode, Änderungen ohne Begründung oder ohne Protokolleintrag, Unterschied Fußlänge links/rechts, vermutlich falsche Einheit, nicht dokumentierte Messmittel. Der Fitter kann jeden Hinweis als „korrekt“ bestätigen; FYF ändert keine Werte.
+- Prüfung der Daten: zusätzlich fehlende Messmethode, Änderungen ohne Begründung oder ohne Protokolleintrag, Unterschied Fußlänge links/rechts, vermutlich falsche Einheit, nicht dokumentierte Messmittel. Der Fitter kann jeden Hinweis als „korrekt“ bestätigen; Bikey ändert keine Werte.
 
 ## Vergleich, Feedback, Nachkontrollen, Medien je Sitzung (ab v.47)
 
@@ -82,13 +82,13 @@ Klickbare Demo einer Bikefitting-Software für Fahrradläden. Eine einzige Datei
 - Vermuteter Zusammenhang zwischen zwei Punkten (z. B. Kiefer → Hüfte), klar als Vermutung des Fitters gekennzeichnet.
 - Tests vorher / Maßnahme / nachher (z. B. Krafttest Arm, Beckenstand, Beinlänge). Hinweis: manuelle Krafttests sind nicht wissenschaftlich belegt.
 - Übungsblatt für den Kunden: markierte Punkte plus Übungen (z. B. Selbstmassage, auf Keilen liegen), druckbar als PDF.
-- Im Fitting-Bericht nur, wenn eingeschaltet. FYF stellt keine Diagnose und zieht keine eigenen Schlüsse.
+- Im Fitting-Bericht nur, wenn eingeschaltet. Bikey stellt keine Diagnose und zieht keine eigenen Schlüsse.
 
 ## Ladentyp, Quick-Fit Übergabe, Fahrwerk (ab v.54)
 
-- Ladentyp (Dashboard oder Mehr → Ladentyp & Module): Fahrradhändler, E-Bike/Pendler, Werkstatt, Fitting-Studio. FYF zeigt dann nur passende Bereiche; jedes Modul (Bikefitting, Quick-Fit, Fahrwerk, Verkauf, Werkstatt) ist einzeln schaltbar. Ohne Auswahl bleibt alles sichtbar.
+- Ladentyp (Dashboard oder Mehr → Ladentyp & Module): Fahrradhändler, E-Bike/Pendler, Werkstatt, Fitting-Studio. Bikey zeigt dann nur passende Bereiche; jedes Modul (Bikefitting, Quick-Fit, Fahrwerk, Verkauf, Werkstatt) ist einzeln schaltbar. Ohne Auswahl bleibt alles sichtbar.
 - Quick-Fit Übergabe: neues Rad in etwa 10 Minuten einstellen – Körpergröße, Schrittlänge, Startwert Sattelhöhe (Schrittlänge × 0,883, nur Startwert), Kontrolle über Kniewinkel und Fersentest, Übergabe-Check, Übergabeblatt. Bei Beschwerden: Hinweis auf volles Fitting.
-- Fahrwerk (eigener Menüpunkt, bei Werkstatt/E-Bike auch unten in der Leiste): alle Räder mit aktuellen Werten; Gabel und Dämpfer mit Federweg/Hub, Ziel-Sag, Druck, Sag, Zug-/Druckstufe, Tokens. FYF rechnet Ziel-Sag in mm und Ist-Sag in %, mit Hinweis mehr/weniger Druck. Ziel-Sag laut FOX (25 %) und RockShox (Stahlfeder 25–35 %). Luftdruck wird nicht aus dem Gewicht berechnet. Verlauf je Rad, Kundenblatt.
+- Fahrwerk (eigener Menüpunkt, bei Werkstatt/E-Bike auch unten in der Leiste): alle Räder mit aktuellen Werten; Gabel und Dämpfer mit Federweg/Hub, Ziel-Sag, Druck, Sag, Zug-/Druckstufe, Tokens. Bikey rechnet Ziel-Sag in mm und Ist-Sag in %, mit Hinweis mehr/weniger Druck. Ziel-Sag laut FOX (25 %) und RockShox (Stahlfeder 25–35 %). Luftdruck wird nicht aus dem Gewicht berechnet. Verlauf je Rad, Kundenblatt.
 - Dashboard: Kennzahlen je nach Modulen, inklusive angenommener Produktempfehlungen mit Verkaufswert.
 
 ## Sicherungs-Erinnerung und Demo-Tour (ab v.55)
@@ -101,13 +101,13 @@ Klickbare Demo einer Bikefitting-Software für Fahrradläden. Eine einzige Datei
 - Zurück: Pfeil oben links, außerdem Wischen bzw. Zurück im Browser. Ein offenes Fenster schließt zuerst; im Fitting geht es an dieselbe Stelle zurück.
 - Dashboard anpassen: „Dashboard anpassen“ → jeden Bereich nach oben/unten schieben oder ausblenden; „Standard“ stellt alles zurück.
 - Seitenvergleich links/rechts, Test Schulterbeweglichkeit, gemeinsame Zeitleiste in der Kundenakte, Videos vorher/nachher nebeneinander (synchron, bildweise, langsam), Ansicht je Video (v.56).
-- FYF-Messset (Datenbanken → Messmittel): Inhalt des geplanten Sets, mit einem Tippen als Messmittel anlegen. Prototyp, Genauigkeit noch nicht geprüft. Konzept: `docs/KONZEPT-MESSSET.md`.
+- Bikey-Messset (Datenbanken → Messmittel): Inhalt des geplanten Sets, mit einem Tippen als Messmittel anlegen. Prototyp, Genauigkeit noch nicht geprüft. Konzept: `docs/KONZEPT-MESSSET.md`.
 
 ## Foto-Messung (Beta, ab v.107)
 
 - Fitting → Messen → „Rad per Foto vermessen (Beta)“: Foto vom Rad ohne Person, mit einem Messzeichen bekannter Länge (z. B. Lineal 300 mm) in der Mitte des Rads.
 - Punkte antippen: Messzeichen (2), Tretlagermitte, Boden, Sattel oben, Sattelspitze, Lenker oben; optional Schalthebel und zwei Punkte auf der waagerechten Laserlinie (gleicht ein schiefes Bild aus). Gesetzte Punkte zum Feinjustieren verschieben (4× langsamer), mit Lupe.
-- FYF rechnet bis zu 11 Werte: Sattelhöhe, Sattelversatz, Sattel/Lenker/Schalthebel über Boden, Tretlagerhöhe, Lenkermitte und Schalthebel vor Tretlager, Überhöhung, Sattel–Lenker, Sattelspitze bis Schalthebel.
+- Bikey rechnet bis zu 11 Werte: Sattelhöhe, Sattelversatz, Sattel/Lenker/Schalthebel über Boden, Tretlagerhöhe, Lenkermitte und Schalthebel vor Tretlager, Überhöhung, Sattel–Lenker, Sattelspitze bis Schalthebel.
 - Übernommen wird nur, was angehakt ist. Vorhandene Werte sind nicht vorausgewählt; Abweichung über 5 mm wird markiert. Methode „2D-Foto mit Messzeichen (Beta)“ mit geschätzter Unsicherheit (mind. ±3 mm). Die Datenprüfung erinnert an die Gegenprüfung mit dem Maßband.
 - „Ausrichtung prüfen“ zeigt am iPhone, ob es auf dem Stativ gerade steht. Das Foto mit den Punkten wird als Nachweis zur Sitzung gespeichert (nur mit Foto-Einwilligung, nur auf dem Gerät bzw. im eigenen Cloud-Speicher).
 - **Nicht validiert:** Genauigkeit am echten Rad noch nicht geprüft. Testplan: `docs/FOTO-MESSUNG.md`. Rechnung automatisch geprüft: `node tools/test-foto-messung.mjs`.
@@ -115,16 +115,16 @@ Klickbare Demo einer Bikefitting-Software für Fahrradläden. Eine einzige Datei
 ## Fitting-Fahrprogramm mit der Rolle (Beta, ab v.108)
 
 - Fitting → Messen (und Anpassen) → „Rolle steuern: Fitting-Fahrprogramm“. Verbindet per Bluetooth mit Rollen, die den Standard FTMS können (z. B. Wahoo KICKR CORE 2).
-- **Nur in Chrome am Computer** (z. B. iMac). Auf iPhone/iPad und in Safari erlauben Webseiten kein Bluetooth; FYF zeigt dort einen Hinweis.
+- **Nur in Chrome am Computer** (z. B. iMac). Auf iPhone/iPad und in Safari erlauben Webseiten kein Bluetooth; Bikey zeigt dort einen Hinweis.
 - Programm: Einfahren (80 % der Mess-Last) → Messung bei fester Last (Standard 150 W) → Ausfahren. „Nach Änderung messen“ plant Eingewöhnen + Messung bei derselben Last ein. Pause, Stufe überspringen, ±10 W, Stopp.
 - Großanzeige: Ist-/Soll-Watt, Trittfrequenz, Stufe, Restzeit. Am Ende jeder Messstufe kommen Ø Watt und Ø Trittfrequenz als Notiz ins Fitting (erscheint im Bericht).
 - Sicherheit: einstellbarer Höchstwert (Standard 300 W). Stopp, Pause, Trennen, Verbindungsabbruch oder Verlassen der Seite geben die Last sofort frei.
 - **Mit echter Rolle noch nicht getestet** (nur mit simulierter Rolle im Browser). Rechnung geprüft: `node tools/test-fahrprogramm.mjs`.
 
-## Werte vom Tab5 (FYF Station, Beta, ab v.118)
-- Das M5Stack-Tab5 mit der Firmware „FYF Station“ (eigenes Projekt, nicht in diesem Repo) koppelt sich wie ein weiteres Gerät: FYF → Mehr → Cloud-Speicherung → „Weiteres Gerät verbinden“, Code am Tab5 eintippen.
-- Tab5 → Übersicht → „An FYF senden“ legt die Messwerte (vorher/nachher) und Beobachtungen in einen Eingangskorb. In FYF: Fitting → Messen oder Anpassen → „Werte vom Tab5 holen“ → Übernehmen.
-- Das Tab5 bekommt aus FYF nur Kundennummer, Name, Körpergröße und Schrittlänge – keine Kontaktdaten.
+## Werte vom Tab5 (Bikey Station, Beta, ab v.118)
+- Das M5Stack-Tab5 mit der Firmware „Bikey Station“ (eigenes Projekt, nicht in diesem Repo) koppelt sich wie ein weiteres Gerät: Bikey → Mehr → Cloud-Speicherung → „Weiteres Gerät verbinden“, Code am Tab5 eintippen.
+- Tab5 → Übersicht → „An Bikey senden“ legt die Messwerte (vorher/nachher) und Beobachtungen in einen Eingangskorb. In Bikey: Fitting → Messen oder Anpassen → „Werte vom Tab5 holen“ → Übernehmen.
+- Das Tab5 bekommt aus Bikey nur Kundennummer, Name, Körpergröße und Schrittlänge – keine Kontaktdaten.
 - Datenbank: `docs/supabase/station.sql` (Entwurf, noch nicht eingespielt). Ohne sie zeigt die App einen Hinweis statt Fehler. Test: `docs/supabase/tests/station_test.sql`, `node tools/test-station.mjs`.
 - Voraussetzung in Supabase: anonyme Anmeldung erlaubt (wie bei der Geräte-Kopplung, pair.sql).
 
@@ -155,7 +155,7 @@ Kamera seitlich aufs Rad richten: Google MediaPipe erkennt Schulter, Hüfte, Kni
 
 ## Genauigkeit und Übertragung
 
-- **Sattelhöhe:** Pflicht-Messpunkt „Kniewinkel unten“ (Goniometer, zwei Messungen, Toleranz 2°). Daraus rechnet FYF die Millimeter über ein Beinmodell (Schrittlänge, Kurbel) und schlägt Änderungen in Schritten von höchstens 5 mm vor; nach jeder Änderung wird der Kniewinkel neu gemessen, bis er im Zielbereich liegt. Ohne Kniewinkel gibt es nur einen Startwert aus dem Beinmodell. Video-Werte werden als Kontrolle neben dem Goniometer gespeichert (Warnung ab 5° Abweichung). Simulierte Kniewinkel lösen nie eine Änderung aus. Becken-Kippen von vorn über 5° fließt als Hinweis „Sattel eher zu hoch“ ein.
+- **Sattelhöhe:** Pflicht-Messpunkt „Kniewinkel unten“ (Goniometer, zwei Messungen, Toleranz 2°). Daraus rechnet Bikey die Millimeter über ein Beinmodell (Schrittlänge, Kurbel) und schlägt Änderungen in Schritten von höchstens 5 mm vor; nach jeder Änderung wird der Kniewinkel neu gemessen, bis er im Zielbereich liegt. Ohne Kniewinkel gibt es nur einen Startwert aus dem Beinmodell. Video-Werte werden als Kontrolle neben dem Goniometer gespeichert (Warnung ab 5° Abweichung). Simulierte Kniewinkel lösen nie eine Änderung aus. Becken-Kippen von vorn über 5° fließt als Hinweis „Sattel eher zu hoch“ ein.
 - Jeder Messwert mit Kontrollmessung: Weichen beide mehr als 3 mm bzw. 1° ab, verlangt die App eine dritte Messung und speichert den Mittelwert.
 - 15 Messpunkte in drei Gruppen, davon 6 Koordinaten vom Tretlager (Höhen über Boden, Abstände vor dem Lot). Sie prüfen die anderen Werte gegen und erlauben die 1:1-Übertragung auf ein anderes Rad (Ergebnis → „Auf neues Rad“).
 - Geführte Anpassung: eine Karte pro Änderung mit Ampel, Zielwert, am Rad machbarem Wert, Anleitung, Drehmoment-Hinweis, Kontrolle und Rückmeldung. Spacer, Vorbauwinkel und Vorbaulänge werden beim Umsetzen mit eingetragen.
@@ -175,7 +175,7 @@ Kamera seitlich aufs Rad richten: Google MediaPipe erkennt Schulter, Hüfte, Kni
 | Kundenportal, Kapazität, Kennzahlen | Vorschau mit Demo-Daten |
 | Hardware Lab, Team, Flotten, Anbindungen | Konzept |
 
-FYF – Fit your Frame stellt keine Diagnosen. Alle Zahlen und Faustregeln sind Demonstrationswerte.
+Bikey stellt keine Diagnosen. Alle Zahlen und Faustregeln sind Demonstrationswerte.
 
 ## Umbau der Pass-App (geplant)
 
