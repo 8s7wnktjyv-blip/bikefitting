@@ -756,3 +756,5 @@ html[data-route="dashboard"] .dn-logo,html[data-route="termine"] .dn-logo,html[d
 .dn-later[hidden]{display:none!important}
 /* v.277 WhatsApp-Zeichen in Erinnerungszeilen */
 .dn-wa{margin-left:auto;flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--fill);color:var(--onfill)}
+/* v.279 Kundenakte: Überschriften ruhig, nicht in Großbuchstaben */
+.drawer h3,.drawer .stack>h3,.drawer .row>h3{text-transform:none!important;letter-spacing:0!important;font-size:17px!important;font-weight:600!important;color:var(--tx)!important}

@@ -2073,7 +2073,7 @@ const KEY = 'fitframe-demo-v3';
 const STORE={kind:'lokal im Browser (localStorage)',read(){ return localStorage.getItem(KEY); },write(json){ localStorage.setItem(KEY,json); return localStorage.getItem(KEY); }};
 let S;
 let storageOk = true;
-const APP_VER='2026-12-03.278';
+const APP_VER='2026-12-03.279';
 let loadIssue = null;
 function load(){
   let raw=null;
@@ -2855,7 +2855,7 @@ function customerDrawer(id,tab){
   if(T==='uebersicht') body=`${consentRow}
     <dl class="dl"><dt>Disziplin</dt><dd>${esc(c.discipline)}</dd>${prof}<dt>Letztes Fitting</dt><dd>${lastS?`${fmtDate(lastS.date)} · ${esc(lastS.type)}`:'<span class="faint">–</span>'}</dd><dt>Nächste Nachkontrolle</dt><dd>${openFu[0]?fmtDate(openFu[0].due)+(openFu[0].due<today()?' <span class="chip c-bad nodot">überfällig</span>':''):'<span class="faint">–</span>'}</dd></dl>
     <div class="around"><button class="btn sm primary" data-act="newSession" data-cust="${c.id}">${ic('plus')}Neues Fitting</button><button class="btn sm" data-act="editCustomer" data-id="${c.id}">Stammdaten bearbeiten</button><button class="btn sm" data-act="portalShare" data-id="${c.id}">${ic('portal')}Kundenportal-Link</button><button class="btn sm" data-act="feedbackAsk" data-id="${c.id}">Feedback anfragen</button><button class="btn sm" data-act="newBike" data-id="${c.id}">${ic('plus')}Fahrrad</button><button class="btn sm" data-act="purchaseNew" data-id="${c.id}">${ic('plus')}Kauf</button>${ss.length>1?`<button class="btn sm" data-act="compareCustomer" data-id="${c.id}">Sitzungen vergleichen</button>`:''}</div>
-    <hr><div class="stack"><h3>Fahrräder</h3>${bikeList}</div>
+    <hr><div class="stack"><div class="row" style="justify-content:space-between;gap:6px"><h3 style="margin:0">Fahrräder</h3><button class="btn sm" data-act="newBike" data-id="${c.id}">${ic('plus')}Fahrrad</button></div>${bikeList}</div>
     <hr><div class="stack"><h3>Letzte Fittings</h3>${ss.slice(0,3).map(sessRow).join('')||'<span class="muted">Noch keine Sitzung.</span>'}${ss.length>3?`<button class="btn sm ghost" data-act="custTab" data-id="${c.id}" data-k="historie" style="align-self:flex-start">Alle ${ss.length} anzeigen</button>`:''}</div>`;
   else if(T==='person') body=`${consentRow}
     <dl class="dl"><dt>E-Mail</dt><dd>${esc(c.email)}</dd><dt>Telefon</dt><dd class="mono">${esc(c.phone)}</dd><dt>Kunde seit</dt><dd>${fmtDate(c.since)}</dd><dt>Disziplin</dt><dd>${esc(c.discipline)}</dd>${prof}${c.consentInfo?`<dt>Einwilligung</dt><dd>${esc(c.consentInfo.date||'')}${c.consentInfo.health?' · Gesundheitsangaben':''}${c.consentInfo.media?' · Fotos/Videos':''}${c.consentInfo.research?' · anonyme Auswertung':''}${c.consentInfo.remind?' · jährliche Service-Erinnerung':''}${c.consentInfo.sig?`<br><img src="${c.consentInfo.sig}" alt="Unterschrift" style="max-width:220px;height:auto;background:#fff;border:1px solid var(--line);border-radius:8px;margin-top:6px">`:''}</dd>`:''}</dl>

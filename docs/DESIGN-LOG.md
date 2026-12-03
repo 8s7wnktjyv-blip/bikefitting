@@ -152,3 +152,6 @@ Neu/angepasst:
 - Wunsch Dominik: Kunde für Werkstatt- und Fitting-Termine anlegen, Maße erst beim Fitting.
 - Ablauf: Name → Handynummer/E-Mail → Womit kommt er (neu: „Alltag / Werkstatt“) → Einwilligung. Körpermaße, Gewicht, Geburtsdatum nur noch im Fitting bzw. in der Kundenakte.
 - t230 auf den 4-Schritte-Ablauf umgestellt.
+
+## v.279 – Kundenakte: „+ Fahrrad“ direkt bei „Fahrräder“
+- Knopf „+ Fahrrad“ rechts neben der Überschrift Fahrräder (wie „+ Termin“); Überschriften in der Kundenakte ohne Großbuchstaben.
