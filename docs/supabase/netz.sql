@@ -119,7 +119,9 @@ begin
 end $$;
 
 -- Öffentliche Produkte: nur „pub“ markierte Produkte veröffentlichter Läden
-create or replace view public_products with (security_invoker = false) as
+-- Ansicht vorher entfernen (enthält keine Daten): stand32 erweitert sie um Spalten, sonst scheitert ein zweiter Lauf.
+drop view if exists public_products;
+create view public_products with (security_invoker = false) as
   select d.slug, p.id, p.cat, p.name, p.price, p.note from fyf_products p join dealer_profiles d on d.tenant_id = p.tenant_id
   where p.pub and d.published and p.price is not null;
 grant select on public_products to anon, authenticated;

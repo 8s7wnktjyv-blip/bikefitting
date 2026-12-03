@@ -40,3 +40,8 @@ Falls der Knopf „Run workflow“ am iPhone fehlt: in Safari über das **aA**-M
 - Das Secret ist nur für die Aktion lesbar, nicht in Logs sichtbar und nicht im Code.
 - Die Aktion startet nur von Hand (kein automatischer Lauf bei jedem Update).
 - Getestet lokal mit Postgres 16: leere Datenbank, dreimal hintereinander, und Aufrüsten eines Stands mit Daten (Daten bleiben erhalten). Gegen das echte Supabase noch nicht gelaufen.
+
+## Stand 34 (03.12.2026)
+- `stand34.sql` (Polizei-Schnittstelle, Freigaben) ist jetzt in `alles.sql` (`tools/build-alles.sh`, SCHEMA=34). Die App erwartet Stand 34.
+- Fehler behoben: `public_products` wurde in `netz.sql` mit weniger Spalten angelegt als in `stand32.sql` – ein zweiter Lauf brach mit „cannot drop columns from view“ ab. Jetzt `drop view if exists` vor dem Anlegen (eine Ansicht enthält keine Daten).
+- Geprüft gegen lokales PostgreSQL 16 mit nachgebauten Supabase-Grundlagen: Update von Stand 33 → 34 und zweiter Lauf ohne Fehler, vorhandene Daten bleiben.
