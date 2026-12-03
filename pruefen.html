@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>FYF – Rad prüfen</title>
+<meta name="theme-color" content="#F5F5F7">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="pass-neu.css">
+<style>
+ main{max-width:720px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 16px 60px}
+ .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+ .between{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+ label{display:block;font-size:13px;color:var(--muted);margin:0 0 6px}
+ input{width:100%;padding:13px 14px;font-size:16px;min-height:48px}
+ .btn{min-height:46px;padding:12px 18px;font-size:15px}
+ .kv{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:15px;margin:0}
+ .kv dt{color:var(--muted)}
+ .kv dd{margin:0;font-weight:500}
+ .fine{font-size:12.5px;color:var(--muted);line-height:1.5}
+ .st{display:inline-flex;align-items:center;gap:7px}
+ .st::before{content:"";width:8px;height:8px;border-radius:50%;background:#34C759}
+ .st.g::before{background:#FF3B30}
+ .st.f::before{background:#FF9500}
+ h1{font-size:30px;margin:8px 0 2px}
+ .muted{color:var(--muted)}
+ .demo{font-size:12.5px;color:var(--muted);margin:0 0 10px}
+ textarea{width:100%;padding:12px 14px;font-size:15px;min-height:90px}
+ @media(min-width:700px){ h1{font-size:34px} }
+</style>
+</head>
+<body>
+<main id="app">
+ <div class="between">
+  <a class="btn ghost" href="rad.html" style="text-decoration:none">‹ FYF Pass</a>
+  <button class="btn ghost" id="lang" type="button" aria-label="Sprache wechseln">English</button>
+ </div>
+ <h1 id="h1">Rad prüfen</h1>
+ <p class="muted" id="lead">Rahmennummer, Pass-Code oder QR-Code eingeben. Es werden nur exakte Eingaben geprüft – keine Liste, keine Teiltreffer.</p>
+ <p class="demo" id="demo">Demo – fiktive Daten. Ohne Server: geprüft werden nur die Beispielräder unten.</p>
+
+ <section class="card" style="margin-top:14px">
+  <div style="margin-bottom:10px">
+   <label for="q" id="lq">Rahmennummer oder Pass-Code</label>
+   <input id="q" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="z. B. WS-XY-123456 oder ABCD-EF23">
+  </div>
+  <div class="row">
+   <button class="btn" id="go" type="button" style="flex:1 1 140px">Prüfen</button>
+   <button class="btn ghost" id="scan" type="button" style="flex:1 1 140px">QR scannen</button>
+  </div>
+  <p class="fine" id="rate" style="margin:10px 0 0"></p>
+ </section>
+
+ <div id="out" style="margin-top:14px"></div>
+
+ <p class="fine" style="margin-top:18px" id="fine">Diese Seite zeigt nie Namen, Adresse, Telefon oder E-Mail. Nur: registriert ja/nein, Status, Marke, Modell, Farbe und – wenn der Besitzer es erlaubt – ein Foto. Höchstens 20 Abfragen pro Stunde und Gerät.</p>
+ <p class="fine" style="margin-top:10px"><a href="impressum.html">Impressum</a> · <a href="datenschutz.html">Datenschutz</a></p>
+ <input type="file" id="photo" accept="image/*" capture="environment" hidden>
+</main>
+
+<script>
+(function(){
+ 'use strict';
+ var LANG=(function(){ try{ return localStorage.getItem('fyf-pruefen-lang')==='en'?'en':'de'; }catch(e){ return 'de'; } })();
+ var TXT={
+  de:{h1:'Rad prüfen',lead:'Rahmennummer, Pass-Code oder QR-Code eingeben. Es werden nur exakte Eingaben geprüft – keine Liste, keine Teiltreffer.',
+   demo:'Demo – fiktive Daten. Ohne Server: geprüft werden nur die Beispielräder unten.',
+   lq:'Rahmennummer oder Pass-Code',ph:'z. B. WS-XY-123456 oder ABCD-EF23',go:'Prüfen',scan:'QR scannen',
+   rate:'Noch {n} von 20 Abfragen in dieser Stunde.',limit:'Zu viele Abfragen. Bitte in einer Stunde noch einmal.',
+   none:'Nicht gefunden. Bitte Zeichen für Zeichen mit der Rahmennummer vergleichen.',bad:'Bitte Rahmennummer (6–20 Zeichen) oder Pass-Code (8 Zeichen) eingeben.',
+   reg:'Registriert',yes:'ja',no:'nein',status:'Status',brand:'Marke',model:'Modell',color:'Farbe',photo:'Foto',photoNo:'kein Foto freigegeben',
+   aktiv:'aktiv',gestohlen:'als gestohlen gemeldet',gefunden:'als gefunden gemeldet',verkauft:'verkauft / übertragen',
+   rep:'Gemeldet am',place:'Ort (wie angegeben)',caseNo:'Aktenzeichen',adfc:'ADFC-Codierung',codiert:'codiert',nicht:'nicht codiert',
+   contact:'Besitzer kontaktieren',msg:'Ihre Nachricht an den Besitzer (ohne Ihre Kontaktdaten)',send:'Nachricht senden',
+   sent:'Nachricht im Pass hinterlegt. Der Besitzer sieht sie dort. Es wird nichts automatisch versendet.',sentNo:'Bitte zuerst eine Nachricht schreiben.',
+   info:'Der Besitzer bekommt die Nachricht im Pass und meldet sich selbst. Diese Seite zeigt keine Besitzerdaten.',lang:'Deutsch',
+   fine:'Diese Seite zeigt nie Namen, Adresse, Telefon oder E-Mail. Nur: registriert ja/nein, Status, Marke, Modell, Farbe und – wenn der Besitzer es erlaubt – ein Foto. Höchstens 20 Abfragen pro Stunde und Gerät.',
+   scanNo:'QR-Scan geht nur im Browser mit Kamera-Unterstützung. Bitte die Rahmennummer eingeben.'},
+  en:{h1:'Check a bike',lead:'Enter the frame number, pass code or QR code. Only exact matches are checked – no list, no partial search.',
+   demo:'Demo – fictitious data. No server: only the example bikes below are checked.',
+   lq:'Frame number or pass code',ph:'e.g. WS-XY-123456 or ABCD-EF23',go:'Check',scan:'Scan QR',
+   rate:'{n} of 20 checks left this hour.',limit:'Too many checks. Please try again in an hour.',
+   none:'Not found. Please compare the frame number character by character.',bad:'Please enter a frame number (6–20 characters) or a pass code (8 characters).',
+   reg:'Registered',yes:'yes',no:'no',status:'Status',brand:'Brand',model:'Model',color:'Colour',photo:'Photo',photoNo:'no photo released',
+   aktiv:'active',gestohlen:'reported stolen',gefunden:'reported found',verkauft:'sold / transferred',
+   rep:'Reported on',place:'Place (as given)',caseNo:'Case number',adfc:'ADFC coding',codiert:'coded',nicht:'not coded',
+   contact:'Contact the owner',msg:'Your message to the owner (without your contact details)',send:'Send message',
+   sent:'Message stored in the pass. The owner sees it there. Nothing is sent automatically.',sentNo:'Please write a message first.',
+   info:'The owner gets the message in the pass and will contact you. This page never shows owner data.',lang:'German',
+   fine:'This page never shows name, address, phone or email. Only: registered yes/no, status, brand, model, colour and – if the owner allows – one photo. At most 20 checks per hour and device.',
+   scanNo:'QR scanning needs a browser with camera support. Please enter the frame number.'}
+ };
+ var t=function(k){ return (TXT[LANG][k]||TXT.de[k]||''); };
+ /* Demo-Räder: erfunden, klar als Demo gekennzeichnet. Kein echter Bestand. */
+ var DEMO=[
+  {frame:'WS-XY-123456',code:'ABCD-EF23',brand:'Canyon',model:'Grail CF 7',color:'Grau',status:'aktiv',photo:null,reported:null,place:null,caseNo:null,publicShow:true,adfc:'DE-2026-000123'},
+  {frame:'WS-GH-654321',code:'GHJK-LM45',brand:'Cube',model:'Nuroad C:62',color:'Schwarz',status:'gestohlen',photo:null,reported:'2026-11-28',place:'91054 Erlangen',caseNo:'ST-2026-4711',publicShow:true,adfc:''},
+  {frame:'WS-AB-999999',code:'NOPQ-RS67',brand:'Giant',model:'Revolt Advanced',color:'Blau',status:'gefunden',photo:null,reported:'2026-12-01',place:'90402 Nürnberg',caseNo:'',publicShow:true,adfc:'DE-2025-998877'}
+ ];
+ function store(k,v){ try{ if(v==null) return localStorage.getItem(k); localStorage.setItem(k,v); }catch(e){ return null; } }
+ function hits(){ var a=[]; try{ a=JSON.parse(store('fyf-pruefen-hits')||'[]'); }catch(e){ a=[]; } var now=Date.now(); a=a.filter(function(x){ return typeof x==='number'&&now-x<3600000; }); return a; }
+ function hitSave(a){ store('fyf-pruefen-hits',JSON.stringify(a.slice(-40))); }
+ function localPasses(){ var out=[]; try{ for(var i=0;i<localStorage.length;i++){ var k=localStorage.key(i); if(!/^fyf-pass-/.test(k)) continue; var v=JSON.parse(localStorage.getItem(k)||'null'); if(v&&v.frame) out.push(v); } }catch(e){} return out; }
+ function norm(s){ return String(s||'').trim().toUpperCase().replace(/\s+/g,''); }
+ function find(q){ var n=norm(q); if(!n) return null;
+  var all=DEMO.concat(localPasses());
+  for(var i=0;i<all.length;i++){ var b=all[i]; if(norm(b.frame)===n||norm(b.code)===n) return b; }
+  return null; }
+ function statusText(s){ return t(s==='gestohlen'?'gestohlen':s==='gefunden'?'gefunden':s==='verkauft'?'verkauft':'aktiv'); }
+ function statusCls(s){ return s==='gestohlen'?'g':s==='gefunden'?'f':''; }
+ function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]; }); }
+ var found=null;
+ function render(){ document.getElementById('lang').textContent=t('lang');
+  document.getElementById('h1').textContent=t('h1'); document.getElementById('lead').textContent=t('lead');
+  document.getElementById('demo').textContent=t('demo'); document.getElementById('lq').textContent=t('lq');
+  document.getElementById('q').placeholder=t('ph'); document.getElementById('go').textContent=t('go');
+  document.getElementById('scan').textContent=t('scan'); document.getElementById('fine').textContent=t('fine');
+  var left=20-hits().length; document.getElementById('rate').textContent=left>0?t('rate').replace('{n}',left):t('limit');
+  document.documentElement.lang=LANG; }
+ function show(msg,cls){ document.getElementById('out').innerHTML=msg?'<p class="'+(cls||'fine')+'">'+msg+'</p>':''; }
+ function renderBike(b){
+  if(!b){ show(esc(t('none'))); return; }
+  var rows='<dt>'+esc(t('reg'))+'</dt><dd>'+esc(t('yes'))+'</dd>'+
+   '<dt>'+esc(t('status'))+'</dt><dd><span class="st '+statusCls(b.status)+'">'+esc(statusText(b.status))+'</span></dd>'+
+   '<dt>'+esc(t('brand'))+'</dt><dd>'+esc(b.brand||'–')+'</dd>'+
+   '<dt>'+esc(t('model'))+'</dt><dd>'+esc(b.model||'–')+'</dd>'+
+   '<dt>'+esc(t('color'))+'</dt><dd>'+esc(b.color||'–')+'</dd>'+
+   '<dt>'+esc(t('adfc'))+'</dt><dd>'+esc(b.adfc?t('codiert'):t('nicht'))+'</dd>';
+  if(b.status==='gestohlen'&&b.publicShow!==false){ rows+='<dt>'+esc(t('rep'))+'</dt><dd>'+esc(b.reported||'–')+'</dd>'+
+    '<dt>'+esc(t('place'))+'</dt><dd>'+esc(b.place||'–')+'</dd>'+
+    (b.caseNo?'<dt>'+esc(t('caseNo'))+'</dt><dd>'+esc(b.caseNo)+'</dd>':''); }
+  var photo=b.photo?'<img src="'+esc(b.photo)+'" alt="" style="width:100%;border-radius:16px;margin-top:12px">':'<p class="fine" style="margin:10px 0 0">'+esc(t('photoNo'))+'</p>';
+  document.getElementById('out').innerHTML='<section class="card"><div class="between" style="margin-bottom:8px"><b style="font-size:19px">'+esc(b.brand+' '+b.model)+'</b><span class="chip">'+esc(b.code||'')+'</span></div>'+
+   '<p class="fine" style="margin:0 0 10px">'+esc(b.frame)+'</p><dl class="kv">'+rows+'</dl>'+photo+
+   (b.status==='gefunden'||b.status==='aktiv'?'<div style="margin-top:14px"><label for="m">'+esc(t('msg'))+'</label><textarea id="m" maxlength="400"></textarea><div class="row" style="margin-top:8px"><button class="btn" id="send" type="button" style="min-height:46px">'+esc(t('send'))+'</button></div><p class="fine" style="margin:8px 0 0">'+esc(t('info'))+'</p></div>':'')+
+   '</section>';
+  var sb=document.getElementById('send'); if(sb) sb.onclick=function(){ sendMsg(b); }; }
+ function sendMsg(b){ var el=document.getElementById('m'); var v=String(el&&el.value||'').trim();
+  if(v.length<3){ show(esc(t('sentNo')),'fine'); return; }
+  try{ var key='fyf-contact-'+norm(b.frame)+'-'+Date.now(); localStorage.setItem(key,JSON.stringify({frame:b.frame,text:v.slice(0,400),at:new Date().toISOString(),to:'Besitzer'})); }catch(e){}
+  show(esc(t('sent')),'hint'); el.value=''; }
+ function check(){
+  var q=document.getElementById('q').value;
+  var n=norm(q); if(!(n.length>=6&&n.length<=20)){ show(esc(t('bad'))); return; }
+  var a=hits(); if(a.length>=20){ show(esc(t('limit'))); return; }
+  a.push(Date.now()); hitSave(a);
+  var b=find(q); renderBike(b); render();
+ }
+ document.getElementById('go').onclick=check;
+ document.getElementById('q').addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); check(); } });
+ document.getElementById('lang').onclick=function(){ LANG=LANG==='de'?'en':'de'; try{ localStorage.setItem('fyf-pruefen-lang',LANG); }catch(e){} render(); };
+ document.getElementById('scan').onclick=function(){
+  var has=('BarcodeDetector' in window)&&navigator.mediaDevices;
+  if(!has){ show(esc(t('scanNo'))); return; }
+  var inp=document.getElementById('photo'); inp.onchange=function(){
+   var f=inp.files&&inp.files[0]; if(!f) return;
+   if(!window.createImageBitmap){ show(esc(t('scanNo'))); return; }
+   createImageBitmap(f).then(function(img){
+    var d=new window.BarcodeDetector({formats:['qr_code']});
+    return d.detect(img);
+   }).then(function(r){ inp.value=''; if(!r||!r.length){ show(esc(t('none'))); return; } document.getElementById('q').value=r[0].rawValue||''; check(); })
+   .catch(function(){ show(esc(t('scanNo'))); });
+  };
+  inp.click();
+ };
+ var p=new URLSearchParams(location.search||'');
+ var pre=p.get('q')||''; if(pre){ document.getElementById('q').value=pre; }
+ render(); if(pre) check();
+})();
+</script>
+</body>
+</html>
