@@ -866,6 +866,10 @@ html body .panel-h{flex-wrap:wrap!important;overflow:visible!important;row-gap:8
 html body .panel-h>*{min-width:0}
 html body .panel-h .input.search{flex:1 1 180px!important;min-width:0!important;max-width:100%!important}
 html body .seg{max-width:100%}
+/* v.296: unten Platz, damit die feste untere Leiste keinen Inhalt verdeckt (z. B. „Abonnieren“ im Kalender) */
+@media (max-width:1023px){
+  html body #view{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))!important}
+}
 @media (max-width:520px){
   html body .pagehead .row{justify-content:flex-start}
   html body .pagehead .row>.btn{width:100%!important;justify-content:center;min-height:44px}
@@ -2099,7 +2103,7 @@ const KEY = 'fitframe-demo-v3';
 const STORE={kind:'lokal im Browser (localStorage)',read(){ return localStorage.getItem(KEY); },write(json){ localStorage.setItem(KEY,json); return localStorage.getItem(KEY); }};
 let S;
 let storageOk = true;
-const APP_VER='2026-12-03.295';
+const APP_VER='2026-12-03.296';
 let loadIssue = null;
 function load(){
   let raw=null;
