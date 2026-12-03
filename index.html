@@ -852,25 +852,26 @@ input:focus,select:focus,textarea:focus{outline:none!important;border-color:var(
 <link rel="stylesheet" href="fyf-design.css">
 <link rel="stylesheet" href="design-neu.css">
 <style>
-/* v.293: Kopfzeilen und Filter brechen auf schmalen Geräten um, statt rechts abgeschnitten zu werden.
-   Kein Umbau des Designs: gleiche Farben, gleiche Formen – nur Umbruch, Schrumpfen, volle Tippflächen. */
-.pagehead{flex-wrap:wrap;row-gap:10px;min-width:0}
-.pagehead>div{min-width:0}
-.pagehead .row{flex-wrap:wrap;justify-content:flex-end;gap:8px;min-width:0;max-width:100%}
-.pagehead .row>.btn,.pagehead .row>.seg{flex:0 0 auto;max-width:100%}
-.pagehead .row>.seg{flex-wrap:wrap}
-#view .btn,#view .seg{flex-shrink:0}
-.panel-h{flex-wrap:wrap;row-gap:8px;min-width:0}
-.panel-h>*{min-width:0}
-.panel-h .input.search{flex:1 1 180px;min-width:0;max-width:100%}
-.seg{max-width:100%}
-.seg>button{white-space:nowrap}
+/* v.295: Kopfzeilen und Knopfreihen brechen um, statt in einem Wischstreifen zu verschwinden.
+   Kein Umbau des Designs: gleiche Farben, gleiche Formen – nur Umbruch, keine Schrumpfung.
+   Absichtlich mit !important und höherer Spezifität, weil andere Regeln den Streifen sonst
+   wieder auf „nicht umbrechen, seitlich scrollen“ stellen. */
+html body .pagehead{flex-wrap:wrap!important;row-gap:10px;min-width:0}
+html body .pagehead>div{min-width:0}
+html body .pagehead .row{flex-wrap:wrap!important;overflow:visible!important;justify-content:flex-end;gap:8px;max-width:100%!important}
+html body .pagehead .row>*{flex:0 0 auto!important;max-width:100%!important}
+html body #view>.row{flex-wrap:wrap!important;overflow:visible!important}
+html body #view>.row>.btn{flex:0 0 auto!important;max-width:100%!important}
+html body .panel-h{flex-wrap:wrap!important;overflow:visible!important;row-gap:8px;min-width:0}
+html body .panel-h>*{min-width:0}
+html body .panel-h .input.search{flex:1 1 180px!important;min-width:0!important;max-width:100%!important}
+html body .seg{max-width:100%}
 @media (max-width:520px){
-  .pagehead .row{justify-content:flex-start}
-  .pagehead .row>.btn{width:100%;justify-content:center;min-height:44px}
-  .pagehead .seg{flex-wrap:wrap}
-  .pagehead .seg>button{flex:1 1 auto}
-  .panel-h .input.search{flex:1 1 100%}
+  html body .pagehead .row{justify-content:flex-start}
+  html body .pagehead .row>.btn{width:100%!important;justify-content:center;min-height:44px}
+  html body .pagehead .seg{flex-wrap:wrap!important}
+  html body .pagehead .seg>button{flex:1 1 auto}
+  html body .panel-h .input.search{flex:1 1 100%!important;min-height:44px!important}
 }
 </style>
 </head>
@@ -2098,7 +2099,7 @@ const KEY = 'fitframe-demo-v3';
 const STORE={kind:'lokal im Browser (localStorage)',read(){ return localStorage.getItem(KEY); },write(json){ localStorage.setItem(KEY,json); return localStorage.getItem(KEY); }};
 let S;
 let storageOk = true;
-const APP_VER='2026-12-03.294';
+const APP_VER='2026-12-03.295';
 let loadIssue = null;
 function load(){
   let raw=null;
