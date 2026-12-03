@@ -2073,7 +2073,7 @@ const KEY = 'fitframe-demo-v3';
 const STORE={kind:'lokal im Browser (localStorage)',read(){ return localStorage.getItem(KEY); },write(json){ localStorage.setItem(KEY,json); return localStorage.getItem(KEY); }};
 let S;
 let storageOk = true;
-const APP_VER='2026-12-03.277';
+const APP_VER='2026-12-03.278';
 let loadIssue = null;
 function load(){
   let raw=null;
@@ -10009,24 +10009,18 @@ Object.assign(ACT,{
 /* ---------- Stufe 3b (v.256): Neuer Kunde in Schritten – ein Schritt je Bildschirm ----------
    Ein einziges Formular (data-form="customer") bleibt erhalten; sichtbar ist immer nur ein
    Schritt. Dadurch speichert weiterhin FORMS.customer, und das Autospeichern aus Stufe 3 wirkt. */
-const NC_DISC=['Rennrad','Gravel','MTB','Triathlon','E-Bike Pendeln','Allroad'];
+const NC_DISC=['Rennrad','Gravel','MTB','Triathlon','E-Bike Pendeln','Allroad','Alltag / Werkstatt'];
 const NC_BODY=[['height','Körpergröße','cm',100,230,'0.5'],['inseam','Schrittlänge','cm',45,110,'0.5'],['torso','Rumpflänge','cm',35,95,'0.5'],['arm','Armlänge','cm',40,95,'0.5'],['shoulder','Schulterbreite','cm',28,65,'0.5'],['footR','Fußlänge','mm',200,340,'1']];
-const NC_DISC_SUB={Rennrad:'Straße, Endurance, Aero',Gravel:'Schotter, Bikepacking',MTB:'XC, Trail, Enduro',Triathlon:'Zeitfahren, Aero-Position','E-Bike Pendeln':'Alltag, Arbeitsweg',Allroad:'Mischung aus allem'};
+const NC_DISC_SUB={Rennrad:'Straße, Endurance, Aero',Gravel:'Schotter, Bikepacking',MTB:'XC, Trail, Enduro',Triathlon:'Zeitfahren, Aero-Position','E-Bike Pendeln':'Alltag, Arbeitsweg',Allroad:'Mischung aus allem','Alltag / Werkstatt':'Stadtrad, Service – kein Fitting'};
 const NC_STEPS=[
-  {t:'Wie heißt der Kunde?',lead:'Vor- und Nachname reichen. Maße kannst du später beim Fitting eintragen – für einen Werkstatt-Termin brauchst du sie gar nicht.',html:()=>`
+  {t:'Wie heißt der Kunde?',lead:'Vor- und Nachname reichen. Maße trägst du später beim Fitting ein – für Werkstatt und Termine brauchst du sie nicht.',html:()=>`
     <div class="dn-field"><input class="input" id="nc_n" name="name" required autocomplete="off" placeholder="z. B. Markus Weber" aria-label="Name"><button class="dn-send" type="button" data-act="ncGo" data-d="1" aria-label="Weiter">${ic('arrow')}</button></div>`},
-  {t:'Was wird gefittet?',lead:'Tippe die passende Disziplin an.',html:()=>`<div class="dn-opts">${NC_DISC.map((d,i)=>`<label class="dn-opt"><input type="radio" name="discipline" value="${d}" ${i===0?'checked':''}><div><b>${d}</b><small>${NC_DISC_SUB[d]||''}</small></div><span class="r"></span></label>`).join('')}</div>`},
-  {t:'Wie erreichen wir ihn?',lead:'Freiwillig – für Termine und den Bericht.',html:()=>`
-    <div class="field"><label for="nc_e">E-Mail</label><input class="input" id="nc_e" name="email" type="email" inputmode="email" autocomplete="off" placeholder="name@example.com"></div>
-    <div class="field"><label for="nc_p">Telefon</label><input class="input" id="nc_p" name="phone" type="tel" inputmode="tel" placeholder="0171 …"></div>`},
-  {t:'Körpermaße',lead:'Freiwillig – sonst später beim Fitting. Was du schon weißt. Fehlende Maße schätzt FYF aus der Körpergröße (Häkchen im nächsten Schritt). Der Bereich am Feld zeigt, was plausibel ist.',html:()=>NC_BODY.map(([k,l,u,lo,hi,st])=>`<div class="field"><label for="nc_${k}">${l} (${u})</label><input class="input num" id="nc_${k}" name="${k}" type="number" step="${st}" min="${lo}" max="${hi}" inputmode="decimal" placeholder="${lo}–${hi}"></div>`).join('')},
-  {t:'Noch ein paar Angaben',lead:'Geburtsdatum, Gewicht und ein kurzer Befund. Alles freiwillig.',html:()=>`
-    <div class="field"><label for="nc_bd">Geburtsdatum</label><input class="input" id="nc_bd" name="birth" type="date" min="1920-01-01" max="${today()}"></div>
-    <div class="field"><label for="nc_w">Gewicht (kg)</label><input class="input num" id="nc_w" name="weight" type="number" step="0.5" min="25" max="250" inputmode="decimal"></div>
-    <div class="field wide"><label for="nc_ham">Hintere Oberschenkel</label><select class="input" id="nc_ham" name="hamstring">${opts(['unauffällig','eingeschränkt'])}</select></div>`},
-  {t:'Zum Schluss',lead:'Zwei Häkchen, dann ist die Akte angelegt. Danach legst du das Fahrrad an.',html:()=>`
-    <label class="dn-opt"><input type="checkbox" name="est" checked><div><b>Fehlende Maße schätzen</b><small>aus der Körpergröße</small></div><span class="r sq"></span></label>
-    <label class="dn-opt"><input type="checkbox" name="consent"><div><b>Einwilligung liegt vor</b><small>zur Datenverarbeitung</small></div><span class="r sq"></span></label>
+  {t:'Wie erreichen wir ihn?',lead:'Die Handynummer brauchst du für die WhatsApp-Erinnerung vor dem Termin.',html:()=>`
+    <div class="field"><label for="nc_p">Handynummer</label><input class="input" id="nc_p" name="phone" type="tel" inputmode="tel" placeholder="0171 …"></div>
+    <div class="field"><label for="nc_e">E-Mail</label><input class="input" id="nc_e" name="email" type="email" inputmode="email" autocomplete="off" placeholder="name@example.com"></div>`},
+  {t:'Womit kommt er?',lead:'Tippe an, was passt.',html:()=>`<div class="dn-opts">${NC_DISC.map((d,i)=>`<label class="dn-opt"><input type="radio" name="discipline" value="${d}" ${i===0?'checked':''}><div><b>${d}</b><small>${NC_DISC_SUB[d]||''}</small></div><span class="r"></span></label>`).join('')}</div>`},
+  {t:'Einwilligung',lead:'Ein Häkchen, dann ist der Kunde angelegt.',html:()=>`
+    <label class="dn-opt"><input type="checkbox" name="consent"><div><b>Einwilligung liegt vor</b><small>zur Datenverarbeitung und für Erinnerungen</small></div><span class="r sq"></span></label>
     <p class="dn-note">Bitte keine echten Personendaten eingeben. Die Demo speichert nur unverschlüsselt im Browser.</p>`}
 ];
 function ncStepsHtml(){ return NC_STEPS.map((s,i)=>`<div class="wizstep" data-step="${i}" ${i?'hidden':''}>${s.html()}</div>`).join(''); }
@@ -10041,7 +10035,6 @@ function ncShow(){
   if(back) back.disabled=i===0; if(skip) skip.hidden=i>=n-1;
   if(next) next.textContent=i>=n-1?'Kunde anlegen':'Weiter';
   if(back) back.style.visibility=i===0?'hidden':'visible';
-  const later=document.getElementById('ncLater'); if(later) later.hidden=i===0||i>=n-1;
   const st=document.querySelector(`#ncForm .wizstep[data-step="${i}"]`); if(st){ st.classList.remove('dn-in'); void st.offsetWidth; st.classList.add('dn-in'); }
 }
 function ncCheck(i){
@@ -10060,7 +10053,7 @@ Object.assign(ACT,{
       <p class="dn-wk">Neuer Kunde · <span id="ncCount">1 von ${NC_STEPS.length}</span></p>
       <h2 class="dn-q" id="ncTitle">${NC_STEPS[0].t}</h2><p class="dn-h" id="ncLead">${NC_STEPS[0].lead}</p>
       <form id="ncForm" class="form" data-form="customer" data-wiz="1" data-id="nc" autocomplete="off">${ncStepsHtml()}
-        <div class="dn-foot"><button class="btn primary dn-next" type="button" id="ncNext" data-act="ncGo" data-d="1">Weiter</button><button class="dn-later" type="button" id="ncLater" data-act="ncSave" hidden>Jetzt anlegen – Maße später</button><p class="dn-saved"><span class="savepill" data-drawer>Automatisch gespeichert</span></p></div>
+        <div class="dn-foot"><button class="btn primary dn-next" type="button" id="ncNext" data-act="ncGo" data-d="1">Weiter</button><p class="dn-saved"><span class="savepill" data-drawer>Automatisch gespeichert</span></p></div>
       </form></div>`);
     ncShow();
     try{ const fm=document.getElementById('ncForm'); fm.addEventListener('keydown',e=>{ if(e.key==='Enter'&&e.target.tagName==='INPUT'&&e.target.type!=='checkbox'){ e.preventDefault(); ACT.ncGo({dataset:{d:'1'}}); } }); }catch(e){}

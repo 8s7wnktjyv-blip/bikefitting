@@ -147,3 +147,8 @@ Neu/angepasst:
 ## v.277 – Erinnerung mit einem Tipp per WhatsApp
 - Erinnerungszeile (Heute und Werkstatt „Nachricht“) antippen: hat der Kunde eine Handynummer, öffnet WhatsApp direkt mit fertigem Text und die Erinnerung wird abgehakt. Ohne Nummer: Fenster mit SMS, E-Mail, Kopieren wie bisher.
 - WhatsApp-Zeichen statt Pfeil, wenn eine Nummer da ist; sonst Hinweis „keine Handynummer“.
+
+## v.278 – Neuer Kunde ohne Körpermaße (4 Schritte)
+- Wunsch Dominik: Kunde für Werkstatt- und Fitting-Termine anlegen, Maße erst beim Fitting.
+- Ablauf: Name → Handynummer/E-Mail → Womit kommt er (neu: „Alltag / Werkstatt“) → Einwilligung. Körpermaße, Gewicht, Geburtsdatum nur noch im Fitting bzw. in der Kundenakte.
+- t230 auf den 4-Schritte-Ablauf umgestellt.
