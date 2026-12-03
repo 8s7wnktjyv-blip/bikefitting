@@ -1779,6 +1779,17 @@ function checkFindings(s){
   if(v('legAxis')==='X-Stellung') add('info','fitting','Beinachse: X-Stellung','Kniespur beim Treten besonders beobachten (Video von vorn).');
   if(v('legAxis')==='O-Stellung') add('info','fitting','Beinachse: O-Stellung','Seitliche Cleat-Position und Pedalachsenlänge beim Fahren beobachten.');
   const tr=v('trunk'); if(tr!==undefined&&tr!==''&&Number(tr)<30) add('info','fitting',`Rumpfstabilität: ${Number(tr)} s`,'Eher kurz gehalten. Moderate Überhöhung wählen, Rumpfübungen empfehlen.');
+  /* v.318: Schiefstände aus der Kamera (von vorn, von der Seite) fließen in den Körpercheck ein */
+  { const e={...s.before,...s.after}; const num=k=>e[k]!=null&&e[k].value!=null?Number(e[k].value):null;
+    const swL=num('kneeSwayL'), swR=num('kneeSwayR'), inL=num('kneeInL'), inR=num('kneeInR'), pr=num('pelvisRock'), hr=num('hipRock');
+    const w=Math.max(swL||0,swR||0);
+    if(w>=15) add('warn','fitting','Kniespur: Knie pendelt seitlich',`Aus dem Video von vorn: ${fmtNum(w)} mm. Häufig bei wenig Fußstabilität oder zu hohem Sattel. Fußgewölbe und Einlage prüfen, Sattel 2–3 mm tiefer testen.`);
+    else if(w>=8) add('info','fitting','Kniespur: leichte Bewegung',`Aus dem Video von vorn: ${fmtNum(w)} mm. Beim Fahren beobachten – erst ab etwa 15 mm am Rad arbeiten.`);
+    if(inL!=null&&inR!=null&&Math.abs(inL-inR)>=5) add('info','ausgleich','Kniespur links/rechts unterschiedlich',`Video von vorn: ${fmtNum(Math.abs(inL-inR))} mm Unterschied der Knie zur Linie Hüfte–Knöchel. Cleat-Position und Beinachse vergleichen.`);
+    if(pr!=null&&pr>=3) add('warn','fitting','Becken kippt seitlich',`Aus dem Video von vorn: ${fmtNum(pr)}°. Bei jedem Tritt kippt das Becken – Sitzhöhe und Sitzfläche prüfen.`);
+    else if(pr!=null&&pr>=1.5) add('info','fitting','Becken kippt leicht',`Aus dem Video von vorn: ${fmtNum(pr)}°. Beim Fahren beobachten.`);
+    if(hr!=null&&hr>=10) add('info','fitting','Becken wippt auf und ab',`Aus dem Video von der Seite: ${fmtNum(hr)} mm. Häufig bei zu hohem Sattel oder unruhiger Trettechnik.`);
+  }
   return out;
 }
 function readiness(f,s){
@@ -2118,7 +2129,7 @@ const KEY = 'fitframe-demo-v3';
 const STORE={kind:'lokal im Browser (localStorage)',read(){ return localStorage.getItem(KEY); },write(json){ localStorage.setItem(KEY,json); return localStorage.getItem(KEY); }};
 let S;
 let storageOk = true;
-const APP_VER='2026-12-03.316';
+const APP_VER='2026-12-03.318';
 let loadIssue = null;
 function load(){
   let raw=null;
@@ -3579,6 +3590,8 @@ SESSTAB.anamnese = (s,c) => {
   const done=ANA_Q.filter(([k])=>a[k]).length, first=ANA_Q.findIndex(([k])=>!a[k]);
   return `<div class="stack">
   <p class="onlyline">Kläre, was die Person erreichen will und was sie stört. ${ANA_Q.length} kurze Fragen zum Antippen.</p>
+  <div class="camcard"><span class="ico">${ic('camera')}</span><div style="flex:1;min-width:0"><b>Am Anfang: Körper per Kamera prüfen</b><span class="muted13">${s.scan?`Gescannt am ${fmtDate(s.scan.date)}`:'Foto von vorn und von der Seite – Schiefstände, Schultern und Becken'}</span></div><button class="btn sm ${s.scan?'':'primary'}" type="button" data-act="scanOpen">${s.scan?'Ansehen':'Starten'}</button></div>
+  <div class="row" style="margin:-2px 0 2px;flex-wrap:wrap"><button class="btn sm" type="button" data-act="liveFront" data-id="${s.id}">${ic('camera')}Live von vorn (Kniespur, Becken)</button><span class="faint13">Beim Fahren: Knie pendelt, Becken kippt</span></div>
   ${!c.consent?`<div class="statusbox warn"><div style="flex:1;min-width:0"><b>Einwilligung fehlt</b><span class="muted13">Vor Gesundheitsangaben einholen.</span></div><button class="btn sm" data-act="consent" data-id="${c.id}">Erfassen</button></div>`:''}
   ${startBtn(first,done,first>=0?ANA_Q[first][1]:'')}
   <div class="ovl">${ANA_Q.map(([k,l],i)=>ovItem(i,l,a[k],a[k]?'done':'open')).join('')}</div>
@@ -3773,6 +3786,7 @@ SESSTAB.ausgang0 = s => {
   const optional=Object.keys(MK).filter(k=>!MEASURE_NOW.includes(k)&&!fromMaker.includes(k));
   return `<div class="stack">
   <p class="onlyline">Miss das Rad so, wie die Person es mitgebracht hat. ${MEASURE_NOW.length} Punkte, je mit Skizze und Anleitung.</p>
+  <div class="camcard"><span class="ico">${ic('camera')}</span><div style="flex:1;min-width:0"><b>Kniewinkel &amp; Hüftwinkel per Kamera</b><span class="muted13">Video, Foto oder Live-Analyse – Punkte antippen, Bikey rechnet den Winkel</span></div><button class="btn sm primary" type="button" data-act="vidOpen" data-id="${s.id}" data-side="before">Öffnen</button></div>
   ${trainerHtml(s)}
   ${krPanel(s)}
   ${stPanel(s)}
@@ -4497,7 +4511,7 @@ SESSTAB.anpassung = s => { if(s.plan&&ui.adjIdx!=null) return guidedHtml(s); con
   </div></details>
   ${changeLogHtml(s)}
   <details class="more" ${ui.vizOpen?'open':''}><summary data-act="vizToggle">Fahrradgrafik (nach deinen Messwerten)</summary><div style="margin-top:8px">${ui.vizOpen?bikeVizHtml(bike(s.bikeId),s.before,s.after,{sid:s.id}):''}</div></details>
-  <div class="camcard"><span class="ico">${ic('camera')}</span><div style="flex:1;min-width:0"><b>Fahr-Analyse mit Kamera</b><span class="muted13">Optional · neue Position beim Fahren filmen und Winkel messen</span></div></div>
+  <div class="camcard"><span class="ico">${ic('camera')}</span><div style="flex:1;min-width:0"><b>Fahr-Analyse mit Kamera</b><span class="muted13">Optional · neue Position beim Fahren filmen und Winkel messen</span></div><button class="btn sm" type="button" data-act="vidOpen" data-id="${s.id}" data-side="after">Öffnen</button></div>
   <details class="more" ${vid.src?'open':''}><summary>Fahr-Analyse öffnen</summary><div style="margin-top:10px">${vidPanel(s,'after')}</div></details>
   </div>`; };
 function bikeSvg(s,view){
@@ -9532,6 +9546,14 @@ Object.assign(ACT,{
 });
 window.addEventListener('pagehide',()=>{ try{ if(cloudOn()&&CL.dirty) cloudPush(); }catch(e){} });
 document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='hidden'){ try{ if(cloudOn()&&CL.dirty) cloudPush(); }catch(e){} } });
+/* ---------- v.317: Kamera-Messung direkt erreichbar ----------
+   Bisher lag sie nur aufgeklappt unter den Messwerten – jetzt als Karte oben im Schritt „Messen“
+   und als Knopf in „Anpassen“; sie öffnet sich als Fenster. */
+Object.assign(ACT,{
+  liveFront:function(el){ const s=sess(el.dataset.id); if(!s) return; live.view='front'; liveOpen(s.id,'cam','before'); },
+  vidOpen:function(el){ const s=sess(el.dataset.id); if(!s) return; const side=el.dataset.side==='after'?'after':'before'; ui.motionSide=side;
+    openDrawer('Kamera-Messung · '+(side==='before'?'Ausgangswert':'neue Position'),vidPanel(s,side)); }
+});
 ACT.apptCalPreview=function(el){ const a=appts().find(x=>x.id===el.dataset.id); if(!a) return; const u=apptCalLink(a);
   openDrawer('Kalender-Link zum Termin',`<div class="stack"><p class="muted" style="margin:0;font-size:13.5px">Der Link steht schon in der Nachricht oben. Der Kunde tippt ihn an und trägt den Termin dort in seinen Kalender ein – iPhone/iPad (Kalender-Datei), Google oder Outlook.</p><textarea class="input" readonly rows="3">${esc(u)}</textarea><div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn sm primary" type="button" data-act="msgCopy" data-t="${esc(u)}">Link kopieren</button><a class="btn sm" href="${esc(u)}" target="_blank" rel="noopener">Link öffnen</a></div></div>`); };
 ACT.calIcsAll=function(){ const t=iso(new Date(Date.now()-30*864e5)); const L=appts().filter(a=>a.date>=t); if(!L.length) return toast('Keine Termine zum Exportieren',true); download(`fyf-termine-${today()}.ics`,icsOf(L),'text/calendar'); toast(`${L.length} Termine exportiert`); };
