@@ -857,7 +857,9 @@ input:focus,select:focus,textarea:focus{outline:none!important;border-color:var(
 .pagehead{flex-wrap:wrap;row-gap:10px;min-width:0}
 .pagehead>div{min-width:0}
 .pagehead .row{flex-wrap:wrap;justify-content:flex-end;gap:8px;min-width:0;max-width:100%}
-.pagehead .row>.btn,.pagehead .row>.seg{flex:0 1 auto;min-width:0;max-width:100%}
+.pagehead .row>.btn,.pagehead .row>.seg{flex:0 0 auto;max-width:100%}
+.pagehead .row>.seg{flex-wrap:wrap}
+#view .btn,#view .seg{flex-shrink:0}
 .panel-h{flex-wrap:wrap;row-gap:8px;min-width:0}
 .panel-h>*{min-width:0}
 .panel-h .input.search{flex:1 1 180px;min-width:0;max-width:100%}
@@ -2096,7 +2098,7 @@ const KEY = 'fitframe-demo-v3';
 const STORE={kind:'lokal im Browser (localStorage)',read(){ return localStorage.getItem(KEY); },write(json){ localStorage.setItem(KEY,json); return localStorage.getItem(KEY); }};
 let S;
 let storageOk = true;
-const APP_VER='2026-12-03.293';
+const APP_VER='2026-12-03.294';
 let loadIssue = null;
 function load(){
   let raw=null;
@@ -2793,7 +2795,7 @@ VIEWS.kunden = () => {
   const list=S.customers.filter(c=>!q||(c.name+c.email+c.discipline).toLowerCase().includes(q));
   return `
   ${head('Kunden','Tippe auf einen Namen, um Maße, Fahrräder und Fittings zu sehen.',`<div class="seg"><button data-nav="kunden" aria-pressed="true">Kunden</button><button data-nav="fahrraeder" aria-pressed="false">Fahrräder</button></div><button class="btn primary" data-act="newCustomer">${ic('plus')}Kunde anlegen</button>`)}
-  ${panelFlush('',`<div class="panel-h"><input class="input search" id="custSearch" type="search" placeholder="Name, E-Mail oder Disziplin suchen" value="${esc(ui.search)}" data-input="search"><span class="muted13">${list.length} von ${S.customers.length}</span></div>
+  ${panelFlush('',`<div class="panel-h"><input class="input search" id="custSearch" type="search" placeholder="Name, E-Mail, Disziplin" value="${esc(ui.search)}" data-input="search"><span class="muted13">${list.length} von ${S.customers.length}</span></div>
   ${list.length?`<div class="tw"><table><thead><tr><th>Name</th><th>Disziplin</th><th>Fahrräder</th><th>Sitzungen</th><th>Letztes Fitting</th><th>Einwilligung</th></tr></thead><tbody>
   ${list.map(c=>{const ss=sessOf(c.id).filter(s=>s.status==='abgeschlossen');const last=ss[ss.length-1];return `<tr class="click" data-act="openCustomer" data-id="${c.id}"><td><div class="row nowrap"><div class="avatar">${initials(c.name)}</div><div><div>${esc(c.name)}</div><div class="faint13">${esc(c.email)}</div></div></div></td><td>${esc(c.discipline)}</td><td class="num">${bikesOf(c.id).length}</td><td class="num">${sessOf(c.id).length}</td><td>${last?fmtDate(last.date):'–'}</td><td>${c.consent?'<span class="chip c-ok">liegt vor</span>':'<span class="chip c-bad">fehlt</span>'}</td></tr>`;}).join('')}
   </tbody></table></div>`:`<div class="empty">Kein Kunde passt zur Suche „${esc(ui.search)}“.<button class="btn sm" data-act="clearSearch">Suche zurücksetzen</button></div>`}`)}`;
