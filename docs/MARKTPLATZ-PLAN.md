@@ -29,3 +29,11 @@ Ein Marktplatz für **Räder, Teile und Zubehör** von **Privatleuten (aus dem P
 2. Privat-Inserat aus dem Pass + Fotos.
 3. Nachrichten, Melden, Diebstahl-Abgleich, Merkliste, „passt zu dir“.
 Jeder Schritt getestet und veröffentlicht; Datenbank-Erweiterungen spielt Dominik ein.
+
+## Stand 35: Newsfeed (Wunsch Dominik 03.12.2026, umgesetzt v.300)
+„Neu im Marktplatz“ und Beiträge von Marken/Redaktionen – eigener Plan `docs/NEWSFEED-PLAN.md`:
+- Automatisch: die zuletzt eingestellten Artikel (`fyf_products.created_at`, Sicht `public_products`),
+  sichtbar in `finder.html#news` (Reiter „Neu“) und in der Pass-App. Kein neuer Preis.
+- Von Hand: `market_posts` – Filialen, Marken und Redaktionen (z. B. Rennrad News) schreiben
+  Beiträge und Anzeigen, die Plattform gibt frei, Werbung ist als „Anzeige“ gekennzeichnet.
+- FYF verkauft keine Werbung und verwahrt kein Geld; Kauf und Bezahlung laufen direkt beim Laden.

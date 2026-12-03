@@ -26,6 +26,8 @@ Umsetzung des Master-Auftrags „Ausbau zur Fahrradhandelsplattform“. Stand je
 | Hinweis auf neue Anfragen | Dashboard + Zahl am Menüpunkt (Abfrage alle 60 s und beim Zurückkehren in die App) | `inquiries` | netz.sql |
 | Kostenvoranschlag per Link | Werkstatt → Auftrag → „Kostenvoranschlag an Kunden senden“; Kundenseite `freigabe.html` | `kva_links` (Schlüssel 32 Zeichen, 30 Tage gültig, einmal beantwortbar); `wo.kva` | freigabe.sql |
 | Datenbank-Lesekopie | – | `fyf_customers`, `fyf_bikes`, `fyf_sessions`, `fyf_invoices`, `fyf_products` per Trigger | netz.sql |
+| Newsfeed im Marktplatz | Pass-App `rad.html#news` (Reiter „Neu“), öffentlich `finder.html#news`, Software → Händlernetzwerk → Newsfeed & Anzeigen | `fyf_products.created_at` in `public_products`, `market_posts`, `market_feed()` | stand35.sql |
+| Beiträge freigeben | Newsfeed & Anzeigen (nur Plattform-Admin) | `market_post_list`, `market_post_set` | stand35.sql |
 
 ## Zeichnungen und Beinlänge (v.69)
 - `FIG` in index.html: Fahrrad maßstabsgetreu (Rad 340 mm, Kettenstrebe 410, Stack/Reach 565/385, Lenkwinkel 73°, Sitzwinkel 73,5°, Kurbel 172,5) und Fahrer nach Körperanteilen (Drillis & Contini). Kniewinkel unten ca. 141°, oben ca. 68° bei Standardmaßen. `FIG_GUIDES` ersetzt die alten Strich-Skizzen; Fahrradgrafik im Fitting nutzt die echten Messwerte (Sattelhöhe, Versatz, Abstand, Überhöhung). Tretbewegung per SVG-Animation (aus bei „Bewegung reduzieren“).

@@ -179,3 +179,9 @@ Neu/angepasst:
 - Paket 6: Schrittleiste und **Fehler je Zeile** in der Import-Vorschau, **doppelte Kunden zusammenführen** (mit Sicherung).
 - Paket 9: Seiten **„Was brauche ich?“** und **ROI-Rechner**, `docs/DEMO-SKRIPT.md`, Knopf **„Demo-Tour Werkstatt“**.
 - Alles in `dn-*`-Klassen, ohne neue Farben; Design-Dateien unberührt. `CACHE` p185, `APP_VER` 2026-12-03.282.
+
+
+## v.302 (03.12.2026) – Fremde Änderungen übernommen
+- Auf Wunsch „drin lassen und übernehmen“: die parallel entstandenen Änderungen (stand 35 mit `stand35.sql` und `stand35_test.sql`, Newsfeed-Plan, `t262.js`, Änderungen an `finder.html`, `rad.html`, `mock.js`, `LIESMICH.md`) bleiben in `main` und sind damit fester Bestand.
+- Geprüft: `tools/build-alles.sh` hat `SCHEMA=35` und `stand35.sql` in `LISTE`, `index.html` hat `DB_SCHEMA=35`, `alles.sql` ist neu gebaut (Stand 35) – Datenbank und App passen zusammen.
+- Diese Änderungen stammen nicht von mir; ich habe sie im Commit `94fbdd6` versehentlich mitgenommen und sie danach bewusst als übernommen bestätigt. Nichts gelöscht.

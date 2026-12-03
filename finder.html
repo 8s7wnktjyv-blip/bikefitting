@@ -171,11 +171,11 @@ const helpBox=(t,body)=>`<details class="help"><summary>${t}</summary><div style
 
 // Untere Leiste der App „Bikey Pass“ (gleich in rad.html und finder.html)
 function tabs(on){ const c=(()=>{ const x=new URLSearchParams((location.hash||'').slice(1)).get('cfg'); return x?'&cfg='+x:''; })();
-  const I={bike:'<circle cx="6" cy="16" r="3.5"/><circle cx="18" cy="16" r="3.5"/><path d="M6 16l4-8h5l3 8M10 8l2 8h-6M14 5h3"/>',scan:'<path d="M4 8V5a1 1 0 011-1h3M16 4h3a1 1 0 011 1v3M20 16v3a1 1 0 01-1 1h-3M8 20H5a1 1 0 01-1-1v-3M7 12h10"/>',shop:'<path d="M4 10l1.5-5h13L20 10M5 10v9h14v-9M9 19v-5h6v5M4 10h16"/>',tag:'<path d="M3 12V4h8l9 9-8 8-9-9z"/><circle cx="7.5" cy="7.5" r="1.3"/>'};
+  const I={bike:'<circle cx="6" cy="16" r="3.5"/><circle cx="18" cy="16" r="3.5"/><path d="M6 16l4-8h5l3 8M10 8l2 8h-6M14 5h3"/>',scan:'<path d="M4 8V5a1 1 0 011-1h3M16 4h3a1 1 0 011 1v3M20 16v3a1 1 0 01-1 1h-3M8 20H5a1 1 0 01-1-1v-3M7 12h10"/>',shop:'<path d="M4 10l1.5-5h13L20 10M5 10v9h14v-9M9 19v-5h6v5M4 10h16"/>',tag:'<path d="M3 12V4h8l9 9-8 8-9-9z"/><circle cx="7.5" cy="7.5" r="1.3"/>',news:'<path d="M4 11v3a1 1 0 001 1h2l4 4h2V5H9l-4 4H5a1 1 0 00-1 1z"/><path d="M17 9a4 4 0 010 7M19.5 6.5a7 7 0 010 12"/>'};
   const T=(k,href,icon,label)=>`<a href="${href}" class="${on===k?'on':''}"><svg viewBox="0 0 24 24">${I[icon]}</svg>${label}</a>`;
   let el=document.getElementById('tabs'); if(!el){ el=document.createElement('nav'); el.id='tabs'; el.className='tabs'; el.setAttribute('aria-label','Bikey Pass'); document.body.appendChild(el); }
-  el.innerHTML=T('meine','rad.html#meine'+c,'bike','Garage')+T('pruefen','rad.html#pruefen'+c,'scan','Rad prüfen')+T('werk','finder.html#w=1'+c,'shop','Werkstätten')+T('markt','finder.html#markt=1'+c,'tag','Marktplatz');
-  el.querySelectorAll('a').forEach(x=>x.onclick=e=>{ if(x.href===location.href){ e.preventDefault(); (new URLSearchParams((location.hash||'').slice(1)).get('markt')?market():list()); } }); }
+  el.innerHTML=T('meine','rad.html#meine'+c,'bike','Garage')+T('pruefen','rad.html#pruefen'+c,'scan','Rad prüfen')+T('werk','finder.html#w=1'+c,'shop','Werkstätten')+T('markt','finder.html#markt=1'+c,'tag','Marktplatz')+T('news','finder.html#news'+c,'news','News');
+  el.querySelectorAll('a').forEach(x=>x.onclick=e=>{ if(x.href===location.href){ e.preventDefault(); const h=new URLSearchParams((location.hash||'').slice(1)); if(h.get('news')) feed(); else if(h.get('markt')) market(); else list(); } }); }
 
 const foot=`<footer class="muted"><a href="${LEGAL.impressum}">Impressum</a> · <a href="${LEGAL.datenschutz}">Datenschutz</a> · Angaben der Händler ohne Gewähr. Preise inkl. MwSt.; Kauf und Bezahlung direkt beim Händler.</footer>`;
 let ALL=[], USED=[], Q={q:'',svc:'',feat:/(^|[#&])want=fitting/.test(location.hash)?'fitting':'',want:(/(^|[#&])want=service/.test(location.hash)?'service':'')};
@@ -195,7 +195,7 @@ const FEAT={fitting:'Bikefitting mit Bikey',pass:'QR-Fahrradpass',status:'Werkst
 const featChips=x=>(x.features||[]).filter(k=>FEAT[k]).map(k=>`<span class="chip f">${esc(FEAT[k])}</span>`).join('');
 const cfgQ=()=>{ const c=new URLSearchParams((location.hash||'').slice(1)).get('cfg'); return c?'&cfg='+c:''; };
 const slotsOf=x=>{ const t=new Date().toISOString().slice(0,10); return (Array.isArray(x.slots)?x.slots:[]).filter(d=>d&&d.d>t&&Array.isArray(d.t)&&d.t.length).slice(0,10); };
-function setHash(d,m){ const h=new URLSearchParams((location.hash||'').slice(1)); if(d) h.set('d',d); else h.delete('d'); if(m) h.set('markt','1'); else h.delete('markt'); h.delete('w'); history.replaceState(null,'','#'+h.toString()); }
+function setHash(d,m,n){ const h=new URLSearchParams((location.hash||'').slice(1)); if(d) h.set('d',d); else h.delete('d'); if(m) h.set('markt','1'); else h.delete('markt'); if(n) h.set('news','1'); else h.delete('news'); h.delete('w'); history.replaceState(null,'','#'+h.toString()); }
 async function start(){
   if(!CFG.u||!CFG.k){ app.innerHTML=`<h1>Bikey-Partner finden</h1><div class="card"><p>Diese Seite ist noch nicht eingerichtet.</p></div>${foot}`; return; }
   const d=new URLSearchParams((location.hash||'').slice(1)).get('d');
@@ -203,8 +203,8 @@ async function start(){
   try{ try{ ALL=await api(`/rest/v1/dealer_profiles?published=eq.true&select=${F},slots,features&order=name`)||[]; }catch(eF){ try{ ALL=await api(`/rest/v1/dealer_profiles?published=eq.true&select=${F},slots&order=name`)||[]; }catch(e0){ ALL=await api(`/rest/v1/dealer_profiles?published=eq.true&select=${F}&order=name`)||[]; } } }
   catch(e){ app.innerHTML=`<h1>Bikey-Partner finden</h1><div class="card note">Gerade nicht erreichbar. Bitte später noch einmal.</div>${foot}`; return; }
   try{ USED=await api(`/rest/v1/public_products?cat=eq.Gebrauchtrad&select=slug,id,name,price,note&order=price`)||[]; }catch(e){ USED=[]; }
-  if(d) return dealer(d); if(new URLSearchParams((location.hash||'').slice(1)).get('markt')) return market(); list(); }
-window.addEventListener('hashchange',()=>{ const h=new URLSearchParams((location.hash||'').slice(1)); if(h.get('markt')&&!h.get('d')) market(); else if(h.get('w')) list(); });
+  if(d) return dealer(d); if(new URLSearchParams((location.hash||'').slice(1)).get('news')) return feed(); if(new URLSearchParams((location.hash||'').slice(1)).get('markt')) return market(); list(); }
+window.addEventListener('hashchange',()=>{ const h=new URLSearchParams((location.hash||'').slice(1)); if(h.get('news')) feed(); else if(h.get('markt')&&!h.get('d')) market(); else if(h.get('w')) list(); });
 function list(){ setHash(''); tabs('werk'); document.title='Bikey-Partner finden';
   const svcs=[...new Set(ALL.flatMap(x=>x.services||[]))].sort(); const q=Q.q.toLowerCase().trim();
   const featOk=x=>!Q.feat||(x.features||[]).includes(Q.feat)||(Q.feat==='fitting'&&svcFit(x).length>0);
@@ -381,6 +381,45 @@ function revChip(r){ if(!r||!r.n) return ''; return r.avg!=null?`<span class="ch
       ${L.length?L.slice(0,20).map(v=>`<div style="border-top:1px solid #eee;padding:8px 0"><div><span aria-label="${v.stars} von 5 Sternen">${starsTxt(v.stars)}</span> <span class="muted small">${mon(v.month)}</span></div>${v.text?`<p style="margin:4px 0 0;white-space:pre-wrap">${esc(v.text)}</p>`:''}${v.reply?`<p class="muted small" style="margin:6px 0 0;padding-left:10px;border-left:3px solid #ddd"><b>Antwort des Ladens:</b> ${esc(v.reply)}</p>`:''}</div>`).join(''):'<p class="muted" style="margin:0">Noch keine Bewertungen.</p>'}
       <p class="muted small" style="margin:8px 0 0">Bewerten können nur Kunden, deren Service der Laden in ihren Bikey Pass eingetragen hat – eine Bewertung pro Service. Durchschnitt ab 3 Bewertungen.</p></div>`;
     form.insertAdjacentHTML('beforebegin',h); }catch(e){} return r; }; }
+/* ---------- v.300 Newsfeed: „Neu im Marktplatz“ und Beiträge/Anzeigen (Plan docs/NEWSFEED-PLAN.md) ----------
+   Schritt 1: die zuletzt eingestellten Artikel der Bikey-Läden (Zeitstempel created_at, Datenbank Stand 35).
+   Schritt 2: freigegebene Beiträge von Filialen, Marken und Redaktionen; „Anzeige“ ist gekennzeichnet.
+   Ohne Stand 35 fehlt der Zeitstempel – dann steht die Liste nach Name, ohne Fehler. */
+let FEEDP=null, FEEDL=null, FEED_OLD=false;
+const feDay=v=>{ const d=new Date(String(v||'')); return isNaN(d.getTime())?'':d.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit',year:'numeric'}); };
+const feToday=()=>new Date().toISOString().slice(0,10);
+const feImg=v=>/^data:image\/|^https:\/\//.test(String(v||''))?String(v):'';
+const feOpen=P=>(Array.isArray(P)?P:[]).filter(p=>!p.until||String(p.until).slice(0,10)>=feToday());
+async function feedPosts(){ if(FEEDP!==null) return FEEDP;
+  try{ const r=await api('/rest/v1/rpc/market_feed',{method:'POST',body:'{}'}); FEEDP=Array.isArray(r)?r:[]; }
+  catch(e){ FEEDP=[]; }
+  return FEEDP; }
+async function feedNewest(){ if(FEEDL!==null) return FEEDL;
+  try{ FEEDL=await api('/rest/v1/public_products?select=slug,id,cat,name,price,note,seller&order=created_at.desc&limit=8')||[]; }
+  catch(e){ FEED_OLD=true;
+    try{ FEEDL=await api('/rest/v1/public_products?select=slug,id,cat,name,price,note,seller&order=name&limit=8')||[]; }
+    catch(e2){ FEEDL=[]; } }
+  return FEEDL; }
+const feSrcLabel=s=>({instagram:'Auf Instagram ansehen',youtube:'Auf YouTube ansehen',tiktok:'Auf TikTok ansehen',facebook:'Auf Facebook ansehen'}[s]||'Zur Website');
+function feedCard(p){ const im=feImg(p.img), ad=!!p.ad, offer=p.kind==='angebot', who=p.handle?('@'+String(p.handle).replace(/^@/,'')):'';
+  return `<div class="card">
+    <div class="row" style="gap:6px;margin:0 0 8px">${ad?'<span class="chip f">Anzeige</span>':''}${offer?'<span class="chip ok">Angebot</span>':''}${p.kind==='neu'?'<span class="chip">Kurznews</span>':''}${(p.creator||p.publisher)?`<span class="chip">${esc(p.creator||p.publisher)}</span>`:''}${who?`<span class="muted small">${esc(who)}</span>`:''}${p.city?`<span class="muted small">${esc(p.city)}</span>`:''}</div>
+    ${im?`<img src="${esc(im)}" alt="" loading="lazy" decoding="async" style="width:100%;max-height:230px;object-fit:cover;border-radius:16px;display:block;margin:0 0 10px">`:''}
+    <b style="font-size:18px;letter-spacing:-.01em">${esc(p.title)}</b>
+    ${offer&&p.price!=null?`<p style="margin:6px 0 0"><b style="font-size:17px">${eur(p.price)}</b>${p.until?` <span class="muted small">· bis ${esc(feDay(p.until))}</span>`:''}</p>`:''}
+    ${p.body?`<p class="muted" style="margin:6px 0 0;white-space:pre-wrap;font-size:15px">${esc(p.body)}</p>`:''}
+    ${p.link?`<p style="margin:10px 0 0"><a class="btn ghost" style="display:inline-flex;padding:9px 14px;font-size:15px" href="${esc(p.link)}" target="_blank" rel="noopener nofollow">${esc(feSrcLabel(p.source))} ›</a></p>`:''}
+    <p class="faint" style="font-size:12px;margin:10px 0 0">${esc(feDay(p.created_at))}${offer?' · Angebot des Ladens, ohne Gewähr':''}${ad?' · bezahlte Anzeige, vom Absender gekennzeichnet':''}${p.until&&!offer?` · bis ${esc(feDay(p.until))}`:''}</p>
+  </div>`; }
+async function feed(){ setHash('',0,1); tabs('news'); document.title='Bikey Newsfeed'; scrollTo(0,0);
+  app.innerHTML='<div class="skel"></div><div class="skel" style="height:150px"></div>';
+  const [posts,newest]=await Promise.all([feedPosts(),feedNewest()]);
+  const P=feOpen(posts), N=Array.isArray(newest)?newest:[];
+  app.innerHTML=`<p class="muted small" style="margin:0;letter-spacing:.1em;font-weight:700">BIKEY</p><h1>News</h1><p class="muted" style="margin:-6px 0 12px">Was Läden, Marken, Influencer und Firmen gerade zeigen – und was neu im Marktplatz ist.</p>
+   ${helpBox('Wer postet hier?','<b>Influencer und Firmen</b> posten in der Bikey-Pass-App (News → „＋ Beitrag posten“) – ohne Konto, mit Link zum Beitrag (Instagram, YouTube, TikTok oder eigene Website). Es wird nichts von Instagram eingebettet und kein fremdes Skript geladen. <b>Läden</b> posten Beiträge und <b>Angebote</b> (mit Preis) in der Bikey-Software (Händlernetzwerk → Newsfeed &amp; Anzeigen). <b>Neu im Marktplatz</b> sind die zuletzt eingestellten Artikel – automatisch. Jeder Beitrag wird vorher geprüft, Werbung ist als <b>Anzeige</b> gekennzeichnet. FYF verkauft keine Werbung und verwahrt kein Geld – Kauf und Bezahlung laufen direkt beim Laden.')}
+   ${P.length?`<div class="stack">${P.map(feedCard).join('')}</div>`:'<div class="card"><b>Noch keine Beiträge.</b><p class="muted small" style="margin:4px 0 0">Marken und Redaktionen kündigen hier an, was neu ist – freigegeben von der Plattform.</p></div>'}
+   ${N.length?`<div class="card"><h2>Zuletzt eingestellt</h2>${N.map(p=>`<div class="prod"><span><b>${esc(p.name)}</b><br><span class="muted small">${esc(p.cat||'')}${p.seller?' · '+esc(p.seller):''}</span></span><span style="text-align:right;white-space:nowrap"><b>${eur(p.price)}</b></span></div>`).join('')}<p class="faint" style="font-size:12px;margin:8px 0 6px">${FEED_OLD?'Reihenfolge nach Name – den Zeitstempel gibt es erst mit dem Datenbank-Update (Stand 35).':'Das Neueste oben.'}</p><a class="small" href="finder.html#markt=1${cfgQ()}">Alles im Marktplatz ›</a></div>`:'<div class="card"><h2>Zuletzt eingestellt</h2><p class="muted small" style="margin:0">Gerade keine Artikel im Marktplatz.</p></div>'}
+   ${foot}`; }
 start();
 try{ if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js'); }catch(e){}
 /* v.274: Home-Bildschirm-App lädt neue Versionen selbst (iOS weckt sie sonst nur auf). */

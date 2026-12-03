@@ -188,6 +188,8 @@ Regeln dafür: keine bezahlten Dienste, kein Versand durch FYF, keine neuen Prei
 
 29. ◐ **Pass-App und Werkstatt-Software überarbeiten** („Überarbeite alles“, auch die Software): Plan `docs/UEBERARBEITUNG-PLAN.md` mit acht Paketen – Fundament (Abstände, Tap-Größen, Fokus-Ring, eigener Bestätigungs-Dialog statt `confirm()`/`alert()`), Seitenkopf und Zurück, „auf einen Blick“ je Werkzeug mit einer Hauptaktion, Texte/Zahlen/Einheiten einheitlich (Englisch vollständig), Dark Mode ohne `!important`-Kaskade, Radseite, Garage, Drucken/PDF. Je Paket ein Browser-Test, alle vorhandenen Tests bleiben grün. **Paket 1 fertig (v.216: `fyf-basis.css`, `askYes()` im Pass, `fyfAsk()` in der Software, Test `t217.js`)**; v.215: Service-Plan mit dem Dringendsten oben (`t216.js`). Als Nächstes Paket 2 (Seitenkopf und Zurück, beide Apps).
 
+30. ✅ **Newsfeed im Marktplatz** (fertig v.300, im Pass v.302, wirkt mit Datenbank-Stand 35): Im **Pass selbst** unter dem Reiter „Neu“ (`rad.html#news`, dazu eine Karte „Neu im Marktplatz“ in der Garage) und auf der öffentlichen Seite (`finder.html#news`) stehen die zuletzt eingestellten Artikel (Zeitstempel); Filialen, Marken und Redaktionen (z. B. Rennrad News) schreiben eigene Beiträge und Anzeigen in der Software (Händlernetzwerk → Newsfeed & Anzeigen), die Plattform gibt sie vorher frei, Werbung ist als „Anzeige“ gekennzeichnet. Produkte behalten ihren Zeitstempel (`created_at`), statt bei jedem Speichern neu angelegt zu werden. Plan `docs/NEWSFEED-PLAN.md`, Tests `stand35_test.sql` und `t262.js`. FYF verkauft keine Werbung.
+
 ## Wartet auf Dominik
 
 - **Datenbank Stand 31 einspielen:** GitHub → Actions → „Datenbank aktualisieren“ → Run workflow (geht am iPhone, ggf. „Desktop-Website anfordern“).

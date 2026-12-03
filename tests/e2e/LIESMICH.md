@@ -73,6 +73,8 @@ Prüfen die wichtigsten Abläufe in iPhone-Größe gegen `mock.js` (Nachbau der 
 - `t223.js` – FYF Ride: Demo-Telemetrie, Mission starten/abschließen und strukturierter Vorher/Nachher-Bericht in den Live-Notizen (v.249)
 - `t224.js` – FYF Ride als eigener Hauptmenüpunkt auf Desktop, Tablet und iPhone; Start aus dem Fitting übernimmt Sitzung und Zurücknavigation (v.250)
 
+- `t262.js` – Newsfeed: im Pass (Reiter „Neu“, Karte in der Garage) und öffentlich „Neu im Marktplatz“ mit den neuesten Artikeln (Zeitstempel), nur freigegebene Beiträge, „Anzeige“ gekennzeichnet, abgelaufene weg; Bereich „Newsfeed & Anzeigen“ in der Software (v.300, Pass v.302)
+
 Läuft automatisch bei jedem Push (GitHub → Actions → „Tests“). Lokal: `sh tests/e2e/run.sh`.
 
 - `t227.js` – Fit-Test: Rechenwege (Auswertung ohne erste Minute, Watt pro Puls, Schwankung, Differenz in %), Speichern, Vergleich (automatisch vor/nach, Komfort, Schmerzen), Ablauf mit Start/Pause/Abbruch und klar angesagtem Demo-Modus

@@ -2114,7 +2114,7 @@ const KEY = 'fitframe-demo-v3';
 const STORE={kind:'lokal im Browser (localStorage)',read(){ return localStorage.getItem(KEY); },write(json){ localStorage.setItem(KEY,json); return localStorage.getItem(KEY); }};
 let S;
 let storageOk = true;
-const APP_VER='2026-12-03.301';
+const APP_VER='2026-12-03.303';
 let loadIssue = null;
 function load(){
   let raw=null;
@@ -2223,7 +2223,7 @@ async function cloudRoleCheck(){ const uid=clUid(); let m;
   if(!m||!m[0]){ CL.tenant=null; CL.role=null; CL.ver=0; CL.removed=true; await clClosedCheck(); clSave(); clStatus('setup'); render(); return false; }
   if(m[0].role!==CL.role){ CL.role=m[0].role; clSave(); render(); } return true; }
 // Datenbank-Stand prüfen: fyf_schema() kommt aus docs/supabase/alles.sql. Fehlt sie oder ist sie älter, zeigt die App, wie man aktualisiert.
-const DB_SCHEMA=35; let dbSchema=null;
+const DB_SCHEMA=36; let dbSchema=null;
 async function dbCheck(){ if(!(CL.url&&CL.key)) return;
   try{ const v=await clRaw('/rest/v1/rpc/fyf_schema',{method:'POST',body:'{}'},false); dbSchema=Number(v)||0; }
   catch(e){ if(e.offline) return; dbSchema=(e.status===404||/fyf_schema|could not find/i.test(String(e.message||'')))?0:null; }
@@ -9774,13 +9774,13 @@ Object.assign(ACT,{
 /* ===== v.300 Newsfeed im Marktplatz (Plan docs/NEWSFEED-PLAN.md) =====
    Filialen, Marken und Redaktionen schreiben Beiträge und Anzeigen; die Plattform gibt frei.
    Schritt 1 „Neu im Marktplatz“ (Artikel selbst) zeigt die Pass-App: finder.html#news. */
-const POST_KINDS=[['beitrag','Beitrag'],['neu','Kurznews'],['anzeige','Anzeige / Werbung']];
+const POST_KINDS=[['beitrag','Beitrag'],['neu','Kurznews'],['angebot','Angebot (mit Preis)'],['anzeige','Anzeige / Werbung']];
 let FEED={at:0,mine:null,adm:null,err:'',busy:false};
-Object.assign(errMap,{FYF_BAD_LINK:'Ein Link muss mit https:// beginnen',FYF_TOO_LONG:'Text kürzen (höchstens 1500 Zeichen)'});
-const db35=()=>dbSchema===null||dbSchema>=35;
+Object.assign(errMap,{FYF_BAD_LINK:'Ein Link muss mit https:// beginnen',FYF_TOO_LONG:'Text kürzen (höchstens 1500 Zeichen)',FYF_BAD_PRICE:'Ein Angebot braucht einen Preis über 0',FYF_BAD_DEVICE:'Gerät nicht erkannt – App neu öffnen'});
+const dbN=()=>dbSchema===null||dbSchema>=36;
 const postKind=k=>(POST_KINDS.find(x=>x[0]===k)||[k,k])[1];
 function postChip(st){ const c={offen:'c-warn',freigegeben:'c-ok',abgelehnt:'c-bad',beendet:''}[st]||''; return `<span class="chip nodot ${c}">${esc(st)}</span>`; }
-async function feedRefresh(force){ if(!cloudReady()||!db35()) return; if(FEED.busy) return;
+async function feedRefresh(force){ if(!cloudReady()||!dbN()) return; if(FEED.busy) return;
   if(!force&&FEED.at&&Date.now()-FEED.at<60000) return;
   FEED.busy=true; FEED.err='';
   try{ FEED.mine=await clApi('/rest/v1/rpc/market_posts_mine',{method:'POST',body:'{}'})||[]; }
@@ -9790,15 +9790,15 @@ async function feedRefresh(force){ if(!cloudReady()||!db35()) return; if(FEED.bu
   FEED.at=Date.now(); FEED.busy=false; if(ui.route==='newsfeed') render(); }
 function feedHtml(){ const L=FEED.mine||[], A=FEED.adm||[], off=A.filter(x=>x.status==='offen');
   if(!cloudReady()) return noCloudHtml('Der Newsfeed');
-  if(!db35()) return `<div class="notice warn">${ic('warn')}<span><b>Datenbank braucht ein Update (Stand 35).</b> Beiträge und Anzeigen gehen erst danach. In GitHub: Actions → „Datenbank aktualisieren“ → Run workflow.</span></div>`;
+  if(!dbN()) return `<div class="notice warn">${ic('warn')}<span><b>Datenbank braucht ein Update (Stand 36).</b> Beiträge, Angebote und Beiträge von Influencern gehen erst danach. In GitHub: Actions → „Datenbank aktualisieren“ → Run workflow.</span></div>`;
   if(FEED.mine===null){ if(!FEED.busy) setTimeout(()=>feedRefresh(),60);
     return `<div class="notice">${ic('info')}<span>Wird geladen …</span></div>`; }
   return `<div class="stack">
-   <p class="muted" style="margin:0;font-size:13.5px">Beiträge, Neuigkeiten und Anzeigen von <b>Filialen</b> und <b>Marken</b> aus „Filialen &amp; Marken“ – und von Redaktionen. Sie erscheinen im Newsfeed der Pass-App (<b>finder.html#news</b>), sobald die Plattform sie freigibt. Werbung muss als <b>Anzeige</b> gekennzeichnet sein; FYF verkauft keine Werbung und kassiert nichts.</p>
+   <p class="muted" style="margin:0;font-size:13.5px">Beiträge, Neuigkeiten, <b>Angebote</b> und Anzeigen von <b>Filialen</b> und <b>Marken</b> aus „Filialen &amp; Marken“. Sie erscheinen im <b>News</b>-Reiter der Pass-App (<b>rad.html#news</b>, öffentlich <b>finder.html#news</b>), sobald die Plattform sie freigibt. Influencer und Firmen posten dort selbst – mit Link von Instagram oder ihrer Website. Werbung muss als <b>Anzeige</b> gekennzeichnet sein; FYF verkauft keine Werbung und kassiert nichts.</p>
    <div class="row"><button class="btn primary" data-act="feedNew">${ic('plus')}Neuer Beitrag</button><button class="btn sm ghost" data-act="feedLoad">Aktualisieren</button></div>
    ${FEED.err?`<div class="notice warn">${ic('warn')}<span>${esc(FEED.err)}</span></div>`:''}
-   ${panel(`Eigene Beiträge (${L.length})`,L.length?`<div class="tw"><table><thead><tr><th>Beitrag</th><th>Art</th><th>Status</th><th>Datum</th><th></th></tr></thead><tbody>${L.map(m=>`<tr><td><b>${esc(m.title)}</b>${m.body?`<div class="faint13">${esc(String(m.body).slice(0,90))}${String(m.body).length>90?' …':''}</div>`:''}${m.link?`<div class="faint13">${esc(m.link)}</div>`:''}</td><td>${esc(postKind(m.kind))}${m.ad?'<div class="chip nodot c-warn">Anzeige</div>':''}</td><td>${postChip(m.status)}</td><td>${m.created_at?esc(fmtDate(String(m.created_at).slice(0,10))):'–'}</td><td class="r"><button class="btn sm ghost" data-act="feedEdit" data-id="${esc(m.id)}">Bearbeiten</button></td></tr>`).join('')}</tbody></table></div><p class="faint13 m0">Freigegeben steht der Beitrag im Newsfeed der Pass-App. Abgelehnt bleibt er hier sichtbar – warum, sagt dir die Plattform.</p>`:`<div class="empty">${ic('bell')}<span>Noch kein Beitrag. „Neuer Beitrag“ schreibt eine Ankündigung oder eine Anzeige.</span></div>`)}
-   ${FEED.adm===null?'':panel(`Freigabe durch die Plattform${off.length?` <span class="chip c-warn nodot">${off.length} offen</span>`:''}`,A.length?`<div class="tw"><table><thead><tr><th>Beitrag</th><th>Absender</th><th>Anzeige</th><th>Status</th><th></th></tr></thead><tbody>${A.slice(0,30).map(m=>`<tr><td><b>${esc(m.title)}</b>${m.body?`<div class="faint13">${esc(String(m.body).slice(0,120))}</div>`:''}${m.link?`<div class="faint13">${esc(m.link)}</div>`:''}</td><td>${esc(m.shop||'')}</td><td>${m.ad?'<span class="chip nodot c-warn">Anzeige</span>':'<span class="faint">nein</span>'}</td><td>${postChip(m.status)}</td><td class="r"><button class="btn sm primary" data-act="feedSet" data-id="${esc(m.id)}" data-s="freigegeben">Freigeben</button> <button class="btn sm ghost" data-act="feedSet" data-id="${esc(m.id)}" data-s="abgelehnt">Ablehnen</button></td></tr>`).join('')}</tbody></table></div><p class="faint13 m0">Nur die Plattform gibt frei. „Anzeige“ prüfen: Werbung muss in der App erkennbar sein.</p>`:'<div class="empty">'+ic('bell')+'<span>Nichts zu prüfen.</span></div>')}
+   ${panel(`Eigene Beiträge (${L.length})`,L.length?`<div class="tw"><table><thead><tr><th>Beitrag</th><th>Art</th><th>Status</th><th>Datum</th><th></th></tr></thead><tbody>${L.map(m=>`<tr><td><b>${esc(m.title)}</b>${m.body?`<div class="faint13">${esc(String(m.body).slice(0,90))}${String(m.body).length>90?' …':''}</div>`:''}${m.link?`<div class="faint13">${esc(m.link)}</div>`:''}</td><td>${esc(postKind(m.kind))}${m.price!=null?`<div class="faint13">${eur(m.price)}</div>`:''}${m.ad?'<div class="chip nodot c-warn">Anzeige</div>':''}</td><td>${postChip(m.status)}</td><td>${m.created_at?esc(fmtDate(String(m.created_at).slice(0,10))):'–'}</td><td class="r"><button class="btn sm ghost" data-act="feedEdit" data-id="${esc(m.id)}">Bearbeiten</button></td></tr>`).join('')}</tbody></table></div><p class="faint13 m0">Freigegeben steht der Beitrag im Newsfeed der Pass-App. Abgelehnt bleibt er hier sichtbar – warum, sagt dir die Plattform.</p>`:`<div class="empty">${ic('bell')}<span>Noch kein Beitrag. „Neuer Beitrag“ schreibt eine Ankündigung oder eine Anzeige.</span></div>`)}
+   ${FEED.adm===null?'':panel(`Freigabe durch die Plattform${off.length?` <span class="chip c-warn nodot">${off.length} offen</span>`:''}`,A.length?`<div class="tw"><table><thead><tr><th>Beitrag</th><th>Absender</th><th>Anzeige</th><th>Status</th><th></th></tr></thead><tbody>${A.slice(0,30).map(m=>`<tr><td><b>${esc(m.title)}</b>${m.body?`<div class="faint13">${esc(String(m.body).slice(0,120))}</div>`:''}${m.link?`<div class="faint13">${esc(m.link)}</div>`:''}</td><td>${esc(m.shop||'')}${m.handle?`<div class="faint13">${esc(m.handle)}</div>`:''}${m.byShop===false?'<div class="chip nodot c-warn">Influencer / Firma</div>':''}${m.price!=null?`<div class="faint13">Angebot ${eur(m.price)}</div>`:''}</td><td>${m.ad?'<span class="chip nodot c-warn">Anzeige</span>':'<span class="faint">nein</span>'}</td><td>${postChip(m.status)}</td><td class="r"><button class="btn sm primary" data-act="feedSet" data-id="${esc(m.id)}" data-s="freigegeben">Freigeben</button> <button class="btn sm ghost" data-act="feedSet" data-id="${esc(m.id)}" data-s="abgelehnt">Ablehnen</button></td></tr>`).join('')}</tbody></table></div><p class="faint13 m0">Nur die Plattform gibt frei. „Anzeige“ prüfen: Werbung muss in der App erkennbar sein.</p>`:'<div class="empty">'+ic('bell')+'<span>Nichts zu prüfen.</span></div>')}
    <p class="faint13 m0">Schreiben dürfen nur geprüfte Läden mit Rolle Admin oder Fitter; höchstens 5 Beiträge je Tag. Jede Änderung wird neu geprüft.</p>
   </div>`; }
 VIEWS.newsfeed=()=>`${head('Newsfeed & Anzeigen','Neue Angebote im Marktplatz und Beiträge von Filialen, Marken und Redaktionen – in der Pass-App sichtbar, nach Freigabe durch die Plattform.')}${feedHtml()}`;
@@ -9812,6 +9812,7 @@ Object.assign(ACT,{
     openDrawer(id?'Beitrag bearbeiten':'Neuer Beitrag im Marktplatz',`<div class="stack">
       <div class="field wide"><label for="fdT">Titel</label><input class="input" id="fdT" maxlength="120" value="${esc(p.title||'')}" placeholder="z. B. Neue AR40 ab Lager"></div>
       <div class="field wide"><label for="fdK">Art</label><select class="input" id="fdK">${POST_KINDS.map(([k,l])=>`<option value="${k}" ${p.kind===k?'selected':''}>${l}</option>`).join('')}</select></div>
+      <div class="field"><label for="fdP">Preis (nur beim Angebot)</label><input class="input" id="fdP" type="number" min="0" step="0.01" value="${p.price!=null?p.price:''}" placeholder="z. B. 149"></div>
       <div class="field wide"><label for="fdB">Text</label><textarea class="input" id="fdB" rows="4" maxlength="1500" placeholder="Was ist neu? Kurz und konkret.">${esc(p.body||'')}</textarea></div>
       <div class="field wide"><label for="fdL">Link (nur https, optional)</label><input class="input" id="fdL" maxlength="300" value="${esc(p.link||'')}" placeholder="https://…"></div>
       <div class="field"><label for="fdFrom">Zeigen ab (optional)</label><input class="input" id="fdFrom" type="date" value="${esc(p.from_date?String(p.from_date).slice(0,10):'')}"></div>
@@ -9825,6 +9826,7 @@ Object.assign(ACT,{
     const title=String((document.getElementById('fdT')||{}).value||'').trim();
     if(title.length<3) return toast('Bitte einen Titel eingeben (3–120 Zeichen)',true);
     const p={title,kind:(document.getElementById('fdK')||{}).value||'beitrag',
+      price:String((document.getElementById('fdP')||{}).value||'').replace(',','.'),
       body:String((document.getElementById('fdB')||{}).value||'').trim().slice(0,1500),
       link:String((document.getElementById('fdL')||{}).value||'').trim().slice(0,300),
       from_date:String((document.getElementById('fdFrom')||{}).value||''),
@@ -10682,6 +10684,14 @@ try{
 ACT.dzCfgGo=function(){ closeDrawer(); go('dzBrauche'); };
 /* Titel der neuen Seiten (Navigation und Zurück-Knopf) */
 try{ if(typeof TITLES==='object'){ TITLES.dzBrauche='Was brauche ich?'; TITLES.dzRoi='ROI-Rechner'; } }catch(e){}
+/* v.303: Fenster schließen geht immer. Beim Geometrie-Fenster warf das „×“ eine Ausnahme,
+   das Fenster blieb offen (Schließen über den Hintergrund ging). Jetzt wird nach dem Aufräumen
+   in jedem Fall die Glasfläche entfernt. */
+const dz_cd0=closeDrawer;
+closeDrawer=function(){ let ok=true; try{ dz_cd0.apply(this,arguments); }catch(e){ ok=false; }
+  try{ const o=document.getElementById('overlay'); if(o&&o.innerHTML) o.innerHTML=''; document.querySelectorAll('.scrim,.drawer').forEach(function(n){ n.remove(); }); document.body.style.overflow=''; }catch(e){} return ok; };
+const dz_cl0=ACT.close;
+ACT.close=function(){ try{ return dz_cl0.apply(this,arguments); }catch(e){ try{ closeDrawer(); }catch(e2){} return false; } };
 try{ setTimeout(function(){ Object.assign(window.__fitframe||{},{invPayState:invPayState,kasseAdapter:kasseAdapter,dzDupGroups:dzDupGroups,dzOrderGroups:dzOrderGroups,dzPayMatch:dzPayMatch,dzPayPreview:dzPayPreview,dzPayImpHtml:dzPayImpHtml,openDrawer:openDrawer,closeDrawer:closeDrawer,render:render,save:save}); },0); }catch(e){}
 /* ---------- Aufgaben: merken und abends erinnern ----------
    Bikey verschickt nichts automatisch. Die Liste steht auf „Heute“: ab 17 Uhr alles Offene,

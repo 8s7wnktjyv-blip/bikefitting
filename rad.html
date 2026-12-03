@@ -194,11 +194,92 @@ const helpBox=(t,body)=>`<details class="help"><summary>${t}</summary><div style
 
 // Untere Leiste der App „Bikey Pass“ (gleich in rad.html und finder.html)
 function tabs(on){ const c=(()=>{ const x=new URLSearchParams((location.hash||'').slice(1)).get('cfg'); return x?'&cfg='+x:''; })();
-  const I={bike:'<circle cx="6" cy="16" r="3.5"/><circle cx="18" cy="16" r="3.5"/><path d="M6 16l4-8h5l3 8M10 8l2 8h-6M14 5h3"/>',scan:'<path d="M4 8V5a1 1 0 011-1h3M16 4h3a1 1 0 011 1v3M20 16v3a1 1 0 01-1 1h-3M8 20H5a1 1 0 01-1-1v-3M7 12h10"/>',shop:'<path d="M4 10l1.5-5h13L20 10M5 10v9h14v-9M9 19v-5h6v5M4 10h16"/>',tag:'<path d="M3 12V4h8l9 9-8 8-9-9z"/><circle cx="7.5" cy="7.5" r="1.3"/>'};
+  const I={bike:'<circle cx="6" cy="16" r="3.5"/><circle cx="18" cy="16" r="3.5"/><path d="M6 16l4-8h5l3 8M10 8l2 8h-6M14 5h3"/>',scan:'<path d="M4 8V5a1 1 0 011-1h3M16 4h3a1 1 0 011 1v3M20 16v3a1 1 0 01-1 1h-3M8 20H5a1 1 0 01-1-1v-3M7 12h10"/>',shop:'<path d="M4 10l1.5-5h13L20 10M5 10v9h14v-9M9 19v-5h6v5M4 10h16"/>',tag:'<path d="M3 12V4h8l9 9-8 8-9-9z"/><circle cx="7.5" cy="7.5" r="1.3"/>',news:'<path d="M4 11v3a1 1 0 001 1h2l4 4h2V5H9l-4 4H5a1 1 0 00-1 1z"/><path d="M17 9a4 4 0 010 7M19.5 6.5a7 7 0 010 12"/>'};
   const T=(k,href,icon,label)=>`<a href="${href}" class="${on===k?'on':''}"><svg viewBox="0 0 24 24">${I[icon]}</svg>${label}</a>`;
   let el=document.getElementById('tabs'); if(!el){ el=document.createElement('nav'); el.id='tabs'; el.className='tabs'; el.setAttribute('aria-label','Bikey Pass'); document.body.appendChild(el); }
-  el.innerHTML=T('meine','rad.html#meine'+c,'bike','Garage')+T('pruefen','rad.html#pruefen'+c,'scan','Rad prüfen')+T('werk','finder.html#w=1'+c,'shop','Werkstätten')+T('markt','finder.html#markt=1'+c,'tag','Marktplatz');
+  el.innerHTML=T('meine','rad.html#meine'+c,'bike','Garage')+T('pruefen','rad.html#pruefen'+c,'scan','Rad prüfen')+T('werk','finder.html#w=1'+c,'shop','Werkstätten')+T('markt','finder.html#markt=1'+c,'tag','Marktplatz')+T('news','rad.html#news'+c,'news','News');
   el.querySelectorAll('a').forEach(x=>x.onclick=e=>{ if(x.href===location.href){ e.preventDefault(); route(); } }); }
+
+/* ===== v.300 Newsfeed im Marktplatz – im Pass selbst (Plan docs/NEWSFEED-PLAN.md) =====
+   Schritt 1: die zuletzt eingestellten Artikel der Bikey-Läden (Zeitstempel created_at, Datenbank Stand 35).
+   Schritt 2: freigegebene Beiträge von Filialen, Marken und Redaktionen; „Anzeige“ ist gekennzeichnet.
+   Ohne Stand 35 fehlt der Zeitstempel – dann steht die Liste nach Name, ohne Fehler. */
+let NEWSP=null, NEWSL=null, NEWS_OLD=false;
+const newsEur=v=>Number(v||0).toLocaleString('de-DE',{style:'currency',currency:'EUR'});
+const newsDay=v=>{ const s=String(v||'').slice(0,10); return /^\d{4}-\d{2}-\d{2}$/.test(s)?fd(s):''; };
+const newsToday=()=>new Date().toISOString().slice(0,10);
+const newsImg=v=>/^data:image\/|^https:\/\//.test(String(v||''))?String(v):'';
+const newsOpen=P=>(Array.isArray(P)?P:[]).filter(p=>!p.until||String(p.until).slice(0,10)>=newsToday());
+async function newsApi(path){ const r=await fetch(CFG.u+path,{headers:{apikey:CFG.k}}); if(!r.ok) throw new Error('http '+r.status); return r.json(); }
+async function newsPosts(){ if(NEWSP!==null) return NEWSP;
+  try{ const r=await rpc('market_feed',{}); NEWSP=Array.isArray(r)?r:[]; }
+  catch(e){ NEWSP=[]; }
+  return NEWSP; }
+async function newsNewest(){ if(NEWSL!==null) return NEWSL;
+  try{ NEWSL=await newsApi('/rest/v1/public_products?select=slug,id,cat,name,price,note,seller&order=created_at.desc&limit=6')||[]; }
+  catch(e){ NEWS_OLD=true;
+    try{ NEWSL=await newsApi('/rest/v1/public_products?select=slug,id,cat,name,price,note,seller&order=name&limit=6')||[]; }
+    catch(e2){ NEWSL=[]; } }
+  return NEWSL; }
+const newsSrcLabel=s=>({instagram:'Auf Instagram ansehen',youtube:'Auf YouTube ansehen',tiktok:'Auf TikTok ansehen',facebook:'Auf Facebook ansehen'}[s]||'Zur Website');
+const newsDev=()=>{ let d=''; try{ d=localStorage.getItem('fyfpass:newsdev')||''; }catch(e){} if(!/^[A-Za-z0-9_-]{8,64}$/.test(d)){ d='d'+Date.now().toString(36)+Math.random().toString(36).slice(2,8); try{ localStorage.setItem('fyfpass:newsdev',d); }catch(e){} } return d; };
+const newsShrink=(file,max=900,q=.7)=>new Promise((ok,no)=>{ const u=URL.createObjectURL(file), im=new Image(); im.onload=()=>{ const sc=Math.min(1,max/Math.max(im.width,im.height)); const c=document.createElement('canvas'); c.width=Math.round(im.width*sc); c.height=Math.round(im.height*sc); c.getContext('2d').drawImage(im,0,0,c.width,c.height); URL.revokeObjectURL(u); ok(c.toDataURL('image/jpeg',q)); }; im.onerror=()=>{ URL.revokeObjectURL(u); no(new Error('img')); }; im.src=u; });
+function newsCard(p){ const im=newsImg(p.img), ad=!!p.ad, offer=p.kind==='angebot';
+  const who=p.handle?('@'+String(p.handle).replace(/^@/,'')):'';
+  return `<div class="card">
+   <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:0 0 8px">${ad?'<span class="chip f">Anzeige</span>':''}${offer?'<span class="chip ok">Angebot</span>':''}${p.kind==='neu'?'<span class="chip">Kurznews</span>':''}${(p.creator||p.publisher)?`<span class="chip">${esc(p.creator||p.publisher)}</span>`:''}${who?`<span class="muted small">${esc(who)}</span>`:''}${p.city?`<span class="muted small">${esc(p.city)}</span>`:''}</div>
+   ${im?`<img src="${esc(im)}" alt="" loading="lazy" decoding="async" style="width:100%;max-height:240px;object-fit:cover;border-radius:18px;display:block;margin:0 0 10px">`:''}
+   <b style="font-size:18px;letter-spacing:-.01em">${esc(p.title)}</b>
+   ${offer&&p.price!=null?`<p style="margin:6px 0 0"><b style="font-size:17px">${newsEur(p.price)}</b>${p.until?` <span class="muted small">· bis ${esc(newsDay(p.until))}</span>`:''}</p>`:''}
+   ${p.body?`<p class="muted" style="margin:6px 0 0;white-space:pre-wrap;font-size:15px">${esc(p.body)}</p>`:''}
+   ${p.link?`<p style="margin:10px 0 0"><a class="btn ghost" style="display:inline-flex;padding:10px 16px;font-size:15px" href="${esc(p.link)}" target="_blank" rel="noopener nofollow">${esc(newsSrcLabel(p.source))} ›</a></p>`:''}
+   <p class="muted small" style="margin:10px 0 0">${esc(newsDay(p.created_at))}${offer?' · Angebot des Ladens, ohne Gewähr':''}${ad?' · bezahlte Anzeige, vom Absender gekennzeichnet':''}${p.until&&!offer?` · bis ${esc(newsDay(p.until))}`:''}</p></div>`; }
+async function newsMine(){ try{ const r=await rpc('creator_posts_mine',{p_device:newsDev()}); return Array.isArray(r)?r:[]; }catch(e){ return []; } }
+function newsMineHtml(L){ if(!L||!L.length) return '';
+  const st=s=>({offen:'c-warn',freigegeben:'c-ok',abgelehnt:'c-bad',beendet:''}[s]||'');
+  return `<div class="card"><b>Meine Posts</b>${L.map(m=>`<div class="prod"><span><b>${esc(m.title)}</b><br><span class="muted small">${esc(newsDay(m.created_at))} · <span class="chip nodot ${st(m.status)}">${esc(m.status)}</span></span></span><span style="text-align:right;white-space:nowrap"><button class="btn sm ghost" type="button" data-newsdel="${esc(m.id)}">Löschen</button></span></div>`).join('')}<p class="muted small" style="margin:8px 0 0">Freigegeben erscheint ein Post bei allen – vorher prüft die Plattform.</p></div>`; }
+function newsCompose(){ const dev=newsDev();
+  const el=page('Beitrag posten',`<div class="card"><p class="muted small" style="margin:0 0 10px">Für Influencer und Firmen – ohne Konto. Jeder Post wird vorher geprüft, höchstens 3 am Tag.</p>
+   <form id="nc" style="display:grid;gap:10px">
+    ${fld('ncName','Dein Name oder deine Firma *','required minlength="2" maxlength="80" autocomplete="off"')}
+    ${fld('ncHandle','Handle (optional)','maxlength="60" autocomplete="off" placeholder="@rennrad.max"')}
+    <label for="ncLink" class="small" style="display:block;margin:10px 0 4px">Link zum Post * (Instagram, YouTube, TikTok oder eigene Website)</label>
+    <input id="ncLink" required maxlength="300" inputmode="url" autocomplete="off" placeholder="https://www.instagram.com/p/…" style="width:100%;font:inherit;letter-spacing:0;text-transform:none;font-weight:400">
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px"><button class="btn ghost" type="button" id="ncIg" style="padding:9px 14px">Instagram öffnen</button><button class="btn ghost" type="button" id="ncPaste" style="padding:9px 14px">Link einfügen</button></div>
+    <p class="muted small" style="margin:6px 0 0">In Instagram: Beitrag öffnen → ⋯ → „Link kopieren“, dann hier einfügen. Es wird nichts von Instagram eingebettet und kein fremdes Skript geladen.</p>
+    ${fld('ncTitle','Titel *','required minlength="3" maxlength="120" autocomplete="off"')}
+    <label for="ncBody" class="small" style="display:block;margin:10px 0 4px">Text</label><textarea id="ncBody" rows="4" maxlength="1500" placeholder="Worum geht es? Kurz und konkret." style="width:100%;font:inherit;letter-spacing:0;text-transform:none;font-weight:400"></textarea>
+    <div><label class="small" style="display:block;margin:10px 0 4px">Bild (optional)</label><label class="btn ghost" style="display:inline-block">Bild wählen<input type="file" id="ncImg" accept="image/*" hidden></label><p class="muted small" style="margin:6px 0 0" id="ncImgNote">Wird auf dem Gerät verkleinert (max. 900 px).</p></div>
+    <label style="display:flex;gap:8px;align-items:flex-start;font-size:14px"><input type="checkbox" id="ncAd" style="flex:none;width:auto;margin-top:4px"><span>Das ist Werbung – erscheint als „Anzeige“.</span></label>
+    <p class="muted small" style="margin:0">Mit dem Posten bestätigst du, dass der Beitrag von dir stammt. Es gelten die <a href="datenschutz.html" target="_blank">Datenschutzhinweise</a>. Kein Konto, keine Kontaktdaten im Text.</p>
+    <p style="margin:6px 0 0"><button class="btn block" type="submit">Posten (wird geprüft)</button></p><p id="ncErr" style="color:var(--bad);margin:4px 0 0"></p></form></div>`,function(body,close){
+    const R=body; let img='';
+    const q2=id=>{ const x=el.querySelector('#'+id); return x?String(x.value||'').trim():''; };
+    const fi=R.querySelector('#ncImg'); if(fi) fi.onchange=async()=>{ const f=fi.files&&fi.files[0]; if(!f) return; try{ img=await newsShrink(f); const n=R.querySelector('#ncImgNote'); if(n) n.textContent='Bild übernommen.'; toast('Bild übernommen'); }catch(e){ toast('Bild konnte nicht geladen werden'); } };
+    const ig=R.querySelector('#ncIg'); if(ig) ig.onclick=()=>{ try{ window.open('https://www.instagram.com','_blank','noopener'); }catch(e){} };
+    const pa=R.querySelector('#ncPaste'); if(pa) pa.onclick=async()=>{ try{ const t=await navigator.clipboard.readText(); const v=String(t||'').trim(); if(/^https:\/\//.test(v)){ R.querySelector('#ncLink').value=v; toast('Link eingefügt'); } else toast('Kein Link in der Zwischenablage'); }catch(e){ toast('Einfügen nicht erlaubt – bitte von Hand'); } };
+    R.querySelector('#nc').onsubmit=async e=>{ e.preventDefault(); const err=R.querySelector('#ncErr'); if(err) err.textContent='';
+      const link=q2('ncLink');
+      if(q2('ncName').length<2||q2('ncTitle').length<3){ if(err) err.textContent='Bitte Name und Titel eintragen.'; return; }
+      if(!/^https:\/\//.test(link)){ if(err) err.textContent='Der Link muss mit https:// beginnen (Link kopieren, nicht die App-Adresse).'; return; }
+      try{ await rpc('creator_post_save',{p:{device:dev,creator:q2('ncName'),handle:q2('ncHandle'),title:q2('ncTitle'),body:q2('ncBody'),link:link,img:img||null,ad:!!((R.querySelector('#ncAd')||{}).checked),kind:'beitrag'}});
+        NEWSP=null; toast('Gepostet – wird geprüft'); if(close) close(); newsPage(); }
+      catch(x){ const m=String(x&&x.message||''); if(err) err.textContent=/FYF_RATE/.test(m)?'Heute schon 3 Posts – morgen wieder.':/FYF_BAD_LINK/.test(m)?'Der Link muss mit https:// beginnen.':/FYF_BAD_DATA|FYF_TOO_LONG/.test(m)?'Bitte Name und Titel prüfen.':'Hat nicht geklappt – bitte später noch einmal.'; } }; }); }
+async function newsPage(){ tabs('news'); document.title='News';
+  app.innerHTML=`${head}<h1>News</h1><p class="muted" style="margin:-6px 0 14px">Was Läden, Marken, Influencer und Firmen gerade zeigen – und was neu im Marktplatz ist.</p><div class="card"><p class="muted small" style="margin:0">Lädt …</p></div>`;
+  const [posts,newest,mine]=await Promise.all([newsPosts(),newsNewest(),newsMine()]);
+  const P=newsOpen(posts), N=Array.isArray(newest)?newest:[];
+  app.innerHTML=`${head}<h1>News</h1><p class="muted" style="margin:-6px 0 14px">Was Läden, Marken, Influencer und Firmen gerade zeigen – und was neu im Marktplatz ist.</p>
+   <div style="display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px"><button class="btn" type="button" id="ncNew">＋ Beitrag posten</button><button class="btn ghost" type="button" id="ncReload">Aktualisieren</button></div>
+   ${helpBox('Wer kann hier posten?','<b>Influencer und Firmen</b> posten direkt hier – ohne Konto, höchstens 3 am Tag. Dazu den <b>Link zum Beitrag</b> einfügen (Instagram, YouTube, TikTok, Facebook oder eigene Website): Instagram → Beitrag → ⋯ → „Link kopieren“. Es wird nichts von Instagram eingebettet und kein fremdes Skript geladen – der Link öffnet den Beitrag beim Anbieter.<br><b>Läden</b> posten Beiträge und <b>Angebote</b> (mit Preis) in der Bikey-Software: Händlernetzwerk → Newsfeed &amp; Anzeigen. <b>Anzeige</b> heißt: dafür wurde geworben. FYF verkauft keine Werbung und verwahrt kein Geld.')}
+   ${P.length?P.map(newsCard).join(''):'<div class="card"><b>Noch keine Beiträge.</b><p class="muted small" style="margin:4px 0 0">Marken und Redaktionen kündigen hier an, was neu ist – freigegeben von der Plattform.</p></div>'}
+   ${N.length?`<div class="card"><b>Zuletzt eingestellt</b>${N.map(p=>`<div class="prod"><span><b>${esc(p.name)}</b><br><span class="muted small">${esc(p.cat||'')}${p.seller?' · '+esc(p.seller):''}</span></span><span style="text-align:right;white-space:nowrap"><b>${newsEur(p.price)}</b></span></div>`).join('')}<p class="muted small" style="margin:8px 0 6px">${NEWS_OLD?'Reihenfolge nach Name – den Zeitstempel gibt es erst mit dem Datenbank-Update (Stand 35).':'Das Neueste oben.'}</p><a class="btn ghost block" href="finder.html#markt=1${CF?'&cfg='+CF:''}">Alles im Marktplatz</a></div>`:`<div class="card"><b>Zuletzt eingestellt</b><p class="muted small" style="margin:4px 0 0">Gerade keine Artikel im Marktplatz.</p><a class="btn ghost block" href="finder.html#markt=1${CF?'&cfg='+CF:''}" style="margin-top:10px">Zum Marktplatz</a></div>`}
+   ${newsMineHtml(mine)}
+   <p class="muted small" style="text-align:center;margin:16px 0 0"><a href="finder.html${CF?'#cfg='+CF:''}" style="color:inherit">Werkstätten &amp; Marktplatz</a></p>`;
+  const nb=document.getElementById('ncNew'); if(nb) nb.onclick=()=>newsCompose();
+  const rb=document.getElementById('ncReload'); if(rb) rb.onclick=()=>{ NEWSP=null; NEWSL=null; newsPage(); };
+  app.querySelectorAll('[data-newsdel]').forEach(x=>x.onclick=async()=>{ if(!(await askYes('Post löschen?','Er verschwindet damit aus den News.','Löschen'))) return; try{ await rpc('creator_post_del',{p_id:x.dataset.newsdel,p_device:newsDev()}); NEWSP=null; toast('Gelöscht'); newsPage(); }catch(e){ toast('Hat nicht geklappt'); } });
+}
 
 const norm=c=>String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
 const head=`<p class="brand">PASS</p>`;
@@ -215,6 +296,7 @@ function askForm(err){
       <p style="margin:18px 0 0"><button class="btn block ghost" id="regb" type="button">+ Rad hinzufügen</button></p>`
      :`<div class="empty">${bikePic('','Gravel')}<h2 style="margin:0 0 6px">Dein Rad. Seine Geschichte.</h2><p class="muted" style="margin:0 0 18px">Kostenlos registrieren – ohne Konto, ohne Namen.</p><button class="btn block" id="regb" type="button">Rad registrieren</button><p style="margin:12px 0 0"><a href="#pruefen${CF?'&cfg='+CF:''}">Ich habe schon einen Code</a></p></div>`}
      ${err?`<p style="color:var(--bad)">${esc(err)}</p>`:''}
+     <a class="card" href="#news${CF?'&cfg='+CF:''}" style="display:flex;align-items:center;gap:12px;text-decoration:none;color:inherit;margin:0 0 12px"><span aria-hidden="true" style="flex:0 0 40px;height:40px;border-radius:14px;display:grid;place-items:center;background:color-mix(in srgb,#e8601c 16%,transparent);color:var(--acc)"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11v3a1 1 0 0 0 1 1h2l4 4h2V5H9L5 9H5a1 1 0 0 0-1 1z"/><path d="M17 9a4 4 0 0 1 0 7"/></svg></span><span style="flex:1"><b>News</b><br><span class="muted small">Was Läden, Marken, Influencer und Firmen posten – und neu im Marktplatz</span></span><span class="muted" aria-hidden="true">›</span></a>
      <div id="dataHost"></div><div id="instHost"></div><p class="muted small" style="text-align:center;margin:14px 0 0"><a href="#" id="rintro" style="color:inherit;font-weight:600">So funktioniert’s</a></p><p class="muted small" style="text-align:center;margin:6px 0 0"><a href="impressum.html" style="color:inherit">Impressum</a> · <a href="datenschutz.html" style="color:inherit">Datenschutz</a></p><p class="muted small" data-notr style="text-align:center;margin:6px 0 0"><button class="linkbtn" type="button" data-lang="de" style="${window.FYF_LANG==='en'?'':'font-weight:700'}">Deutsch</button> · <button class="linkbtn" type="button" data-lang="en" style="${window.FYF_LANG==='en'?'font-weight:700':''}">English</button></p><p class="muted small" style="text-align:center;margin:6px 0 0">Design: ${[['dark','Dunkel'],['light','Hell'],['auto','Automatisch']].map(([k,l])=>`<button class="linkbtn" type="button" data-themeset="${k}" style="${(window.FYF_THEME||'light')===k?'font-weight:700':''}">${l}</button>`).join(' · ')}</p>`;
   }
   installUi();
@@ -1210,6 +1292,7 @@ const GUIDE=[
  ['Gebrauchtes Rad kaufen','<p>Code scannen oder eintippen → <b>Kauf-Check</b>:</p><ul><li>Diebstahlmeldung und Geschichte ansehen</li><li><b>Rahmennummer vergleichen</b> – passt sie zum Pass?</li><li>Checkliste für Besichtigung und Probefahrt</li><li><b>Kaufvertrag</b> ausfüllen und drucken/als PDF sichern</li></ul>'],
  ['Diebstahl & Fundmeldung','<p><b>Mein Rad → Diebstahl</b> führt Schritt für Schritt: 110, im Pass als gestohlen melden, <b>Anzeige-Blatt</b> mit allen Daten und Fotos, Online-Wache, Versicherung, Kleinanzeigen beobachten.</p><p><b>Fundmeldung:</b> Scannt jemand dein gestohlenes Rad, kann er „Rad gesehen“ melden – mit Ort und freiwillig mit seiner Telefonnummer oder E-Mail. Deine Daten sieht er nie. Du siehst die Meldungen in den Besitzer-Einstellungen und in der Garage.</p><p><b>Teil II verloren?</b> Eine verifizierte Bikey-Werkstatt kann nach Prüfung (Rahmennummer am Rad, Ausweis, Kaufbeleg) einen neuen Übergabe-Code ausstellen. Der alte wird ungültig.</p>'],
  ['Werkstätten & Marktplatz','<p><b>Werkstätten</b> zeigt Bikey-Partner in deiner Nähe – für Service, Bikefitting und Gebrauchtrad-Check. <b>Marktplatz</b> zeigt Räder mit Fahrradpass von Bikey-Werkstätten.</p>'],
+ ['News','<p>Der Reiter <b>News</b> sammelt, was Läden, Marken, <b>Influencer und Firmen</b> gerade posten – und was neu im Marktplatz ist (automatisch, ohne Zutun des Ladens).</p><p><b>Selbst posten:</b> „＋ Beitrag posten“ – ohne Konto, höchstens 3 am Tag. Dazu den <b>Link zum Beitrag</b> einfügen (Instagram → Beitrag → ⋯ → „Link kopieren“, YouTube, TikTok oder eigene Website). Es wird nichts eingebettet und kein fremdes Skript geladen. Jeder Post wird vorher geprüft.</p><p><b>Läden</b> posten Beiträge und <b>Angebote</b> (mit Preis) in der Bikey-Software: Händlernetzwerk → Newsfeed &amp; Anzeigen. Werbung ist als <b>Anzeige</b> gekennzeichnet; FYF verkauft keine Werbung und verwahrt kein Geld.</p>'],
  ['Daten, Sicherung & Teilen','<p>Deine Einträge (Service, Belege, Akku …) liegen <b>nur auf deinem Handy</b>. Am einfachsten: in der Garage <b>Konto anlegen</b> – dann wird alles automatisch gesichert. Ohne Konto ab und zu <b>Daten sichern & teilen → Jetzt sichern</b> und die Datei z. B. in iCloud/Google Drive ablegen. Neues Handy: <b>Sicherung wiederherstellen</b>.</p><p><b>Garage teilen</b> schickt deine Räder per Link aufs Handy der Familie.</p><p>Im Pass selbst (für Werkstätten/Käufer sichtbar) stehen nur Rad-Daten und Einträge – nie dein Name.</p>'],
  ['Als App installieren','<ul><li><b>iPhone:</b> in Safari öffnen → Teilen → „Zum Home-Bildschirm“.</li><li><b>Android:</b> Knopf <b>Als App installieren</b> in der Garage oder Chrome-Menü ⋮ → „App installieren“.</li></ul><p>Dann startet „Bikey Pass“ wie eine normale App, auch offline.</p>']];
 function guide(open){ page('So funktioniert’s','',(r)=>{ r.innerHTML=`<p class="muted" style="margin:-4px 2px 12px">Alles zum Bikey Pass – tippe auf ein Thema.</p>${GUIDE.map(([t,h],i)=>`<details class="more guide"${open===i?' open':''}><summary>${t}</summary><div class="small">${h}</div></details>`).join('')}<button class="btn ghost block" id="gint" type="button" style="margin-top:14px">Kurze Einführung ansehen</button>`;
@@ -2590,7 +2673,7 @@ function revSheet(code,e){ if(!e) return; hit('bewerten'); page('Werkstatt bewer
       else { btn.disabled=false; toast(REV_ERR[x&&x.error]||'Hat nicht geklappt'); } }
     catch(err){ btn.disabled=false; toast(err.missing?'Bewertungen sind noch nicht freigeschaltet':'Keine Verbindung – später noch einmal'); } }; }); }
 { const SHr=show; show=async function(code){ const r=await SHr.apply(this,arguments); try{ await revCard(code); }catch(e){} return r; }; }
-function route(){ scrollTo(0,0); document.querySelectorAll('.sheet,.tpage,.scanner').forEach(e=>{ if(e.querySelector('video')&&e.querySelector('video').srcObject) e.querySelector('video').srcObject.getTracks().forEach(t=>t.stop()); e.remove(); }); document.body.style.overflow=''; const h=new URLSearchParams((location.hash||'').slice(1)); const c=norm(h.get('c')); if(h.get('import')){ tabs('meine'); askForm(''); importSheet(String(h.get('import')).split(/[.,]/)); return; } if(h.get('hilfe')){ tabs('meine'); askForm(''); if(typeof toolNear==='function') toolNear(); return; } if(h.get('claim')){ const [cc,tk]=String(h.get('claim')).split('.'); tabs('meine'); askForm(''); claimSheet(norm(cc),String(tk||'')); return; } tabs(c?(mine().some(m=>m.code===c)?'meine':'pruefen'):(/pruefen/.test(location.hash)?'pruefen':'meine')); if(c) show(c); else askForm(''); }
+function route(){ scrollTo(0,0); document.querySelectorAll('.sheet,.tpage,.scanner').forEach(e=>{ if(e.querySelector('video')&&e.querySelector('video').srcObject) e.querySelector('video').srcObject.getTracks().forEach(t=>t.stop()); e.remove(); }); document.body.style.overflow=''; const h=new URLSearchParams((location.hash||'').slice(1)); const c=norm(h.get('c')); if(h.get('import')){ tabs('meine'); askForm(''); importSheet(String(h.get('import')).split(/[.,]/)); return; } if(h.get('hilfe')){ tabs('meine'); askForm(''); if(typeof toolNear==='function') toolNear(); return; } if(h.get('claim')){ const [cc,tk]=String(h.get('claim')).split('.'); tabs('meine'); askForm(''); claimSheet(norm(cc),String(tk||'')); return; } if(h.get('news')){ newsPage(); return; } tabs(c?(mine().some(m=>m.code===c)?'meine':'pruefen'):(/pruefen/.test(location.hash)?'pruefen':'meine')); if(c) show(c); else askForm(''); }
 /* ===== v.138 Käufer-Link auf Zeit (Punkt 11, Freigabe 21.11.2026): 14 Tage nur die werkstattbestätigte Geschichte, Pass bleibt privat ===== */
 const buyerLink=tok=>location.origin+location.pathname+'#k='+tok+(CF?'&cfg='+CF:'');
 async function buyerCard(code,box){ const ot=ownGet(code);
@@ -3247,7 +3330,7 @@ window.addEventListener('hashchange',route);
 /* v.247 erst die Galerie aus IndexedDB laden (höchstens 1,5 s warten), dann anzeigen */
 { let shown=false; const go=()=>{ if(shown) return; shown=true; route(); }; const t=setTimeout(go,1500); photoBoot().then(()=>{ clearTimeout(t); if(shown){ try{ route(); }catch(e){} } else go(); }); }
 if(/(^|[#&])bestellt=1/.test(location.hash)) thanksSheet();
-if(!new URLSearchParams((location.hash||'').slice(1)).get('c')&&!new URLSearchParams((location.hash||'').slice(1)).get('k')) intro();
+if(!new URLSearchParams((location.hash||'').slice(1)).get('c')&&!new URLSearchParams((location.hash||'').slice(1)).get('k')&&!new URLSearchParams((location.hash||'').slice(1)).get('news')) intro();
 try{ if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js'); }catch(e){}
 /* v.274: Home-Bildschirm-App lädt neue Versionen selbst (iOS weckt sie sonst nur auf). */
 (()=>{ let base=null, last=0; const KEY=t=>((t||'').match(/const CACHE = '([^']+)'/)||[])[1]||null;

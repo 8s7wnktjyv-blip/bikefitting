@@ -14,6 +14,14 @@ http.createServer((req,res)=>{
     if(u.pathname==='/status.html'||u.pathname==='/rad.html'||u.pathname==='/kauf.html'||u.pathname==='/impressum.html'||u.pathname==='/pruefen.html'||u.pathname==='/polizei.html'){ res.writeHead(200,{'Content-Type':'text/html'}); return res.end(fs.readFileSync(ROOT+''+u.pathname)); }
     if(u.pathname==='/__setfeat'){ const t=u.searchParams.get('t'); if(db.prof[t]&&u.searchParams.has('f')) db.prof[t].features=(u.searchParams.get('f')||'').split(',').filter(Boolean); return send(res,200,{ok:1,f:db.prof[t]&&db.prof[t].features}); }
     if(u.pathname==='/__setth'){ const c=u.searchParams.get('c'), t=u.searchParams.get('t'); if(db.pass[c]) db.pass[c].th=require('crypto').createHash('sha256').update(t).digest('hex'); return send(res,200,{ok:!!db.pass[c]}); }
+    if(u.pathname==='/__shop'){ db.prof=db.prof||{}; db.state=db.state||{}; const q=u.searchParams, t=q.get('tenant')||'t-shop';
+      db.prof[t]={tenant_id:t,published:true,slug:q.get('slug')||'testladen',name:q.get('name')||'Testladen',city:q.get('city')||'Erlangen',services:[],features:[]};
+      db.state[t]={version:1,at:new Date().toISOString(),data:{products:[
+        {id:'m1',cat:'Laufräder',name:'AR40 Laufradsatz',price:790,pub:true,actName:'Cunuma',created_at:'2026-11-01T10:00:00.000Z'},
+        {id:'m2',cat:'Sattel',name:'Sattel 611 Ergowave',price:129,pub:true,actName:'Cunuma',created_at:'2026-11-30T10:00:00.000Z'}]}};
+      return send(res,200,{ok:true}); }
+    if(u.pathname==='/__post'){ db.posts=db.posts||[]; const q=u.searchParams, at=q.get('at')||new Date().toISOString(), id='p'+(db.posts.length+1); db.posts.push({id,publisher:q.get('pub')||null,creator:q.get('creator')||null,handle:q.get('handle')||null,source:q.get('source')||null,price:q.get('price')!=null?Number(q.get('price')):null,tenant_id:q.get('shop')||null,created_at:at,kind:q.get('kind')||'beitrag',title:q.get('title')||'Testbeitrag',body:q.get('body')||null,img:q.get('img')||null,link:q.get('link')||null,ad:q.get('ad')==='1',status:q.get('status')||'freigegeben',until_date:q.get('until')||null}); return send(res,200,{ok:true,id}); }
+    if(u.pathname==='/__posts') return send(res,200,db.posts||[]);
     if(u.pathname==='/__pass') return send(res,200,{pass:db.pass||{},ent:db.pent||[],st:db.st||{}});
     if(u.pathname==='/pass-en.js'){ res.writeHead(200,{'Content-Type':'text/javascript'}); return res.end(fs.readFileSync(ROOT+'/pass-en.js')); }
     if(u.pathname==='/fyf-basis.css'){ res.writeHead(200,{'Content-Type':'text/css'}); return res.end(fs.readFileSync(ROOT+'/fyf-basis.css')); }
@@ -43,7 +51,7 @@ http.createServer((req,res)=>{
     if(u.pathname==='/auth/v1/verify'){ if(db.codes[j.email]!==j.token) return send(res,403,{msg:'Token has expired or is invalid'}); delete db.codes[j.email]; return send(res,200,session(db.users[j.email])); }
     if(u.pathname==='/auth/v1/token'){ const id=db.tokens[j.refresh_token]; if(!id) return send(res,400,{error_description:'Invalid Refresh Token'}); return send(res,200,session(id)); }
     db.prof=db.prof||{}; db.inqs=db.inqs||[]; db.offers=db.offers||[]; db.reqs=db.reqs||[]; db.verified=db.verified||{}; db.platform=db.platform||{};
-    const pubProds=slug=>{ const t=Object.keys(db.prof).find(k=>db.prof[k].slug===slug&&db.prof[k].published); if(!t||!db.state[t]) return []; return (db.state[t].data.products||[]).filter(p=>p.pub&&p.price!=null).map(p=>({slug,id:p.id,cat:p.cat,name:p.name,price:p.price,note:p.note||null,img:p.img||null,seller:p.actName||null})); };
+    const pubProds=slug=>{ const t=Object.keys(db.prof).find(k=>db.prof[k].slug===slug&&db.prof[k].published); if(!t||!db.state[t]) return []; return (db.state[t].data.products||[]).filter(p=>p.pub&&p.price!=null).map(p=>({slug,id:p.id,cat:p.cat,name:p.name,price:p.price,note:p.note||null,img:p.img||null,seller:p.actName||null,created_at:p.created_at||'2026-11-20T10:00:00.000Z'})); };
     db.pass=db.pass||{}; db.pent=db.pent||[]; db.st=db.st||{};
     if(u.pathname==='/__ws'){ db.ws=db.ws||{}; db.ws[j.code]=j.list; if(j.th&&db.pass[j.code]) db.pass[j.code].th=require('crypto').createHash('sha256').update(j.th).digest('hex'); return send(res,200,{ok:1}); }
     db.vault=db.vault||{};
@@ -144,11 +152,44 @@ http.createServer((req,res)=>{
     if(u.pathname==='/rest/v1/rpc/pass_add'){ if(!memberOf(j.p_tenant)) return send(res,400,{message:'FYF_DENIED'}); const k=db.pass[String(j.p_code).toUpperCase()]; if(!k) return send(res,400,{message:'FYF_NOT_FOUND'}); if(k.tenant!==j.p_tenant&&!db.verified[j.p_tenant]) return send(res,400,{code:'P0001',message:'FYF_NOT_VERIFIED'}); const id=db.pent.length+1; db.pent.push({id,code:String(j.p_code).toUpperCase(),shop:(db.prof[j.p_tenant]||{}).name||db.tenants[j.p_tenant]||'Werkstatt',kind:j.p_kind,text:j.p_text,km:j.p_km,date:j.p_date}); return send(res,200,id); }
     if(u.pathname==='/rest/v1/rpc/profile_features'){ if(!memberOf(j.p_tenant)) return send(res,400,{message:'FYF_DENIED'}); if(db.prof[j.p_tenant]) db.prof[j.p_tenant].features=j.p_features; return send(res,200,null); }
     if(u.pathname==='/rest/v1/dealer_profiles'&&!uid){ const tf=(u.searchParams.get('tenant_id')||'').replace('eq.',''); const sf=(u.searchParams.get('slug')||'').replace('eq.',''); return send(res,200,Object.entries(db.prof).filter(([t,p])=>p.published&&(!tf||t===tf)&&(!sf||p.slug===sf)).map(([t,p])=>p)); }
-    if(u.pathname==='/rest/v1/public_products'){ const sl=(u.searchParams.get('slug')||'').replace('eq.',''), cat=(u.searchParams.get('cat')||'').replace('eq.',''); const all=sl?pubProds(sl):Object.values(db.prof).filter(p=>p.published).flatMap(p=>pubProds(p.slug)); const idIn=/^in\.\((.*)\)$/.exec(u.searchParams.get('id')||''), ids=idIn?idIn[1].split(',').map(x=>decodeURIComponent(x.replace(/^"|"$/g,''))):null, noImg=u.searchParams.get('img')==='not.is.null'; const sel=(u.searchParams.get('select')||'').split(',').filter(Boolean); return send(res,200,all.filter(p=>(!cat||p.cat===cat)&&(!ids||ids.includes(p.id))&&(!noImg||p.img)).map(p=>sel.length?Object.fromEntries(sel.map(k=>[k,p[k]===undefined?null:p[k]])):p)); }
+    if(u.pathname==='/rest/v1/public_products'){ const sl=(u.searchParams.get('slug')||'').replace('eq.',''), cat=(u.searchParams.get('cat')||'').replace('eq.',''); const all=sl?pubProds(sl):Object.values(db.prof).filter(p=>p.published).flatMap(p=>pubProds(p.slug)); const idIn=/^in\.\((.*)\)$/.exec(u.searchParams.get('id')||''), ids=idIn?idIn[1].split(',').map(x=>decodeURIComponent(x.replace(/^"|"$/g,''))):null, noImg=u.searchParams.get('img')==='not.is.null'; const sel=(u.searchParams.get('select')||'').split(',').filter(Boolean); const ord=u.searchParams.get('order')||'', lim=Number(u.searchParams.get('limit')||0)||0;
+      let L=all.filter(p=>(!cat||p.cat===cat)&&(!ids||ids.includes(p.id))&&(!noImg||p.img));
+      if(/created_at/.test(ord)) L=L.slice().sort((a,b)=>String(b.created_at).localeCompare(String(a.created_at)));
+      else if(/name/.test(ord)) L=L.slice().sort((a,b)=>String(a.name).localeCompare(String(b.name)));
+      if(lim>0) L=L.slice(0,lim);
+      return send(res,200,L.map(p=>sel.length?Object.fromEntries(sel.map(k=>[k,p[k]===undefined?null:p[k]])):p)); }
     if(u.pathname==='/rest/v1/rpc/submit_inquiry'){ if(j.p_hp) return send(res,200,true); const t=Object.keys(db.prof).find(k=>db.prof[k].slug===j.p_slug&&db.prof[k].published); if(!t) return send(res,400,{message:'FYF_NOT_FOUND'});
       if(String(j.p_name||'').trim().length<2||String(j.p_contact||'').trim().length<5||String(j.p_message||'').trim().length<5) return send(res,400,{message:'FYF_BAD_DATA'});
       if(db.inqs.filter(q=>q.tenant_id===t&&q.contact.toLowerCase()===String(j.p_contact).trim().toLowerCase()).length>=3) return send(res,400,{message:'FYF_RATE'});
       db.inqs.unshift({preferred:j.p_pref||null,id:'q'+Math.random().toString(36).slice(2,8),tenant_id:t,created_at:new Date().toISOString(),topic:j.p_topic||'Allgemein',product_id:j.p_product||null,name:j.p_name.trim(),contact:j.p_contact.trim(),message:j.p_message.trim(),status:'neu'}); return send(res,200,true); }
+    // Stand 35: Newsfeed im Marktplatz – öffentlich nur freigegebene Beiträge, Schreiben nur im Laden
+    db.posts=db.posts||[];
+    const perr=m=>send(res,400,{code:'P0001',message:m});
+    const postOut=m=>({id:m.id,created_at:m.created_at,kind:m.kind,title:m.title,body:m.body||null,img:m.img||null,link:m.link||null,ad:!!m.ad,publisher:m.publisher||m.creator||(db.prof[m.tenant_id]||{}).name||db.tenants[m.tenant_id]||'Bikey-Laden',city:(db.prof[m.tenant_id]||{}).city||null,slug:(db.prof[m.tenant_id]||{}).slug||null,until:m.until_date||null,status:m.status,creator:m.creator||null,handle:m.handle||null,source:m.source||null,price:m.price!=null?Number(m.price):null,byShop:!!m.tenant_id});
+    if(u.pathname==='/rest/v1/rpc/market_feed'){ return send(res,200,db.posts.filter(m=>m.status==='freigegeben').sort((a,b)=>String(b.created_at).localeCompare(String(a.created_at))).map(m=>{ const o=postOut(m); delete o.status; return o; })); }
+    if(u.pathname==='/rest/v1/rpc/market_posts_mine'){ const t=(db.members.find(m=>m.user===uid)||{}).tenant; return send(res,200,db.posts.filter(m=>m.tenant_id===t).map(postOut)); }
+    if(u.pathname==='/rest/v1/rpc/market_post_save'){ const mm=db.members.find(x=>x.user===uid); if(!mm) return perr('FYF_NOT_VERIFIED'); const p=j.p||{}, title=String(p.title||'').trim();
+      if(title.length<3||title.length>120) return perr('FYF_BAD_DATA');
+      if(p.link&&!/^https:\/\//.test(String(p.link))) return perr('FYF_BAD_LINK');
+      if(p.id){ const o=db.posts.find(x=>x.id===p.id&&x.tenant_id===mm.tenant); if(!o) return perr('FYF_DENIED');
+        Object.assign(o,{title,body:p.body||null,link:p.link||null,kind:['beitrag','neu','anzeige'].includes(p.kind)?p.kind:'beitrag',ad:!!p.ad,status:'offen',until_date:p.until_date||null}); return send(res,200,o.id); }
+      const o={id:'p'+Math.random().toString(36).slice(2,8),tenant_id:mm.tenant,created_at:new Date().toISOString(),kind:['beitrag','neu','anzeige'].includes(p.kind)?p.kind:'beitrag',title,body:p.body||null,img:p.img||null,link:p.link||null,ad:!!p.ad,status:'offen',until_date:p.until_date||null};
+      db.posts.unshift(o); return send(res,200,o.id); }
+    if(u.pathname==='/rest/v1/rpc/market_post_list'){ if(!(db.platform||{})[uid]) return perr('FYF_DENIED');
+      return send(res,200,db.posts.filter(m=>['offen','freigegeben'].includes(m.status)).map(m=>{ const o=postOut(m); o.shop=o.publisher; return o; })); }
+    if(u.pathname==='/rest/v1/rpc/market_post_set'){ if(!(db.platform||{})[uid]) return perr('FYF_DENIED'); const o=db.posts.find(x=>x.id===j.p_id); if(!o) return perr('FYF_NOT_FOUND'); o.status=j.p_status; return send(res,200,{ok:true}); }
+    if(u.pathname==='/rest/v1/rpc/market_post_del'){ const mm=db.members.find(x=>x.user===uid), o=db.posts.find(x=>x.id===j.p_id); if(!mm||!o||o.tenant_id!==mm.tenant) return perr('FYF_DENIED'); db.posts=db.posts.filter(x=>x!==o); return send(res,200,{ok:true}); }
+    // Stand 36: Posten in der App durch Influencer und Firmen (ohne Konto, je Gerät 3 am Tag)
+    if(u.pathname==='/rest/v1/rpc/creator_post_save'){ const p=j.p||{}, dvc=String(p.device||'').trim(), cr=String(p.creator||'').trim(), ti=String(p.title||'').trim(), l=String(p.link||'').trim();
+      if(!/^[A-Za-z0-9_-]{8,64}$/.test(dvc)) return perr('FYF_BAD_DEVICE');
+      if(cr.length<2||cr.length>80||ti.length<3||ti.length>120) return perr('FYF_BAD_DATA');
+      if(!/^https:\/\//.test(l)) return perr('FYF_BAD_LINK');
+      if(db.posts.filter(m=>m.device===dvc).length>=3) return perr('FYF_RATE');
+      const src=/^https:\/\/(www\.)?instagram\.com\//.test(l)?'instagram':/^https:\/\/(www\.)?(youtube\.com|youtu\.be)\//.test(l)?'youtube':/^https:\/\/(www\.)?tiktok\.com\//.test(l)?'tiktok':/^https:\/\/(www\.)?(facebook\.com|fb\.com)\//.test(l)?'facebook':'website';
+      const o={id:'p'+Math.random().toString(36).slice(2,8),tenant_id:null,creator:cr,handle:String(p.handle||'').trim()||null,source:src,device:dvc,created_at:new Date().toISOString(),kind:['beitrag','neu'].includes(p.kind)?p.kind:'beitrag',title:ti,body:String(p.body||'').trim()||null,img:p.img||null,link:l,ad:!!p.ad,status:'offen',until_date:null,price:null};
+      db.posts.unshift(o); return send(res,200,o.id); }
+    if(u.pathname==='/rest/v1/rpc/creator_posts_mine'){ const dvc=String(j.p_device||'').trim(); return send(res,200,db.posts.filter(m=>m.tenant_id==null&&m.device===dvc).map(m=>({id:m.id,created_at:m.created_at,title:m.title,status:m.status,source:m.source,link:m.link,ad:!!m.ad}))); }
+    if(u.pathname==='/rest/v1/rpc/creator_post_del'){ const o=db.posts.find(x=>x.id===j.p_id); if(!o||o.tenant_id!=null||o.device!==String(j.p_device||'').trim()) return perr('FYF_DENIED'); db.posts=db.posts.filter(x=>x!==o); return send(res,200,{ok:true}); }
     db.kva=db.kva||{};
     if(u.pathname==='/rest/v1/rpc/fyf_schema'){ if(db.schema==='none') return send(res,404,{code:'PGRST202',message:'Could not find the function public.fyf_schema without parameters in the schema cache'}); return send(res,200,Number(db.schema||15)); }
     if(u.pathname==='/rest/v1/rpc/portal_feedback_send'){ const k=(db.portal||{})[j.p_token]; if(!k||k.revoked) return send(res,200,false); db.fb=db.fb||[]; db.fb.push({id:db.fb.length+1,token:j.p_token,tenant_id:k.tenant,customer_id:k.cust,score:j.p_score,body:j.p_text,created_at:new Date().toISOString(),imported:false}); return send(res,200,true); }
