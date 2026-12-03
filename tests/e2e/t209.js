@@ -1,6 +1,6 @@
-// v.209 (Punkt 17, Stufe 1): Händlerfinder zeigt unter den FYF-Partnern „Weitere Fahrradläden in der Nähe“ aus OpenStreetMap –
-// klar getrennt („Kein FYF-Partner · Daten von OpenStreetMap“), ohne Anfrage-Formular; Standort oder Ort/PLZ (Nominatim, gemockt);
-// zuerst vorab geladene Kacheln (keine Live-Anfrage), Doppelte zu FYF-Partnern ausgeblendet, Umkreis umschaltbar, Englisch, hell/dunkel ohne Querscrollen.
+// v.209 (Punkt 17, Stufe 1): Händlerfinder zeigt unter den Bikey-Partnern „Weitere Fahrradläden in der Nähe“ aus OpenStreetMap –
+// klar getrennt („Kein Bikey-Partner · Daten von OpenStreetMap“), ohne Anfrage-Formular; Standort oder Ort/PLZ (Nominatim, gemockt);
+// zuerst vorab geladene Kacheln (keine Live-Anfrage), Doppelte zu Bikey-Partnern ausgeblendet, Umkreis umschaltbar, Englisch, hell/dunkel ohne Querscrollen.
 const {chromium,devices}=require('playwright'); const BASE='http://localhost:8765';
 (async()=>{ const b=await chromium.launch(); const errs=[]; const log=(...a)=>console.log(...a); const bad=m=>{ errs.push(m); log('  FEHLT: '+m); };
  const cfg=Buffer.from(JSON.stringify({u:BASE,k:'sb_publishable_TESTKEY_1234567890abc'})).toString('base64url');
@@ -25,10 +25,10 @@ const {chromium,devices}=require('playwright'); const BASE='http://localhost:876
  if(n.live||n.geo) bad('nichts ohne Knopfdruck abfragen');
  await q.click('[data-osm="geo"]'); await q.waitForTimeout(1200); let L=await names(q); log('Standort:',JSON.stringify(L),JSON.stringify(n));
  if(n.live) bad('keine Live-Anfrage im Gebiet'); if(!L.includes('Radhaus Erlangen')||!L.includes('Zweirad West')||!L.includes('Alter Eintrag')) bad('Läden aus Vorab-Daten (auch alte Kacheln ohne Telefon)');
- if(L.includes('Bikes Muster GmbH')) bad('Doppelter zum FYF-Partner ausgeblendet'); if(L.includes('Weit weg Rad')) bad('Umkreis 5 km');
+ if(L.includes('Bikes Muster GmbH')) bad('Doppelter zum Bikey-Partner ausgeblendet'); if(L.includes('Weit weg Rad')) bad('Umkreis 5 km');
  if(L[0]!=='Radhaus Erlangen') bad('nach Entfernung sortiert');
  const card=await q.evaluate(()=>{ const c=[...document.querySelectorAll('#osm .osm-c')].find(x=>/Radhaus/.test(x.innerText)); return {t:c.innerText,links:[...c.querySelectorAll('a')].map(a=>a.getAttribute('href'))}; });
- if(!/Kein FYF-Partner/i.test(card.t)) bad('Kennzeichen „Kein FYF-Partner“'); if(!card.links.some(h=>/^https:\/\/maps\.apple\.com\/\?daddr=49\.59,11\.005/.test(h))) bad('Route');
+ if(!/Kein Bikey-Partner/i.test(card.t)) bad('Kennzeichen „Kein Bikey-Partner“'); if(!card.links.some(h=>/^https:\/\/maps\.apple\.com\/\?daddr=49\.59,11\.005/.test(h))) bad('Route');
  if(!card.links.includes('tel:+499131123456')) bad('Anrufen'); if(!card.links.includes('https://radhaus-test.de')) bad('Website');
  const west=await q.evaluate(()=>[...document.querySelectorAll('#osm .osm-c')].find(x=>/Zweirad West/.test(x.innerText)).innerHTML); if(/javascript:/i.test(west)) bad('unsichere Website-Adresse nicht als Link');
  if(await q.locator('#osm form#inq, #osm textarea').count()) bad('kein Anfrage-Formular bei OSM-Läden');
@@ -51,7 +51,7 @@ const {chromium,devices}=require('playwright'); const BASE='http://localhost:876
  // 4) dunkel + Englisch
  ({c,q,n}=await run({theme:'dark',en:1})); await q.waitForTimeout(600); await q.click('[data-osm="geo"]'); await q.waitForTimeout(1500);
  const en=await q.locator('#osm').innerText(); log('EN:',en.slice(0,160).replace(/\n/g,' | '));
- if(!/More bike shops nearby/.test(en)||!/Not an FYF partner/i.test(en)||/Weitere Fahrradläden|Kein FYF-Partner/.test(en)) bad('Englisch');
+ if(!/More bike shops nearby/.test(en)||!/Not a Bikey partner/i.test(en)||/Weitere Fahrradläden|Kein Bikey-Partner/.test(en)) bad('Englisch');
  if(await q.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1)) bad('kein Querscrollen (dunkel)');
  await q.locator('#osm').scrollIntoViewIfNeeded(); await q.screenshot({path:'/tmp/t209-dunkel.png'}); await c.close();
  log('Fehler:',errs.length?errs:'keine'); await b.close(); process.exit(errs.length?1:0); })();

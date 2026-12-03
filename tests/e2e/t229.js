@@ -1,5 +1,5 @@
 // v.254 Ohne gewählten Ladentyp gilt Fitting-Studio: sechs Punkte im Hauptmenü, alles andere aus.
-// FYF Ride ist ein Modul und standardmäßig aus.
+// Bikey Ride ist ein Modul und standardmäßig aus.
 const {chromium,devices}=require('playwright'); const BASE='http://localhost:8765';
 (async()=>{ const b=await chromium.launch(); const errs=[]; const bad=m=>{ errs.push(m); console.log('  FEHLT: '+m); };
  const c=await b.newContext({...devices['iPhone 13'],locale:'de-DE'}); const q=await c.newPage(); q.on('pageerror',e=>errs.push(e.message));
@@ -17,25 +17,25 @@ const {chromium,devices}=require('playwright'); const BASE='http://localhost:876
  console.log('2 Hauptnavigation:',JSON.stringify(nav));
  if(JSON.stringify(nav)!==JSON.stringify(['dashboard','termine','kunden','werkstatt'])) bad('Hauptmenü ist nicht die neue Leiste (Heute, Kalender, Kunden, Werkstatt, Plus)');
 
- // 3 FYF Ride ist aus und nirgends im Menü; die Module-Tabelle kennt es
+ // 3 Bikey Ride ist aus und nirgends im Menü; die Module-Tabelle kennt es
  const side=await q.evaluate(()=>[...document.querySelectorAll('#side [data-nav]')].map(x=>x.dataset.nav));
  console.log('3 Seitenmenü:',JSON.stringify(side));
  ['werkstatt','quickfit','preise','fyfRide','fahrwerk'].forEach(r=>{ if(side.includes(r)) bad('trotz aus im Menü: '+r); });
  await q.evaluate(()=>window.__fitframe.go('mehr',{noPush:true})); await q.waitForTimeout(400);
  const row=await q.evaluate(()=>{ const d=[...document.querySelectorAll('details.more')].find(x=>/Alle Bereiche und ihr Modul/.test((x.querySelector('summary')||{}).innerText||'')); if(!d) return null; d.open=true;
    const tr=[...d.querySelectorAll('tbody tr')].find(x=>x.querySelector('[data-nav="fyfRide"]')); return tr?{text:tr.innerText.replace(/\s+/g,' '),on:!!tr.querySelector('input[data-change=modSet]:checked')}:null; });
- console.log('4 Module-Zeile FYF Ride:',JSON.stringify(row));
- if(!row) bad('Module-Tabelle führt FYF Ride nicht');
- if(row&&row.on) bad('FYF Ride ist standardmäßig an');
+ console.log('4 Module-Zeile Bikey Ride:',JSON.stringify(row));
+ if(!row) bad('Module-Tabelle führt Bikey Ride nicht');
+ if(row&&row.on) bad('Bikey Ride ist standardmäßig an');
 
  // 4 „Alles zeigen“ schaltet Ride mit ein, „Standard Fitting-Studio“ wieder aus
  await q.evaluate(()=>window.__fitframe.ACT.modAll()); await q.waitForTimeout(300);
  const all=await q.evaluate(()=>window.__fitframe.S().settings.mods);
  console.log('5 alles an:',JSON.stringify(all));
- if(!all.includes('ride')) bad('„Alles zeigen“ schaltet FYF Ride nicht ein');
+ if(!all.includes('ride')) bad('„Alles zeigen“ schaltet Bikey Ride nicht ein');
  await q.evaluate(()=>window.__fitframe.ACT.modPreset()); await q.waitForTimeout(300);
  const back=await q.evaluate(()=>window.__fitframe.S().settings.mods);
- console.log('6 zurück:',JSON.stringify(back)); if(back.includes('ride')) bad('„Standard Fitting-Studio“ lässt FYF Ride an');
+ console.log('6 zurück:',JSON.stringify(back)); if(back.includes('ride')) bad('„Standard Fitting-Studio“ lässt Bikey Ride an');
 
  // 5 Kennzahlen starten nie negativ (0 → Zielwert)
  await q.evaluate(()=>window.__fitframe.go('dashboard',{noPush:true})); await q.waitForTimeout(90);

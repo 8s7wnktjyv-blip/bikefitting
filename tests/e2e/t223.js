@@ -1,4 +1,4 @@
-// v.249 FYF Ride: Demo-Werte, Missionen und strukturierte Live-Notizen.
+// v.249 Bikey Ride: Demo-Werte, Missionen und strukturierte Live-Notizen.
 const {chromium}=require('playwright'); const BASE='http://localhost:8765';
 (async()=>{ const b=await chromium.launch(); const errs=[]; const bad=m=>{ errs.push(m); console.log('  FEHLT: '+m); };
  const c=await b.newContext({viewport:{width:1280,height:900},locale:'de-DE'}); const q=await c.newPage(); q.on('pageerror',e=>errs.push(e.message));

@@ -1,10 +1,10 @@
-/* FYF Fit-Test – Hardware über Web Bluetooth (v.1).
+/* Bikey Fit-Test – Hardware über Web Bluetooth (v.1).
    Trainer: Wahoo KICKR ROLLR, FTMS (Fitness Machine Service 0x1826).
      Lesen: Indoor Bike Data 0x2AD2 (Watt, Tritt, Tempo).
      Steuern: Control Point 0x2AD9 (Request Control, Zielwatt/ERG).
    Pulsgurt: Heart Rate Service 0x180D, Measurement 0x2A37 – separat koppeln.
    Kein eigener Powermeter-Code: der ROLLR reicht das ANT+-Powermeter durch
-   (Wahoo-App: Power meter source = On-bike). FYF liest immer nur den ROLLR. */
+   (Wahoo-App: Power meter source = On-bike). Bikey liest immer nur den ROLLR. */
 export const ftms = {
   device: null, server: null, dataChar: null, controlChar: null,
   hrDevice: null, hrServer: null, hrChar: null,

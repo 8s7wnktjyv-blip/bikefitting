@@ -4,7 +4,7 @@ const {chromium,devices}=require('playwright'); const BASE='http://localhost:876
  const cfg=Buffer.from(JSON.stringify({u:BASE,k:'sb_publishable_TESTKEY_1234567890abc'})).toString('base64url');
  const c=await b.newContext({...devices['iPhone 13'],locale:'de-DE'}); await c.addInitScript(()=>{ try{ localStorage.setItem('fyfpass:intro','1'); localStorage.setItem('fyfpass:setupLater',String(Date.now())); if(!localStorage.getItem('fyfpass:lang')) localStorage.setItem('fyfpass:lang','en'); }catch(e){} });
  const f=await c.newPage(); f.on('pageerror',e=>errs.push('finder: '+e.message)); await f.goto(BASE+'/finder.html#cfg='+cfg); await f.waitForTimeout(1800);
- const t1=await f.evaluate(()=>document.body.innerText); log('1 Finder EN:',/FYF partners near you/.test(t1),/Town or postcode/.test(t1)); if(!/FYF partners near you/.test(t1)||/Ort oder PLZ/.test(t1)) bad('Finder nicht englisch');
+ const t1=await f.evaluate(()=>document.body.innerText); log('1 Finder EN:',/Bikey partners near you/.test(t1),/Town or postcode/.test(t1)); if(!/Bikey partners near you/.test(t1)||/Ort oder PLZ/.test(t1)) bad('Finder nicht englisch');
  const q=await c.newPage(); q.on('pageerror',e=>errs.push('pass: '+e.message)); await q.goto(BASE+'/rad.html#meine&cfg='+cfg); await q.waitForTimeout(900);
  await q.click('#regb'); await q.fill('#rb','Cube'); await q.fill('#rm','Attain'); await q.fill('#rf','E'+Date.now()%100000); await q.check('#rx'); await q.click('#rg button.btn:not(#rfscan)'); await q.waitForTimeout(1500);
  const code=await q.evaluate(()=>mine()[0].code); await q.evaluate(c=>{ location.hash='#c='+c; },code); await q.waitForTimeout(1500);
