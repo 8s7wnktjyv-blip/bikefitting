@@ -101,3 +101,11 @@ Neu/angepasst:
 - Alle Eingabefenster: iPhone = Glasblatt von unten mit Griff, PC = schwebendes Glasfenster in der Mitte; Hintergrund weichgezeichnet.
 - Felder: Glas, Beschriftung klein darüber, blauer Fokus-Schein, eigener Pfeil bei Auswahllisten; Häkchen als iOS-Schalter.
 - Schnellauswahl (Art, Datum, Uhrzeit, Dauer) als Glas-Pillen, gewählt = gefüllt (kein Orange mehr).
+
+## v.271 – restliche Seiten im Glas-Stil
+- Heute/Dein Tag: Zeitblöcke mit echter Dauer und Uhrzeit, darunter Tagesliste (Uhrzeit, Name, Art, Dauer).
+- Werkstatt: Aktionen als wischbare Glas-Pillenreihe, Filter als Pillen, Erinnerungszeilen mit Knopf rechts, Auftragstabellen am iPhone als ruhige Listenzeilen (Nr. klein, Titel groß, Summe rechts).
+- Alle Bereiche: gruppierte Glasliste wie iPhone-Einstellungen statt großer Kacheln.
+- Berichte: Datum klein oben, Name, Status und Öffnen rechts.
+- Kundenakte: Kennzahlen als 4 Glaskacheln ohne Großbuchstaben, Reiter wischbar, Aktionen als Pillenreihe.
+- Service-Worker-Cache p173.

@@ -2070,7 +2070,7 @@ const KEY = 'fitframe-demo-v3';
 const STORE={kind:'lokal im Browser (localStorage)',read(){ return localStorage.getItem(KEY); },write(json){ localStorage.setItem(KEY,json); return localStorage.getItem(KEY); }};
 let S;
 let storageOk = true;
-const APP_VER='2026-12-03.270';
+const APP_VER='2026-12-03.271';
 let loadIssue = null;
 function load(){
   let raw=null;
@@ -10124,7 +10124,7 @@ Object.assign(ACT,{
     const labels=run?'<span>Ziel</span><span>Körper</span><span>Messen</span><span>Anpassen</span><span>Ergebnis</span>':'';
     const todayAppts=(typeof appts==='function'?appts():[]).filter(a=>a.date===td).sort((x,y)=>String(x.start).localeCompare(String(y.start)));
     const todaySess=(S.sessions||[]).filter(s=>s.date===td&&s.status!=='abgesagt');
-    const blocks=[...todayAppts.map(a=>({t:a.start,lab:a.kind,m:0})),...todaySess.map(s=>({t:s.time,lab:s.type,m:1}))].filter(x=>x.t);
+    const blocks=[...todayAppts.map(a=>({t:a.start,dur:Number(a.dur)||60,lab:a.kind||'Termin',n:a.customerId&&cust(a.customerId)?cust(a.customerId).name:(a.name||''),m:0,a:`data-act="apptOpen" data-date="${a.date}"`})),...todaySess.map(s=>({t:s.time,dur:90,lab:s.type,n:cust(s.customerId)?cust(s.customerId).name:'',m:1,a:`data-act="openSession" data-id="${s.id}"`}))].filter(x=>x.t).sort((x,y)=>String(x.t).localeCompare(String(y.t)));
     const hm=t=>{ const m=String(t||'').match(/^(\d{1,2}):(\d{2})$/); return m?Number(m[1])+Number(m[2])/60:null; };
     const H0=8,H1=18,pos=t=>{ const h=hm(t); return h==null?null:Math.max(0,Math.min(100,(h-H0)/(H1-H0)*100)); };
     const nowP=pos(new Date().toTimeString().slice(0,5))||0;
@@ -10146,8 +10146,9 @@ Object.assign(ACT,{
       <div class="dn-acts"><button class="b p" data-act="openSession" data-id="${run.id}">Weiter</button><button class="b" data-nav="werkstatt">Pause</button></div></div>`
     :`<div class="dn-live"><p class="m">Kein Fitting läuft</p><p class="who">Bereit für den nächsten Kunden</p><p class="sub2">Fitting starten oder Kunden wählen.</p><div class="dn-acts"><button class="b p" data-act="newSession">Neues Fitting</button><button class="b" data-act="newCustomer">Neuer Kunde</button></div></div>`}
     <p class="dn-sec">Dein Tag</p>
-    <div class="dn-tl">${blocks.map(x=>{ const p=pos(x.t); return p==null?'':`<div class="blk${x.m?' l':''}" style="left:${Math.max(0,Math.min(94,p))}%;width:8%"></div>`; }).join('')}<div class="now" style="left:${nowP}%"></div></div>
+    <div class="dn-tl glass">${blocks.map(x=>{ const p=pos(x.t); if(p==null) return ''; const w=Math.max(7,Math.min(100-p,x.dur/60/(H1-H0)*100)); return `<div class="blk${x.m?'':' l'}" style="left:${Math.max(0,Math.min(93,p))}%;width:${w}%"><span>${esc2(x.t)}</span></div>`; }).join('')}<div class="now" style="left:${nowP}%"></div></div>
     <div class="dn-hrs">${[8,10,12,14,16,18].map(h=>'<span>'+h+'</span>').join('')}</div>
+    <div class="dn-grp dn-agenda">${blocks.length?blocks.map(x=>`<button class="dn-row" ${x.a}><span class="dn-time">${esc2(x.t)}</span><span class="dn-bar" style="opacity:${x.m?1:.35}"></span><div><p>${esc2(x.n||x.lab)}</p><p class="s">${esc2(x.lab)}${x.dur?' · '+x.dur+' min':''}</p></div><span class="r">›</span></button>`).join(''):'<div class="dn-row" style="cursor:default"><p class="s">Heute keine Termine.</p></div>'}</div>
     <p class="dn-sec">Zu erledigen${TODOS.length?'':' · nichts'}</p>
     <div class="dn-grp">${TODOS.length?TODOS.map(x=>`<button class="dn-row" ${x.a||''}><span class="dn-dot" style="background:${x.dot}"></span><div><p>${esc2(x.t)}</p><p class="s">${esc2(x.s)}</p></div><span class="r">›</span></button>`).join(''):'<div class="dn-row" style="cursor:default"><p class="s">Alles erledigt.</p></div>'}</div>`;
   };
