@@ -13,7 +13,7 @@
   --d-bg:var(--bg); --d-surface:var(--grp); --d-line:var(--ln); --d-fg:var(--tx); --d-muted:var(--mu);
   --d-accent:var(--fill); --d-accent-ink:var(--onfill); --d-ok:var(--green); --d-warn:var(--orange); --d-bad:var(--red);
   --d-measure:var(--blue); --d-faint:var(--mu);
-  --bg:var(--bg); --surface:var(--grp); --line:var(--ln); --fg:var(--tx); --muted:var(--mu);
+  --surface:var(--grp); --line:var(--ln); --fg:var(--tx); --muted:var(--mu);
   --accent:var(--fill); --accent-ink:var(--onfill); --accent-strong:var(--tx); --accent-soft:rgba(127,127,127,.14); --accent-line:var(--ln);
   --ok:var(--green); --warn:var(--orange); --bad:var(--red); --info:var(--blue);
   --f-body:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;
@@ -318,3 +318,128 @@ input,select,textarea,.input{font-family:var(--f-body);font-size:17px}
   .tafel{display:flex!important;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;padding-bottom:8px}
   .tafel .tf-col{flex:0 0 84%;scroll-snap-align:center;border-radius:22px}
 }
+
+/* ---------- Plus-Menü (v.267): eigenes Glas-Blatt statt .drawer, standardmäßig verborgen ---------- */
+.dn-dim{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.15);opacity:0;pointer-events:none;transition:opacity .3s}
+.dn-dim.on{opacity:1;pointer-events:auto}
+.dn-sheet{position:fixed;z-index:61;left:12px;right:12px;max-width:500px;margin:0 auto;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);border-radius:32px;padding:8px;display:grid;gap:2px;
+  background:var(--g-bg);border:0.5px solid var(--g-line);box-shadow:inset 0 1px 0 var(--g-in),0 20px 60px rgba(0,0,0,.25);
+  backdrop-filter:blur(30px) saturate(180%);-webkit-backdrop-filter:blur(30px) saturate(180%);
+  transform:translateY(130%);transition:transform .5s cubic-bezier(.2,1.15,.3,1);visibility:hidden}
+.dn-sheet.on{transform:none;visibility:visible}
+.dn-sh{display:flex;align-items:center;gap:14px;padding:13px 14px;border-radius:22px;border:0;background:none;color:var(--tx);font:inherit;text-align:left;cursor:pointer}
+.dn-sh:active{background:rgba(127,127,127,.14)}
+.dn-sh>span{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:rgba(127,127,127,.15);font-size:15px;flex:none}
+.dn-sh b{display:block;font-size:17px;font-weight:600}
+.dn-sh small{display:block;font-size:13px;color:var(--mu)}
+@media (min-width:1024px){.dn-sheet{left:auto;right:24px;bottom:24px;width:380px}}
+/* Speicherstatus nicht mehr in der Kopfzeile */
+.topbar .savepill{display:none}
+/* Untere Leiste (v.267): vier Punkte in EINER Glaspille links, rundes Glas-Plus rechts daneben */
+[hidden]{display:none!important}
+@media (max-width:1023px){
+  .bottomnav{left:12px;right:auto;transform:none;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);gap:0;padding:5px;border-radius:999px;
+    background:var(--g-bg);border:0.5px solid var(--g-line);box-shadow:inset 0 1px 0 var(--g-in),0 8px 30px rgba(0,0,0,.12);
+    backdrop-filter:blur(30px) saturate(180%);-webkit-backdrop-filter:blur(30px) saturate(180%);width:calc(100vw - 24px - 66px);max-width:420px;justify-content:space-between}
+  .bottomnav button:not(.plus){flex:1;padding:7px 4px;font-size:10px}
+  .bottomnav button:not(.plus) span{font-size:18px;line-height:1.15}
+  .bottomnav .plus{position:fixed;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);width:56px;height:56px}
+  .content{padding-bottom:130px}
+}
+.dn-k{margin-top:4px}
+.dn-title{margin-bottom:2px}
+@media (max-width:1023px){.dn-sheet{bottom:calc(env(safe-area-inset-bottom,0px) + 82px)}}
+.bottomnav .plus{z-index:62}
+/* Blauer Schleier (v.267) – wie in der Vorlage: zwei weiche Farbwolken, fest hinter ALLEN Seiten.
+   Vorher lag body::after hinter dem Seitenhintergrund und war unsichtbar. */
+html{background:var(--bg)}
+body{background:transparent!important}
+body::after{content:none!important}
+body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:
+   radial-gradient(closest-side,rgba(157,184,217,.9),rgba(157,184,217,0)) -90px -70px/360px 360px no-repeat,
+   radial-gradient(closest-side,rgba(217,199,184,.85),rgba(217,199,184,0)) calc(100% + 110px) 62%/320px 320px no-repeat;
+  filter:blur(40px);opacity:.55}
+@media (min-width:1024px){body::before{background:
+   radial-gradient(closest-side,rgba(157,184,217,.9),rgba(157,184,217,0)) -120px -120px/620px 620px no-repeat,
+   radial-gradient(closest-side,rgba(217,199,184,.85),rgba(217,199,184,0)) calc(100% + 160px) 70%/560px 560px no-repeat}}
+:root[data-theme="dark"] body::before{opacity:.22}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) body::before{opacity:.22}}
+.shell,.bottomnav,.toasts,#overlay{position:relative;z-index:1}
+.bottomnav{position:fixed;z-index:40}
+/* Fix: alter Safe-Area-Streifen (body::before, Höhe 0) überschrieb den Schleier */
+body::before{top:0!important;right:0!important;bottom:0!important;left:0!important;height:auto!important}
+/* Plus sitzt neben der Glaspille (Glas erzeugt eigenen Bezugsrahmen, daher absolut) */
+@media (max-width:1023px){.bottomnav .plus{position:absolute!important;right:-66px;bottom:0;left:auto}}
+/* Seitentitel ohne Punkt, groß wie in der Vorlage */
+.pagehead:not(.hero) h1::before{content:none!important}
+.pagehead h1,.pagehead:not(.hero) h1{padding-left:0!important;font-size:34px;font-weight:700;letter-spacing:-.8px}
+/* Zurück-Knopf nicht auf den vier Hauptseiten */
+html[data-route="dashboard"] .back-btn,html[data-route="termine"] .back-btn,html[data-route="kunden"] .back-btn,html[data-route="werkstatt"] .back-btn{display:none!important}
+/* v.267 Feinschliff */
+.bottomnav button:not(.plus) svg{width:22px;height:22px;display:block}
+.bottomnav button:not(.plus) .lb{font-size:10px;font-weight:600;line-height:1.2;margin-top:2px}
+.bottomnav button[aria-current="page"]{color:var(--tx)}
+.bottomnav .plus svg{width:24px;height:24px}
+.dn-sh>span svg{width:18px;height:18px}
+/* Schrittleiste im Fitting: nicht als 4-px-Linie zusammenfallen lassen */
+.panel-h.stepbar{height:auto!important;background:transparent!important;border-radius:0!important;padding:10px 12px!important;overflow:visible}
+/* Zahlen und Daten in Systemschrift (keine Schreibmaschinen-Optik) */
+.mono,td.mono,.num:not(input){font-family:var(--f-body)!important;font-variant-numeric:tabular-nums}
+/* Kennzahlen ohne GROSSBUCHSTABEN */
+.kpi span,.kpi small,.kpi .l,.kpis span{text-transform:none!important;letter-spacing:0!important}
+/* Kundenliste am iPhone: nur Name, Status und Kontakt – wie eine iOS-Liste */
+@media (max-width:700px){
+  html[data-route="kunden"] .rcard tbody td:not(:first-child){display:none}
+  html[data-route="kunden"] .rcard tbody tr{border-radius:0;box-shadow:none;border:0;border-bottom:0.5px solid var(--ln);margin:0;padding:12px 4px;background:transparent}
+  html[data-route="kunden"] .rcard tbody td:first-child:before{content:none}
+}
+/* Schließen-Knopf in Fenstern ohne dicken Fokusrahmen */
+.drawer-h .iconbtn{border-radius:50%;background:var(--g-bg);border:0.5px solid var(--g-line);box-shadow:inset 0 1px 0 var(--g-in);outline:none}
+/* Untere Leiste ausblenden, solange ein Fenster (Drawer) offen ist */
+body:has(.drawer) .bottomnav,body:has(.drawer) .dn-sheet{display:none!important}
+/* Weiter-Leiste über der schwebenden Navigation */
+@media (max-width:1023px){.stepnav{bottom:calc(env(safe-area-inset-bottom,0px) + 86px)!important;background:transparent!important;border:0!important}
+  body:has(.drawer) .stepnav{bottom:calc(env(safe-area-inset-bottom,0px) + 8px)!important}}
+/* Assistent-Knöpfe: Zurück links, Überspringen + Weiter rechts in einer Zeile */
+.stepnav{align-items:center!important;flex-wrap:nowrap!important}
+.stepnav .row{display:flex;gap:8px;align-items:center;flex-wrap:nowrap;margin-left:auto}
+.stepnav .btn.primary{min-height:52px;padding:0 26px;font-size:17px}
+.stepnav .btn:disabled{visibility:hidden}
+.wiz-top .savepill{display:none!important}
+/* FYF Ride ist ein Modul (aus): Knopf in der Fitting-Kopfzeile ausblenden */
+[data-ride-action="open-session"]{display:none!important}
+.sesshead h1{font-size:24px;line-height:1.15}
+/* Dunkel: alte Akzent-Variablen (Orange) ebenfalls neutral überschreiben */
+:root[data-theme="dark"]{--accent:var(--fill);--accent-ink:var(--onfill);--accent-strong:var(--tx);--accent-soft:rgba(127,127,127,.2);--accent-line:var(--ln);
+  --d-accent:var(--fill);--d-accent-ink:var(--onfill);--surface:var(--grp);--line:var(--ln);--fg:var(--tx);--muted:var(--mu);--warm-grad:var(--fill)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--accent:var(--fill);--accent-ink:var(--onfill);--accent-strong:var(--tx);--accent-soft:rgba(127,127,127,.2);--d-accent:var(--fill);--d-accent-ink:var(--onfill);--surface:var(--grp);--line:var(--ln);--fg:var(--tx);--muted:var(--mu)}}
+.bottomnav button svg{color:inherit!important;stroke:currentColor}
+/* Assistent: Knöpfe passen in eine Zeile */
+.stepnav .btn:disabled{display:none!important}
+.stepnav .row{min-width:0;flex-shrink:1}
+.stepnav .btn.ghost{padding:0 10px;font-size:15px;min-height:44px}
+.stepnav .btn.primary{padding:0 22px}
+.wiz .form,.ncwiz .form{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important}
+/* PC: Seitenleiste als helles Glas mit denselben Punkten wie unten am iPhone */
+.shell .side,:root[data-theme] .shell .side{background:var(--g-bg)!important;color:var(--tx)!important;border:0.5px solid var(--g-line)!important;box-shadow:inset 0 1px 0 var(--g-in),var(--g-shadow)!important;display:flex;flex-direction:column;gap:2px;padding:18px 12px}
+@media (max-width:1023px){.shell .side{display:none!important}}
+.dn-brand{padding:4px 12px 18px}.dn-brand b{display:block;font-size:22px;font-weight:700;letter-spacing:-.4px}.dn-brand small{color:var(--mu);font-size:13px}
+.dn-side{display:flex;align-items:center;gap:12px;width:100%;border:0;background:none;color:var(--tx);font:inherit;font-size:15px;padding:10px 12px;border-radius:14px;cursor:pointer;text-align:left}
+.dn-side svg{width:20px;height:20px;color:var(--mu)}
+.dn-side:hover{background:rgba(127,127,127,.1)}
+.dn-side[aria-current="page"]{background:var(--fill);color:var(--onfill);font-weight:600}
+.dn-side[aria-current="page"] svg{color:inherit}
+.dn-new{margin-top:auto;background:rgba(127,127,127,.12)}
+/* PC: Heute und Kalender in angenehmer Lesebreite */
+@media (min-width:1024px){#view:has(.dn-title){max-width:760px}}
+.btn.primary,.btn.p{background:var(--fill)!important;color:var(--onfill)!important;border-color:transparent!important}
+th,.label,.eyebrow{text-transform:none!important;letter-spacing:0!important}
+/* Schleier größer (Wunsch Dominik, 03.12.) */
+body::before{background:
+   radial-gradient(closest-side,rgba(157,184,217,.95),rgba(157,184,217,0)) -160px -140px/560px 560px no-repeat,
+   radial-gradient(closest-side,rgba(217,199,184,.85),rgba(217,199,184,0)) calc(100% + 170px) 60%/460px 460px no-repeat,
+   radial-gradient(closest-side,rgba(157,184,217,.6),rgba(157,184,217,0)) -120px 105%/420px 420px no-repeat!important;opacity:.6}
+@media (min-width:1024px){body::before{background:
+   radial-gradient(closest-side,rgba(157,184,217,.95),rgba(157,184,217,0)) -220px -220px/1000px 1000px no-repeat,
+   radial-gradient(closest-side,rgba(217,199,184,.85),rgba(217,199,184,0)) calc(100% + 260px) 70%/820px 820px no-repeat!important}}

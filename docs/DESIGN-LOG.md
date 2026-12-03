@@ -64,3 +64,21 @@ Vorlagen (verbindlich, unverändert abgelegt):
    Werkstattauftrag) als eine Frage je Bildschirm im Glas-Aussehen.
 3. Sichtprüfung iPhone 390 px, iPad, PC 1440 px, hell und dunkel; danach entscheidet Dominik über
    das Mergen nach `main`.
+
+## v.267 (Claude, 03.12.2026) – Reparatur und Fertigstellung des Aussehens
+
+Gefundene Fehler (Ursachen, nicht geraten):
+- **Startseite zeigte das alte Dashboard:** Die neuen Ansichten (Heute, Kalender, Leiste) wurden erst *nach* dem ersten Zeichnen eingehängt. Lösung: am Ende des Skripts einmal `render()`.
+- **Blauer Schleier unsichtbar:** `body::after` lag hinter dem Seitenhintergrund; zusätzlich überschrieb ein alter Safe-Area-Streifen (`body::before`, Höhe 0) jede Fläche. Lösung: Schleier als `body::before` über die ganze Seite, Inhalte darüber.
+- **Farbvariable kaputt:** `--bg:var(--bg)` verwies auf sich selbst und machte `--bg` ungültig. Entfernt.
+- **Plus-Menü bedeckte nach jedem Wechsel den ganzen Bildschirm:** Es nutzte die Klasse `.drawer`, die immer sichtbar ist. Jetzt eigenes Glas-Blatt `.dn-sheet`, standardmäßig verborgen.
+- **Fitting-Schrittleiste lag über dem Text:** `.stepbar` wurde als 4-px-Linie gestylt. Korrigiert.
+- **Dunkelmodus:** alte Orange-Akzente und weiße Schrift auf weißem Knopf. Neutral überschrieben.
+
+Neu/angepasst:
+- Untere Leiste: eine Glaspille (Heute, Kalender, Kunden, Werkstatt) mit Linien-Icons, rundes Glas-Plus daneben; ausgeblendet, solange ein Fenster offen ist.
+- PC: helle Glas-Seitenleiste mit denselben Punkten + Berichte, Alle Bereiche, „Neu“.
+- Seitentitel ohne Punkt, 34 px; Zurück-Knopf nicht auf den Hauptseiten; Kundenliste am iPhone als schlichte Liste.
+- Assistent: Knöpfe in einer Zeile, Formular ohne Kasten, Speicherstatus ausgeblendet.
+- FYF-Ride-Knopf („Mission starten“) in der Fitting-Kopfzeile ausgeblendet (Modul aus).
+- Daten, Funktionen und Datenmodell unverändert.
