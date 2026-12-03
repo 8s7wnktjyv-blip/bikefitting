@@ -2073,7 +2073,7 @@ const KEY = 'fitframe-demo-v3';
 const STORE={kind:'lokal im Browser (localStorage)',read(){ return localStorage.getItem(KEY); },write(json){ localStorage.setItem(KEY,json); return localStorage.getItem(KEY); }};
 let S;
 let storageOk = true;
-const APP_VER='2026-12-03.275';
+const APP_VER='2026-12-03.276';
 let loadIssue = null;
 function load(){
   let raw=null;
@@ -10013,13 +10013,13 @@ const NC_DISC=['Rennrad','Gravel','MTB','Triathlon','E-Bike Pendeln','Allroad'];
 const NC_BODY=[['height','Körpergröße','cm',100,230,'0.5'],['inseam','Schrittlänge','cm',45,110,'0.5'],['torso','Rumpflänge','cm',35,95,'0.5'],['arm','Armlänge','cm',40,95,'0.5'],['shoulder','Schulterbreite','cm',28,65,'0.5'],['footR','Fußlänge','mm',200,340,'1']];
 const NC_DISC_SUB={Rennrad:'Straße, Endurance, Aero',Gravel:'Schotter, Bikepacking',MTB:'XC, Trail, Enduro',Triathlon:'Zeitfahren, Aero-Position','E-Bike Pendeln':'Alltag, Arbeitsweg',Allroad:'Mischung aus allem'};
 const NC_STEPS=[
-  {t:'Wie heißt der Kunde?',lead:'Vor- und Nachname reichen. Alles andere kann später kommen.',html:()=>`
+  {t:'Wie heißt der Kunde?',lead:'Vor- und Nachname reichen. Maße kannst du später beim Fitting eintragen – für einen Werkstatt-Termin brauchst du sie gar nicht.',html:()=>`
     <div class="dn-field"><input class="input" id="nc_n" name="name" required autocomplete="off" placeholder="z. B. Markus Weber" aria-label="Name"><button class="dn-send" type="button" data-act="ncGo" data-d="1" aria-label="Weiter">${ic('arrow')}</button></div>`},
   {t:'Was wird gefittet?',lead:'Tippe die passende Disziplin an.',html:()=>`<div class="dn-opts">${NC_DISC.map((d,i)=>`<label class="dn-opt"><input type="radio" name="discipline" value="${d}" ${i===0?'checked':''}><div><b>${d}</b><small>${NC_DISC_SUB[d]||''}</small></div><span class="r"></span></label>`).join('')}</div>`},
   {t:'Wie erreichen wir ihn?',lead:'Freiwillig – für Termine und den Bericht.',html:()=>`
     <div class="field"><label for="nc_e">E-Mail</label><input class="input" id="nc_e" name="email" type="email" inputmode="email" autocomplete="off" placeholder="name@example.com"></div>
     <div class="field"><label for="nc_p">Telefon</label><input class="input" id="nc_p" name="phone" type="tel" inputmode="tel" placeholder="0171 …"></div>`},
-  {t:'Körpermaße',lead:'Was du schon weißt. Fehlende Maße schätzt FYF aus der Körpergröße (Häkchen im nächsten Schritt). Der Bereich am Feld zeigt, was plausibel ist.',html:()=>NC_BODY.map(([k,l,u,lo,hi,st])=>`<div class="field"><label for="nc_${k}">${l} (${u})</label><input class="input num" id="nc_${k}" name="${k}" type="number" step="${st}" min="${lo}" max="${hi}" inputmode="decimal" placeholder="${lo}–${hi}"></div>`).join('')},
+  {t:'Körpermaße',lead:'Freiwillig – sonst später beim Fitting. Was du schon weißt. Fehlende Maße schätzt FYF aus der Körpergröße (Häkchen im nächsten Schritt). Der Bereich am Feld zeigt, was plausibel ist.',html:()=>NC_BODY.map(([k,l,u,lo,hi,st])=>`<div class="field"><label for="nc_${k}">${l} (${u})</label><input class="input num" id="nc_${k}" name="${k}" type="number" step="${st}" min="${lo}" max="${hi}" inputmode="decimal" placeholder="${lo}–${hi}"></div>`).join('')},
   {t:'Noch ein paar Angaben',lead:'Geburtsdatum, Gewicht und ein kurzer Befund. Alles freiwillig.',html:()=>`
     <div class="field"><label for="nc_bd">Geburtsdatum</label><input class="input" id="nc_bd" name="birth" type="date" min="1920-01-01" max="${today()}"></div>
     <div class="field"><label for="nc_w">Gewicht (kg)</label><input class="input num" id="nc_w" name="weight" type="number" step="0.5" min="25" max="250" inputmode="decimal"></div>
@@ -10041,6 +10041,7 @@ function ncShow(){
   if(back) back.disabled=i===0; if(skip) skip.hidden=i>=n-1;
   if(next) next.textContent=i>=n-1?'Kunde anlegen':'Weiter';
   if(back) back.style.visibility=i===0?'hidden':'visible';
+  const later=document.getElementById('ncLater'); if(later) later.hidden=i===0||i>=n-1;
   const st=document.querySelector(`#ncForm .wizstep[data-step="${i}"]`); if(st){ st.classList.remove('dn-in'); void st.offsetWidth; st.classList.add('dn-in'); }
 }
 function ncCheck(i){
@@ -10059,7 +10060,7 @@ Object.assign(ACT,{
       <p class="dn-wk">Neuer Kunde · <span id="ncCount">1 von ${NC_STEPS.length}</span></p>
       <h2 class="dn-q" id="ncTitle">${NC_STEPS[0].t}</h2><p class="dn-h" id="ncLead">${NC_STEPS[0].lead}</p>
       <form id="ncForm" class="form" data-form="customer" data-wiz="1" data-id="nc" autocomplete="off">${ncStepsHtml()}
-        <div class="dn-foot"><button class="btn primary dn-next" type="button" id="ncNext" data-act="ncGo" data-d="1">Weiter</button><p class="dn-saved"><span class="savepill" data-drawer>Automatisch gespeichert</span></p></div>
+        <div class="dn-foot"><button class="btn primary dn-next" type="button" id="ncNext" data-act="ncGo" data-d="1">Weiter</button><button class="dn-later" type="button" id="ncLater" data-act="ncSave" hidden>Jetzt anlegen – Maße später</button><p class="dn-saved"><span class="savepill" data-drawer>Automatisch gespeichert</span></p></div>
       </form></div>`);
     ncShow();
     try{ const fm=document.getElementById('ncForm'); fm.addEventListener('keydown',e=>{ if(e.key==='Enter'&&e.target.tagName==='INPUT'&&e.target.type!=='checkbox'){ e.preventDefault(); ACT.ncGo({dataset:{d:'1'}}); } }); }catch(e){}
@@ -10164,6 +10165,7 @@ Object.assign(ACT,{
     safe(()=>{ const n=(cloudReady()&&NET.newCount)||0; if(n) todo.push({r:1,dot:B,t:n===1?'1 neue Anfrage':n+' neue Anfragen',s:'Von Kunden über Pass oder Profil',a:'data-nav="netz"'}); });
     (S.workshop||[]).filter(w=>w.status==='Abholbereit').forEach(w=>todo.push({r:2,dot:G,t:`${w.title} ist fertig`,s:cn(w.customerId)+' kann abholen',a:`data-act="openWO" data-id="${w.id}"`}));
     (S.workshop||[]).filter(w=>!woIsDone(w.status)&&w.due===td).forEach(w=>todo.push({r:2,dot:N,t:w.title,s:'heute fällig',a:`data-act="openWO" data-id="${w.id}"`}));
+    safe(()=>reminders().forEach(r=>{ const c=cust(r.c); todo.push({r:r.k==='appt'||r.k==='fit'?0.5:1,dot:r.warn?R:B,t:(r.k==='appt'||r.k==='fit'?'Erinnern: ':'')+r.t+(c&&c.name&&!String(r.sub).includes(c.name)?' · '+c.name:''),s:r.sub+' · Nachricht antippen',a:`data-act="remMsg" data-k="${r.k}" data-id="${esc2(r.id)}"`}); }));
     todo.sort((a,b)=>a.r-b.r);
     const TODOS=ui.dnAllTodo?todo:todo.slice(0,6);
     /* Hinweise (Speicher, Sicherung, Einrichtung) wie früher oben */
@@ -10255,6 +10257,20 @@ Object.assign(ACT,{
     dnNext(){ const m=new Date((ui.calMonthK||ui.dnMonth||today().slice(0,7))+'-15T12:00'); m.setMonth(m.getMonth()+1); ui.dnMonth=ui.calMonthK=m.toISOString().slice(0,7); ui.dnDay=null; render(); },
     dnView(el){ ui.calMode=el.dataset.v==='woche'?'woche':'monat'; render(); }
   });
+}
+/* ---------- v.276: Erinnerung 24 h vorher an den Kunden ----------
+   Alle Termine von morgen (Fitting, Werkstatt-Abgabe, Abholung, Beratung, Quick-Fit, Nachkontrolle)
+   und geplante Fittings stehen auf „Heute“ unter „Zu erledigen“. Antippen → fertiger Text per
+   WhatsApp, SMS oder E-Mail → „Erledigt“. Automatischer Versand braucht einen Versanddienst (noch nicht eingerichtet). */
+{ const R0=reminders, T0=remText, M0=remMark;
+  reminders=function(){ const out=R0.apply(this,arguments); try{ const tm=dayOff(1);
+    const covered=new Set(appts().filter(a=>a.date===tm&&a.customerId).map(a=>a.customerId));
+    (S.sessions||[]).filter(x=>x.date===tm&&x.status!=='abgesagt'&&x.status!=='abgeschlossen'&&!x.reminded&&!covered.has(x.customerId)).forEach(x=>{ if(cust(x.customerId)&&cust(x.customerId).id) out.push({k:'fit',id:x.id,c:x.customerId,t:`Termin morgen ${x.time||''}`.trim(),sub:`${x.type||'Fitting'} · ${cust(x.customerId).name}`}); });
+  }catch(e){} return out; };
+  remText=function(r){ if(r&&r.k==='fit'){ const x=(S.sessions||[]).find(y=>y.id===r.id), c=cust(r.c), n=firstName(c); const d=new Date(x.date+'T12:00').toLocaleDateString('de-DE',{weekday:'long',day:'2-digit',month:'2-digit'});
+      return `Hallo ${n},\nkurze Erinnerung an dein Bikefitting (${x.type||'Fitting'}) morgen, ${d}${x.time?', um '+x.time+' Uhr':''}.${S.shop&&S.shop.addr?'\nAdresse: '+S.shop.addr:''}\nBitte bring dein Rad, deine Radschuhe und deine Radkleidung mit. Falls etwas dazwischenkommt, sag bitte kurz Bescheid.${sig2()}`; }
+    return T0.apply(this,arguments); };
+  remMark=function(k,id){ if(k==='fit'){ const x=(S.sessions||[]).find(y=>y.id===id); if(x) x.reminded=today(); return; } return M0.apply(this,arguments); };
 }
 /* Erste Ansicht nach allen Ergänzungen neu zeichnen (sonst zeigt der Start das alte Dashboard). */
 try{ render(); }catch(e){ console.error(e); }

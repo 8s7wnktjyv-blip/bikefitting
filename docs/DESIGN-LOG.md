@@ -138,3 +138,8 @@ Neu/angepasst:
 - Hell/Dunkel-Knopf oben rechts wieder sichtbar (runder Glasknopf neben dem Profil).
 - Sicherungs-Erinnerung nicht mehr auf „Heute“ (Wunsch Dominik); Sichern bleibt unter Einstellungen & Daten.
 - Leere Messwerte in der Fitting-Karte klein nebeneinander. Zurück-Knopf rund.
+
+## v.276 – Kunde ohne Maße, Erinnerung am Vortag
+- Neuer Kunde: ab Schritt 2 Knopf „Jetzt anlegen – Maße später“ (für Werkstatt-Kunden und Fitting-Termine, Maße beim Fitting).
+- Erinnerungen am Vortag: alle Termine von morgen (Fitting, Werkstatt-Abgabe/-Abholung, Beratung, Quick-Fit, Nachkontrolle) und geplante Fittings stehen auf „Heute“ oben in „Zu erledigen“ („Erinnern: …“). Antippen → fertiger Text per WhatsApp/SMS/E-Mail → „Erledigt“. Fitting-Text mit Hinweis auf Rad, Schuhe, Radkleidung.
+- Kein automatischer Versand: braucht einen Versanddienst (z. B. E-Mail über Supabase-Funktion + Mail-Anbieter) – erst nach Zustimmung.
