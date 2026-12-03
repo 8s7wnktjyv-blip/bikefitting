@@ -2076,7 +2076,7 @@ const KEY = 'fitframe-demo-v3';
 const STORE={kind:'lokal im Browser (localStorage)',read(){ return localStorage.getItem(KEY); },write(json){ localStorage.setItem(KEY,json); return localStorage.getItem(KEY); }};
 let S;
 let storageOk = true;
-const APP_VER='2026-12-03.281';
+const APP_VER='2026-12-03.282';
 let loadIssue = null;
 function load(){
   let raw=null;
@@ -2185,7 +2185,7 @@ async function cloudRoleCheck(){ const uid=clUid(); let m;
   if(!m||!m[0]){ CL.tenant=null; CL.role=null; CL.ver=0; CL.removed=true; await clClosedCheck(); clSave(); clStatus('setup'); render(); return false; }
   if(m[0].role!==CL.role){ CL.role=m[0].role; clSave(); render(); } return true; }
 // Datenbank-Stand prüfen: fyf_schema() kommt aus docs/supabase/alles.sql. Fehlt sie oder ist sie älter, zeigt die App, wie man aktualisiert.
-const DB_SCHEMA=31; let dbSchema=null;
+const DB_SCHEMA=33; let dbSchema=null;
 async function dbCheck(){ if(!(CL.url&&CL.key)) return;
   try{ const v=await clRaw('/rest/v1/rpc/fyf_schema',{method:'POST',body:'{}'},false); dbSchema=Number(v)||0; }
   catch(e){ if(e.offline) return; dbSchema=(e.status===404||/fyf_schema|could not find/i.test(String(e.message||'')))?0:null; }
@@ -10301,6 +10301,274 @@ Object.assign(ACT,{
   }catch(e){ console.error(e); } };
 }
 Object.assign(ACT,{ dnApptNew(el){ apptDrawer(null,{date:(el&&el.dataset&&el.dataset.d)||ui.dnDay||today()}); } });
+/* ===== v.282 Ausbau nach Produktprüfung (03.12.2026) ============================================
+   Paket 1 Zahlungen, Kasse, E-Rechnung · Paket 2 Werkstatt (Rechnung aus Auftrag) ·
+   Paket 3 Lager (Bestellung je Lieferant, Veloconnect vorbereitet) · Paket 4 Cloud (nichts erzwingen) ·
+   Paket 6 Import (Zeilenfehler, Doppelte) · Paket 9 Verkaufsvorbereitung (Konfigurator, ROI, Demo).
+   Feste Regeln: nichts wird gelöscht, neue Felder sind optional, alte Daten laden weiter.
+   Was einen Anbieter braucht, ist hier ehrlich als „nicht angebunden“ gekennzeichnet. */
+function dzNum(s){ s=String(s==null?'':s).trim().replace(/[^\d,.\-]/g,''); if(!s) return null; if(/,/.test(s)) s=s.replace(/\./g,'').replace(',','.'); const n=Number(s); return isFinite(n)?Math.round(n*100)/100:null; }
+function dzDate(s){ s=String(s||'').trim(); let m=s.match(/^(\d{1,2})\.(\d{1,2})\.(\d{2,4})$/); if(m){ const y=m[3].length===2?'20'+m[3]:m[3]; return y+'-'+String(m[2]).padStart(2,'0')+'-'+String(m[1]).padStart(2,'0'); } m=s.match(/^(\d{4})-(\d{2})-(\d{2})/); return m?m[0]:null; }
+
+/* ---------- Paket 1: Zahlungen, Kasse, E-Rechnung ---------- */
+/* Mehr Zahlarten: Leasing getrennt vom Eigenanteil, Kartenterminals einzeln benannt.
+   Nichts wird umbenannt – nur ergänzt, damit alte Zahlungen lesbar bleiben. */
+['Leasing (JobRad)','Leasing (BusinessBike)','Leasing (Bikeleasing)','Dienstrad-Leasing','Karte (SumUp-Terminal)','Karte (Zettle)','Karte (myPOS)','Gutschein (Einlösung)','Überweisung (Kassenimport)'].forEach(function(m){ try{ if(PAY_METHODS.indexOf(m)<0) PAY_METHODS.push(m); }catch(e){} });
+function invPayState(inv){ const tot=invCalc(inv).total, paid=Math.round(paidOf(inv)*100)/100, open=Math.round((tot-paid)*100)/100;
+  return {tot:tot,paid:paid,open:open,part:paid>0.004&&open>0.004,done:tot-paid<=0.004,over:paid-tot>0.004}; }
+/* Status: offen / teilweise bezahlt / bezahlt – nur Anzeige, gespeichert bleibt der bisherige Stand. */
+const dz_chip0=invStatusChip;
+invStatusChip=function(i){ try{ if(i&&i.type!=='storno'&&i.status!=='storniert'){ const s=invPayState(i);
+  if(s.part) return '<span class="chip nodot c-warn">teilweise bezahlt</span>';
+  if(s.done) return '<span class="chip nodot c-ok">bezahlt</span>'; } }catch(e){} return dz_chip0.apply(this,arguments); };
+/* Zahlarten-Kasten: klare Hinweise zu Kasse/TSE und zum Import. */
+const dz_pay0=payHtml;
+payHtml=function(inv){ let h=''; try{ h=dz_pay0.apply(this,arguments); }catch(e){ return ''; } if(!h) return h;
+  h=h.replace('Barzahlungen gehören zusätzlich in deine Kasse bzw. dein Kassenbuch.','Barzahlung bitte in der Ladenkasse mit TSE buchen – FYF übernimmt nur den Vermerk.');
+  h=h.replace('Die automatische Übergabe an SumUp ist noch nicht angebunden.','Kartenterminal (SumUp, Zettle, myPOS) und Kasse sind <b>nicht angebunden</b>: Beträge hier eintippen oder als CSV übernehmen.');
+  return h+'<div class="row" style="gap:6px;flex-wrap:wrap;margin-top:6px"><button class="btn sm ghost" data-act="payImport" style="min-height:44px">Kartenzahlungen aus CSV</button><span class="faint13">Nichts wird ohne Bestätigung gebucht.</span></div>'; };
+/* Kassen-/TSE-Schnittstelle: nur vorbereitet, nichts angebunden, kein Anbieter gebucht. */
+const kasseAdapter={status:'nicht angebunden',providers:['fiskaly','Deutsche Fiskal'],ready:false,
+  async book(){ return {ok:false,reason:'Kasse und TSE sind nicht angebunden'}; },
+  info(){ return 'Kasse/TSE nicht angebunden – Ablauf und Anbieter in docs/KASSE-TSE-PLAN.md (ohne Gewähr).'; } };
+/* Reiseprüfung vor dem Erzeugen der E-Rechnung: Pflichtfelder klar benennen, nie still abschneiden. */
+const dz_xml0=ACT.invXmlDl;
+ACT.invXmlDl=function(el){ try{ const inv=invoices().find(x=>x.id===el.dataset.id); if(inv){ const R=invCheck(inv); const schlimm=R.list.filter(x=>x.lv==='bad');
+  if(schlimm.length){ toast('E-Rechnung: '+schlimm.length+' Pflichtangabe(n) fehlen oder sind falsch – XML wird trotzdem erzeugt, bitte prüfen',true); } } }catch(e){}
+  return dz_xml0.apply(this,arguments); };
+const dz_inv0=invOpenHtml;
+invOpenHtml=function(inv){ let h=''; try{ h=dz_inv0.apply(this,arguments); }catch(e){ return ''; }
+  try{ h+='<p class="faint" style="font-size:12px;margin:8px 0 0">E-Rechnung (XRechnung, Syntax CII): <b>nicht amtlich geprüft</b> – vor dem ersten Versand mit dem KoSIT-Validator prüfen: <a href="https://github.com/itplr-kosit/validator" target="_blank" rel="noopener">github.com/itplr-kosit/validator</a></p>'; }catch(e){} return h; };
+/* Zahlungen aus Karten- oder Kassen-CSV: Vorschlag, Vorschau, Bestätigung – nichts automatisch. */
+function dzPI(){ return ui.dzPayImp=ui.dzPayImp||{p:null,map:{},rows:null}; }
+const DZ_PI_F=[['date','Datum',/datum|date|tag|buchung/i],['amount','Betrag',/betrag|summe|amount|total|umsatz|brutto/i],['purpose','Verwendungszweck / Beleg',/verwend|zweck|beleg|refer|buchungstext|description|memo|auftrag/i]];
+function dzPayMatch(amount,date,purpose){
+  const offen=invoices().filter(i=>i.type!=='storno'&&i.status!=='storniert').map(i=>({i:i,st:invPayState(i)})).filter(x=>x.st.open>0.004);
+  const nr=/RE-\d{4}-\d{4}/.exec(String(purpose||''));
+  if(nr){ const hit=offen.filter(x=>x.i.no===nr[0])[0]; return {inv:hit?hit.i:null,why:hit?'Nummer steht im Verwendungszweck':'Rechnung '+nr[0]+' ist nicht offen',by:'no'}; }
+  if(amount==null) return {inv:null,why:'Betrag fehlt',by:''};
+  const c=offen.filter(x=>Math.abs(x.st.open-amount)<=0.02);
+  if(c.length===1) return {inv:c[0].i,why:'Offener Betrag passt genau',by:'amount'};
+  if(c.length>1) return {inv:null,why:c.length+' offene Rechnungen mit diesem Betrag – bitte Nummer im Verwendungszweck',by:''};
+  return {inv:null,why:'Keine offene Rechnung über '+eur(amount),by:''};
+}
+function dzPayPreview(){
+  const st=dzPI(), P=st.p; if(!P){ st.rows=null; return; }
+  const g=(r,k)=>{ const i=st.map[k]; return i==null||i===''?'':String(r[Number(i)]==null?'':r[Number(i)]).trim(); };
+  st.rows=P.rows.slice(0,500).map(function(r){
+    const amount=dzNum(g(r,'amount')), date=dzDate(g(r,'date'))||today(), purpose=g(r,'purpose');
+    const m=dzPayMatch(amount,date,purpose);
+    return {amount:amount,date:date,purpose:purpose,inv:m.inv,why:m.why,by:m.by,ok:!!m.inv,err:amount==null&&g(r,'amount')?'Betrag nicht lesbar':''};
+  });
+}
+function dzPayImpHtml(){
+  const st=dzPI(), P=st.p, rows=st.rows||[];
+  const nOk=rows.filter(r=>r.ok&&r.inv).length;
+  return '<div class="dn-sec">Zahlungen aus Karte oder Kasse (CSV)</div>'+
+  '<div class="dn-grp" style="padding:12px">'+
+  '<p class="muted" style="margin:0 0 8px;font-size:13.5px">Export aus SumUp, Zettle, myPOS oder der Kassen-Tagesabschluss. Erkannt werden Datum, Betrag und Verwendungszweck (dort steht die Rechnungsnummer).</p>'+
+  '<label class="btn" for="dzpay_f" style="min-height:44px;display:inline-flex;align-items:center">CSV-Datei wählen</label><input class="vh" type="file" id="dzpay_f" accept=".csv,text/csv,text/plain" data-change="dzPayFile">'+
+  (P?'<p class="faint13" style="margin:8px 0 6px">'+P.rows.length+' Zeilen · Trennzeichen „'+(P.sep==='\t'?'Tab':esc(P.sep))+'“</p>'+
+    DZ_PI_F.map(function(f){ const k=f[0], l=f[1];
+      return '<div class="field"><label for="dzpi_'+k+'">'+l+'</label><select class="input" id="dzpi_'+k+'" data-change="dzPayMap" data-k="'+k+'">'+
+        opts([['','– nicht übernehmen –']].concat(P.head.map(function(h,i){ return [String(i),h||('Spalte '+(i+1))]; })), st.map[k]==null?'':st.map[k])+'</select></div>'; }).join(''):'')+
+  '</div>'+
+  (rows.length?('<div class="dn-sec">Vorschau · '+nOk+' von '+rows.length+' bestätigt</div><div class="dn-grp">'+
+    rows.map(function(r,n){
+      const farbe=r.inv?'#34C759':(r.why?'#FF9500':'#FF3B30');
+      const txt=r.inv?('Diese Zahlung gehört zu Rechnung '+r.inv.no+'? '+r.why):(r.err||r.why||'nicht zugeordnet');
+      return '<div class="dn-row" style="align-items:flex-start;flex-wrap:wrap"><span class="dn-dot" style="background:'+farbe+';margin-top:7px"></span>'+
+        '<div style="flex:1 1 150px"><p>'+esc(r.date||'–')+' · '+(r.amount==null?'–':eur(r.amount))+'</p><p class="s">'+esc(txt)+'</p>'+
+        (r.purpose?'<p class="s">'+esc(String(r.purpose).slice(0,90))+'</p>':'')+'</div>'+
+        '<label class="row" style="gap:6px;align-items:center;min-height:44px"><input type="checkbox" data-change="dzPayOk" data-n="'+n+'" '+(r.ok?'checked':'')+' '+(r.inv?'':'disabled')+'> übernehmen</label></div>'; }).join('')+
+    '</div><div class="row" style="gap:6px;margin-top:10px;flex-wrap:wrap"><button class="btn primary" data-act="dzPayBook" style="min-height:44px">Zahlungen buchen ('+nOk+')</button><button class="btn ghost" data-act="close" style="min-height:44px">Abbrechen</button></div>'+
+    '<p class="faint" style="font-size:12px;margin:8px 0 0">Ohne Häkchen wird nichts gebucht. Danach ist die Rechnung teilweise oder ganz bezahlt.</p>')
+   :''));
+}
+ACT.payImport=function(){ ui.dzPayImp={p:null,map:{},rows:null}; openDrawer('Zahlungen übernehmen',dzPayImpHtml()); };
+CHG.dzPayFile=async function(el){ const f=el.files&&el.files[0]; if(!f) return; if(f.size>3e6){ toast('Datei zu groß (max. 3 MB)',true); return; }
+  let t=await f.text(); if(/�/.test(t)){ try{ t=new TextDecoder('windows-1252').decode(await f.arrayBuffer()); }catch(e){} }
+  const P=csvParse(t); if(!P.head.length||!P.rows.length){ toast('Keine Daten erkannt',true); return; }
+  const st=dzPI(); st.p=P; st.map={};
+  DZ_PI_F.forEach(function(f2){ const re=f2[2]; const i=P.head.findIndex(function(h){ return re.test(h)&&Object.keys(st.map).every(function(k){ return st.map[k]!==String(P.head.indexOf(h)); }); });
+    if(i>=0&&Object.keys(st.map).every(function(k){ return st.map[k]!==String(i); })) st.map[f2[0]]=String(i); });
+  dzPayPreview(); openDrawer('Zahlungen übernehmen',dzPayImpHtml()); };
+CHG.dzPayMap=function(el){ const st=dzPI(); st.map[el.dataset.k]=el.value; dzPayPreview(); openDrawer('Zahlungen übernehmen',dzPayImpHtml()); };
+CHG.dzPayOk=function(el){ const st=dzPI(); const r=(st.rows||[])[Number(el.dataset.n)]; if(r) r.ok=!!el.checked;
+  const b=document.querySelector('[data-act="dzPayBook"]'); if(b) b.textContent='Zahlungen buchen ('+(st.rows||[]).filter(x=>x.ok&&x.inv).length+')'; };
+ACT.dzPayBook=function(){ const st=dzPI(); const rows=(st.rows||[]).filter(r=>r.ok&&r.inv); if(!rows.length){ toast('Keine Zahlung bestätigt',true); return; }
+  let n=0;
+  rows.forEach(function(r){ const inv=r.inv; const offen=invPayState(inv).open; if(!(offen>0.004)) return;
+    const a=Math.min(r.amount==null?offen:r.amount,offen); if(!(a>0)) return;
+    payments().unshift({id:uid('pay'),invId:inv.id,date:r.date||today(),amount:Math.round(a*100)/100,method:'Karte (anderes Terminal)',kind:'Zahlung',note:'Kassenimport'+(r.purpose?' · '+String(r.purpose).slice(0,80):'')});
+    const left=invPayState(inv).open;
+    if(left<=0.004){ inv.status='bezahlt'; inv.paidAt=r.date||today(); }
+    else { inv.status='offen'; delete inv.paidAt; }
+    n++; });
+  audit('Kassenimport: '+n+' Zahlung(en) gebucht'); save(); ui.dzPayImp={p:null,map:{},rows:null}; closeDrawer(); render(); toast(n+' Zahlung'+(n===1?'':'en')+' gebucht'); };
+function dzKasseHtml(){ const part=invoices().filter(function(i){ return i.type!=='storno'&&i.status!=='storniert'&&invPayState(i).part; }).length;
+  const mon=today().slice(0,7); const sum=payments().filter(function(p){ return String(p.date||'').slice(0,7)===mon; }).reduce(function(a,p){ return a+Number(p.amount||0); },0);
+  return panel('Kasse, Zahlungen & TSE','<div class="stack"><div class="row" style="gap:8px;flex-wrap:wrap">'+
+    '<span class="chip nodot">'+part+' teilweise bezahlt</span>'+
+    '<span class="chip nodot">'+eur(sum)+' Zahlungen in diesem Monat</span>'+
+    '<span class="chip nodot c-warn">Kasse/TSE nicht angebunden</span></div>'+
+    '<div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn sm" data-act="payImport" style="min-height:44px">Kartenzahlungen aus CSV</button><button class="btn sm ghost" data-act="dzKasseInfo" style="min-height:44px">Was fehlt zur Kasse?</button></div>'+
+    '<p class="faint" style="font-size:12px;margin:0">FYF ist keine Kasse: Barzahlungen laufen über die Ladenkasse mit TSE. FYF übernimmt nur den Vermerk. Ablauf und Anbieter: docs/KASSE-TSE-PLAN.md.</p></div>'); }
+ACT.dzKasseInfo=function(){ openDrawer('Kasse & TSE','<div class="stack"><p style="margin:0">FYF bucht keine Barumsätze und ist keine Kasse. Eine echte TSE braucht einen zertifizierten, kostenpflichtigen Anbieter (z. B. fiskaly oder Deutsche Fiskal) – <b>nicht angebunden</b>. Es ist kein Anbieter beauftragt und kein Schlüssel hinterlegt.</p>'+
+  '<div class="dn-sec">Was heute geht</div><div class="dn-grp">'+
+  '<div class="dn-row"><div><p>Zahlung zur Rechnung</p><p class="s">Bar, Karte, Überweisung, PayPal, Gutschein, Leasing</p></div></div>'+
+  '<div class="dn-row"><div><p>Kartenzahlungen als CSV</p><p class="s">SumUp, Zettle, myPOS · Vorschau und Bestätigung</p></div></div>'+
+  '<div class="dn-row"><div><p>Bar</p><p class="s">Vermerk in FYF, gebucht in der Ladenkasse mit TSE</p></div></div></div>'+
+  '<p class="faint" style="font-size:12px;margin:0">Anbieter, Ablauf und Kosten ohne Gewähr: docs/KASSE-TSE-PLAN.md</p></div>'); };
+{ const VR=VIEWS.rechnungen; VIEWS.rechnungen=function(){ let h=''; try{ h=VR.apply(this,arguments); }catch(e){ return ''; } try{ if(!(typeof srvHidden==='function'&&srvHidden('invoices'))) h+=dzKasseHtml(); }catch(e){} return h; }; }
+
+/* ---------- Paket 2: Werkstatt – Rechnung aus Auftrag, Teile-Warnung ---------- */
+ACT.woInvoice=function(el){ const w=S.workshop.filter(function(x){ return x.id===el.dataset.id; })[0]; if(!w) return;
+  const c=cust(w.customerId)||{}; const items=w.positions.filter(function(p){ return Number(p.qty)>0; }).map(function(p){ return {name:p.t,qty:Number(p.qty),price:Number(p.price)||0}; });
+  if(!items.length){ toast('Erst Positionen erfassen',true); return; }
+  const pre={customerId:c.id||null,buyer:{name:c.name||'',email:c.email||'',...(c.invAddr||{})},items:items,mode:(c.invAddr&&c.invAddr.company)?'netto':'brutto',serviceDate:w.due||today(),note:'Auftrag '+w.id+' – '+(w.title||'')};
+  closeDrawer(); openDrawer('Rechnung zu '+w.id,invFormHtml(pre)); };
+{ const WD=woDrawer; woDrawer=function(id){ WD.apply(this,arguments);
+  try{ const w=S.workshop.filter(function(x){ return x.id===id; })[0], box=document.getElementById('drawerBody');
+    if(!w||!box||box.querySelector('[data-dz-woinv]')) return;
+    if(!['Übergeben','Storniert'].includes(w.status)&&w.positions.length)
+      box.insertAdjacentHTML('beforeend','<hr><div class="stack" data-dz-woinv><h3 style="margin:0">Rechnung</h3><button class="btn primary" data-act="woInvoice" data-id="'+esc(w.id)+'" style="min-height:44px">Rechnung aus Auftrag erstellen</button><p class="faint" style="font-size:12px;margin:0">Positionen und Arbeitszeit werden übernommen; die Pflichtangaben prüft FYF vor dem Erzeugen.</p></div>');
+  }catch(e){} }; }
+{ const WP=FORMS.woPos; FORMS.woPos=function(f,d){ const w=S.workshop.filter(function(x){ return x.id===f.dataset.id; })[0]; const r=WP.apply(this,arguments);
+  try{ if(w&&String(d.get('kind'))==='Teil'){ const it=S.inventory.filter(function(i){ return i.name===String(d.get('t')||'').trim(); })[0];
+    const q=Number(String(d.get('qty')||'').replace(',','.'))||0;
+    if(it&&it.stock<q) toast(it.name+': nur '+it.stock+' im Lager – bitte beim Lieferanten bestellen',true); } }catch(e){} return r; }; }
+
+/* ---------- Paket 3: Lager – Bestellung je Lieferant, Veloconnect vorbereitet ---------- */
+function dzOrderGroups(){ const g=orderSuggest(); const out=[];
+  suppliers().forEach(function(s){ const L=g[s.id]||[]; if(L.length) out.push({s:s,L:L}); });
+  if((g['']||[]).length) out.push({s:{id:'',name:'ohne Lieferant'},L:g['']});
+  return out; }
+function dzOrderText(s,L){ return 'Bestellung '+(shopName()||'FYF')+'\n\n'+L.map(function(x){ return x.need+' × '+x.name+' ('+x.sku+')'; }).join('\n')+'\n\nBitte Liefertermin und Preis bestätigen.\n\n'+(shopName()||'')+((S.shop&&S.shop.phone)?'\n'+S.shop.phone:''); }
+function dzOrderCsv(s,L){ return '﻿'+[csvLine(['Artikelnummer','Artikel','Menge','Mindestbestand','Bestand','Lieferant'])].concat(L.map(function(x){ return csvLine([x.sku,x.name,x.need,x.min,x.stock,s.name||'']); })).join('\n'); }
+ACT.dzOrderCsv=function(el){ const sup=el.dataset.sup==null?'':el.dataset.sup; const s=suppliers().filter(function(x){ return x.id===sup; })[0]||{id:'',name:'ohne Lieferant'}; const L=orderSuggest()[sup]||[];
+  if(!L.length){ toast('Dafür ist nichts zu bestellen',true); return; }
+  try{ download('Bestellung-'+(String(s.name||'Lieferant').replace(/[^\w]+/g,'-'))+'-'+today()+'.csv',dzOrderCsv(s,L),'text/csv;charset=utf-8'); toast('Bestellliste als CSV'); }catch(e){ copyText(dzOrderCsv(s,L)); } };
+ACT.dzOrderMail=function(el){ const sup=el.dataset.sup==null?'':el.dataset.sup; const s=suppliers().filter(function(x){ return x.id===sup; })[0]||{id:'',name:'ohne Lieferant'}; const L=orderSuggest()[sup]||[];
+  if(!L.length){ toast('Dafür ist nichts zu bestellen',true); return; }
+  const t=dzOrderText(s,L);
+  openDrawer('Bestellung an '+(s.name||'Lieferanten'),'<div class="stack"><div class="msgbox"><textarea class="input" readonly style="min-height:140px">'+esc(t)+'</textarea><div class="row" style="gap:6px;flex-wrap:wrap">'+
+    (s.email?'<a class="btn sm" href="mailto:'+esc(s.email)+'?subject='+encodeURIComponent('Bestellung '+(shopName()||''))+'&body='+encodeURIComponent(t)+'" style="min-height:44px">E-Mail</a>':'<span class="chip nodot c-warn">keine E-Mail beim Lieferanten</span>')+
+    '<button class="btn sm" data-act="msgCopy" data-t="'+esc(t)+'" style="min-height:44px">Kopieren</button>'+
+    '<button class="btn sm ghost" data-act="dzOrderCsv" data-sup="'+esc(s.id||'')+'" style="min-height:44px">CSV</button></div>'+
+    '<p class="faint13">Wird über deine eigene Mail-App geöffnet – FYF verschickt nichts automatisch.</p></div></div>'); };
+function dzOrderHtml(){ const G=dzOrderGroups(); if(!G.length) return '';
+  return panel('Bestellung je Lieferant','<div class="dn-grp">'+G.map(function(x){ const s=x.s,L=x.L;
+    return '<div class="dn-row" style="align-items:flex-start;flex-wrap:wrap"><div style="flex:1 1 160px"><p>'+esc(s.name||'ohne Lieferant')+'</p><p class="s">'+L.length+' Artikel · '+L.reduce(function(a,y){ return a+y.need; },0)+' Stück'+(s.email?' · '+esc(s.email):'')+'</p></div>'+
+      '<div class="row" style="gap:6px"><button class="btn sm" data-act="dzOrderMail" data-sup="'+esc(s.id||'')+'" style="min-height:44px">E-Mail schreiben</button><button class="btn sm ghost" data-act="dzOrderCsv" data-sup="'+esc(s.id||'')+'" style="min-height:44px">CSV</button></div></div>'; }).join('')+'</div><p class="faint" style="font-size:12px;margin:0">Mengen wie im Bestellvorschlag (auf das Doppelte des Mindestbestands, abzüglich offener Bestellungen).</p>'); }
+function dzVeloHtml(){ const c=((S.settings||{}).velo)||{};
+  return panel('Veloconnect (vorbereitet)','<div class="stack"><p class="muted" style="margin:0;font-size:13.5px">Händler-Zugang für den elektronischen Bestellabgleich. <b>Nicht angebunden</b> – es werden keine Zugangsdaten gespeichert, nichts abgerufen und nichts bestellt.</p>'+
+  '<form class="form" data-form="dzVelo"><div class="field wide"><label for="dzv_u">Händler-Zugang hinterlegen</label><input class="input" id="dzv_u" name="glid" value="'+esc(c.glid||'')+'" placeholder="z. B. Händlernummer" maxlength="40"></div>'+
+  '<div class="wide row" style="gap:6px;flex-wrap:wrap"><button class="btn sm" type="submit" style="min-height:44px">Vormerken</button><span class="chip nodot c-warn">Abfrage folgt</span></div></form>'+
+  (c.at?'<p class="faint13">Vorgemerkt am '+esc(c.at)+' – ohne Abfrage.</p>':'')+
+  '<p class="faint" style="font-size:12px;margin:0">Ablauf: docs/VELOCONNECT-PLAN.md. Ein echter Abruf braucht einen Vertrag mit Veloconnect und einen Schlüssel – beides gibt es hier nicht.</p></div>'); }
+FORMS.dzVelo=function(f,d){ S.settings=S.settings||{}; S.settings.velo={glid:String(d.get('glid')||'').trim().slice(0,40),at:nowStamp()}; audit('Veloconnect-Zugang vorgemerkt (nicht angebunden)'); save(); render(); toast('Vorgemerkt – Abfrage folgt'); };
+{ const VL=VIEWS.lager; VIEWS.lager=function(){ let h=''; try{ h=VL.apply(this,arguments); }catch(e){ return ''; } try{ h+=dzOrderHtml()+dzVeloHtml(); }catch(e){} return h; }; }
+
+/* ---------- Paket 4: Cloud – nichts erzwingen ---------- */
+function dzCloudHint(){ try{ if(cloudReady()) return ''; }catch(e){ return ''; }
+  const own=S.customers.filter(function(c){ return !isDemoCust(c.id); }).length; if(!own) return '';
+  if((S.settings||{}).cloudAsk) return '';
+  return '<section class="dn-grp" style="margin-top:14px"><div class="dn-row" style="align-items:flex-start"><div><p>Für mehrere Geräte und Mitarbeiter: Cloud einrichten</p><p class="s">'+own+' eigene Kunden liegen nur auf diesem Gerät. Freiwillig – ohne Cloud läuft die Demo weiter lokal.</p></div></div>'+
+  '<div class="row" style="gap:6px;padding:0 14px 12px;flex-wrap:wrap"><button class="btn sm primary" data-act="dzCloudGo" style="min-height:44px">Cloud einrichten</button><button class="btn sm ghost" data-act="dzCloudLater" style="min-height:44px">Später</button></div></section>'; }
+ACT.dzCloudGo=function(){ closeDrawer(); go('mehr'); setTimeout(function(){ const e=document.getElementById('cloudBox'); if(e) e.scrollIntoView({block:'start'}); },150); };
+ACT.dzCloudLater=function(){ S.settings=S.settings||{}; S.settings.cloudAsk=true; save(); render(); toast('Später – nichts umgestellt'); };
+{ const VD=VIEWS.dashboard; VIEWS.dashboard=function(){ let h=''; try{ h=VD.apply(this,arguments); }catch(e){ return ''; } try{ h+=dzCloudHint(); }catch(e){} return h; }; }
+
+/* ---------- Paket 6: Import – Zeilenfehler und Doppelte ---------- */
+function dzImpStepBar(){ const cur=!IMP.p?2:3; const steps=['Art wählen','Datei wählen','Spalten zuordnen','Vorschau','Importieren'];
+  return '<div class="dn-grp" style="padding:10px 12px"><div class="seg" style="flex-wrap:wrap">'+steps.map(function(l,i){ return '<button type="button" aria-pressed="'+(i+1===cur)+'" '+(i+1===cur?'':'disabled')+'>'+(i+1)+'. '+l+'</button>'; }).join('')+'</div></div>'; }
+function dzImpErrors(){ const P=IMP&&IMP.p; if(!P||!IMP.map) return '';
+  const g=function(r,k){ const i=IMP.map[k]; return i==null||i===''?'':String(r[Number(i)]==null?'':r[Number(i)]).trim(); };
+  const L=P.rows.slice(0,20).map(function(r){
+    const name=g(r,'name'), sku=g(r,'sku'), ean=g(r,'ean'), pr=g(r,'price');
+    let err='';
+    if(IMP.kind==='kunden'){ if(!name) err='Name fehlt'; }
+    else if(!name) err='Bezeichnung fehlt'; else if(!sku&&!ean) err='Artikelnummer oder EAN fehlt';
+    if(!err&&pr&&dzNum(pr)==null) err='Preis nicht lesbar';
+    return {name:name||'(ohne Namen)',err:err,ok:!err}; });
+  const bad=L.filter(function(x){ return !x.ok; }).length;
+  return '<div class="dn-sec">Vorschau (erste '+L.length+' Zeilen)'+(bad?' · '+bad+' mit Fehlern':'')+'</div><div class="dn-grp">'+L.map(function(x){
+    return '<div class="dn-row"><span class="dn-dot" style="background:'+(x.ok?'#34C759':'#FF3B30')+'"></span><div><p>'+esc(x.name)+'</p>'+(x.err?'<p class="s">'+esc(x.err)+'</p>':'')+'</div></div>'; }).join('')+'</div>'; }
+{ const IH=impHtml; impHtml=function(){ let h=''; try{ h=IH.apply(this,arguments); }catch(e){ h=''; } try{ h=dzImpStepBar()+h+dzImpErrors(); }catch(e){} return h; }; }
+function dzDupGroups(){ const G=[], buckets=new Map();
+  const key=function(c){ return {e:String(c.email||'').toLowerCase().trim(),p:String(c.phone||'').replace(/[^\d]/g,''),n:String(c.name||'').toLowerCase().replace(/\s+/g,' ').trim()}; };
+  S.customers.forEach(function(c){ const k=key(c); const keys=[]; if(k.e) keys.push('e:'+k.e); if(k.p.length>=6) keys.push('p:'+k.p); if(k.n.length>2) keys.push('n:'+k.n);
+    if(!keys.length) return;
+    let hit=null; keys.forEach(function(x){ const b=buckets.get(x); if(b&&!hit) hit=b; });
+    if(hit){ hit.list.push(c); keys.forEach(function(x){ if(!buckets.get(x)) buckets.set(x,hit); }); }
+    else { const b={list:[c]}; keys.forEach(function(x){ buckets.set(x,b); }); } });
+  buckets.forEach(function(b){ if(b.list.length>1&&G.indexOf(b.list)<0) G.push(b.list); });
+  return G.map(function(L){ return L.slice(); }); }
+ACT.dzMerge=function(el){ const g=dzDupGroups()[Number(el.dataset.i)]; if(!g||g.length<2) return;
+  openDrawer('Doppelte zusammenführen','<div class="stack"><p style="margin:0"><b>'+esc(g[0].name)+'</b> gibt es '+g.length+'×. Beim Zusammenführen bleibt der älteste Eintrag; leere Angaben werden gefüllt, Räder, Fittings und Aufträge umgehängt. Vorher wird automatisch gesichert.</p>'+
+  '<div class="dn-grp">'+g.map(function(x){ return '<div class="dn-row"><div><p>'+esc(x.name)+'</p><p class="s">'+esc([x.email,x.phone,'angelegt '+(x.since||'')].filter(Boolean).join(' · '))+'</p></div></div>'; }).join('')+'</div>'+
+  '<div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn primary" data-act="dzMergeGo" data-i="'+esc(String(el.dataset.i))+'" style="min-height:44px">Zusammenführen</button><button class="btn ghost" data-act="close" style="min-height:44px">Abbrechen</button></div></div>'); };
+ACT.dzMergeGo=function(el){ const g=dzDupGroups()[Number(el.dataset.i)]; if(!g||g.length<2) return;
+  try{ localStorage.setItem('fitframe-before-merge-'+nowStamp().replace(/[^\d]/g,''),JSON.stringify(S)); }catch(e){}
+  const keep=g[0];
+  g.slice(1).forEach(function(d){ ['email','phone','discipline','notes','birth','weight','hours','kmYear'].forEach(function(k){ if((keep[k]==null||keep[k]==='')&&d[k]!=null&&d[k]!=='') keep[k]=d[k]; });
+    S.bikes.forEach(function(b){ if(b.customerId===d.id) b.customerId=keep.id; });
+    S.sessions.forEach(function(s){ if(s.customerId===d.id) s.customerId=keep.id; });
+    S.workshop.forEach(function(w){ if(w.customerId===d.id) w.customerId=keep.id; });
+    (S.sales||[]).forEach(function(x){ if(x.customerId===d.id) x.customerId=keep.id; });
+    S.customers=S.customers.filter(function(x){ return x!==d; }); });
+  keep.tags=Array.isArray(keep.tags)?keep.tags:[]; if(keep.tags.indexOf('zusammengeführt')<0) keep.tags.push('zusammengeführt');
+  audit('Doppelte zusammengeführt: '+keep.name+' ('+g.length+'×)'); save(); closeDrawer(); render(); toast('Zusammengeführt'); };
+function dzDupHtml(){ const G=dzDupGroups(); if(!G.length) return '';
+  return panel('Doppelte Kunden ('+G.length+')','<div class="dn-grp">'+G.slice(0,20).map(function(g,i){
+    return '<div class="dn-row" style="align-items:flex-start;flex-wrap:wrap"><div style="flex:1 1 160px"><p>'+esc(g[0].name)+' · '+g.length+'×</p><p class="s">'+esc([g[0].email,g[0].phone].filter(Boolean).join(' · '))+'</p></div>'+
+      '<button class="btn sm" data-act="dzMerge" data-i="'+i+'" style="min-height:44px">Zusammenführen</button></div>'; }).join('')+'</div><p class="faint" style="font-size:12px;margin:0">Gleiche E-Mail, gleiche Handynummer oder gleicher Name. Vorher wird automatisch gesichert; nichts wird still überschrieben.</p>'); }
+{ const VK=VIEWS.kunden; VIEWS.kunden=function(){ let h=''; try{ h=VK.apply(this,arguments); }catch(e){ return ''; } try{ h+=dzDupHtml(); }catch(e){} return h; }; }
+
+/* ---------- Paket 9: Verkaufsvorbereitung (Konfigurator, ROI, Demo) ---------- */
+VIEWS.dzBrauche=function(){ const st=ui.dzCfg=ui.dzCfg||{type:'haendler',staff:2,fit:'ja',loc:1};
+  const typ=(SHOP_TYPES.filter(function(t){ return t[0]===st.type; })[0]||[])[1]||'Fahrradhändler';
+  const loc=Math.max(1,Number(st.loc)||1), staff=Math.max(1,Number(st.staff)||1), fit=st.fit==='ja';
+  const price=99*loc+(fit?50:0);
+  const mods=(MOD_DEFAULT[st.type]||[]).slice(); if(fit&&mods.indexOf('fitting')<0) mods.push('fitting');
+  return head('Was brauche ich?','Vier Fragen, dann siehst du die empfohlenen Module und den Preis. Keine Bestellung, keine Zahlung, keine Zusage.')+
+  '<div class="dn-grp" style="padding:12px">'+
+  '<div class="dn-sec">1. Ladentyp</div><div class="seg" style="flex-wrap:wrap">'+SHOP_TYPES.map(function(t){ return '<button data-act="dzCfgSet" data-k="type" data-v="'+t[0]+'" aria-pressed="'+(st.type===t[0])+'" style="min-height:44px">'+t[1]+'</button>'; }).join('')+'</div>'+
+  '<div class="dn-sec">2. Mitarbeiter</div><div class="row" style="gap:6px;flex-wrap:wrap">'+[1,2,3,4,5].map(function(n){ return '<button class="btn sm '+(staff===n?'primary':'')+'" data-act="dzCfgSet" data-k="staff" data-v="'+n+'" style="min-height:44px">'+n+'</button>'; }).join('')+'</div>'+
+  '<div class="dn-sec">3. Bikefitting?</div><div class="seg">'+[['ja','Ja'],['nein','Nein']].map(function(x){ return '<button data-act="dzCfgSet" data-k="fit" data-v="'+x[0]+'" aria-pressed="'+(st.fit===x[0])+'" style="min-height:44px">'+x[1]+'</button>'; }).join('')+'</div>'+
+  '<div class="dn-sec">4. Standorte</div><div class="row" style="gap:6px;flex-wrap:wrap">'+[1,2,3,4].map(function(n){ return '<button class="btn sm '+(loc===n?'primary':'')+'" data-act="dzCfgSet" data-k="loc" data-v="'+n+'" style="min-height:44px">'+n+'</button>'; }).join('')+'</div></div>'+
+  panel('Ergebnis','<div class="stack"><p style="margin:0"><b>'+esc(typ)+'</b> · '+loc+' Standort'+(loc>1?'e':'')+' · '+staff+' Mitarbeiter</p>'+
+  '<div class="dn-grp">'+mods.filter(function(m,i,a){ return a.indexOf(m)===i; }).map(function(m){ const d=MODS.filter(function(x){ return x[0]===m; })[0]||[m,m,''];
+    return '<div class="dn-row"><div><p>'+esc(d[1])+'</p><p class="s">'+esc(d[2]||'')+'</p></div></div>'; }).join('')+'</div>'+
+  '<dl class="dl"><dt>Monatlich</dt><dd class="num">'+eur(price)+' zzgl. MwSt.</dd><dt>Einrichtung</dt><dd class="num">'+eur(99)+'</dd><dt>Schulung</dt><dd class="num">'+eur(49*staff)+' ('+staff+' × 49 €)</dd></dl>'+
+  '<p class="faint" style="font-size:12px;margin:0">Preise wie im Auftrag: 99 € je Standort und Monat, mit Fitting-Modul 149 € (also + 50 €), Einrichtung 99 €, Schulung 49 € je Mitarbeiter. Alle Preise zzgl. MwSt. Kein Angebot, keine Bestellung.</p>'+
+  '<div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn" data-act="dzRoiGo" style="min-height:44px">ROI durchrechnen</button><button class="btn ghost" data-act="dzDemoGo" style="min-height:44px">Demo-Tour Werkstatt</button></div></div>'); };
+ACT.dzCfgSet=function(el){ ui.dzCfg=ui.dzCfg||{type:'haendler',staff:2,fit:'ja',loc:1}; const k=el.dataset.k, v=el.dataset.v;
+  ui.dzCfg[k]=(k==='type'||k==='fit')?v:(Number(v)||1); render(); };
+function dzRoiOut(q){ const num=function(v){ return Number(String(v==null?'':v).replace(',','.'))||0; };
+  const minWeek=num(q.wo)*num(q.min)+num(q.pick)*5; const hMonth=Math.round(minWeek*4.33/60*10)/10; const eu=Math.round(hMonth*num(q.rate)); const fee=149; const net=eu-fee;
+  return '<dl class="dl"><dt>gesparte Stunden je Monat</dt><dd class="num">'+fmtNum(hMonth)+' h</dd><dt>gespart im Monat</dt><dd class="num">'+eur(eu)+'</dd><dt>Monatsgebühr (mit Fitting)</dt><dd class="num">−'+eur(fee)+'</dd><dt>bleibt</dt><dd class="num"><b>'+(net>=0?'+':'−')+eur(Math.abs(net))+'</b></dd></dl>'+
+  '<p class="faint" style="font-size:12px;margin:0">Annahme: 4,33 Wochen je Monat, 5 Minuten Wegezeit je Abholung, Stundensatz laut Eingabe. Schätzung, keine Zusage.</p>'; }
+VIEWS.dzRoi=function(){ const q=ui.dzRoi=ui.dzRoi||{wo:8,min:6,rate:72,pick:4};
+  const f=function(n,l){ return '<div class="field"><label for="roi_'+n+'">'+l+'</label><input class="input num" id="roi_'+n+'" inputmode="decimal" value="'+esc(String(q[n]==null?'':q[n]))+'" data-change="dzRoiIn" data-k="'+n+'"></div>'; };
+  return head('ROI-Rechner','Ehrliche Annahmen, alle änderbar. Das Ergebnis ist eine Schätzung, keine Zusage.')+
+  '<div class="grid g2"><div class="dn-grp" style="padding:12px"><div class="dn-sec">Annahmen</div>'+f('wo','Aufträge pro Woche')+f('min','Minuten gespart je Auftrag')+f('rate','Stundensatz (€)')+f('pick','Abholungen pro Woche (je 5 Min. Wegezeit)')+'</div>'+
+  '<div class="dn-grp" style="padding:12px"><div class="dn-sec">Ergebnis</div><div id="roiOut">'+dzRoiOut(q)+'</div></div></div>'; };
+CHG.dzRoiIn=function(el){ ui.dzRoi=ui.dzRoi||{wo:8,min:6,rate:72,pick:4}; ui.dzRoi[el.dataset.k]=el.value; const o=document.getElementById('roiOut'); if(o) o.innerHTML=dzRoiOut(ui.dzRoi); };
+ACT.dzRoiGo=function(){ closeDrawer(); go('dzRoi'); };
+ACT.dzDemoGo=function(){ closeDrawer(); const i=TOUR.map(function(s){ return s.t; }).indexOf('Werkstatt-Alltag in 2 Minuten'); tourGo(i>=0?i:0); };
+/* Demo-Tour um zwei Schritte erweitern (nur ergänzen, nichts entfernen). */
+try{
+  if(!TOUR.some(function(s){ return s.t==='Werkstatt-Alltag in 2 Minuten'; })) TOUR.push({t:'Werkstatt-Alltag in 2 Minuten',x:'Rad annehmen → Positionen erfassen → Zeit starten → Rechnung aus dem Auftrag → Kunde per WhatsApp informieren → Zahlung erfassen.',go(){ closeDrawer(); go('werkstatt'); }});
+  if(!TOUR.some(function(s){ return s.t==='Verkaufen: Was brauche ich?'; })) TOUR.push({t:'Verkaufen: Was brauche ich?',x:'Vier Fragen zu Ladentyp, Mitarbeitern, Fitting und Standorten – danach die empfohlenen Module und der Preis. Dazu der ROI-Rechner.',go(){ closeDrawer(); go('dzBrauche'); }});
+}catch(e){}
+{ const VW=VIEWS.werkstatt; VIEWS.werkstatt=function(){ let h=''; try{ h=VW.apply(this,arguments); }catch(e){ return ''; } try{ h+=panel('Demo & Ablauf','<div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn sm" data-act="dzDemoGo" style="min-height:44px">Demo-Tour Werkstatt</button><button class="btn sm ghost" data-act="dzRoiGo" style="min-height:44px">ROI-Rechner</button><span class="faint13">Ablauf und Sprechtext: docs/DEMO-SKRIPT.md</span></div>'); }catch(e){} return h; }; }
+{ const VM=VIEWS.mehr; VIEWS.mehr=function(){ let h=''; try{ h=VM.apply(this,arguments); }catch(e){ return ''; } try{ h+=panel('Verkaufsvorbereitung','<div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn sm" data-act="dzCfgGo" style="min-height:44px">Was brauche ich?</button><button class="btn sm ghost" data-act="dzRoiGo" style="min-height:44px">ROI-Rechner</button><span class="faint13">Preise und Annahmen ohne Gewähr.</span></div>'); }catch(e){} return h; }; }
+ACT.dzCfgGo=function(){ closeDrawer(); go('dzBrauche'); };
+/* Titel der neuen Seiten (Navigation und Zurück-Knopf) */
+try{ if(typeof TITLES==='object'){ TITLES.dzBrauche='Was brauche ich?'; TITLES.dzRoi='ROI-Rechner'; } }catch(e){}
+try{ setTimeout(function(){ Object.assign(window.__fitframe||{},{invPayState:invPayState,kasseAdapter:kasseAdapter,dzDupGroups:dzDupGroups,dzOrderGroups:dzOrderGroups,dzPayMatch:dzPayMatch,dzPayPreview:dzPayPreview,dzPayImpHtml:dzPayImpHtml}); },0); }catch(e){}
 /* Erste Ansicht nach allen Ergänzungen neu zeichnen (sonst zeigt der Start das alte Dashboard). */
 try{ render(); }catch(e){ console.error(e); }
 window.__fitframe={invXml:i=>invXml(i),invoices:()=>invoices(),reminders:()=>reminders(),copilotItems:()=>copilotItems(),recallsD:()=>recallsD(),passPayload:b=>passPayload(b),storeVideoKnee,save,kneeOf,kneeRefH,saddleModel,computePlan,targetFit,simInputs,kneeMaxAt,kneeTarget,saddleAdvice,simCalc,simApply,simState,simUnits,trainerHtml,hoodTarget,leverAdvice,coords0,coordChecks,makerValues,stockBar,bikeParts,kpis,woMsg,offerBuild,passData,passLink,passImport,unb64u,exercisesFor,painAreas,frontFrame,frontTrack,frontResult,footAdvice,tilt,tiltHandler,tiltValue,bodyType,newBikeMatches,bodyTarget,frameSetup,bodySetupForSession,goalPreview,computePlan,targetFit,liveInfo,fitProfile,liveModel,fitCircle,fitHarm,transferPlan,coords,live,liveFrame,liveTrack,liveResult,saddleAdvice,kin,simInputs,sessionsCsv,partsAdvice,removeDemo,fitSuggestions,scan,scanCalc,SCAN,GEO,IL,measureRange,rangeFor,S:()=>S,ui,go,ACT,VIEWS,quality,sizeAdvice,geoById,sess,FORMS,CHG,ride:{state:kr,panel:krPanel,session:id=>sess(id),sessions:()=>S.sessions,plan:ridePlan,avg:rideAvg,now:nowStamp}};

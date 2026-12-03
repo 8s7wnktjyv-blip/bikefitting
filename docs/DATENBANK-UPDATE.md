@@ -26,6 +26,16 @@ Falls der Knopf „Run workflow“ am iPhone fehlt: in Safari über das **aA**-M
 2. In `tools/build-alles.sh` an `LISTE` anhängen, `SCHEMA` um 1 erhöhen; in `index.html` `DB_SCHEMA` gleich setzen.
 3. `sh tools/build-alles.sh`, committen. Die Aktion prüft, dass `alles.sql` zu den Einzeldateien passt.
 
+## Stand 33 (Paket 4): Rechte je Rolle
+- Datei `docs/supabase/stand33.sql` ergänzt die Rollen **verkauf**, **buchhaltung** und **filialleitung**
+  und filtert den Datenblock je Rolle: Mitarbeiter sieht keine Rechnungen und keine Umsätze,
+  Buchhaltung sieht keine Kunden-, Rad- und Fittingdaten. Es wird nichts gelöscht.
+- Einspielen wie oben: **Actions → „Datenbank aktualisieren“ → Run workflow**.
+- Danach je Person die Rolle setzen: Supabase → **Table editor** → `memberships` → Spalte `role`.
+  Die App-Funktion `set_member_role` kennt die drei neuen Rollen noch nicht.
+- Die App läuft auch ohne Stand 33 weiter (dann wie bisher: nur `mitarbeiter` eingeschränkt).
+
+
 ## Sicherheit
 - Das Secret ist nur für die Aktion lesbar, nicht in Logs sichtbar und nicht im Code.
 - Die Aktion startet nur von Hand (kein automatischer Lauf bei jedem Update).

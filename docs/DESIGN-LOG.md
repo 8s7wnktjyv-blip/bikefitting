@@ -169,3 +169,13 @@ Neu/angepasst:
 - `tests/e2e/t231.js`: neuer Playwright-Test (iPhone 13, gegen `mock.js`) prüft Laden, vorhandene 23 Einträge, Validität neuer Einträge, keine doppelten `id`, Plausibilitätsbereiche und Suche nach Tarmac/Grizl/Revolt.
 - `docs/GEO-QUELLEN.md`: Quellenliste mit Modellanzahl pro Marke und fehlenden Modellen mit Grund angelegt.
 - `APP_VER` auf 2026-12-03.281 hochgezählt.
+
+
+## v.282 (03.12.2026) – Ausbau nach Produktprüfung
+- Paket 1: Rechnungsstatus offen / **teilweise bezahlt** / bezahlt (abgeleitet aus den Zahlungen), Leasing als eigene Zahlart, Bar-Hinweis mit TSE, **Karten-CSV mit Vorschau** (nichts ohne Häkchen), Kassen-Adapter ehrlich „nicht angebunden“, E-Rechnung mit Hinweis auf den KoSIT-Validator.
+- Paket 2: **„Rechnung aus Auftrag erstellen“** im Werkstattauftrag, Warnung bei zu wenig Bestand beim Teil.
+- Paket 3: **Bestellung je Lieferant** als E-Mail-Text und CSV, **Veloconnect nur vorbereitet** („Abfrage folgt“).
+- Paket 4: Cloud-Hinweis auf „Heute“ nur bei eigenen Kunden, „Später“ wird gemerkt; `docs/supabase/stand33.sql` (Rollen verkauf/buchhaltung/filialleitung, Sicht je Rolle).
+- Paket 6: Schrittleiste und **Fehler je Zeile** in der Import-Vorschau, **doppelte Kunden zusammenführen** (mit Sicherung).
+- Paket 9: Seiten **„Was brauche ich?“** und **ROI-Rechner**, `docs/DEMO-SKRIPT.md`, Knopf **„Demo-Tour Werkstatt“**.
+- Alles in `dn-*`-Klassen, ohne neue Farben; Design-Dateien unberührt. `CACHE` p185, `APP_VER` 2026-12-03.282.
