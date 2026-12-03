@@ -796,3 +796,16 @@ html[data-route="dashboard"] .dn-logo,html[data-route="termine"] .dn-logo,html[d
   html:not([data-route="kunden"]) table.rcard.wide td:empty{display:none!important}
   html:not([data-route="kunden"]) table.rcard.wide td .chip{margin:0}
 }
+
+
+/* v.314 Am PC wird das Kunden-Fenster nicht mehr abgeschnitten: es ist breiter, Reiter und
+   Knöpfe brechen um statt herauszulaufen, und am linken Rand lässt es sich breiter ziehen. */
+@media (min-width:1024px){
+  .overlay .drawer{width:min(760px,88vw)}
+  .ctabs{flex-wrap:wrap!important;overflow:visible!important}
+  .drawer .around{flex-wrap:wrap!important;overflow:visible!important}
+  .drawer-grip{display:block;position:absolute;left:0;top:0;bottom:0;width:16px;cursor:col-resize;touch-action:none;background:transparent;border-left:1px solid var(--ln);z-index:2}
+  .drawer-grip::after{content:"";position:absolute;left:5px;top:50%;transform:translateY(-50%);width:4px;height:52px;border-radius:2px;background:var(--ln)}
+  .drawer-grip:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+}
+@media (max-width:1023px){.drawer-grip{display:none!important}}

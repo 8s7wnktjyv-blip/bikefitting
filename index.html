@@ -2118,7 +2118,7 @@ const KEY = 'fitframe-demo-v3';
 const STORE={kind:'lokal im Browser (localStorage)',read(){ return localStorage.getItem(KEY); },write(json){ localStorage.setItem(KEY,json); return localStorage.getItem(KEY); }};
 let S;
 let storageOk = true;
-const APP_VER='2026-12-03.313';
+const APP_VER='2026-12-03.314';
 let loadIssue = null;
 function load(){
   let raw=null;
@@ -9490,6 +9490,29 @@ Object.assign(ACT,{
   leaseCsvCopy(el){ const ym=el.dataset.ym||''; copyText(leaseCsvText(ym?leaseCsvRows(ym):leaseCsvRows(null))); },
   leaseBikesCsvGo(){ const csv=leaseBikesCsv(); try{ download('Dienstrad-Raeder-'+today()+'.csv','\ufeff'+csv,'text/csv;charset=utf-8'); toast('CSV erstellt'); }catch(e){ copyText(csv); toast('Kopiert – bitte in eine Datei einfügen'); } }
 });
+/* ---------- v.314: Fenster am PC breiter ziehen ----------
+   Am Rand links anfassen und nach links ziehen (oder mit den Pfeiltasten), die Breite bleibt gespeichert.
+   Reiter und Knöpfe brechen um, damit nichts mehr abgeschnitten ist. */
+function drawerGrip(){
+  let d=document.querySelector('#overlay .drawer');
+  if(!d||!matchMedia('(min-width:1024px)').matches) return;
+  let w=0; try{ w=Number(localStorage.getItem('fyf-drawer-w'))||0; }catch(e){}
+  if(w>=360) d.style.width=Math.max(360,Math.min(window.innerWidth-16,w))+'px';
+  if(d.querySelector('.drawer-grip')) return;
+  const g=document.createElement('div'); g.className='drawer-grip'; g.tabIndex=0;
+  g.setAttribute('role','separator'); g.setAttribute('aria-label','Fenster breiter oder schmaler ziehen');
+  d.prepend(g);
+  let startX=0,startW=0,drag=false;
+  const save=()=>{ try{ localStorage.setItem('fyf-drawer-w',String(Math.round(d.getBoundingClientRect().width))); }catch(e){} };
+  const set=x=>{ const nw=Math.max(360,Math.min(window.innerWidth-16,startW+(startX-x))); d.style.width=nw+'px'; };
+  g.addEventListener('pointerdown',e=>{ drag=true; startX=e.clientX; startW=d.getBoundingClientRect().width; try{ g.setPointerCapture(e.pointerId); }catch(x){} e.preventDefault(); });
+  g.addEventListener('pointermove',e=>{ if(drag) set(e.clientX); });
+  ['pointerup','pointercancel'].forEach(t=>g.addEventListener(t,()=>{ if(!drag) return; drag=false; save(); }));
+  g.addEventListener('keydown',e=>{ if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight') return; e.preventDefault();
+    const step=e.shiftKey?80:24, cur=d.getBoundingClientRect().width+step;
+    const nw=Math.max(360,Math.min(window.innerWidth-16,cur)); d.style.width=nw+'px'; save(); });
+}
+{ const OD=openDrawer; openDrawer=function(title,body,actions){ OD.apply(this,arguments); try{ drawerGrip(); }catch(e){} }; }
 ACT.apptCalPreview=function(el){ const a=appts().find(x=>x.id===el.dataset.id); if(!a) return; const u=apptCalLink(a);
   openDrawer('Kalender-Link zum Termin',`<div class="stack"><p class="muted" style="margin:0;font-size:13.5px">Der Link steht schon in der Nachricht oben. Der Kunde tippt ihn an und trägt den Termin dort in seinen Kalender ein – iPhone/iPad (Kalender-Datei), Google oder Outlook.</p><textarea class="input" readonly rows="3">${esc(u)}</textarea><div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn sm primary" type="button" data-act="msgCopy" data-t="${esc(u)}">Link kopieren</button><a class="btn sm" href="${esc(u)}" target="_blank" rel="noopener">Link öffnen</a></div></div>`); };
 ACT.calIcsAll=function(){ const t=iso(new Date(Date.now()-30*864e5)); const L=appts().filter(a=>a.date>=t); if(!L.length) return toast('Keine Termine zum Exportieren',true); download(`fyf-termine-${today()}.ics`,icsOf(L),'text/calendar'); toast(`${L.length} Termine exportiert`); };
