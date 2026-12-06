@@ -831,3 +831,7 @@ html[data-route="dashboard"] .dn-logo,html[data-route="termine"] .dn-logo,html[d
 .goalfx>div.on{background:rgba(10,132,255,.09);border-color:rgba(10,132,255,.35)}
 .goalfx b{font-size:15px;font-weight:600}
 .goalfx span{font-size:13px;color:var(--mu)}
+/* v.324 Klebepunkte und Objektiv */
+.mkbox{padding:10px 12px;border-radius:14px;border:0.5px solid var(--g-line)}
+.mkdot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.warn13{font-size:13px;color:#b45309;margin-top:4px}

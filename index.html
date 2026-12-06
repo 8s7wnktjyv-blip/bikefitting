@@ -2216,7 +2216,7 @@ const KEY = 'fitframe-demo-v3';
 const STORE={kind:'lokal im Browser (localStorage)',read(){ return localStorage.getItem(KEY); },write(json){ localStorage.setItem(KEY,json); return localStorage.getItem(KEY); }};
 let S;
 let storageOk = true;
-const APP_VER='2026-12-06.321';
+const APP_VER='2026-12-06.324';
 let loadIssue = null;
 function load(){
   let raw=null;
@@ -5526,7 +5526,7 @@ async function needPeer(){ if(!PeerCls()) await loadScript(PEER_JS()); if(!PeerC
 function qrSvg(text){ const t=typeof qrText==='function'?qrText(text):text; const q=window.qrcode(0,'M'); q.addData(t,typeof qrMode==='function'?qrMode(t):'Byte'); q.make(); return q.createSvgTag({cellSize:6,margin:2,scalable:true}); }
 function camLink(id){ return location.origin+location.pathname+'#cam='+encodeURIComponent(id); }
 function peerErrText(e){ const t=e&&e.type||''; return t==='peer-unavailable'?'PC nicht erreichbar. QR-Code am PC neu öffnen.':t==='network'||t==='server-error'||t==='socket-error'?'Vermittlungs-Server nicht erreichbar. Internet prüfen.':t==='browser-incompatible'?'Dieser Browser kann keine Direktverbindung. Safari oder Chrome nutzen.':'Verbindung fehlgeschlagen ('+(t||'unbekannt')+'). Gleiches WLAN? Sonst Hotspot vom Handy nutzen.'; }
-function phoneStatus(){ if(!live.conn||!live.conn.open) return; const r=live.last; try{ live.conn.send({n:r?r.n:0,need:LIVE_N,grade:r?r.grade:'',knee:r?r.knee:null,issues:r?r.issues.slice(0,2):[],status:live.status||''}); }catch(e){} }
+function phoneStatus(){ if(!live.conn||!live.conn.open) return; const r=live.last; try{ live.conn.send({n:r?r.n:0,need:LIVE_N,grade:r?r.grade:'',knee:r?r.knee:null,issues:r?r.issues.slice(0,2):[],status:live.status||'',mk:live.mk&&live.mk.on?(live.mkN||0):null,tight:!!live.tight}); }catch(e){} }
 async function phoneConnect(st){
   const el=document.getElementById('liveVideo'), box=document.getElementById('phoneQR');
   try{ await Promise.all([needPeer(),window.qrcode?null:loadScript(QR_JS())]); }catch(e){ st('Verbindungsbaustein konnte nicht geladen werden. Internet am PC prüfen.'); return; }
@@ -5542,6 +5542,16 @@ async function phoneConnect(st){
   peer.on('disconnected',()=>{ try{ if(!peer.destroyed) peer.reconnect(); }catch(e){} });
   peer.on('error',e=>st(peerErrText(e)));
 }
+/* ---------- v.324 Kamera: Objektiv fest wählen (1× oder 0,5× zum Wegzoomen), Wasserwaage ----------
+   Safari bietet am iPhone keinen Zoom-Regler. Die Ultraweitwinkel-Kamera wird aber als eigene Kamera gemeldet – die wählen wir direkt.
+   Feste Objektive statt „virtueller“ Mehrfach-Kamera, weil iOS sonst während der Messung selbst umschaltet. */
+async function camLenses(){ try{ const D=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='videoinput'&&d.label); const back=D.filter(d=>!/front|vorder|user|facetime/i.test(d.label));
+  const ultra=back.find(d=>/ultra/i.test(d.label)), tele=back.find(d=>/tele/i.test(d.label)), wide=back.find(d=>d!==ultra&&d!==tele&&!/dual|triple|dreifach|desk|schreibtisch|continuity/i.test(d.label));
+  const L=[]; if(ultra) L.push({id:ultra.deviceId,t:'0,5× (weiter weg)',k:'ultra'}); if(wide) L.push({id:wide.deviceId,t:'1×',k:'wide'}); return L; }catch(e){ return []; } }
+const camGet=id=>navigator.mediaDevices.getUserMedia({video:id?{deviceId:{exact:id},width:{ideal:1280},height:{ideal:720},frameRate:{ideal:30,max:60}}:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720},frameRate:{ideal:30,max:60}},audio:false});
+function levelStart(cb){ const go=()=>{ const h=e=>{ const g=e.accelerationIncludingGravity; if(!g||g.x==null) return; const n=Math.hypot(g.x,g.y,g.z)||1; const pitch=Math.asin(Math.max(-1,Math.min(1,g.z/n)))*180/Math.PI; const land=Math.abs(g.x)>Math.abs(g.y); const roll=Math.atan2(land?g.y:g.x,Math.abs(land?g.x:g.y))*180/Math.PI; cb(Math.abs(pitch),Math.abs(roll)); }; addEventListener('devicemotion',h); return ()=>removeEventListener('devicemotion',h); };
+  try{ if(window.DeviceMotionEvent&&typeof DeviceMotionEvent.requestPermission==='function') return DeviceMotionEvent.requestPermission().then(p=>p==='granted'?go():null).catch(()=>null); }catch(e){} return Promise.resolve(window.DeviceMotionEvent?go():null); }
+function levelHtml(p,r){ const ok=p<2&&r<1.5; return `<span class="${ok?'lv-ok':'lv-bad'}">${ok?'✓ Kamera gerade':'Kamera ausrichten'} · vor/zurück ${p.toFixed(1).replace('.',',')}° · seitlich ${r.toFixed(1).replace('.',',')}°</span>`; }
 /* Seite auf dem iPhone: nur Kamera, keine Kundendaten, nichts wird gespeichert */
 function camMode(pcId){
   document.title='Bikey · Kamera';
@@ -5551,8 +5561,9 @@ function camMode(pcId){
   .cm .st{color:rgba(244,238,232,.85)}.cm .st b{display:block;font-size:16px;color:#fff}.cm .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
   .cm button{flex:1;min-height:48px;border-radius:12px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#fff;font:600 15px Figtree,sans-serif}
   .cm button.go{background:linear-gradient(135deg,#b9481f,#d9642c 45%,#e98f45);border:0}.cm .tip{font-size:13px;color:rgba(244,238,232,.7);margin-top:8px}
+  .cm .lv-ok{color:#7ee2a8;font-weight:700}.cm .lv-bad{color:#ffb27a;font-weight:700}.cm #clens button.on{background:#fff;color:#1f1c1a}.cm .warnt{color:#ffb27a;font-weight:700}
   .cm .badge{display:inline-block;padding:1px 8px;border-radius:99px;font-size:12px;font-weight:700;margin-left:6px}.g-gut{background:#2f8f63}.g-mittel{background:#a8780e}.g-schlecht{background:#c8402f}`;
-  document.body.innerHTML=`<style>${css}</style><div class="cm"><h1>Bikey · Kamera</h1><div class="vw"><video id="cv" playsinline muted autoplay></video></div>
+  document.body.innerHTML=`<style>${css}</style><div class="cm"><h1>Bikey · Kamera</h1><div class="vw"><video id="cv" playsinline muted autoplay></video></div><div id="clv" class="tip" style="margin:-4px 0 6px"></div><div class="row" id="clens" style="margin:0 0 8px"></div>
     <div class="st" id="cs"><b>Bereit</b>Tippe auf „Kamera starten“. Das Bild geht direkt an den PC und wird nirgends gespeichert.</div>
     <div class="row"><button class="go" id="cgo">Kamera starten</button><button id="cflip" hidden>Kamera wechseln</button><button id="cagain" hidden>Neu verbinden</button><button id="cend" hidden>Beenden</button></div>
     <div class="tip" id="ctip">iPhone quer aufs Stativ, genau seitlich zum Rad auf Hüfthöhe, 2–3 m Abstand. Ganze Person und Pedal im Bild.</div></div>`;
@@ -5565,12 +5576,16 @@ function camMode(pcId){
   const orient=()=>{ $('ctip').textContent=innerHeight>innerWidth?'Tipp: iPhone quer drehen, dann passt die ganze Person ins Bild.':'iPhone genau seitlich zum Rad auf Hüfthöhe, 2–3 m Abstand. Ganze Person und Pedal im Bild.'; };
   addEventListener('resize',orient);
   const connect=()=>{ if(call){ try{ call.close(); }catch(e){} } call=peer.call(pcId,stream); conn=peer.connect(pcId,{reliable:true});
-    conn.on('data',d=>{ if(!d) return; const g=d.grade?`<span class="badge g-${d.grade}">${d.grade}</span>`:''; say(`Verbunden · ${d.n} von ${d.need} Umdrehungen${g}`,d.knee!=null?`Knie unten ${String(d.knee).replace('.',',')}°${d.issues&&d.issues.length?' · '+d.issues[0]:''}`:(d.status||'Kunde soll locker treten.')); });
+    conn.on('data',d=>{ if(!d) return; const g=d.grade?`<span class="badge g-${d.grade}">${d.grade}</span>`:''; say(`Verbunden · ${d.n} von ${d.need} Umdrehungen${g}`,(d.knee!=null?`Knie unten ${String(d.knee).replace('.',',')}°${d.issues&&d.issues.length?' · '+d.issues[0]:''}`:(d.status||'Kunde soll locker treten.'))+(d.mk!=null?` · Klebepunkte: ${d.mk}`:'')+(d.tight?'<br><span class="warnt">Nicht alles im Bild: 0,5× tippen oder weiter weg.</span>':'')); });
     call.on('close',()=>{ say('Getrennt','Tippe auf „Neu verbinden“.'); $('cagain').hidden=false; });
     call.on('error',()=>{ say('Verbindung fehlgeschlagen','PC und iPhone im selben WLAN? Sonst Hotspot vom iPhone nutzen.'); $('cagain').hidden=false; });
     say('Verbinde mit dem PC …',''); $('cagain').hidden=true; };
+  let lensId=null; const lensBtns=async()=>{ const L=await camLenses(); const box=$('clens'); if(!box) return; if(L.length<2){ box.innerHTML=L.length?'':'<span class="tip" style="margin:0">Zu nah? Kamera-App mit 0,5× filmen und das Video am PC laden.</span>'; return; }
+    const cur=stream&&stream.getVideoTracks()[0]&&stream.getVideoTracks()[0].getSettings().deviceId; box.innerHTML=L.map(l=>`<button type="button" data-lens="${l.id}" class="${(lensId||cur)===l.id?'on':''}">${l.t}</button>`).join('');
+    box.querySelectorAll('[data-lens]').forEach(b=>b.onclick=async()=>{ try{ const ns=await camGet(b.dataset.lens); const tr=ns.getVideoTracks()[0]; const snd=call&&call.peerConnection&&call.peerConnection.getSenders().find(x=>x.track&&x.track.kind==='video'); if(snd) await snd.replaceTrack(tr); if(stream) stream.getTracks().forEach(t=>t.stop()); stream=ns; v.srcObject=ns; lensId=b.dataset.lens; lensBtns(); }catch(e){ say('Objektiv nicht verfügbar','Kamera-App mit 0,5× filmen und das Video am PC laden.'); } }); };
   $('cgo').onclick=async()=>{ $('cgo').disabled=true; say('Kamera wird gestartet …','');
-    try{ stream=await getCam(); v.srcObject=stream; await v.play().catch(()=>{}); }catch(e){ $('cgo').disabled=false; say('Kein Kamerazugriff','In Safari: aA → Website-Einstellungen → Kamera → Erlauben. Dann neu laden.'); return; }
+    levelStart((p,r)=>{ const e=$('clv'); if(e) e.innerHTML=levelHtml(p,r); });
+    try{ stream=await getCam(); v.srcObject=stream; await v.play().catch(()=>{}); lensBtns(); }catch(e){ $('cgo').disabled=false; say('Kein Kamerazugriff','In Safari: aA → Website-Einstellungen → Kamera → Erlauben. Dann neu laden.'); return; }
     keepAwake(); orient();
     try{ if(!PeerCls()) await loadScript(PEER_JS()); }catch(e){ say('Keine Internetverbindung','Der Verbindungsbaustein konnte nicht geladen werden.'); return; }
     const P=PeerCls(); peer=new P();
@@ -5858,6 +5873,7 @@ function liveInfo(final){
   if(live.view==='front'){ const nw=performance.now(); if(!final&&nw-live.infoT<900) return; live.infoT=nw; frontInfo(); return; }
   const box=document.getElementById('liveInfo'); if(!box) return; const now=performance.now(); if(!final&&now-live.infoT<900) return; live.infoT=now;
   const r=liveResult(); const s=sess(live.sid);
+  const ms=document.getElementById('mkState'); if(ms) ms.innerHTML=mkLine()+(live.tight?'<div class="warn13"><b>Nicht alles im Bild.</b> Kamera auf 0,5× stellen (Ultraweitwinkel) oder weiter weg.</div>':'');
   if(!r){ box.innerHTML=`<div class="statusbox"><div><b>${live.status||'Warte auf Bewegung …'}</b><span class="muted13">Ganze Person und Pedal müssen im Bild sein. Gezählt wird ab der ersten vollen Umdrehung, ausgewertet ab etwa 3 Umdrehungen.</span></div></div>`; return; }
   const a=saddleAdvice(s,r.knee); live.last=r; phoneStatus(); calState(); const P=fitProfile(s);
   const pm=v=>v!=null?` <span class="faint" style="font-weight:500">±${fmtNum(Math.round(v*10)/10)}°</span>`:'';
@@ -5877,13 +5893,42 @@ function liveInfo(final){
   ${row('Becken wippt',r.hipRock,' mm','Auf und ab der Hüfte pro Umdrehung. Über 10 mm: Sattel meist zu hoch.',r.hipRock!=null?`<span class="chip nodot ${r.hipRock<=10?'c-ok':r.hipRock<=15?'c-warn':'c-bad'}">${r.hipRock<=10?'ruhig':r.hipRock<=15?'leicht':'deutlich'}</span>`:'')}
   </div>`;
 }
+/* ---------- v.324 Klebepunkte per Farbe erkennen ----------
+   Die Körpererkennung (MediaPipe) weicht beim Radfahren typisch 3–9° ab. Farbige Klebepunkte machen Hüfte, Knie, Knöchel genau:
+   MediaPipe sagt, WO ungefähr das Knie ist – der nächste Klebepunkt in der Nähe liefert die genaue Stelle. */
+const MK_COLS={gruen:{h:125,t:'Neon-Grün'},pink:{h:322,t:'Pink'},orange:{h:22,t:'Orange'},gelb:{h:58,t:'Neon-Gelb'},blau:{h:205,t:'Blau'}};
+(()=>{ try{ const v=JSON.parse(localStorage.getItem('fyf:mk')||'null'); live.mk=v&&typeof v.h==='number'?{on:v.on!==false,h:v.h,name:v.name||''}:{on:true,h:125,name:'gruen'}; }catch(e){ live.mk={on:true,h:125,name:'gruen'}; } })();
+const mkSave=()=>{ try{ localStorage.setItem('fyf:mk',JSON.stringify(live.mk)); }catch(e){} };
+function mkHsv(r,g,b){ const mx=Math.max(r,g,b), mn=Math.min(r,g,b), d=mx-mn; let h=0; if(d){ h=mx===r?((g-b)/d)%6:mx===g?(b-r)/d+2:(r-g)/d+4; h*=60; if(h<0) h+=360; } return [h,mx?d/mx:0,mx/255]; }
+function mkDetect(el){ const W=el.videoWidth||el.naturalWidth||el.width, H=el.videoHeight||el.naturalHeight||el.height; if(!W||!H) return [];
+  const sw=360, sh=Math.max(1,Math.round(sw*H/W)); const c=mkDetect.c||(mkDetect.c=document.createElement('canvas')); if(c.width!==sw||c.height!==sh){ c.width=sw; c.height=sh; }
+  const x=c.getContext('2d',{willReadFrequently:true}); x.drawImage(el,0,0,sw,sh); const d=x.getImageData(0,0,sw,sh).data, n=sw*sh, m=new Uint8Array(n), Ht=live.mk.h;
+  for(let i=0,j=0;i<n;i++,j+=4){ const [h,sa,v]=mkHsv(d[j],d[j+1],d[j+2]); let dh=Math.abs(h-Ht); if(dh>180) dh=360-dh; if(dh<24&&sa>0.42&&v>0.36) m[i]=1; }
+  const out=[], st=new Int32Array(n); for(let i=0;i<n;i++){ if(m[i]!==1) continue; let top=0, a=0, sx=0, sy=0, x0=1e9, x1=-1, y0=1e9, y1=-1; st[top++]=i; m[i]=2;
+    while(top){ const k=st[--top], kx=k%sw, ky=(k/sw)|0; a++; sx+=kx; sy+=ky; if(kx<x0)x0=kx; if(kx>x1)x1=kx; if(ky<y0)y0=ky; if(ky>y1)y1=ky;
+      if(kx>0&&m[k-1]===1){ m[k-1]=2; st[top++]=k-1; } if(kx<sw-1&&m[k+1]===1){ m[k+1]=2; st[top++]=k+1; } if(ky>0&&m[k-sw]===1){ m[k-sw]=2; st[top++]=k-sw; } if(ky<sh-1&&m[k+sw]===1){ m[k+sw]=2; st[top++]=k+sw; } }
+    const bw=x1-x0+1, bh=y1-y0+1; if(a>=3&&a<=900&&bw/bh<3&&bh/bw<3&&a/(bw*bh)>0.35) out.push({x:(sx/a+0.5)*W/sw,y:(sy/a+0.5)*H/sh,a}); }
+  return out; }
+/* Punkte einer Körperseite auf die nächsten Klebepunkte ziehen; nur die Seite mit mehr Treffern (Punkte kleben nur auf der Kamera-Seite) */
+const MK_IDX={L:[[11,'Schulter'],[13,'Ellbogen'],[15,'Handgelenk'],[23,'Hüfte'],[25,'Knie'],[27,'Knöchel'],[29,'Ferse'],[31,'Fußballen']],R:[[12,'Schulter'],[14,'Ellbogen'],[16,'Handgelenk'],[24,'Hüfte'],[26,'Knie'],[28,'Knöchel'],[30,'Ferse'],[32,'Fußballen']]};
+function mkSnap(lmk,blobs,W,H){ if(!blobs.length) return {lmk,n:0,names:[],pts:[]}; const rad=0.075*H;
+  const tryS=side=>{ const used=new Set(), hits=[]; MK_IDX[side].map(([i,t])=>{ const p={x:lmk[i].x*W,y:lmk[i].y*H}; let best=-1, bd=rad*(i>=29?1.6:1); blobs.forEach((b,k)=>{ if(used.has(k)) return; const dd=Math.hypot(b.x-p.x,b.y-p.y); if(dd<bd){ bd=dd; best=k; } }); return [i,t,best,bd]; }).sort((a,b)=>a[3]-b[3]).forEach(([i,t,k])=>{ if(k>=0&&!used.has(k)){ used.add(k); hits.push([i,t,blobs[k]]); } }); return hits; };
+  const a=tryS('L'), b=tryS('R'), hits=a.length>=b.length?a:b; if(!hits.length) return {lmk,n:0,names:[],pts:[]};
+  const out=lmk.map(o=>({...o})); hits.forEach(([i,,p])=>{ out[i].x=p.x/W; out[i].y=p.y/H; out[i].visibility=1; });
+  return {lmk:out,n:hits.length,names:hits.map(h=>h[1]),pts:hits.map(h=>h[2])}; }
+function mkDraw(ctx){ const P=live.mkPts||[]; if(!P.length) return; const r=Math.max(10,ctx.canvas.width/70); ctx.lineWidth=Math.max(2,r/4); ctx.strokeStyle='#22d3ee'; P.forEach(p=>{ ctx.beginPath(); ctx.arc(p.x,p.y,r,0,Math.PI*2); ctx.stroke(); }); }
+function mkLine(){ if(!live.mk.on) return `<span class="muted13">Klebepunkte: aus</span>`; const n=live.mkN||0, need=['Hüfte','Knie','Knöchel'], miss=need.filter(t=>!(live.mkNames||[]).includes(t));
+  return `<span class="muted13">Klebepunkte (${esc((MK_COLS[live.mk.name]||{t:'eigene Farbe'}).t)}): <b>${n} erkannt</b>${n?' – '+esc((live.mkNames||[]).join(', ')):''}${n&&miss.length?` · fehlt: ${esc(miss.join(', '))}`:''}${!n?' – Farbe prüfen oder Punkt antippen':''}</span>`; }
+function mkPanel(){ return `<div class="mkbox"><div class="row" style="gap:6px;align-items:center;flex-wrap:wrap"><b style="font-size:14px">Klebepunkte</b>${Object.entries(MK_COLS).map(([k,c])=>`<button class="chipbtn sm" type="button" data-act="mkCol" data-v="${k}" aria-pressed="${live.mk.on&&live.mk.name===k}"><span class="mkdot" style="background:hsl(${c.h} 95% 50%)"></span>${c.t}</button>`).join('')}<button class="chipbtn sm" type="button" data-act="mkPick" aria-pressed="${live.mk.on&&!MK_COLS[live.mk.name]}">Farbe im Bild antippen</button><button class="chipbtn sm" type="button" data-act="mkCol" data-v="off" aria-pressed="${!live.mk.on}">ohne Punkte</button></div><div id="mkState" class="mt6">${mkLine()}</div></div>`; }
 async function liveLoop(){
   if(!live.on) return; const el=document.getElementById('liveVideo'), cv=document.getElementById('liveCanvas'); if(!el||!cv){ liveStop(); return; }
   if(el.readyState>=2&&el.videoWidth){
     if(cv.width!==el.videoWidth){ cv.width=el.videoWidth; cv.height=el.videoHeight; }
     const ts=live.src==='file'?el.currentTime*1000:performance.now();
-    if(ts>live.lastTs){ live.lastTs=ts; try{ const r=live.lm.detectForVideo(el,ts); const lmk=r&&r.landmarks&&r.landmarks[0];
-      live.tried++; if(lmk){ const fv=live.view==='front'; const f=fv?frontFrame(lmk,cv.width,cv.height,ts):liveFrame(lmk,cv.width,cv.height,ts); if(f){ live.okN++; live.status=''; if(fv){ frontTrack(f); frontDraw(cv.getContext('2d'),f); } else { liveTrack(f); liveDraw(cv.getContext('2d'),f); } } else live.status=fv?'Hüften, Knie oder Knöchel nicht sicher erkannt – beide Beine ganz ins Bild':'Hüfte, Knie oder Knöchel nicht sicher erkannt'; } else { live.status='Keine Person erkannt'; cv.getContext('2d').clearRect(0,0,cv.width,cv.height); } }catch(e){ live.status='Erkennung fehlgeschlagen'; } }
+    if(ts>live.lastTs){ live.lastTs=ts; try{ const r=live.lm.detectForVideo(el,ts); let lmk=r&&r.landmarks&&r.landmarks[0];
+      if(lmk&&live.mk.on&&live.view!=='front'){ const sn=mkSnap(lmk,mkDetect(el),cv.width,cv.height); lmk=sn.lmk; live.mkN=sn.n; live.mkNames=sn.names; live.mkPts=sn.pts; } else { live.mkN=0; live.mkPts=[]; }
+      if(lmk){ const ins=[0,27,28,31,32].map(i=>lmk[i]).filter(p=>(p.visibility??1)>0.3); live.tight=ins.some(p=>p.x<0.02||p.x>0.98||p.y<0.02||p.y>0.98); }
+      live.tried++; if(lmk){ const fv=live.view==='front'; const f=fv?frontFrame(lmk,cv.width,cv.height,ts):liveFrame(lmk,cv.width,cv.height,ts); if(f){ live.okN++; live.status=''; if(fv){ frontTrack(f); frontDraw(cv.getContext('2d'),f); } else { liveTrack(f); liveDraw(cv.getContext('2d'),f); mkDraw(cv.getContext('2d')); } } else live.status=fv?'Hüften, Knie oder Knöchel nicht sicher erkannt – beide Beine ganz ins Bild':'Hüfte, Knie oder Knöchel nicht sicher erkannt'; } else { live.status='Keine Person erkannt'; cv.getContext('2d').clearRect(0,0,cv.width,cv.height); } }catch(e){ live.status='Erkennung fehlgeschlagen'; } }
     liveInfo();
   }
   if(live.src==='file'&&el.ended){ live.on=false; liveInfo(true); const b=document.getElementById('liveState'); if(b) b.textContent='Video fertig ausgewertet.'; return; }
@@ -5897,6 +5942,8 @@ async function liveOpen(sid,src,side){
     <p class="muted13">${src==='phone'?'Das iPhone filmt, dieser PC rechnet. Das Video geht direkt vom iPhone hierher und wird nicht gespeichert. Gespeichert werden nur die Werte, wenn du auf „Werte speichern“ tippst.':src==='cam'?'iPhone quer auf ein Stativ, genau seitlich auf Hüfthöhe, 2–3 m Abstand. Ganze Person mit Pedal im Bild. Kunde fährt locker. Die App erkennt Schulter, Hüfte, Knie, Knöchel und Fuß selbst und bildet den Mittelwert über '+LIVE_N+' Umdrehungen.':'Das geladene Video wird abgespielt und Bild für Bild ausgewertet.'}</p>
     <div class="seg" role="group" aria-label="Ansicht"><button data-act="liveView" data-v="side" aria-pressed="${live.view!=='front'}">Von der Seite (Winkel)</button><button data-act="liveView" data-v="front" aria-pressed="${live.view==='front'}">Von vorn (Kniespur, Becken)</button></div>
     ${markerGuideHtml(false)}
+    ${mkPanel()}
+    ${src==='cam'?`<div class="row" id="camLens" style="gap:6px"></div>`:''}
     ${src==='phone'?'<div id="phoneQR" class="phoneqr" hidden></div>':''}<div class="livewrap"><video id="liveVideo" playsinline muted autoplay></video><canvas id="liveCanvas" aria-hidden="true"></canvas></div>
     <p id="liveState" class="faint13">Erkennung wird geladen (beim ersten Mal etwa 6 MB) …</p>
     <div id="liveInfo"></div>
@@ -5910,13 +5957,16 @@ async function liveOpen(sid,src,side){
   if(src==='phone') return;
   const el=document.getElementById('liveVideo'); if(!el) return;
   try{
-    if(src==='cam'){ live.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:1280},height:{ideal:720}},audio:false}); el.srcObject=live.stream; }
+    if(src==='cam'){ live.stream=await camGet(null); el.srcObject=live.stream; camLensUi(); }
     else { el.src=vid.src; el.playbackRate=0.5; el.loop=false; }
     await el.play();
   }catch(e){ st(src==='cam'?'Kamera nicht verfügbar. Erlaube den Kamerazugriff in Safari (aA → Website-Einstellungen → Kamera) und öffne die App über den GitHub-Link.':'Video konnte nicht abgespielt werden.'); return; }
   st(src==='cam'?'Läuft. Kunde soll locker treten.':'Wird ausgewertet (halbe Geschwindigkeit) …'); live.on=true; live.raf=requestAnimationFrame(liveLoop);
 }
 
+async function camLensUi(){ const box=document.getElementById('camLens'); if(!box) return; const L=await camLenses(); if(L.length<2){ box.innerHTML=''; return; }
+  const cur=live.stream&&live.stream.getVideoTracks()[0]&&live.stream.getVideoTracks()[0].getSettings().deviceId;
+  box.innerHTML=`<span class="muted13" style="align-self:center">Objektiv:</span>`+L.map(l=>`<button class="chipbtn sm" type="button" data-act="camLens" data-v="${esc(l.id)}" aria-pressed="${cur===l.id}">${esc(l.t)}</button>`).join(''); }
 /* ---------- Teile-Empfehlung, Rahmen-Finder ---------- */
 function sitBoneOf(s){ const c=cust(s.customerId); const v=(s.check&&s.check.sitBone)||c.body.sitBone; return v?Number(v):null; }
 function partsAdvice(s){
@@ -6783,6 +6833,15 @@ const ACT = {
   passCopy(el){ copyText(passLink(sess(el.dataset.id))); },
   passImport(){ const d=ui.passData; if(!d) return; const s=passImport(d); ui.passData=null; try{ history.replaceState(null,'',location.pathname); }catch(e){} closeDrawer(); ui.sess=s.id; ui.sessTab='ergebnis'; ui.resTab='uebertragen'; go('sitzung'); toast('Fit-Pass übernommen'); },
   nbStock(el){ const g=geoById(el.dataset.g); if(!g) return; S.inventory=S.inventory||[]; const sku='BK-'+g.id.slice(0,18).toUpperCase()+'-'+el.dataset.size; const ex=S.inventory.find(x=>x.sku===sku); if(ex) ex.stock++; else S.inventory.push({sku,name:`${g.brand} ${g.model} ${el.dataset.size}`,cat:'Fahrräder',stock:1,min:0,price:0,loc:'Verkaufsfläche',geo:{id:g.id,size:el.dataset.size}}); save(); toast(`${g.brand} ${g.model} ${el.dataset.size} im Lager eingetragen – Preis unter Lager & Verkauf ergänzen`); openDrawer('Passendes Neurad finden',newBikeHtml(el.dataset.c)); },
+  mkCol(el){ const v=el.dataset.v; if(v==='off') live.mk.on=false; else { live.mk={on:true,h:MK_COLS[v].h,name:v}; } live.mkPicking=false; mkSave(); document.querySelectorAll('.mkbox').forEach(b=>b.outerHTML=mkPanel()); },
+  mkPick(){ live.mkPicking=true; const ms=document.getElementById('mkState'); if(ms) ms.innerHTML='<b>Tippe im Kamerabild genau auf einen Klebepunkt.</b>';
+    const w=document.querySelector('.livewrap'); if(!w) return; w.style.cursor='crosshair';
+    w.onclick=e=>{ if(!live.mkPicking) return; const vEl=document.getElementById('liveVideo'); if(!vEl||!vEl.videoWidth) return; const r=vEl.getBoundingClientRect(); const fx=(e.clientX-r.left)/r.width, fy=(e.clientY-r.top)/r.height; if(fx<0||fx>1||fy<0||fy>1) return;
+      const c=document.createElement('canvas'); c.width=vEl.videoWidth; c.height=vEl.videoHeight; const x=c.getContext('2d'); x.drawImage(vEl,0,0); const px=Math.round(fx*c.width), py=Math.round(fy*c.height), R=4;
+      const d=x.getImageData(Math.max(0,px-R),Math.max(0,py-R),R*2+1,R*2+1).data; let best=null; for(let i=0;i<d.length;i+=4){ const h=mkHsv(d[i],d[i+1],d[i+2]); if(!best||h[1]*h[2]>best[1]*best[2]) best=h; }
+      if(!best||best[1]<0.3||best[2]<0.3){ toast('Dort ist keine kräftige Farbe. Genau auf den Punkt tippen.',true); return; }
+      live.mk={on:true,h:Math.round(best[0]),name:'eigen'}; live.mkPicking=false; w.style.cursor=''; mkSave(); document.querySelectorAll('.mkbox').forEach(b=>b.outerHTML=mkPanel()); toast('Farbe der Klebepunkte übernommen'); }; },
+  async camLens(el){ try{ const ns=await camGet(el.dataset.v); if(live.stream) live.stream.getTracks().forEach(t=>t.stop()); live.stream=ns; const v=document.getElementById('liveVideo'); if(v){ v.srcObject=ns; await v.play().catch(()=>{}); } camLensUi(); }catch(e){ toast('Dieses Objektiv ist gerade nicht verfügbar',true); } },
   liveView(el){ live.view=el.dataset.v; liveReset(); document.querySelectorAll('[data-act=liveView]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===live.view))); const cb=document.getElementById('calBox'); if(cb) cb.hidden=live.view==='front'; const c=document.getElementById('liveCanvas'); if(c) c.getContext('2d').clearRect(0,0,c.width,c.height); },
   calibKnee(){ const el=document.getElementById('calKnee'); const v=el&&parseFloat(String(el.value).replace(',','.')); const r=live.last; if(!r||!(v>100&&v<180)){ toast('Erst Kamera laufen lassen und einen Winkel zwischen 100 und 180° eintragen',true); return; } const raw=r.kneeRaw??r.knee; const off=Math.round((v-raw)*10)/10; if(Math.abs(off)>10){ toast(`Unterschied ${fmtNum(off)}° ist zu groß – Kamera wirklich seitlich? Punkte richtig?`,true); return; } S.calib={knee:off,date:today()}; save(); live.infoT=0; liveInfo(true); calState(); el.value=''; toast(`Abgeglichen: Kamera ${off>0?'+':''}${fmtNum(off)}°`); },
   calibClear(){ delete S.calib; save(); live.infoT=0; liveInfo(true); calState(); toast('Abgleich gelöscht'); },
@@ -9815,6 +9874,7 @@ function loanersHtml(){ const L=loaners();
 { const WDt=woDrawer; woDrawer=function(id){ WDt(id); const w=S.workshop.find(x=>x.id===id), box=document.getElementById('drawerBody'); if(!w||!box||box.querySelector('[data-wotime]')) return; box.insertAdjacentHTML('beforeend',woTimeHtml(w)+loanBoxHtml(w)); }; }
 { const WVt=VIEWS.werkstatt; VIEWS.werkstatt=function(){ return WVt.apply(this,arguments)+woTimeStatsHtml()+loanersHtml(); }; }
 try{ const CP=copilotItems; copilotItems=function(){ const out=CP(); try{ loaners().forEach(x=>{ const w=loanOf(x.id); if(w&&(woIsDone(w.status)||/abhol|fertig/i.test(w.status||''))) out.push({p:2,k:'Leihrad zurückholen',t:`${x.name} bei ${cust(w.customerId).name||'Kunde'}`,sub:`${w.id} ist fertig`,act:'openWO',id:w.id}); }); }catch(e){} return out; }; }catch(e){}
+setTimeout(()=>{ try{ Object.assign(window.__fitframe,{mkDetect,mkSnap,mkHsv,mkPanel,live,camLenses,levelHtml}); }catch(e){} },0);
 setTimeout(()=>{ try{ Object.assign(window.__fitframe.T118||{},{dunCfg,invOverdue,invOpenAmt,bankMatch,woMin,loaners,woDrawer,invOpenHtml,openDrawer,payments,invoices,woRun}); }catch(e){} },0);
 /* ===== v.123 Cockpit-Vergleich Ist/Neu (Lenkerform, MTB/Trekking/City) – nur für den Fitter ===== */
 const CK_F=[['frame','Rahmen',[['stack','Rahmen-Stack','mm'],['reach','Rahmen-Reach','mm'],['ha','Lenkwinkel','°']]],
