@@ -825,3 +825,9 @@ html[data-route="dashboard"] .dn-logo,html[data-route="termine"] .dn-logo,html[d
 .howtop ol.how li{font-size:15px;line-height:1.45}
 .wiz form .label{font-size:13px;font-weight:600;color:var(--mu);margin-top:4px}
 .camrow{display:flex;flex-wrap:wrap;gap:8px}
+/* v.321: Wirkung der Ziel-Wahl */
+.goalfx{display:flex;flex-direction:column;gap:8px;margin-top:6px}
+.goalfx>div{display:flex;flex-direction:column;gap:2px;padding:10px 14px;border-radius:14px;border:0.5px solid var(--g-line)}
+.goalfx>div.on{background:rgba(10,132,255,.09);border-color:rgba(10,132,255,.35)}
+.goalfx b{font-size:15px;font-weight:600}
+.goalfx span{font-size:13px;color:var(--mu)}

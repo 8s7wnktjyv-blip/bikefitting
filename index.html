@@ -2216,7 +2216,7 @@ const KEY = 'fitframe-demo-v3';
 const STORE={kind:'lokal im Browser (localStorage)',read(){ return localStorage.getItem(KEY); },write(json){ localStorage.setItem(KEY,json); return localStorage.getItem(KEY); }};
 let S;
 let storageOk = true;
-const APP_VER='2026-12-06.320';
+const APP_VER='2026-12-06.321';
 let loadIssue = null;
 function load(){
   let raw=null;
@@ -3478,10 +3478,10 @@ function bodyTypeHtml(c){ const t=bodyType(c); if(!t) return '';
   <div style="margin-top:8px;font-size:14px"><b>Was das am Rad bedeutet</b><ul style="margin:4px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:3px">${t.bike.map(f=>`<li>${esc(f)}</li>`).join('')}</ul></div>
   ${t.need.length?`<p class="faint" style="font-size:12.5px;margin:6px 0 0">Genauer mit gemessenen Werten: ${esc(t.need.join(', '))} (Körper → Grundmaße).</p>`:''}</div>`; }
 /* ---------- Vorschau: Was sich durch Ziel und Bedürfnisse ungefähr an der Position ändert ---------- */
-function goalPreview(s,typeOverride){
+function goalStyleOf(s,typeOverride){
   const a=s.anamnesis||{}, b=bike(s.bikeId)||{}, t=typeOverride||b.type||'';
   const goal=(a.goal||'').toLowerCase(), comp=(a.complaints||'').toLowerCase(), cf=a.comfort||'', lim=(a.limits||'').toLowerCase(), tr=a.training||'';
-  if(!goal&&!cf&&!comp) return null;
+  if(!goal&&!cf&&!comp) return {style:'mitte',why:[],upper:false,back:false,stiffL:false,t};
   let sc=0; const why=[];
   if(/aero|triathlon/.test(goal)){ sc+=2; why.push('Ziel Aerodynamik'); }
   if(/rennen/.test(goal)){ sc+=1; why.push('Rennen fahren'); }
@@ -3491,7 +3491,16 @@ function goalPreview(s,typeOverride){
   if(/komfort/i.test(cf)){ sc-=2; why.push('Komfort zuerst'); } else if(/aero|leistung/i.test(cf)){ sc+=2; why.push('Leistung/Aero zuerst'); }
   const upper=/nacken|schulter|hände|handgelenk|rücken/.test(comp), back=/rücken/.test(comp)||/rücken/.test(lim), stiffL=/beweglichkeit/.test(lim);
   if(upper) sc-=1; if(stiffL) sc-=1; if(/unter 2 h/.test(tr)) sc-=1;
-  const style=sc>=2?'aero':sc<=-2?'komfort':'mitte';
+  let style=sc>=2?'aero':sc<=-2?'komfort':'mitte';
+  /* v.321: Die ausdrückliche Wahl am Anfang entscheidet. Beschwerden im Oberkörper machen „Aero“ höchstens zu „Ausgewogen“. */
+  if(/komfort/i.test(cf)) style='komfort'; else if(/aero|leistung/i.test(cf)) style='aero'; else if(/ausgewogen/i.test(cf)) style='mitte';
+  return {style,why,upper,back,stiffL,t};
+}
+function goalPreview(s,typeOverride){
+  const a=s.anamnesis||{}, b=bike(s.bikeId)||{}, t=typeOverride||b.type||'';
+  const goal=(a.goal||'').toLowerCase(), comp=(a.complaints||'').toLowerCase(), cf=a.comfort||'', lim=(a.limits||'').toLowerCase(), tr=a.training||'';
+  if(!goal&&!cf&&!comp) return null;
+  const {style,why,upper,back,stiffL}=goalStyleOf(s,typeOverride);
   const P=fitProfile(s); const e={...s.before,...s.after}; const v=k=>e[k]?Number(e[k].value):null;
   const rows=[]; const add=(k,label,dir,amount,txt)=>rows.push({k,label,dir,amount,txt});
   const dropNow=v('drop');
@@ -3540,12 +3549,12 @@ function bodyTarget(c,type,a,check,crank,frame,styleOverride){
   const sb=frame&&frame.sb!=null&&frame.sb>=20?Math.round(frame.sb):sbStart(type,h,frame&&frame.short);
   const xs=sb+70, Hs=Math.sqrt(Math.max(h*h-xs*xs,0));
   // Anpassung durch Ziel und Körper (gegenüber der Serienposition), begrenzt
-  let adjD=style==='aero'?15:style==='komfort'?-15:0; const why=[];
+  let adjD=(GOAL_ADJ[style]||GOAL_ADJ.mitte).drop; const why=[];
   if(/nacken|schulter|rücken|hände/.test(comp)){ adjD-=10; why.push('Beschwerden im Oberkörper'); }
   if(ham>20){ adjD-=10; why.push('Beweglichkeit deutlich eingeschränkt'); } else if(ham>10){ adjD-=5; why.push('Beweglichkeit leicht eingeschränkt'); }
   if(/unter 2 h/.test((a&&a.training)||'')) adjD-=5;
-  adjD=Math.max(-20,Math.min(20,adjD));
-  let adjR=style==='aero'?10:style==='komfort'?-10:0; if(/nacken|schulter|hände/.test(comp)) adjR-=5; adjR=Math.max(-20,Math.min(15,adjR));
+  adjD=Math.max(-35,Math.min(25,adjD));
+  let adjR=(GOAL_ADJ[style]||GOAL_ADJ.mitte).reach; if(/nacken|schulter|hände/.test(comp)) adjR-=5; adjR=Math.max(-25,Math.min(15,adjR));
   let d,r,basis;
   if(frame&&frame.x&&frame.x.stack!=null&&frame.x.reach!=null&&frame.x.headAngle!=null){
     const sbar=stockBar(frame.x,frame.L||100,frame.ang,frame.spacer);
@@ -3673,6 +3682,7 @@ SESSTAB.anamnese = (s,c) => {
       <form id="wizForm" class="stack" data-form="anaOne" data-id="${s.id}" data-i="${i}" ${multi?'':'data-auto="1"'}>
         <div class="bigchips" data-group="a_${k}">${p.o.map(o=>`<button type="button" class="chipbtn" data-act="chip" data-t="a_${k}" data-m="${p.m}" data-v="${esc(o)}" aria-pressed="${multi?vals.includes(o):cur===o}">${esc(o)}</button>`).join('')}</div>
         ${multi?`<textarea class="input" id="a_${k}" name="${k}" placeholder="Oder selbst schreiben" style="min-height:60px">${esc(cur)}</textarea>`:`<input class="input" id="a_${k}" name="${k}" value="${esc(cur)}" placeholder="Oder selbst schreiben">`}
+        ${k==='comfort'?`<div class="goalfx">${Object.values(GOAL_ADJ).map(G=>`<div class="${cur===G.label?'on':''}"><b>${esc(G.label)}</b><span>${esc(G.txt)}</span></div>`).join('')}<p class="faint13 m0">Diese Wahl verschiebt alle Zielbereiche (Sattelhöhe über den Kniewinkel, Sattelversatz, Lenkerhöhe, Sattel–Lenker, Oberkörperwinkel). Bei Beschwerden in Nacken, Schulter, Händen oder Rücken zeigt Bikey einen Hinweis: dann in kleinen Schritten tiefer.</p></div>`:''}
       </form>`); }
   const done=ANA_Q.filter(([k])=>a[k]).length, first=ANA_Q.findIndex(([k])=>!a[k]);
   return `<div class="stack">
@@ -3985,15 +3995,15 @@ function targetFit(s){
   const rows=[]; const R=(key,lo,hi,basis,need)=>{ const v=cur(key); const diff=v==null||lo==null?null:v<lo?Math.round((lo-v)*10)/10:v>hi?Math.round((hi-v)*10)/10:0; rows.push({key,lo:lo==null?null:Math.round(lo*10)/10,hi:hi==null?null:Math.round(hi*10)/10,cur:v,diff,basis,need}); };
   const kb=kneeOf(s); if(kb&&cur('saddleHeight')!=null){ const a=saddleAdvice(s,Number(kb.value)); const h=kneeRefH(s)??cur('saddleHeight'); R('saddleHeight',h+(a.lo-kb.value)/a.slope,h+(a.hi-kb.value)/a.slope,`gemessener Kniewinkel ${fmtNum(kb.value)}° (Ziel ${a.lo}–${a.hi}°, ${a.label})`); }
   else if(I){ const sm=saddleModel(s); if(sm) R('saddleHeight',sm.lo,sm.hi,`Startwert aus dem Beinmodell (Schrittlänge ${fmtNum(I)} cm${ins.src==='eingetragen'?'':', geschätzt'}, Kurbel ${fmtNum(sm.crank)} mm, Ziel-Kniewinkel ${sm.T.lo}–${sm.T.hi}°) – den Endwert liefert erst der gemessene Kniewinkel`); else R('saddleHeight',I*10*0.865,I*10*0.895,`86,5–89,5 % der Schrittlänge (${fmtNum(I)} cm${ins.src==='eingetragen'?'':', geschätzt'})`); } else R('saddleHeight',null,null,'','Schrittlänge');
-  const kp=e.kneeOverPedal, sb=cur('saddleSetback'), h=cur('saddleHeight');
-  if(kp&&sb!=null) R('saddleSetback',sb+Number(kp.value)-15,sb+Number(kp.value)+15,`gemessenes Knielot ${fmtNum(kp.value)} mm (Ziel ±15 mm)`);
-  else if(h){ const st=sbStart(b.type,h,b.saddleShort); R('saddleSetback',st-15,st+15,`Startwert aus der Sattelhöhe ${fmtNum(h)} mm: Sitzpunkt (${b.saddleShort?'kurzer Sattel, ca. 11,5 cm':'ca. 14 cm'} hinter der Spitze) auf der ${fmtNum(SEAT_ANG[b.type]||73.5)}°-Linie durch das Tretlager – den Endwert liefert erst das Knielot`); }
+  const kp=e.kneeOverPedal, sb=cur('saddleSetback'), h=cur('saddleHeight'); const G=GOAL_ADJ[b.type==='Triathlon'?'mitte':fitGoal(s)]||GOAL_ADJ.mitte; const gTxt=G.sb?`, Ziel ${G.label}: ${G.sb>0?'+':''}${G.sb} mm`:'';
+  if(kp&&sb!=null) R('saddleSetback',sb+Number(kp.value)+G.sb-15,sb+Number(kp.value)+G.sb+15,`gemessenes Knielot ${fmtNum(kp.value)} mm (Knie ±15 mm über der Pedalachse${gTxt})`);
+  else if(h){ const st=sbStart(b.type,h,b.saddleShort)+G.sb; R('saddleSetback',st-15,st+15,`Startwert aus der Sattelhöhe ${fmtNum(h)} mm: Sitzpunkt (${b.saddleShort?'kurzer Sattel, ca. 11,5 cm':'ca. 14 cm'} hinter der Spitze) auf der ${fmtNum(SEAT_ANG[b.type]||73.5)}°-Linie durch das Tretlager${gTxt} – den Endwert liefert erst das Knielot`); }
   else R('saddleSetback',null,null,'','Sattelhöhe');
   const tor=Number(c.body.torso)||null, arm=Number(c.body.arm)||null, est=c.est||[];
-  if(tor&&arm&&!est.includes('torso')&&!est.includes('arm')){ const k=(REACH_K[b.type]||.44)-(/Komfort/.test(comfort)?.02:/Leistung/.test(comfort)?-.01:0); R('reach',(tor+arm)*10*(k-.035),(tor+arm)*10*(k+.035),`Rumpf ${fmtNum(tor)} + Arm ${fmtNum(arm)} cm, Radtyp ${b.type}`); }
+  if(tor&&arm&&!est.includes('torso')&&!est.includes('arm')){ const k=REACH_K[b.type]||.44; R('reach',(tor+arm)*10*(k-.035)+G.reach,(tor+arm)*10*(k+.035)+G.reach,`Rumpf ${fmtNum(tor)} + Arm ${fmtNum(arm)} cm, Radtyp ${b.type}${G.reach?`, Ziel ${G.label}: ${G.reach>0?'+':''}${G.reach} mm`:''}`); }
   else R('reach',null,null,'','Rumpf- und Armlänge');
-  let [dl,dh]=DROP_RANGE[b.type]||[0,90]; if(/Komfort/.test(comfort)) dh-=20; if(/Leistung|Aero/.test(comfort)) dl+=10; if(stiff) dh=Math.min(dh,Math.round(dl+(dh-dl)*0.5)); else if(mild) dh=Math.min(dh,Math.round(dl+(dh-dl)*0.75));
-  let dropBasis=`Radtyp ${b.type}${comfort?', '+comfort:''}${stiff?', deutlich eingeschränkte Beweglichkeit':mild?', leicht eingeschränkte Beweglichkeit':''}`;
+  let [dl,dh]=DROP_RANGE[b.type]||[0,90]; dl+=G.drop; dh+=G.drop; if(stiff) dh=Math.min(dh,Math.round(dl+(dh-dl)*0.5)); else if(mild) dh=Math.min(dh,Math.round(dl+(dh-dl)*0.75));
+  let dropBasis=`Radtyp ${b.type}${G.drop?`, Ziel ${G.label}: ${G.drop>0?'+':''}${G.drop} mm`:''}${stiff?', deutlich eingeschränkte Beweglichkeit':mild?', leicht eingeschränkte Beweglichkeit':''}`;
   // Besser: vom Rahmen aus (Serienposition bei der jetzigen Sattelhöhe) plus Ziel und Körper
   try{ const g=b.geo&&geoById(b.geo.id), x=g&&geoRow(g,b.geo.size); const pp=bikeParts(s);
     if(x&&x.stack!=null&&x.reach!=null&&x.headAngle!=null){ const BT=bodyTarget(c,b.type,s.anamnesis,s.check,null,{x,L:pp.L||x.stem||100,ang:pp.ang,spacer:pp.under??25,h:cur('saddleHeight'),sb:cur('saddleSetback'),short:b.saddleShort});
@@ -4568,7 +4578,7 @@ function guidedHtml(s){
   if(!s.plan||ui.adjIdx==null){
     const done=s.plan?Object.values(s.plan.res).filter(r=>r.status==='done').length:0;
     return `<div class="stack">
-    <div><h3>Deine Position auf einen Blick</h3><p class="muted13">Grün passt, Gelb knapp daneben, Rot außerhalb des Bereichs.</p></div>
+    <div><h3>Deine Position auf einen Blick</h3><p class="muted13">Grün passt, Gelb knapp daneben, Rot außerhalb des Bereichs. Ziel: <b>${esc((GOAL_ADJ[fitGoal(s)]||GOAL_ADJ.mitte).label)}</b> – ändern unter „Ziel“.</p></div>
     ${glanceHtml(s)}
     ${hoodHtml(s)}
     ${cockpitHtml(s)}
@@ -5593,6 +5603,14 @@ const median=a=>{ const b=a.filter(x=>x!=null&&isFinite(x)).sort((x,y)=>x-y); if
 const ang3=(a,b,c)=>{ const v1=[a.x-b.x,a.y-b.y], v2=[c.x-b.x,c.y-b.y]; return deg(Math.acos(clamp1((v1[0]*v2[0]+v1[1]*v2[1])/((Math.hypot(...v1)*Math.hypot(...v2))||1)))); };
 function crankOf(s){ const r=s.after.crankLength||s.before.crankLength; if(r) return Number(r.value); const mk=makerValues(s); return mk&&mk.r&&mk.r.crank?Number(mk.r.crank):172.5; }
 /* ---------- Zielbereiche je Radtyp, Ziel und Beschwerden (Richtwerte aus der Fitting-Literatur) ---------- */
+/* v.321: Was die Wahl Komfort / Ausgewogen / Aero konkret verschiebt (eine Tabelle für alle Zielbereiche) */
+const GOAL_ADJ={
+  komfort:{label:'Komfort zuerst',knee:-2,torso:6,hip:5,drop:-25,reach:-15,sb:5,txt:'Lenker ca. 25 mm höher und 15 mm näher, Sattel eher 2° Kniewinkel tiefer und etwas weiter hinten – aufrechter, weniger Druck auf Hände und Sitzbereich vorn.'},
+  mitte:{label:'Ausgewogen',knee:0,torso:0,hip:0,drop:0,reach:0,sb:0,txt:'Mittelwerte für den Radtyp.'},
+  aero:{label:'Leistung / Aero zuerst',knee:3,torso:-8,hip:-5,drop:20,reach:10,sb:-10,txt:'Lenker ca. 20 mm tiefer und 10 mm weiter weg, Sattel eher 3° Kniewinkel höher und etwas weiter vorn – flacher Rücken, weniger Luftwiderstand.'}
+};
+function fitGoal(s){ const a=(s&&s.anamnesis)||{}; const cf=a.comfort||''; if(!cf&&!a.goal) return 'mitte';
+  return goalStyleOf(s).style; }
 const FIT_PROFILES={
   endurance:{label:'Rennrad Komfort',knee:[140,150],kneeTop:[65,80],hip:[50,65],torso:[45,55],shoulder:[80,95],elbow:[150,165]},
   race:{label:'Rennrad sportlich',knee:[145,152],kneeTop:[65,80],hip:[45,55],torso:[35,45],shoulder:[85,100],elbow:[150,165]},
@@ -5601,9 +5619,10 @@ const FIT_PROFILES={
 };
 function fitProfile(s){
   const b=bike(s.bikeId)||{}; const t=b.type||''; const a=s.anamnesis||{}; const txt=((a.goal||'')+' '+(a.comfort||'')).toLowerCase();
-  let key=t==='Triathlon'||/zeitfahr|triathlon|aero/.test(txt)&&t==='Triathlon'?'tt':t==='Gravel'||t==='MTB'||t==='Cyclocross'?'gravel':/rennen|leistung|sportlich|race|schnell|wettkampf/.test(txt)?'race':'endurance';
-  if(t==='Triathlon') key='tt';
+  let key=t==='Triathlon'?'tt':t==='Gravel'||t==='MTB'||t==='Cyclocross'?'gravel':'endurance';
   const P=JSON.parse(JSON.stringify(FIT_PROFILES[key])); const why=[];
+  const gk=key==='tt'?'mitte':goalStyleOf(s).style; const G=GOAL_ADJ[gk]||GOAL_ADJ.mitte;
+  if(G!==GOAL_ADJ.mitte){ P.knee=P.knee.map(x=>x+G.knee); P.torso=P.torso.map(x=>x+G.torso); P.hip=P.hip.map(x=>x+G.hip); P.label=P.label.replace(/ Komfort$/,'')+' · '+G.label; why.push(`Ziel ${G.label}: Kniewinkel ${G.knee>0?'+':''}${G.knee}°, Oberkörper ${G.torso>0?'+':''}${G.torso}°`); }
   const comp=(a.complaints||'').toLowerCase();
   const ham=s.check&&s.check.hamstring!=null?Number(s.check.hamstring.value??s.check.hamstring):null;
   if(ham!=null&&ham>20){ P.hip=P.hip.map(x=>x+5); P.torso=P.torso.map(x=>x+5); why.push('Rückseite Oberschenkel stark eingeschränkt: Hüft- und Oberkörperwinkel +5°'); }

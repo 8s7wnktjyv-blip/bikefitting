@@ -83,4 +83,9 @@ const {chromium,devices}=require('playwright'); const BASE='http://localhost:876
    const tg=F.targetFit(s); const sb=tg.rows.find(r=>r.key==='saddleSetback'), cl=tg.rows.find(r=>r.key==='cleatFore'); return {sb:[sb.lo,sb.hi],cl:cl.need||''}; });
  log('12 Unplausibel:',JSON.stringify(gl)); if(!(gl.sb[0]>0)) bad('Versatz-Bereich rechnet mit unplausiblem Knielot'); if(!/unplausibel/.test(gl.cl)) bad('Cleat 725 mm nicht als unplausibel erkannt');
 
+ // v.321: Ziel-Wahl verschiebt die Zielbereiche spürbar
+ const gz=await q.evaluate(()=>{ const F=window.__fitframe; const s=F.T118.S().sessions.find(x=>x.id==='s3'); const r={}; for(const cf of ['Komfort zuerst','Ausgewogen','Leistung / Aero zuerst']){ s.anamnesis.comfort=cf; const t=F.targetFit(s); const g=k=>{ const x=t.rows.find(y=>y.key===k); return x&&x.lo!=null?(x.lo+x.hi)/2:null; }; r[cf]={h:g('saddleHeight'),d:g('drop'),re:g('reach')}; } return r; });
+ log('13 Ziel-Wahl:',JSON.stringify(gz)); const K=gz['Komfort zuerst'], A=gz['Leistung / Aero zuerst'];
+ if(!(A.d-K.d>=30)) bad('Lenkerhöhe ändert sich kaum mit dem Ziel'); if(!(A.h>K.h)) bad('Sattelhöhe reagiert nicht auf das Ziel'); if(K.re!=null&&!(A.re>K.re)) bad('Sattel–Lenker reagiert nicht auf das Ziel');
+
  log('Fehler:',errs.length?errs:'keine'); await b.close(); process.exit(errs.length?1:0); })();
