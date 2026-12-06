@@ -194,10 +194,10 @@ const helpBox=(t,body)=>`<details class="help"><summary>${t}</summary><div style
 
 // Untere Leiste der App „Bikey Pass“ (gleich in rad.html und finder.html)
 function tabs(on){ const c=(()=>{ const x=new URLSearchParams((location.hash||'').slice(1)).get('cfg'); return x?'&cfg='+x:''; })();
-  const I={bike:'<circle cx="6" cy="16" r="3.5"/><circle cx="18" cy="16" r="3.5"/><path d="M6 16l4-8h5l3 8M10 8l2 8h-6M14 5h3"/>',scan:'<path d="M4 8V5a1 1 0 011-1h3M16 4h3a1 1 0 011 1v3M20 16v3a1 1 0 01-1 1h-3M8 20H5a1 1 0 01-1-1v-3M7 12h10"/>',shop:'<path d="M4 10l1.5-5h13L20 10M5 10v9h14v-9M9 19v-5h6v5M4 10h16"/>',tag:'<path d="M3 12V4h8l9 9-8 8-9-9z"/><circle cx="7.5" cy="7.5" r="1.3"/>',news:'<path d="M4 11v3a1 1 0 001 1h2l4 4h2V5H9l-4 4H5a1 1 0 00-1 1z"/><path d="M17 9a4 4 0 010 7M19.5 6.5a7 7 0 010 12"/>'};
+  const I={bike:'<circle cx="6" cy="16" r="3.5"/><circle cx="18" cy="16" r="3.5"/><path d="M6 16l4-8h5l3 8M10 8l2 8h-6M14 5h3"/>',scan:'<path d="M4 8V5a1 1 0 011-1h3M16 4h3a1 1 0 011 1v3M20 16v3a1 1 0 01-1 1h-3M8 20H5a1 1 0 01-1-1v-3M7 12h10"/>',shop:'<path d="M4 10l1.5-5h13L20 10M5 10v9h14v-9M9 19v-5h6v5M4 10h16"/>',tag:'<path d="M3 12V4h8l9 9-8 8-9-9z"/><circle cx="7.5" cy="7.5" r="1.3"/>',news:'<path d="M4 11v3a1 1 0 001 1h2l4 4h2V5H9l-4 4H5a1 1 0 00-1 1z"/><path d="M17 9a4 4 0 010 7M19.5 6.5a7 7 0 010 12"/>',map:'<path d="M9 4L3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5L9 4z"/><path d="M9 4v13.5M15 6.5V20"/>'};
   const T=(k,href,icon,label)=>`<a href="${href}" class="${on===k?'on':''}"><svg viewBox="0 0 24 24">${I[icon]}</svg>${label}</a>`;
   let el=document.getElementById('tabs'); if(!el){ el=document.createElement('nav'); el.id='tabs'; el.className='tabs'; el.setAttribute('aria-label','Bikey Pass'); document.body.appendChild(el); }
-  el.innerHTML=T('meine','rad.html#meine'+c,'bike','Garage')+T('pruefen','rad.html#pruefen'+c,'scan','Rad prüfen')+T('werk','finder.html#w=1'+c,'shop','Werkstätten')+T('markt','finder.html#markt=1'+c,'tag','Marktplatz')+T('news','rad.html#news'+c,'news','News');
+  el.innerHTML=T('meine','rad.html#meine'+c,'bike','Garage')+T('pruefen','rad.html#pruefen'+c,'scan','Rad prüfen')+T('werk','finder.html#w=1'+c,'shop','Werkstätten')+T('markt','finder.html#markt=1'+c,'tag','Marktplatz')+T('karte','rad.html#karte'+c,'map','Karte')+T('news','rad.html#news'+c,'news','News');
   el.querySelectorAll('a').forEach(x=>x.onclick=e=>{ if(x.href===location.href){ e.preventDefault(); route(); } }); }
 
 /* ===== v.304 News – im Pass selbst (Plan docs/NEWSFEED-PLAN.md) =====
@@ -2664,7 +2664,7 @@ function revSheet(code,e){ if(!e) return; hit('bewerten'); page('Werkstatt bewer
       else { btn.disabled=false; toast(REV_ERR[x&&x.error]||'Hat nicht geklappt'); } }
     catch(err){ btn.disabled=false; toast(err.missing?'Bewertungen sind noch nicht freigeschaltet':'Keine Verbindung – später noch einmal'); } }; }); }
 { const SHr=show; show=async function(code){ const r=await SHr.apply(this,arguments); try{ await revCard(code); }catch(e){} return r; }; }
-function route(){ scrollTo(0,0); document.querySelectorAll('.sheet,.tpage,.scanner').forEach(e=>{ if(e.querySelector('video')&&e.querySelector('video').srcObject) e.querySelector('video').srcObject.getTracks().forEach(t=>t.stop()); e.remove(); }); document.body.style.overflow=''; const h=new URLSearchParams((location.hash||'').slice(1)); const c=norm(h.get('c')); if(h.get('import')){ tabs('meine'); askForm(''); importSheet(String(h.get('import')).split(/[.,]/)); return; } if(h.get('hilfe')){ tabs('meine'); askForm(''); if(typeof toolNear==='function') toolNear(); return; } if(h.get('claim')){ const [cc,tk]=String(h.get('claim')).split('.'); tabs('meine'); askForm(''); claimSheet(norm(cc),String(tk||'')); return; } if(h.has('news')){ newsPage(); return; } tabs(c?(mine().some(m=>m.code===c)?'meine':'pruefen'):(/pruefen/.test(location.hash)?'pruefen':'meine')); if(c) show(c); else askForm(''); }
+function route(){ scrollTo(0,0); document.querySelectorAll('.sheet,.tpage,.scanner').forEach(e=>{ if(e.querySelector('video')&&e.querySelector('video').srcObject) e.querySelector('video').srcObject.getTracks().forEach(t=>t.stop()); e.remove(); }); document.body.style.overflow=''; const h=new URLSearchParams((location.hash||'').slice(1)); const c=norm(h.get('c')); if(h.get('import')){ tabs('meine'); askForm(''); importSheet(String(h.get('import')).split(/[.,]/)); return; } if(h.get('hilfe')){ tabs('meine'); askForm(''); if(typeof toolNear==='function') toolNear(); return; } if(h.get('claim')){ const [cc,tk]=String(h.get('claim')).split('.'); tabs('meine'); askForm(''); claimSheet(norm(cc),String(tk||'')); return; } if(h.has('news')){ newsPage(); return; } if(h.has('karte')){ if(typeof mapPage==='function') mapPage(); else setTimeout(route,60); return; } tabs(c?(mine().some(m=>m.code===c)?'meine':'pruefen'):(/pruefen/.test(location.hash)?'pruefen':'meine')); if(c) show(c); else askForm(''); }
 /* ===== v.138 Käufer-Link auf Zeit (Punkt 11, Freigabe 21.11.2026): 14 Tage nur die werkstattbestätigte Geschichte, Pass bleibt privat ===== */
 const buyerLink=tok=>location.origin+location.pathname+'#k='+tok+(CF?'&cfg='+CF:'');
 async function buyerCard(code,box){ const ot=ownGet(code);
@@ -3467,6 +3467,40 @@ function toolParks(code){ page('Bikeparks','',(r)=>{ r.innerHTML=`<div class="nr
     r.querySelector('[data-pk="me"]').onclick=()=>{ if(!navigator.geolocation) return toast('Standort wird nicht unterstützt'); navigator.geolocation.getCurrentPosition(p=>{ x.m.setView([p.coords.latitude,p.coords.longitude],10); setTimeout(()=>P.load(go),400); },()=>toast('Standort nicht freigegeben'),{timeout:12000,maximumAge:300000}); };
     setTimeout(()=>P.load(go),500); }); }); }
 TOOLFN.parks=toolParks; PAGE_SUB['Bikeparks']='Bikeparks, Pumptracks und Dirt-Strecken auf der Karte.';
+
+/* ===== v.323 Menüpunkt „Karte“: alle Touren, Bikeparks, planen und importieren an einem Ort ===== */
+const TR_FREE='_touren';
+function mapBikes(){ const L=mine().map(m=>({code:m.code,name:bikeName(m.code)})); return L.length?L:[{code:TR_FREE,name:'Ohne Rad'}]; }
+async function mapPage(){ tabs('karte'); document.title='Karte'; const B=mapBikes(); let cur=(LS('fyfpass:mapbike')&&B.find(b=>b.code===LS('fyfpass:mapbike'))||B[0]).code;
+  const all=()=>B.concat(B.some(b=>b.code===TR_FREE)?[]:[{code:TR_FREE,name:'Ohne Rad'}]).flatMap(b=>trList(b.code).map(t=>({t,code:b.code,bn:b.name})));
+  const A=all();
+  app.innerHTML=`<h1 style="margin:4px 0 4px">Karte</h1><p class="muted small" style="margin:0 0 12px">Deine Touren und Bikeparks. Touren planen oder aus Komoot übernehmen.</p>
+   <div class="nr-chips" data-ml><button type="button" data-l="tours" class="on">Meine Touren (${A.length})</button><button type="button" data-l="parks">Bikeparks</button><button type="button" data-l="topo">Höhenlinien</button></div>
+   <div class="nr-map tr-map mp-map" data-mpmap></div>
+   ${B.length>1?`<label class="small" for="mpBike" style="display:block;margin:4px 0 4px;font-weight:600">Neue Touren zählen für</label><select id="mpBike" class="input" style="width:100%;margin-bottom:10px">${B.map(b=>`<option value="${esc(b.code)}" ${b.code===cur?'selected':''}>${esc(b.name)}</option>`).join('')}</select>`:''}
+   <div class="tr-btns"><button class="btn" type="button" data-mp="plan">Tour planen</button><label class="btn ghost" for="mpFile" style="text-align:center;cursor:pointer">Komoot / GPX</label><input class="tr-vh" type="file" id="mpFile" accept=".gpx,application/gpx+xml,application/xml,text/xml"><button class="btn ghost" type="button" data-mp="me">Mein Standort</button><button class="btn ghost" type="button" data-mp="list">Alle Touren</button></div>
+   ${A.length?`<div class="tr-list">${A.slice(0,8).map((x,i)=>`<button class="tr-row" type="button" data-mpi="${i}"><span class="tr-i">${x.t.src==='komoot'?'K':x.t.src==='plan'?'P':'G'}</span><span class="tr-t"><b>${esc(x.t.name||'Tour')}</b><span class="muted small">${x.t.km} km${x.t.up?` · ↑ ${x.t.up} m`:''} · ${esc(x.bn)}</span></span><span class="muted">›</span></button>`).join('')}</div>`:''}`;
+  const sel=app.querySelector('#mpBike'); if(sel) sel.onchange=()=>{ cur=sel.value; LSset('fyfpass:mapbike',cur); };
+  app.querySelectorAll('[data-mpi]').forEach(b=>b.onclick=()=>{ const x=A[+b.dataset.mpi]; toolRouteView(x.code,x.t,mapPage); });
+  app.querySelector('[data-mp="plan"]').onclick=()=>toolRoutePlan(cur,mapPage);
+  app.querySelector('[data-mp="list"]').onclick=()=>toolRoutes(cur);
+  app.querySelector('#mpFile').onchange=async e=>{ const f=e.target.files[0]; if(!f) return; if(f.size>15e6) return toast('Datei zu groß'); const txt=await f.text(); const g=trParseGpx(txt); if(!g) return toast('Keine Strecke in der Datei gefunden (GPX erwartet)');
+    const st=trStats(g.pts), t={id:'t'+Date.now().toString(36),name:g.name||f.name.replace(/\.gpx$/i,''),src:/komoot/i.test(f.name+(g.name||'')+txt.slice(0,600))?'komoot':'gpx',prof:trProfFor(cur),pts:trSimplify(g.pts),km:st.km,up:st.up,down:st.down,d:today()};
+    trAdd(cur,t); toast(`„${t.name}“ übernommen – ${t.km} km`); mapPage(); };
+  const x=await trMap(app.querySelector('[data-mpmap]'),{center:A.length?[A[0].t.pts[0][0],A[0].t.pts[0][1]]:[49.6,11.0],zoom:A.length?11:9}); if(!x) return; const {Lf,m}=x;
+  const tg=Lf.layerGroup().addTo(m), cols=['#2563eb','#e5484d','#16a34a','#f59e0b','#8b5cf6','#0ea5e9']; const bnd=[];
+  A.forEach((y,i)=>{ const ll=y.t.pts.map(p=>[p[0],p[1]]); if(ll.length<2) return; Lf.polyline(ll,{color:cols[i%cols.length],weight:4,opacity:.85}).addTo(tg).bindPopup(`<b>${esc(y.t.name||'Tour')}</b><br>${y.t.km} km${y.t.up?' · ↑ '+y.t.up+' m':''}<br><a href="#" data-open="${i}">Öffnen ›</a>`); bnd.push(...ll); });
+  if(bnd.length) m.fitBounds(Lf.latLngBounds(bnd).pad(0.08),{maxZoom:13});
+  m.on('popupopen',ev=>{ const a=ev.popup.getElement().querySelector('[data-open]'); if(a) a.onclick=e=>{ e.preventDefault(); const y=A[+a.dataset.open]; toolRouteView(y.code,y.t,mapPage); }; });
+  const P=trParkLayer(Lf,m); let base=null; m.eachLayer(l=>{ if(l._url) base=l; });
+  app.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{ const on=!b.classList.contains('on'); b.classList.toggle('on',on); const k=b.dataset.l;
+    if(k==='tours'){ on?tg.addTo(m):m.removeLayer(tg); }
+    if(k==='parks'){ if(on) P.load(); else P.g.clearLayers(); }
+    if(k==='topo'){ if(base) m.removeLayer(base); const T=TR_TILES[on?'topo':'std']; base=Lf.tileLayer(T[0],{maxZoom:T[2],attribution:T[1]+' · Routen: BRouter',subdomains:'abc'}).addTo(m); } });
+  m.on('moveend',()=>{ const pb=app.querySelector('[data-l="parks"]'); if(pb&&pb.classList.contains('on')){ clearTimeout(m._pk); m._pk=setTimeout(()=>P.load(),700); } });
+  app.querySelector('[data-mp="me"]').onclick=()=>{ if(!navigator.geolocation) return toast('Standort wird nicht unterstützt'); navigator.geolocation.getCurrentPosition(p=>m.setView([p.coords.latitude,p.coords.longitude],12),()=>toast('Standort nicht freigegeben'),{timeout:12000,maximumAge:300000}); }; }
+{ const st=document.createElement('style'); st.textContent=`.mp-map{height:min(52vh,480px)}.tabs a{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:9.8px!important;letter-spacing:-.15px}.tabs{padding-left:4px!important;padding-right:4px!important}`; document.head.appendChild(st); }
+if(/(^|[#&])karte(&|=|$)/.test(location.hash.slice(1))&&!document.querySelector('[data-mpmap]')) try{ mapPage(); }catch(e){}
 TOOLFN.routes=toolRoutes;
 PAGE_SUB['Touren']='Planen, aus Komoot übernehmen, aufs Radgerät schicken.'; PAGE_SUB['Tour planen']='Auf die Karte tippen – die Route folgt Radwegen und Straßen.';
 { const THr=toolsHtml; toolsHtml=function(code){ let h=THr(code); try{ const n=trList(code).length; const btn=`<button class="tool" data-tool="routes" type="button"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h8a3.5 3.5 0 0 0 0-7H8a3.5 3.5 0 0 1 0-7h8"/></svg></span><span class="tl">Touren</span><span class="ts">${n?n+' gespeichert':'Planen, Komoot-Import'}</span></button>`;

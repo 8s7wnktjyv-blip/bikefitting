@@ -44,5 +44,12 @@ const {chromium,devices}=require('playwright'); const BASE='http://localhost:876
   await q.evaluate(()=>[...document.querySelectorAll('[data-tr="parks"]')].pop().click()); await q.waitForTimeout(2500);
   if(process.env.SHOT) await q.screenshot({path:'/home/claude/shots/Vorschau Bikeparks.png'});
   const pk=await q.evaluate(()=>[...document.querySelectorAll('.tr-park')].length); log('7 Bikeparks auf Karte:',pk); if(pk!==2) bad('Bikeparks nicht angezeigt');
+  // v.323 Menüpunkt Karte
+  await q.evaluate(()=>document.querySelectorAll('.tpage').forEach(e=>e.remove()));
+  const tab=await q.evaluate(()=>[...document.querySelectorAll('#tabs a')].map(a=>a.textContent.trim())); log('8 Menü:',tab.join(' | ')); if(!tab.includes('Karte')) bad('Menüpunkt Karte fehlt');
+  await q.evaluate(()=>{ const a=[...document.querySelectorAll('#tabs a')].find(a=>a.textContent.trim()==='Karte'); location.hash=a.getAttribute('href').split('#')[1]; }); await q.waitForTimeout(1800);
+  const mp=await q.evaluate(()=>({map:!!document.querySelector('[data-mpmap] .leaflet-container, [data-mpmap].leaflet-container'),lines:document.querySelectorAll('[data-mpmap] path.leaflet-interactive').length,rows:document.querySelectorAll('[data-mpi]').length,on:(document.querySelector('#tabs a.on')||{}).textContent,cut:[...document.querySelectorAll('#tabs a')].some(a=>a.scrollWidth>a.clientWidth+1)}));
+  log('9 Karte:',JSON.stringify(mp)); if(!mp.map) bad('Karte fehlt im Menüpunkt'); if(mp.lines<2) bad('Touren nicht auf der Karte'); if(mp.rows<2) bad('Tourenliste fehlt'); if(mp.on&&mp.on.trim()!=='Karte') bad('Menüpunkt nicht markiert'); if(mp.cut) bad('Menü-Beschriftung abgeschnitten');
+  if(process.env.SHOT) await q.screenshot({path:'/home/claude/shots/Vorschau Karte.png'});
   const ov=await q.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1); if(ov) bad('Querscroll');
   log('Fehler:',errs.length?errs:'keine'); await b.close(); process.exit(errs.length?1:0); })();
