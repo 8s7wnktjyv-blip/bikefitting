@@ -1025,6 +1025,9 @@ const MK = {
   kneeInR:{label:'Knie rechts innen/außen',unit:'mm',group:'Bewegung',def:'Mittlere Lage zur Linie Hüfte–Knöchel; + = innen (Richtung Rahmen)'},
   pelvisRock:{label:'Becken kippt seitlich (Vorderansicht)',unit:'°',group:'Bewegung',def:'Seitliches Kippen der Hüfte pro Umdrehung, aus der Vorderansicht'}
 };
+/* v.320: harte Grenzen – Werte außerhalb sind Tippfehler oder Fehlmessungen und fließen nicht in Berechnungen ein */
+const M_HARD={saddleHeight:[450,1000],saddleSetback:[-120,160],saddleTilt:[-20,20],reach:[300,800],drop:[-200,250],spacer:[0,100],spacerAbove:[0,60],stemAngle:[-45,45],stemLength:[30,160],barWidth:[300,560],crankLength:[140,185],cleatFore:[-40,40],kneeBDC:[100,180],kneeOverPedal:[-100,100],hipAngle:[20,120],torsoAngle:[0,90],bbHeight:[200,380],saddleFloor:[600,1400],barFloor:[600,1400],hoodFloor:[600,1400],saddleToHood:[350,950]};
+const mPlaus=(k,v)=>{ const h=M_HARD[k]; return !h||v==null||!isFinite(v)||(v>=h[0]&&v<=h[1]); };
 const REQUIRED = ['saddleHeight','saddleSetback','reach','drop','crankLength','cleatFore']; // Kurbel meist vom Hersteller
 const METHODS = ['Maßband','Laser-Wasserwaage','Digitaler Winkelmesser','Goniometer','2D-Video (unkalibriert)','2D-Video (kalibriert)','2D-Video live (automatisch)','2D-Foto mit Messzeichen (Beta)','Herstellerangabe','Berechnet','CleatLab (Prototyp, nicht validiert)'];
 const SOURCES = ['gemessen','vom Hersteller','manuell eingegeben','berechnet','geschätzt'];
@@ -1037,11 +1040,11 @@ const BODY = [
 
 /* ---------- Anleitungen je Messpunkt ---------- */
 const HOW = {
-  saddleHeight:{m:'Maßband',tool:'Maßband',steps:['Rad gerade in den Rollentrainer stellen, Reifen voll aufgepumpt.','Kurbel so drehen, dass sie in Verlängerung des Sitzrohrs zeigt.','Von der Mitte der Tretlagerachse am Sitzrohr entlang bis zur Oberseite des Sattels messen, an der Stelle, auf der man sitzt.'],tip:'Immer am gleichen Punkt des Sattels messen und diesen Punkt notieren.'},
-  saddleSetback:{m:'Laser-Wasserwaage',tool:'Laser-Wasserwaage oder Lot',steps:['Rad waagerecht ausrichten.','Senkrechte Laserlinie (oder Lot) genau durch die Tretlagermitte.','Waagerechten Abstand von der Linie bis zur Sattelspitze messen.'],tip:'Liegt die Sattelspitze hinter der Linie, ist der Wert positiv.'},
+  saddleHeight:{m:'Maßband',tool:'Maßband, Lineal',steps:['① Kurbel so drehen, dass sie genau in Verlängerung des Sitzrohrs nach unten zeigt. Maßband-Anfang in die Mitte der Tretlagerachse halten (Mitte der Kurbelschraube).','② Maßband straff und gerade an der Mittellinie des Sitzrohrs und der Sattelstütze entlang nach oben führen – nicht schräg nach hinten.','③ Lineal quer auf den Sattel legen, genau dort, wo die verlängerte Sitzrohrlinie die Satteloberfläche trifft. Maßband bis an die Unterkante des Lineals – das ist die Oberkante des Sattels. Wert ablesen.','2-mal messen. Weichen die Werte mehr als 3 mm ab: ein drittes Mal.'],tip:'Immer am selben Punkt messen. Klebepunkt auf die Sattelseite – dann misst du nach dem Verstellen wieder genau dort.'},
+  saddleSetback:{m:'Laser-Wasserwaage',tool:'Kreuzlaser (oder Lot), Maßband',steps:['① Kreuzlaser seitlich neben das Rad stellen, nur die senkrechte Linie einschalten. Linie genau durch die Mitte der Tretlagerachse (Kurbelschraube) legen. Ohne Laser: Schnur mit Gewicht, Spitze auf die Kurbelschraube.','② Prüfen, dass die Linie wirklich senkrecht ist (Laser hat Pendel, Libelle beachten) und oben neben dem Sattel vorbeiläuft.','③ Maßband waagerecht von der Laserlinie bis zur äußersten Spitze der Sattelnase halten. Wert ablesen.','Sattelspitze hinter der Linie = plus (der Normalfall, z. B. +55 mm). Vor der Linie = minus.'],tip:'Kurzer Sattel (unter ca. 255 mm, z. B. Specialized Power, SQlab, Selle Italia Short): Spitze steht von Natur aus 20–30 mm weiter vorn. Stell das hier unten bei „Sattellänge“ ein, damit der Zielbereich passt.'},
   saddleTilt:{m:'Digitaler Winkelmesser',tool:'Digitaler Winkelmesser',steps:['Winkelmesser auf dem Boden auf 0 stellen.','Längs auf den Sattel legen, von der Spitze bis zur hinteren Sitzfläche.','Wert ablesen.'],tip:'Minus bedeutet: Sattelnase zeigt nach unten.'},
-  reach:{m:'Maßband',tool:'Maßband',steps:['Von der Sattelspitze bis zur Lenkermitte am Vorbau messen.'],tip:'Immer gerade messen, nicht schräg nach unten.'},
-  drop:{m:'Laser-Wasserwaage',tool:'Laser-Wasserwaage oder Wasserwaage mit Latte',steps:['Waagerechte Linie auf Höhe der Satteloberfläche.','Abstand von dieser Linie bis zur Oberseite des Lenkers am Vorbau messen.'],tip:'Lenker tiefer als Sattel = positiver Wert.'},
+  reach:{m:'Maßband',tool:'Maßband',steps:['① Maßband-Anfang an die äußerste Spitze der Sattelnase halten.','② Gerade und straff bis zur Mitte des Lenkerrohrs direkt neben der Vorbauklemme spannen (nicht bis zum Schalthebel).','Wert ablesen, 2-mal messen.'],tip:'Das Maß läuft leicht schräg nach vorn unten – das ist richtig so.'},
+  drop:{m:'Laser-Wasserwaage',tool:'Lange Wasserwaage (oder waagerechte Laserlinie), Maßband',steps:['① Wasserwaage auf den Sattel legen, an derselben Stelle wie bei der Sattelhöhe.','② Nach vorn über den Lenker halten und waagerecht ausrichten (Blase in die Mitte). Mit Kreuzlaser: waagerechte Linie genau auf Höhe der Satteloberkante.','③ Senkrecht von der Unterkante der Wasserwaage bis zur Oberseite des Lenkers direkt neben dem Vorbau messen.'],tip:'Lenker tiefer als Sattel = plus. Lenker höher als Sattel = minus.'},
   stemLength:{m:'Herstellerangabe',tool:'Ablesen',steps:['Die Länge ist meist auf dem Vorbau eingraviert, in Millimetern.'],tip:''},
   spacer:{m:'Maßband',tool:'Maßband oder Messschieber',steps:['Alle Ringe unter dem Vorbau zusammen messen.'],tip:''},
   spacerAbove:{m:'Maßband',tool:'Maßband oder Messschieber',steps:['Alle Ringe oberhalb des Vorbaus zusammen messen. Keine Ringe: 0 eintragen.'],tip:'Nur diese Ringe kann man nach unten setzen, um den Lenker höher zu stellen.'},
@@ -1058,10 +1061,11 @@ const HOW = {
   bbHeight:{m:'Maßband',tool:'Maßband',steps:['Rad gerade hinstellen, Reifen mit Fahrdruck.','Vom Boden senkrecht bis zur Mitte der Tretlagerachse messen.'],tip:'Braucht man für Höhenangaben über dem Boden.'},
   barWidth:{m:'Herstellerangabe',tool:'Ablesen oder Maßband',steps:['Breite ist meist auf dem Lenker aufgedruckt.','Sonst: Mitte zu Mitte am Unterlenker messen.'],tip:''},
   crankLength:{m:'Herstellerangabe',tool:'Ablesen',steps:['Die Länge steht auf der Innenseite des Kurbelarms, z. B. 172.5.'],tip:''},
-  cleatFore:{m:'Maßband',tool:'Maßband, Klebepunkt',steps:['Am Fuß den dicken Knochen innen am Großzeh (Großzehengrundgelenk) ertasten.','Die Stelle außen am Schuh markieren.','Schuh im Pedal, Kurbel waagerecht nach vorn.','Abstand zwischen Markierung und Pedalachse messen.'],tip:'Liegt die Pedalachse hinter der Markierung, ist der Wert positiv.'},
+  cleatFore:{m:'Maßband',tool:'Klebepunkt, Maßband oder Lineal',steps:['① Kunde steht im Radschuh. Innen am Fuß den dicken Knochen am Großzeh (Großzehen-Grundgelenk) durch den Schuh ertasten und genau dort einen Klebepunkt auf den Schuh setzen.','② Schuh einklicken, Kurbel waagerecht nach vorn. Die Pedalachse ist die Mitte des Pedals von der Seite gesehen.','Waagerechten Abstand zwischen Klebepunkt und Pedalachse messen (Lineal senkrecht an Punkt und Achse anlegen).','Pedalachse hinter dem Klebepunkt = plus (meist 0 bis +10 mm).'],tip:'Am besten beide Schuhe messen. Rechts und links können verschieden sein.'},
   cleatRotL:{m:'Goniometer',tool:'Goniometer oder Winkel-Schablone',steps:['Schuh von unten betrachten.','Winkel zwischen Cleat-Mittellinie und Schuh-Längsachse messen.'],tip:'Ferse nach innen = positiver Wert.'},
   cleatRotR:{m:'Goniometer',tool:'Goniometer oder Winkel-Schablone',steps:['Schuh von unten betrachten.','Winkel zwischen Cleat-Mittellinie und Schuh-Längsachse messen.'],tip:'Ferse nach innen = positiver Wert.'},
-  kneeBDC:{m:'Goniometer',tool:'Goniometer',steps:['Kunde fährt 5 Minuten locker warm.','Kurbel am tiefsten Punkt anhalten, Fuß wie beim Fahren.','Goniometer anlegen: Mitte am Knie, Schenkel Richtung Hüftknochen und Außenknöchel.','Winkel ablesen.'],tip:'Häufig genannter Bereich: etwa 140–150°. Das ist eine Orientierung, kein Grenzwert.'},
+  kneeBDC:{m:'Goniometer',tool:'Goniometer oder Foto mit dem iPhone',steps:['Vorher Klebepunkte setzen: ① großer Rollhügel (der Knochen außen an der Hüfte, unter dem Hosenbund ertasten), ② Kniegelenk außen (Mitte des Gelenkspalts), ③ Außenknöchel.','Kunde fährt 5 Minuten warm, dann Kurbel ganz unten anhalten. Fuß bleibt so, wie er beim Fahren steht – Ferse nicht absenken.','Goniometer: Drehpunkt auf ②, ein Schenkel zeigt auf ①, der andere auf ③. Winkel ablesen.','Oder mit dem iPhone: genau von der Seite auf Kniehöhe fotografieren und die drei Punkte antippen (Knopf unten). Bikey rechnet den Winkel.'],tip:'Häufig genannter Bereich: etwa 140–150°. Gemessen wird der offene Winkel (gestrecktes Bein = 180°).'},
+  kneeOverPedal:{m:'Laser-Wasserwaage',tool:'Kreuzlaser (oder Lot), Lineal – oder Foto',steps:['Kunde sitzt wie beim Fahren, Hände an den Schalthebeln. Kurbel waagerecht nach vorn (3 Uhr), Fuß wie beim Fahren.','① Senkrechte Laserlinie (oder Lot) an die Vorderkante der Kniescheibe legen – an den Punkt, der am weitesten vorn ist.','② Waagerecht messen, wie weit die Linie vor oder hinter der Pedalachse vorbeiläuft.','Linie vor der Achse = plus, dahinter = minus. Oder mit dem iPhone: von der Seite fotografieren und Tretlagermitte, Pedalachse und Kniescheibe vorn antippen.'],tip:'Das Knielot ist die Grundlage, um den Sattelversatz zu ändern. Ohne Knielot ändert Bikey den Versatz nicht.'},
   hipAngle:{m:'Goniometer',tool:'Goniometer oder Winkel-App',steps:['Kurbel am höchsten Punkt anhalten.','Winkel zwischen Oberkörper (Hüfte–Schulter) und Oberschenkel (Hüfte–Knie) messen.'],tip:'Sehr kleine Winkel drücken oft auf Hüfte oder Bauch.'},
   torsoAngle:{m:'Goniometer',tool:'Goniometer oder Winkel-App',steps:['Hände an den Bremsgriffen.','Winkel der Linie Hüfte–Schulter zur Waagerechten messen.'],tip:''}
 };
@@ -1517,6 +1521,74 @@ Object.assign(FIG_GUIDES,FIG2);
 FIG_GUIDES.grund=()=>ANAT.measure();
 
 { const IL0=IL; IL=k=>{ if(FIG_GUIDES[k]){ try{ return `<div class="illus fig${['legBlock','pelvis','singleLeg','kneeTrack','shoulder','shoulderMob','pain','hipRot','ankle','grund'].includes(k)?' tall':''}">${FIG_GUIDES[k]()}</div>`; }catch(e){ console.error(e); } } return IL0(k); }; }
+/* ---------- v.319: Genaue Mess-Skizzen für das Messen am Rad ----------
+   Maßstabsgerechte Seitenansicht (0,24 px je mm), nummerierte Punkte ①②③ passen zu den Schritten der Anleitung.
+   Farben: Maßband gelb, Laser rot, Messpunkte blau. Eigene Zeichnungen. */
+const MFIG=(()=>{
+  const K=0.24, BB=[185,212], SA=73.5, rad=d=>d*Math.PI/180;
+  const U=[-Math.cos(rad(SA)),-Math.sin(rad(SA))]; // Sitzrohr-Richtung nach oben
+  const P=(a,v,l)=>[a[0]+v[0]*l,a[1]+v[1]*l], f=n=>Math.round(n*10)/10, pt=p=>`${f(p[0])},${f(p[1])}`;
+  const axY=BB[1]-70*K, R=340*K, GROUND=axY+R, RA=[BB[0]-405*K,axY], FA=[BB[0]+585*K,axY];
+  const H=740*K, SP=P(BB,U,H), NOSE=[SP[0]+140*K,SP[1]+2.5], TAIL=[NOSE[0]-270*K,SP[1]-1.5], ST=P(BB,U,520*K);
+  const HT=[BB[0]+385*K,BB[1]-570*K], HB=[HT[0]+0.309*36,HT[1]+0.951*36], BC=[HT[0]+24,HT[1]-6.5];
+  const C={frame:'var(--il-frame)',tire:'var(--il-tire)',soft:'var(--il-soft)',skin:'var(--il-skin)',cloth:'var(--il-cloth)',ink:'var(--il-ink)',tx:'var(--fg,#1c1f22)',mu:'var(--muted,#5c626a)'};
+  const TAPE='#e8a400', LASER='#ff3b30', MARK='#0a84ff';
+  const ln=(a,b,col,w,extra='')=>`<line x1="${f(a[0])}" y1="${f(a[1])}" x2="${f(b[0])}" y2="${f(b[1])}" style="stroke:${col};stroke-width:${w}px;stroke-linecap:round" ${extra}/>`;
+  const circ=(c,r,fill,stroke='none',w=0)=>`<circle cx="${f(c[0])}" cy="${f(c[1])}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${w}"/>`;
+  const text=(p,t,o={})=>`<text x="${f(p[0])}" y="${f(p[1])}" font-size="${o.s||11}" font-weight="${o.w||600}" text-anchor="${o.a||'middle'}" fill="${o.c||C.tx}" style="paint-order:stroke;stroke:var(--il-bg);stroke-width:3px;stroke-linejoin:round">${t}</text>`;
+  const num=(p,n)=>circ(p,8.5,MARK,'#fff',1.5)+`<text x="${f(p[0])}" y="${f(p[1]+3.8)}" font-size="11" font-weight="800" text-anchor="middle" fill="#fff">${n}</text>`;
+  const dot=p=>circ(p,3.6,MARK,'#fff',1.4);
+  const tape=(a,b)=>{ const L=Math.hypot(b[0]-a[0],b[1]-a[1]), u=[(b[0]-a[0])/L,(b[1]-a[1])/L], n=[-u[1],u[0]]; let t='';
+    for(let i=6;i<L-3;i+=6){ const q=P(a,u,i), l=i%30<1?3.5:2; t+=ln(q,P(q,n,l),'#5a4300',0.8); }
+    return ln(a,b,TAPE,5.5,'opacity=".95"')+t+ln(a,P(a,n,-4),'#5a4300',2)+ln(b,P(b,n,-4),'#5a4300',2); };
+  const laser=(x,y1,y2,col=LASER)=>`<line x1="${f(x)}" y1="${f(y1)}" x2="${f(x)}" y2="${f(y2)}" style="stroke:${col};stroke-width:6px;opacity:.2"/>`+ln([x,y1],[x,y2],col,1.6);
+  const laserBox=x=>`<rect x="${x-9}" y="${GROUND-13}" width="18" height="12" rx="2.5" fill="#2b2f34"/>`+circ([x,GROUND-10],2,LASER);
+  const dim=(a,b,label,off=0,side=-1)=>{ const L=Math.hypot(b[0]-a[0],b[1]-a[1]), u=[(b[0]-a[0])/L,(b[1]-a[1])/L], n=[-u[1]*side,u[0]*side]; const a2=P(a,n,off), b2=P(b,n,off);
+    const ah=(p,d)=>`<path d="M${pt(p)} L${pt(P(P(p,d,6),n,2.6))} L${pt(P(P(p,d,6),n,-2.6))} Z" fill="${C.tx}"/>`;
+    return ln(a2,b2,C.tx,1.1)+ah(a2,u)+ah(b2,[-u[0],-u[1]])+(label?text(P([(a2[0]+b2[0])/2,(a2[1]+b2[1])/2],n,9),label,{s:11.5,w:700}):''); };
+  function wheel(c){ let sp=''; for(let i=0;i<12;i++){ const a=i*Math.PI/6; sp+=ln(c,[c[0]+Math.cos(a)*(R-6),c[1]+Math.sin(a)*(R-6)],C.soft,0.7); }
+    return circ(c,R,'none',C.tire,5.5)+circ(c,R-5,'none',C.soft,1.4)+sp+circ(c,3,C.frame); }
+  function saddle(){ const top=`M${pt(TAIL)} C${f(TAIL[0]+14)},${f(TAIL[1]-4)} ${f(SP[0]-6)},${f(SP[1]-1.5)} ${pt(SP)} S${f(NOSE[0]-10)},${f(NOSE[1]-1.5)} ${pt(NOSE)}`;
+    const under=`L${f(NOSE[0]-3)},${f(NOSE[1]+4)} C${f(SP[0]+10)},${f(SP[1]+6)} ${f(TAIL[0]+14)},${f(TAIL[1]+9)} ${f(TAIL[0]+2)},${f(TAIL[1]+7)} Z`;
+    const ph=P(BB,U,H-9.5);
+    return ln(ST,ph,C.frame,5)+`<path d="M${f(TAIL[0]+12)},${f(TAIL[1]+8)} L${f(NOSE[0]-12)},${f(NOSE[1]+6)}" style="stroke:${C.frame};stroke-width:1.6px"/>`+`<rect x="${f(ph[0]-6)}" y="${f(ph[1]-1)}" width="12" height="6" rx="2" fill="${C.frame}"/>`+`<path d="${top} ${under}" fill="${C.ink}" stroke="${C.ink}" stroke-width="1"/>`; }
+  function cockpit(){ return ln(HT,BC,C.frame,5)+`<path d="M${pt(BC)} C${f(BC[0]+12)},${f(BC[1]-1)} ${f(BC[0]+22)},${f(BC[1]+2)} ${f(BC[0]+22)},${f(BC[1]+14)} C${f(BC[0]+22)},${f(BC[1]+28)} ${f(BC[0]+14)},${f(BC[1]+34)} ${f(BC[0]+4)},${f(BC[1]+33)}" style="stroke:${C.ink};stroke-width:4.5px;fill:none;stroke-linecap:round"/>`+`<path d="M${f(BC[0]+17)},${f(BC[1]-1)} l7,-3 l3,9 l-4,10 z" fill="${C.ink}"/>`+circ(BC,3.4,C.frame); }
+  function frame(){ return ln(BB,ST,C.frame,6)+ln(ST,HT,C.frame,5.5)+ln(BB,HB,C.frame,7)+ln(HT,HB,C.frame,7)+ln(ST,RA,C.frame,3.6)+ln(BB,RA,C.frame,4)+ln(HB,FA,C.frame,4.2); }
+  function crank(deg){ const a=rad(deg), pe=[BB[0]+Math.cos(a)*172.5*K,BB[1]+Math.sin(a)*172.5*K]; return {pe,svg:circ(BB,25,'none',C.frame,2.4)+ln(BB,pe,C.ink,5)+`<rect x="${f(pe[0]-8)}" y="${f(pe[1]-2.5)}" width="16" height="5" rx="2" fill="${C.ink}"/>`+circ(BB,4,C.frame,'#fff',1.4)}; }
+  function bike(o={}){ const cr=crank(o.crank??90); return {pe:cr.pe,svg:`<line x1="0" y1="${f(GROUND)}" x2="420" y2="${f(GROUND)}" stroke="${C.soft}" stroke-width="2"/>`+wheel(RA)+wheel(FA)+frame()+(o.crankBehind?'':'')+saddle()+cockpit()+cr.svg}; }
+  /* Fahrer (Seitenansicht, rechte Seite zur Kamera); Fuß auf dem Pedal */
+  function rider(pe,o={}){ const hip=[SP[0]-3,SP[1]-15]; const ank=[pe[0]-27,pe[1]-15], th=111, sh=111;
+    const dx=ank[0]-hip[0], dy=ank[1]-hip[1], d=Math.min(Math.hypot(dx,dy),th+sh-0.5); const a=Math.atan2(dy,dx), b=Math.acos((th*th+d*d-sh*sh)/(2*th*d));
+    const knee=[hip[0]+Math.cos(a-b)*th,hip[1]+Math.sin(a-b)*th]; const sho=[hip[0]+118,hip[1]-58], hand=[BC[0]+19,BC[1]-4], elb=[sho[0]+30,sho[1]+34], head=[sho[0]+22,sho[1]-16];
+    const toe=[pe[0]+22,pe[1]+1], heel=[ank[0]-9,ank[1]+9];
+    return {hip,knee,ank,svg:`<path d="M${pt(heel)} L${pt(ank)} L${pt(toe)} L${f(toe[0]-2)},${f(toe[1]+5)} L${f(heel[0])},${f(heel[1]+4)} Z" fill="${C.ink}"/>`+ln(hip,sho,C.cloth,18)+ln(sho,elb,C.skin,8)+ln(elb,hand,C.skin,7)+ln(hip,knee,C.cloth,15)+ln(knee,ank,C.skin,10)+circ(head,13,C.skin)+`<path d="M${f(head[0]-14)},${f(head[1]-2)} q14,-22 28,-2 z" fill="${C.frame}"/>`}; }
+  const svg=(body,title,vb='0 -84 420 384')=>`<svg viewBox="${vb}" role="img" aria-label="${title}" xmlns="http://www.w3.org/2000/svg">${body}</svg>`;
+  const inset=(cx,cy,r,body)=>`<defs><clipPath id="mfz${cx}${cy}"><circle cx="${cx}" cy="${cy}" r="${r}"/></clipPath></defs><circle cx="${cx}" cy="${cy}" r="${r}" fill="var(--il-bg)" stroke="${C.mu}" stroke-width="1.5"/><g clip-path="url(#mfz${cx}${cy})">${body}</g>`;
+  const D={
+    saddleHeight(){ const B=bike({crank:SA}); const top=SP; const se=P(BB,U,-0.1);
+      // Ausschnitt: Lineal quer auf dem Sattel, Maßband stößt von unten an
+      const z=inset(62,-22,54,`<g transform="translate(0,-84)"><path d="M18,72 C40,62 70,60 108,66 L106,76 C70,72 40,74 20,82 Z" fill="${C.ink}"/><rect x="22" y="56" width="84" height="6" rx="1.5" fill="#9aa1aa"/>`+ln([62,63],[57,118],TAPE,7)+ln([58,63],[66,63],'#5a4300',2.5)+num([30,40],3)+text([62,124],'Oberkante Sattel',{s:10})+'</g>');
+      return svg(B.svg+tape(se,top)+dot(BB)+dot(top)+num([BB[0]+16,BB[1]+14],1)+num([P(BB,U,H*0.55)[0]-14,P(BB,U,H*0.55)[1]],2)+num([top[0]-2,top[1]-15],3)+text([P(BB,U,H*0.42)[0]-14,P(BB,U,H*0.42)[1]],'Sattelhöhe',{a:'end',w:800,s:12})+z,'Sattelhöhe messen: Tretlagermitte entlang Sitzrohr bis Oberkante Sattel'); },
+    saddleSetback(){ const B=bike({crank:205}); const lx=BB[0]; const y=NOSE[1];
+      const z=inset(62,-22,54,`<g transform="translate(0,-84)"><path d="M-30,56 C0,52 20,54 44,60 L42,68 C20,64 0,64 -30,68 Z" fill="${C.ink}"/>`+laser(96,-10,140)+tape([44,62],[96,62])+num([44,40],3)+text([58,92],'Maßband waagerecht:',{s:9.5})+text([58,104],'Laser → Spitze',{s:9.5})+'</g>');
+      return svg(B.svg+laser(lx,8,GROUND-12)+laserBox(lx)+tape([lx,y],NOSE)+dot(BB)+dot(NOSE)+num([lx+14,BB[1]+16],1)+num([lx+12,24],2)+num([NOSE[0]-4,NOSE[1]-15],3)+dim(NOSE,[lx,y],'Versatz',26,1)+text([lx+6,GROUND+16],'senkrechter Laser genau durch die Tretlagermitte',{s:10,a:'middle',w:600})+z,'Sattelversatz messen: Laserlot durch Tretlagermitte, waagerecht bis Sattelspitze','0 -84 420 390'); },
+    saddleTilt(){ const B=bike({crank:-90}); const a=TAIL, b=NOSE; const lv=`<g transform="rotate(${f(Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI)} ${pt(a)})"><rect x="${f(a[0]+4)}" y="${f(a[1]-9)}" width="${f(Math.hypot(b[0]-a[0],b[1]-a[1])-6)}" height="7" rx="2" fill="#9aa1aa" stroke="${C.ink}" stroke-width=".8"/><rect x="${f(a[0]+22)}" y="${f(a[1]-16)}" width="22" height="9" rx="2" fill="#30d158"/></g>`;
+      return svg(B.svg+lv+ln([a[0]-10,a[1]-5],[b[0]+40,a[1]-5],C.mu,1,'stroke-dasharray="4 3"')+num([a[0]-14,a[1]-22],1)+num([b[0]+14,b[1]-22],2)+text([SP[0]+10,SP[1]-34],'Lineal von Spitze bis Heck, Winkelmesser/iPhone darauf',{s:10.5})+text([SP[0]+10,SP[1]-22],'Nase tiefer = minus',{s:10.5,w:700}),'Sattelneigung messen'); },
+    reach(){ const B=bike({crank:-90}); return svg(B.svg+tape(NOSE,BC)+dot(NOSE)+dot(BC)+num([NOSE[0],NOSE[1]-16],1)+num([BC[0]-2,BC[1]-17],2)+text([(NOSE[0]+BC[0])/2,NOSE[1]-12],'Sattelspitze → Lenkermitte am Vorbau',{s:10.5,w:700})+text([210,GROUND+16],'gerade gespannt, Lenkermitte = Rohrmitte direkt neben der Vorbauklemme',{s:10}),'Abstand Sattel–Lenker messen','0 -84 420 390'); },
+    drop(){ const B=bike({crank:-90}); const y=SP[1]; const lv=`<rect x="${f(SP[0]-6)}" y="${f(y-7)}" width="${f(BC[0]-SP[0]+22)}" height="6" rx="2" fill="#9aa1aa" stroke="${C.ink}" stroke-width=".8"/><rect x="${f((SP[0]+BC[0])/2-10)}" y="${f(y-13)}" width="20" height="7" rx="2" fill="#30d158"/>`;
+      return svg(B.svg+lv+tape([BC[0],y],[BC[0],BC[1]-3])+dot([BC[0],BC[1]-3])+dot(SP)+num([SP[0]-14,SP[1]-14],1)+num([(SP[0]+BC[0])/2+20,y-18],2)+num([BC[0]+15,(y+BC[1])/2],3)+text([BC[0]+28,(y+BC[1])/2+18],'Überhöhung',{a:'start',w:800,s:12}),'Überhöhung messen: Wasserwaage von der Satteloberkante waagerecht nach vorn, senkrecht bis Lenkeroberseite'); },
+    cleatFore(){ // Schuh von der Seite, Kurbel waagerecht vorn
+      const sole=250, axle=[250,190], mtp=[232,176];
+      const shoe=`<path d="M110,196 C112,160 140,140 170,140 L215,150 C250,158 290,166 312,180 C322,186 320,196 306,198 L120,204 Z" fill="${C.ink}"/><rect x="226" y="198" width="44" height="8" rx="2" fill="#e5484d"/><rect x="214" y="206" width="70" height="10" rx="4" fill="#9aa1aa"/>`;
+      return svg(`<line x1="0" y1="262" x2="420" y2="262" stroke="${C.soft}" stroke-width="2"/>`+ln([60,211],[axle[0],211],C.ink,7)+circ([60,211],6,C.frame)+shoe+circ([axle[0],211],4,'#fff',C.ink,1.5)+laser(axle[0],120,250)+circ(mtp,6,'#fff',MARK,2.5)+laser(mtp[0],120,250,MARK)+dim([mtp[0],236],[axle[0],236],'',0)+num([mtp[0]-14,124],1)+num([axle[0]+14,124],2)+text([mtp[0]-6,110],'Großzehen-Grundgelenk',{a:'end',s:10.5})+text([axle[0]+6,110],'Pedalachse',{a:'start',s:10.5})+text([(mtp[0]+axle[0])/2,252],'Abstand',{s:11,w:800})+text([210,282],'Pedalachse hinter dem Gelenk = plus',{s:11,w:700}),'Cleat-Position messen','0 0 420 292'); },
+    kneeBDC(){ const B=bike({crank:90+8}); const r=rider(B.pe); const gon=`${ln(r.knee,P(r.knee,[(r.hip[0]-r.knee[0])/111,(r.hip[1]-r.knee[1])/111],60),"#30d158",3.5)}${ln(r.knee,P(r.knee,[(r.ank[0]-r.knee[0])/111,(r.ank[1]-r.knee[1])/111],60),"#30d158",3.5)}`+circ(r.knee,8,'none','#30d158',3);
+      return svg(B.svg+r.svg+gon+dot(r.hip)+dot(r.knee)+dot(r.ank)+num([r.hip[0]-16,r.hip[1]-4],1)+num([r.knee[0]+16,r.knee[1]-6],2)+num([r.ank[0]-16,r.ank[1]+2],3)+text([r.hip[0]-26,r.hip[1]+14],'großer Rollhügel',{a:'end',s:10})+text([r.knee[0]+28,r.knee[1]+6],'Kniegelenk außen',{a:'start',s:10})+text([r.ank[0]-26,r.ank[1]+16],'Außenknöchel',{a:'end',s:10})+text([210,GROUND+16],'Kurbel ganz unten · Fuß so wie beim Fahren',{s:10.5,w:700}),'Kniewinkel unten messen','0 -84 420 390'); },
+    kneeOverPedal(){ const B=bike({crank:0}); const r=rider(B.pe); const kc=[r.knee[0]+9,r.knee[1]+2];
+      return svg(B.svg+r.svg+laser(kc[0],kc[1],GROUND-4)+dot(kc)+dot(B.pe)+num([kc[0]+15,kc[1]-10],1)+num([B.pe[0]+15,B.pe[1]+12],2)+dim([kc[0],B.pe[1]+26],[B.pe[0],B.pe[1]+26],'',0)+text([kc[0]+8,kc[1]-22],'Lot von der Kniescheibe vorn',{a:'start',s:10.5})+text([B.pe[0]-6,B.pe[1]+44],'Pedalachse',{s:10.5})+text([210,GROUND+16],'Kurbel waagerecht nach vorn (3 Uhr) · Lot vor der Achse = plus',{s:10.5,w:700}),'Knielot messen','0 -84 420 390'); }
+  };
+  return D;
+})();
+{ const IL1=IL; IL=k=>{ if(MFIG[k]){ try{ return `<div class="illus fig mfig">${MFIG[k]()}</div>`; }catch(e){ console.error(e); } } return IL1(k); }; }
 /* ---------- Beinlänge: mehrfach messen, Messunsicherheit, Gegenprobe im Stehen ----------
    Grundsatz: Mit Maßband und Abtasten sind Unterschiede unter ca. 1 cm nicht sicher vom Messfehler zu trennen.
    Eine Empfehlung (Ausgleich, Fachperson) gibt es nur, wenn genug Messungen vorliegen, der Unterschied größer als
@@ -1575,9 +1647,10 @@ function measureRange(k,c,b){
   switch(k){
     case 'saddleHeight': return ins?{lo:Math.round(ins*10*0.85),hi:Math.round(ins*10*0.92),unit:'mm',basis:`etwa 85–92 % der Schrittlänge (${fmtNum(ins)} cm${c.body.inseam?'':', geschätzt'})`}:{need:'Schrittlänge'};
     case 'saddleSetback': {
-      if(t==='Triathlon') return {lo:-60,hi:40,unit:'mm',basis:'übler Bereich Triathlon (Sattel weiter vorn)'};
-      if(t==='MTB') return {lo:0,hi:70,unit:'mm',basis:'übler Bereich MTB (Sattelspitze eher weiter vorn)'};
-      if(t==='Trekking'||/e-?bike/i.test(t)) return {lo:10,hi:100,unit:'mm',basis:'übler Bereich Trekking und E-Bike (aufrechter)'};
+      { const ss=typeof sess==='function'&&ui&&ui.sess?sess(ui.sess):null; const hv=ss&&ss.before&&ss.before.saddleHeight?Number(ss.before.saddleHeight.value):null; if(hv&&b){ const st=sbStart(t,hv,b.saddleShort); return {lo:st-30,hi:st+30,unit:'mm',basis:`Faustregel aus der Sattelhöhe ${fmtNum(hv)} mm${b.saddleShort?', kurzer Sattel':''} ±30 mm. Liegt dein Wert weit daneben: Laser wirklich durch die Tretlagermitte? Bis zur äußersten Sattelspitze gemessen?`}; } }
+      if(t==='Triathlon') return {lo:-60,hi:40,unit:'mm',basis:'üblicher Bereich Triathlon (Sattel weiter vorn)'};
+      if(t==='MTB') return {lo:0,hi:70,unit:'mm',basis:'üblicher Bereich MTB (Sattelspitze eher weiter vorn)'};
+      if(t==='Trekking'||/e-?bike/i.test(t)) return {lo:10,hi:100,unit:'mm',basis:'üblicher Bereich Trekking und E-Bike (aufrechter)'};
       return {lo:20,hi:110,unit:'mm',basis:'üblicher Bereich (Lot Tretlagermitte bis Sattelspitze)'}; }
     case 'saddleTilt': return {lo:-8,hi:4,unit:'°',basis:'üblicher Bereich'};
     case 'reach': { const tor=c.body.torso?Number(c.body.torso):null, arm=c.body.arm?Number(c.body.arm):null; if(tor&&arm) return {lo:Math.round((tor+arm)*10*0.36),hi:Math.round((tor+arm)*10*0.54),unit:'mm',basis:'aus Rumpf- und Armlänge'}; return {lo:350,hi:700,unit:'mm',basis:'üblicher Bereich'}; }
@@ -1743,6 +1816,20 @@ const CHECKS = [
   {k:'singleLeg',label:'Einbeinstand (30 s, Augen offen)',type:'sel',opts:['stabil','wackelig','nicht möglich','nicht eindeutig'],side:true,tool:'Stoppuhr',why:'Zeigt Gleichgewicht und Stabilität von Fuß, Knie und Hüfte je Seite.',steps:['Person steht barfuß auf einem Bein, Hände an der Hüfte.','30 Sekunden halten.','Stabil: ruhig. Wackelig: deutliches Ausgleichen. Nicht möglich: Fuß setzt ab.']},
   {k:'shoulderMob',label:'Schulterbeweglichkeit (Hände hinter dem Rücken)',type:'num',unit:'cm',step:0.5,side:true,tool:'Maßband',why:'Eingeschränkte Schultern machen eine gestreckte Haltung am Lenker anstrengend. Seitenunterschiede zeigen sich oft auch am Lenker.',steps:['Person steht aufrecht.','Eine Hand von oben über die Schulter auf den Rücken, die andere von unten hinter den Rücken.','Abstand der Mittelfingerspitzen messen. Berühren sich die Finger = 0 cm.','Seite = Arm, der oben ist. Dann Arme tauschen.']}
 ];
+/* v.319: Reihenfolge nach Körperhaltung – erst alles im Stehen, dann Sitzen, dann Liegen. Kein Hin und Her mehr zwischen Liege und Stand. */
+const CK_POS={
+  talk:{t:'Gespräch',d:'Kunde sitzt bequem, noch in Straßenkleidung.'},
+  wall:{t:'Im Stehen an der Wand',d:'Barfuß, Rücken zur Wand. Maßband, Buch und Stift bereitlegen.'},
+  stand:{t:'Im Stehen, ruhig',d:'Barfuß, kurze Hose, Füße hüftbreit. Du schaust von vorn, hinten und von der Seite – der Kunde bewegt sich nicht.'},
+  move:{t:'Im Stehen, kleine Übungen',d:'Barfuß. Kunde bleibt stehen und macht jeweils eine kurze Übung.'},
+  sit:{t:'Im Sitzen',d:'Auf der Liegenkante oder einem Hocker.'},
+  supine:{t:'Auf dem Rücken liegen',d:'Feste Liege, ohne Kissen. Kunde bleibt für alle Tests dieser Gruppe liegen.'},
+  prone:{t:'Auf dem Bauch liegen',d:'Kunde dreht sich einfach um, Füße schauen über das Liegenende.'},
+  floor:{t:'Auf der Matte',d:'Zum Schluss: Kunde geht von der Liege auf die Matte.'}
+};
+const CK_ORDER=[['pain','talk'],['grund','wall'],['legAxis','stand'],['pelvis','stand'],['shoulder','stand'],['arch','stand'],['footAngle','stand'],['footWidth','stand'],['singleLeg','move'],['kneeTrack','move'],['hamstring','move'],['ankle','move'],['shoulderMob','move'],['sitBone','sit'],['hipRot','sit'],['legLen','supine'],['hipFlex','supine'],['forefoot','prone'],['trunk','floor']];
+const ckPos=k=>{ const r=CK_ORDER.find(x=>x[0]===k); return r?r[1]:'stand'; };
+CHECKS.sort((a,b)=>CK_ORDER.findIndex(x=>x[0]===a.k)-CK_ORDER.findIndex(x=>x[0]===b.k));
 const CK_FOOT=['footWidth','arch','forefoot','footAngle','kneeTrack'];
 const chkVal=(s,k,side)=> (s.check||{})[k+(side||'')];
 function checkFindings(s){
@@ -1987,7 +2074,7 @@ function seed(){
     spacer:mv('spacer',15,'Maßband','gemessen',1), barWidth:mv('barWidth',400,'Herstellerangabe','manuell eingegeben'),
     crankLength:mv('crankLength',172.5,'Herstellerangabe','manuell eingegeben'), cleatFore:mv('cleatFore',4,'Maßband','gemessen',2),
     cleatRotL:mv('cleatRotL',0,'Goniometer','gemessen',1), cleatRotR:mv('cleatRotR',0,'Goniometer','gemessen',1),
-    kneeBDC:mv('kneeBDC',148,'2D-Video (unkalibriert)','geschätzt',null), torsoAngle:mv('torsoAngle',41,'2D-Video (unkalibriert)','geschätzt',null)
+    kneeBDC:mv('kneeBDC',136,'2D-Video (unkalibriert)','geschätzt',null), torsoAngle:mv('torsoAngle',41,'2D-Video (unkalibriert)','geschätzt',null)
   };
   const s1after = {
     saddleHeight:mv('saddleHeight',736,'Maßband','gemessen',2), saddleSetback:mv('saddleSetback',57,'Laser-Wasserwaage','gemessen',2),
@@ -1996,11 +2083,11 @@ function seed(){
     spacer:mv('spacer',25,'Maßband','gemessen',1), barWidth:mv('barWidth',380,'Herstellerangabe','manuell eingegeben'),
     crankLength:mv('crankLength',172.5,'Herstellerangabe','manuell eingegeben'), cleatFore:mv('cleatFore',8,'Maßband','gemessen',2),
     cleatRotL:mv('cleatRotL',0,'Goniometer','gemessen',1), cleatRotR:mv('cleatRotR',1.5,'Goniometer','gemessen',1),
-    kneeBDC:mv('kneeBDC',143,'2D-Video (unkalibriert)','geschätzt',null), torsoAngle:mv('torsoAngle',46,'2D-Video (unkalibriert)','geschätzt',null)
+    kneeBDC:mv('kneeBDC',140,'2D-Video (unkalibriert)','geschätzt',null), torsoAngle:mv('torsoAngle',46,'2D-Video (unkalibriert)','geschätzt',null)
   };
   const copy = o => JSON.parse(JSON.stringify(o));
   const s2before = copy(s1after); s2before.saddleHeight.value=736; s2before.cleatRotR.value=1.5;
-  const s2after = copy(s2before); s2after.saddleHeight.value=733; s2after.cleatRotR.value=3; s2after.kneeBDC.value=145;
+  const s2after = copy(s2before); s2after.saddleHeight.value=739; s2after.cleatRotR.value=3; s2after.kneeBDC.value=141.5;
   S.sessions = [
     {id:'s1',customerId:'c1',bikeId:'b1',date:dayOff(-130),time:'10:00',type:'Erstfitting',status:'abgeschlossen',fitter:'Tom Krämer',version:1,
       anamnesis:{goal:'Längere Ausfahrten über 100 km ohne Beschwerden',complaints:'Taube Hände nach ca. 60 Minuten; Druck im vorderen Sitzbereich',training:'6–8 h pro Woche',experience:'5 Jahre Rennrad',previous:'Kein professionelles Fitting',limits:'Verkürzte hintere Oberschenkelmuskulatur (Kundenangabe)',comfort:'Komfort vor Aerodynamik'},
@@ -2022,7 +2109,7 @@ function seed(){
       anamnesis:{goal:'Feinjustierung nach 5 Wochen',complaints:'Leichter Druck rechtes Knie innen nach langen Anstiegen',training:'8 h pro Woche',experience:'5 Jahre Rennrad',previous:'Erstfitting Bikey',limits:'wie zuvor',comfort:'Komfort vor Aerodynamik'},
       before:s2before, after:s2after,
       changes:[
-        {key:'saddleHeight',from:736,to:733,reason:'Hüfte kippt seitlich am unteren Totpunkt (Beobachtung im Video)',time:dayOff(-94)+' 16:30'},
+        {key:'saddleHeight',from:736,to:739,reason:'Kniewinkel unten 140° am unteren Rand des Zielbereichs – 3 mm höher (Video)',time:dayOff(-94)+' 16:30'},
         {key:'cleatRotR',from:1.5,to:3,reason:'Kundenangabe Knie rechts innen; Ferse weiter nach innen',time:dayOff(-94)+' 16:40'}
       ],
       notes:'Rechts mehr Cleat-Rotation. Wirkung auf das Knie ist nicht belegt und wird bei der nächsten Nachkontrolle erfragt.',
@@ -2129,7 +2216,7 @@ const KEY = 'fitframe-demo-v3';
 const STORE={kind:'lokal im Browser (localStorage)',read(){ return localStorage.getItem(KEY); },write(json){ localStorage.setItem(KEY,json); return localStorage.getItem(KEY); }};
 let S;
 let storageOk = true;
-const APP_VER='2026-12-03.318';
+const APP_VER='2026-12-06.321';
 let loadIssue = null;
 function load(){
   let raw=null;
@@ -2601,7 +2688,7 @@ function openDrawer(title,body,actions){
   document.getElementById('overlay').innerHTML = `<div class="scrim" data-act="close"></div><aside class="drawer" role="dialog" aria-modal="true" aria-label="${esc(title)}"><div class="drawer-h"><h2>${esc(title)}</h2>${actions||''}<button class="iconbtn" data-act="close" aria-label="Schließen">${ic('x')}</button></div><div class="drawer-b" id="drawerBody">${body}</div></aside>`;
   labelTables(document.getElementById('overlay')); if(typeof mediaHydrate==='function') setTimeout(mediaHydrate,0); try{ inputEnhance(document.getElementById('overlay')); }catch(e){} const d=document.querySelector('.drawer'); d && d.querySelector('.iconbtn').focus();
 }
-function closeDrawer(){ ui.custTabId=null; if(typeof liveStop==='function') liveStop(); if(typeof tiltStop==='function') tiltStop(); document.getElementById('overlay').innerHTML=''; drawerCtx=null; }
+function closeDrawer(){ ui.custTabId=null; ui.vidDrawer=null; if(typeof liveStop==='function') liveStop(); if(typeof tiltStop==='function') tiltStop(); document.getElementById('overlay').innerHTML=''; drawerCtx=null; }
 let drawerCtx = null;
 function closeMenu(){ document.getElementById('side').classList.remove('open'); }
 
@@ -3321,7 +3408,7 @@ VIEWS.sitzung = () => {
   ${flowPanel(s,c)}
   <section class="panel"><div class="panel-h stepbar" style="padding:10px"><nav class="steps" aria-label="Schritte">${STEPS.map(([k,l],i)=>`<button class="step ${stepDone(s,c,k)?'done':''}" data-act="sessTab" data-v="${k}" ${k===ui.sessTab?'aria-current="step"':''}><i>${stepDone(s,c,k)&&k!==ui.sessTab?ic('check','width="14" height="14"'):i+1}</i><span class="lbl">${l}</span></button>`).join('')}</nav></div>
   <div class="panel-b stack">${SESSTAB[ui.sessTab](s,c,b)}
-    ${ui.wIdx!=null&&WIZ_N[ui.sessTab]?`<div class="stepnav"><button class="btn" data-act="wGo" data-i="${ui.wIdx>0?ui.wIdx-1:''}" aria-label="Zurück">${ic('back')}<span class="hide-sm">Zurück</span></button><div class="row nowrap"><button class="btn ghost" data-act="wSkip">Überspringen</button><button class="btn primary" type="submit" form="wizForm">${ui.wIdx>=WIZ_N[ui.sessTab]()-1?'Fertig':'Weiter'}${ic('arrow')}</button></div></div>`:`<div class="stepnav">${prev?`<button class="btn" data-act="sessTab" data-v="${prev[0]}" aria-label="Zurück: ${prev[1]}">${ic('back')}<span class="hide-sm">${prev[1]}</span></button>`:'<span></span>'}
+    ${ui.wIdx!=null&&WIZ_N[ui.sessTab]?(()=>{ const kp=ui.sessTab==='koerper'; const pv=kp?ckPrev(s,c,ui.wIdx):(ui.wIdx>0?ui.wIdx-1:null); const last=kp?ckNext(s,c,ui.wIdx)==null:ui.wIdx>=WIZ_N[ui.sessTab]()-1; return `<div class="stepnav"><button class="btn" data-act="wGo" data-i="${pv??''}" aria-label="Zurück">${ic('back')}<span class="hide-sm">Zurück</span></button><div class="row nowrap"><button class="btn ghost" data-act="wSkip">Überspringen</button><button class="btn primary" type="submit" form="wizForm">${last?'Fertig':'Weiter'}${ic('arrow')}</button></div></div>`; })():`<div class="stepnav">${prev?`<button class="btn" data-act="sessTab" data-v="${prev[0]}" aria-label="Zurück: ${prev[1]}">${ic('back')}<span class="hide-sm">${prev[1]}</span></button>`:'<span></span>'}
     ${next?`<button class="btn primary" data-act="sessTab" data-v="${next[0]}">Weiter: ${next[1]}${ic('arrow')}</button>`:s.status!=='abgeschlossen'?`<button class="btn primary" data-act="finishSession" data-id="${s.id}">${ic('check')}Fitting abschließen</button>`:`<span class="chip c-ok">abgeschlossen</span>`}</div>`}
   </div></section>`;
 };
@@ -3391,10 +3478,10 @@ function bodyTypeHtml(c){ const t=bodyType(c); if(!t) return '';
   <div style="margin-top:8px;font-size:14px"><b>Was das am Rad bedeutet</b><ul style="margin:4px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:3px">${t.bike.map(f=>`<li>${esc(f)}</li>`).join('')}</ul></div>
   ${t.need.length?`<p class="faint" style="font-size:12.5px;margin:6px 0 0">Genauer mit gemessenen Werten: ${esc(t.need.join(', '))} (Körper → Grundmaße).</p>`:''}</div>`; }
 /* ---------- Vorschau: Was sich durch Ziel und Bedürfnisse ungefähr an der Position ändert ---------- */
-function goalPreview(s,typeOverride){
+function goalStyleOf(s,typeOverride){
   const a=s.anamnesis||{}, b=bike(s.bikeId)||{}, t=typeOverride||b.type||'';
   const goal=(a.goal||'').toLowerCase(), comp=(a.complaints||'').toLowerCase(), cf=a.comfort||'', lim=(a.limits||'').toLowerCase(), tr=a.training||'';
-  if(!goal&&!cf&&!comp) return null;
+  if(!goal&&!cf&&!comp) return {style:'mitte',why:[],upper:false,back:false,stiffL:false,t};
   let sc=0; const why=[];
   if(/aero|triathlon/.test(goal)){ sc+=2; why.push('Ziel Aerodynamik'); }
   if(/rennen/.test(goal)){ sc+=1; why.push('Rennen fahren'); }
@@ -3404,7 +3491,16 @@ function goalPreview(s,typeOverride){
   if(/komfort/i.test(cf)){ sc-=2; why.push('Komfort zuerst'); } else if(/aero|leistung/i.test(cf)){ sc+=2; why.push('Leistung/Aero zuerst'); }
   const upper=/nacken|schulter|hände|handgelenk|rücken/.test(comp), back=/rücken/.test(comp)||/rücken/.test(lim), stiffL=/beweglichkeit/.test(lim);
   if(upper) sc-=1; if(stiffL) sc-=1; if(/unter 2 h/.test(tr)) sc-=1;
-  const style=sc>=2?'aero':sc<=-2?'komfort':'mitte';
+  let style=sc>=2?'aero':sc<=-2?'komfort':'mitte';
+  /* v.321: Die ausdrückliche Wahl am Anfang entscheidet. Beschwerden im Oberkörper machen „Aero“ höchstens zu „Ausgewogen“. */
+  if(/komfort/i.test(cf)) style='komfort'; else if(/aero|leistung/i.test(cf)) style='aero'; else if(/ausgewogen/i.test(cf)) style='mitte';
+  return {style,why,upper,back,stiffL,t};
+}
+function goalPreview(s,typeOverride){
+  const a=s.anamnesis||{}, b=bike(s.bikeId)||{}, t=typeOverride||b.type||'';
+  const goal=(a.goal||'').toLowerCase(), comp=(a.complaints||'').toLowerCase(), cf=a.comfort||'', lim=(a.limits||'').toLowerCase(), tr=a.training||'';
+  if(!goal&&!cf&&!comp) return null;
+  const {style,why,upper,back,stiffL}=goalStyleOf(s,typeOverride);
   const P=fitProfile(s); const e={...s.before,...s.after}; const v=k=>e[k]?Number(e[k].value):null;
   const rows=[]; const add=(k,label,dir,amount,txt)=>rows.push({k,label,dir,amount,txt});
   const dropNow=v('drop');
@@ -3450,15 +3546,15 @@ function bodyTarget(c,type,a,check,crank,frame,styleOverride){
   const cr=crank||(I<78?165:I<84?170:I<90?172.5:175);
   const h=frame&&frame.h?Math.round(frame.h):Math.round(I*10*0.883-(cr-172.5)*0.5);
   const sa=SEAT_ANG[type]||73.5; const cs=Math.cos(sa*Math.PI/180);
-  const sb=frame&&frame.sb!=null&&frame.sb>=20?Math.round(frame.sb):type==='Triathlon'?Math.round(h*cs-150):Math.round(h*cs-125);
+  const sb=frame&&frame.sb!=null&&frame.sb>=20?Math.round(frame.sb):sbStart(type,h,frame&&frame.short);
   const xs=sb+70, Hs=Math.sqrt(Math.max(h*h-xs*xs,0));
   // Anpassung durch Ziel und Körper (gegenüber der Serienposition), begrenzt
-  let adjD=style==='aero'?15:style==='komfort'?-15:0; const why=[];
+  let adjD=(GOAL_ADJ[style]||GOAL_ADJ.mitte).drop; const why=[];
   if(/nacken|schulter|rücken|hände/.test(comp)){ adjD-=10; why.push('Beschwerden im Oberkörper'); }
   if(ham>20){ adjD-=10; why.push('Beweglichkeit deutlich eingeschränkt'); } else if(ham>10){ adjD-=5; why.push('Beweglichkeit leicht eingeschränkt'); }
   if(/unter 2 h/.test((a&&a.training)||'')) adjD-=5;
-  adjD=Math.max(-20,Math.min(20,adjD));
-  let adjR=style==='aero'?10:style==='komfort'?-10:0; if(/nacken|schulter|hände/.test(comp)) adjR-=5; adjR=Math.max(-20,Math.min(15,adjR));
+  adjD=Math.max(-35,Math.min(25,adjD));
+  let adjR=(GOAL_ADJ[style]||GOAL_ADJ.mitte).reach; if(/nacken|schulter|hände/.test(comp)) adjR-=5; adjR=Math.max(-25,Math.min(15,adjR));
   let d,r,basis;
   if(frame&&frame.x&&frame.x.stack!=null&&frame.x.reach!=null&&frame.x.headAngle!=null){
     const sbar=stockBar(frame.x,frame.L||100,frame.ang,frame.spacer);
@@ -3499,7 +3595,7 @@ function bodySetupForSession(s){
   const crank=(s.before.crankLength&&Number(s.before.crankLength.value))||null;
   const g=b.geo&&geoById(b.geo.id), x=g&&geoRow(g,b.geo.size);
   const p=bikeParts(s);
-  const P=bodyTarget(c,b.type,s.anamnesis,s.check,crank,x?{x,L:p.L||x.stem||100,ang:p.ang,spacer:p.under??25}:null); if(P.need) return P; const e={...s.before,...s.after}; const v=k=>e[k]?Number(e[k].value):null;
+  const P=bodyTarget(c,b.type,s.anamnesis,s.check,crank,x?{x,L:p.L||x.stem||100,ang:p.ang,spacer:p.under??25,short:b.saddleShort}:{short:b.saddleShort}); if(P.need) return P; const e={...s.before,...s.after}; const v=k=>e[k]?Number(e[k].value):null;
   const F=x?frameSetup(P,x,{L:p.L,ang:p.ang}):null;
   return {P,g,x,F,p,unit:b.cockpit==='unit',now:{h:v('saddleHeight'),sb:v('saddleSetback'),r:v('reach'),d:v('drop'),spacer:p.under,above:p.above}};
 }
@@ -3586,6 +3682,7 @@ SESSTAB.anamnese = (s,c) => {
       <form id="wizForm" class="stack" data-form="anaOne" data-id="${s.id}" data-i="${i}" ${multi?'':'data-auto="1"'}>
         <div class="bigchips" data-group="a_${k}">${p.o.map(o=>`<button type="button" class="chipbtn" data-act="chip" data-t="a_${k}" data-m="${p.m}" data-v="${esc(o)}" aria-pressed="${multi?vals.includes(o):cur===o}">${esc(o)}</button>`).join('')}</div>
         ${multi?`<textarea class="input" id="a_${k}" name="${k}" placeholder="Oder selbst schreiben" style="min-height:60px">${esc(cur)}</textarea>`:`<input class="input" id="a_${k}" name="${k}" value="${esc(cur)}" placeholder="Oder selbst schreiben">`}
+        ${k==='comfort'?`<div class="goalfx">${Object.values(GOAL_ADJ).map(G=>`<div class="${cur===G.label?'on':''}"><b>${esc(G.label)}</b><span>${esc(G.txt)}</span></div>`).join('')}<p class="faint13 m0">Diese Wahl verschiebt alle Zielbereiche (Sattelhöhe über den Kniewinkel, Sattelversatz, Lenkerhöhe, Sattel–Lenker, Oberkörperwinkel). Bei Beschwerden in Nacken, Schulter, Händen oder Rücken zeigt Bikey einen Hinweis: dann in kleinen Schritten tiefer.</p></div>`:''}
       </form>`); }
   const done=ANA_Q.filter(([k])=>a[k]).length, first=ANA_Q.findIndex(([k])=>!a[k]);
   return `<div class="stack">
@@ -3600,7 +3697,11 @@ SESSTAB.anamnese = (s,c) => {
   <details class="more"><summary>Notizen</summary><form class="stack mt8" data-form="anaNotes" data-id="${s.id}"><textarea class="input" id="a_notes" name="notes">${esc(s.notes)}</textarea><div><button class="btn" type="submit">Notizen speichern</button></div></form></details>
   </div>`;
 };
-const CK_ITEMS=()=>[{k:'grund',label:'Grundmaße',why:'Körpergröße und Schrittlänge braucht die App für Erwartungswerte und die Simulation.',tool:'Maßband, Buch'},...CHECKS];
+const CK_GRUND={k:'grund',label:'Grundmaße',why:'Körpergröße und Schrittlänge braucht die App für Erwartungswerte und die Simulation.',tool:'Maßband, Buch, Wasserwaage'};
+const CK_ITEMS=()=>[CHECKS[0],CK_GRUND,...CHECKS.slice(1)];
+function ckSeq(s,c){ const tt=tplTests(s); return CK_ITEMS().map((it,i)=>[it,i]).filter(([it])=>it.k==='grund'||tt.includes(it.k)||ckDone(s,c,it)).map(([,i])=>i); }
+function ckNext(s,c,i){ const q=ckSeq(s,c).filter(j=>j>i); return q.length?q[0]:null; }
+function ckPrev(s,c,i){ const q=ckSeq(s,c).filter(j=>j<i); return q.length?q[q.length-1]:null; }
 function ckDone(s,c,it){ if(it.k==='grund') return c.body.height!=null&&c.body.height!==''&&c.body.inseam!=null&&c.body.inseam!==''; return (it.side?['L','R']:['']).some(sd=>chkVal(s,it.k,sd)!==undefined&&chkVal(s,it.k,sd)!==''); }
 function ckSummary(s,c,it){
   if(it.k==='grund') return ckDone(s,c,it)?`${fmtNum(c.body.height)} cm · Schritt ${fmtNum(c.body.inseam)} cm`:'';
@@ -3688,7 +3789,7 @@ SESSTAB.koerper = (s,c) => {
   const done=items.filter(it=>ckDone(s,c,it)).length, first=items.findIndex(it=>!ckDone(s,c,it));
   const cls=r[0]==='c-ok'?'ok':r[0]==='c-bad'?'bad':r[0]==='c-warn'?'warn':'';
   return `<div class="stack">
-  <p class="onlyline">Prüfe den Körper, bevor du das Rad einstellst. Ein Test pro Bildschirm, je 1–2 Minuten. Nicht jeder Test ist immer nötig.</p>
+  <p class="onlyline">Prüfe den Körper, bevor du das Rad einstellst. Die Tests sind nach Körperhaltung sortiert: erst alles im Stehen, dann Sitzen, dann Liegen – der Kunde wechselt die Position nur einmal je Gruppe. Ein Test pro Bildschirm, je 1–2 Minuten.</p>
   <div class="camcard"><span class="ico">${ic('camera')}</span><div style="flex:1;min-width:0"><b>Körper-Scan mit Kamera</b><span class="muted13">${s.scan?`Gescannt am ${fmtDate(s.scan.date)}`:'Optional · Foto von vorn und von der Seite'}</span></div><button class="btn sm ${s.scan?'':'primary'}" data-act="scanOpen">${s.scan?'Ansehen':'Starten'}</button></div>
   <div class="statusbox ${cls}"><div style="flex:1;min-width:0"><b>${r[1]}</b><span class="muted13">${r[2]}</span></div><span class="num" style="font-weight:700">${done}/${items.length}</span></div>
   ${f.length?`<p class="muted13">Punkte mit <b>!</b> oder <b>i</b> antippen: Dann siehst du, was los ist, was es fürs Rad bedeutet und was du tun kannst.</p>`:''}
@@ -3696,7 +3797,7 @@ SESSTAB.koerper = (s,c) => {
   ${bodyTypeHtml(c)}
   ${startBtn(first,done,first>=0?items[first].label:'')}
   ${(()=>{ const tt=tplTests(s); const inT=items.map((it,i)=>[it,i]).filter(([it])=>it.k==='grund'||tt.includes(it.k)||ckDone(s,c,it)), outT=items.map((it,i)=>[it,i]).filter(([it])=>!(it.k==='grund'||tt.includes(it.k)||ckDone(s,c,it)));
-    return `<p class="faint13 m0">Vorlage ${esc(tplName(s))}: ${tt.length} Tests vorgeschlagen. Anpassen im geführten Ablauf oben.</p><div class="ovl">${inT.map(([it,i])=>ckRow(s,c,it,i)).join('')}</div>${outT.length?`<details class="more"><summary>Weitere Tests (${outT.length}, nicht in der Vorlage)</summary><div class="ovl" style="margin-top:6px">${outT.map(([it,i])=>ckRow(s,c,it,i)).join('')}</div></details>`:''}`; })()}
+    return `<p class="faint13 m0">Vorlage ${esc(tplName(s))}: ${tt.length} Tests vorgeschlagen. Anpassen im geführten Ablauf oben.</p>${(()=>{ let last=null, h=''; inT.forEach(([it,i])=>{ const p=ckPos(it.k); if(p!==last){ if(last!==null) h+='</div>'; h+=`<div class="poshead"><b>${esc(CK_POS[p].t)}</b><span>${esc(CK_POS[p].d)}</span></div><div class="ovl">`; last=p; } h+=ckRow(s,c,it,i); }); return h+(last!==null?'</div>':''); })()}${outT.length?`<details class="more"><summary>Weitere Tests (${outT.length}, nicht in der Vorlage)</summary><div class="ovl" style="margin-top:6px">${outT.map(([it,i])=>ckRow(s,c,it,i)).join('')}</div></details>`:''}`; })()}
   ${done>2?footHtml(s):''}
   ${sideCmpHtml(s,c)}
   <details class="more" ${(ui.bmOpen??!!(s.bodyMap&&s.bodyMap.points&&s.bodyMap.points.length))?'open':''}><summary data-act="bmToggle">Befundkarte: Punkte, Zusammenhänge, Tests, Übungsblatt${s.bodyMap&&s.bodyMap.points&&s.bodyMap.points.length?` (${s.bodyMap.points.length})`:''}</summary><div style="margin-top:10px">${bmHtml(s,false)}</div></details>
@@ -3710,7 +3811,7 @@ function ckWizard(s,c,items,i){
     fields=[['height','① Körpergröße','cm',1],['inseam','② Schrittlänge','cm',1],['torso','③ Rumpflänge (optional)','cm',0],['arm','④ Armlänge (optional)','cm',0],['shoulder','⑤ Schulterbreite (optional, für die Lenkerbreite)','cm',0]].map(([k,l,u,req])=>{ const id='g_'+k, rg=rangeFor(BODY_RANGE[k],c);
       return `<div class="field"><label for="${id}">${l} in ${u}</label><input class="input num" id="${id}" name="${k}" type="number" step="0.5" inputmode="decimal" value="${c.body[k]??''}" ${req?'required':''} ${rangeAttr(rg,id)}>${rangeHint(rg,id,c.body[k])}</div>`; }).join('');
   } else {
-    auto=it.type!=='num'&&!it.side;
+    auto=it.type!=='num'&&!it.side&&it.k!=='pelvis';
     const one=sd=>{ const id=`ck_${it.k}${sd||''}`, val=chkVal(s,it.k,sd)??''; const lab=sd?(sd==='L'?'Links':'Rechts'):'';
       if(it.type==='num'){ const rg=rangeFor(CHECK_RANGE[it.k],c); return `<div class="field wside"><label for="${id}">${lab?`<b>${lab}</b> · `:''}Wert${it.unit?` in ${it.unit}`:''}</label><input class="input num" id="${id}" name="${it.k}${sd||''}" type="number" step="${it.step||0.5}" inputmode="decimal" value="${esc(val)}" ${rangeAttr(rg,id)}>${rangeHint(rg,id,val)}</div>`; }
       return `<div class="wside">${lab?`<span class="label">${lab}</span>`:''}<input type="hidden" id="${id}" name="${it.k}${sd||''}" value="${esc(val)}"><div class="bigchips" data-group="${id}">${it.opts.map(o=>`<button type="button" class="chipbtn" data-act="chip" data-t="${id}" data-m="set" data-v="${esc(o)}" aria-pressed="${val===o}">${esc(o)}</button>`).join('')}</div></div>`; };
@@ -3718,10 +3819,12 @@ function ckWizard(s,c,items,i){
     if(it.k==='legLen'){ const m=s.legM||{}; const V=sd=>Array.isArray(m[sd])?m[sd]:(chkVal(s,'legLen',sd)!=null&&chkVal(s,'legLen',sd)!==''?[chkVal(s,'legLen',sd)]:[]); const rg=rangeFor(CHECK_RANGE.legLen,c); const bk=m.block||{};
       fields=`<div class="sbgrid">${[0,1,2].map(j=>['L','R'].map(sd=>{ const id='ll'+sd+j; return `<div class="field"><label for="${id}"><b>${sd==='L'?'Links':'Rechts'}</b> ${j+1}. Messung (cm)</label><input class="input num" id="${id}" name="${id}" type="number" step="0.1" inputmode="decimal" value="${V(sd)[j]??''}" ${rangeAttr(rg,id)}></div>`; }).join('')).join('')}</div>${rangeHint(rg,'llL0',V('L')[0])}
       <p class="faint13 m0">Weichen die Messungen einer Seite um mehr als 5 mm ab, Messpunkte neu ertasten und noch einmal messen.</p>
-      <details class="more" ${bk.side&&bk.side!=='nicht gemacht'?'open':''}><summary>Gegenprobe im Stehen (Brettchen)</summary>${IL('legBlock')}<ol class="how"><li>Person steht barfuß, Füße hüftbreit, Knie gestreckt, Gewicht gleich verteilt.</li><li>Von hinten auf Augenhöhe beide Beckenkämme mit Zeigefingern ertasten, ggf. kleine Wasserwaage darüberlegen.</li><li>Steht eine Seite tiefer: dünne Brettchen (z. B. 3 mm) unter diesen Fuß legen, bis beide gleich hoch sind.</li><li>Seite und Gesamtdicke eintragen.</li></ol>
-        <div class="field"><label for="llBs">Ergebnis</label><select class="input" id="llBs" name="llBside">${opts(['nicht gemacht','gerade','links tiefer','rechts tiefer'],bk.side||'nicht gemacht')}</select></div>
-        <div class="field"><label for="llBm">Brettchen gesamt in mm</label><input class="input num" id="llBm" name="llBmm" type="number" step="1" min="0" max="40" inputmode="numeric" value="${bk.mm??''}"></div></details>
+      <p class="faint13 m0">Die Gegenprobe im Stehen (Brettchen) machst du schon vorher beim Test „Beckenstand im Stehen“ – dann muss der Kunde nicht wieder aufstehen.</p>
       ${legEvalHtml(s)}`; }
+    if(it.k==='pelvis'){ const bk=(s.legM||{}).block||{};
+      fields+=`<details class="more" ${bk.side&&bk.side!=='nicht gemacht'?'open':''}><summary>Steht ein Beckenkamm tiefer? Gegenprobe mit Brettchen</summary>${IL('legBlock')}<ol class="how"><li>Person bleibt barfuß stehen, Füße hüftbreit, Knie gestreckt, Gewicht gleich verteilt.</li><li>Von hinten auf Augenhöhe beide Beckenkämme mit den Zeigefingern ertasten, kleine Wasserwaage quer darüberlegen.</li><li>Steht eine Seite tiefer: dünne Brettchen (z. B. je 3 mm) unter diesen Fuß legen, bis die Wasserwaage waagerecht ist.</li><li>Seite und Gesamtdicke eintragen. Die Messung im Liegen kommt später, wenn der Kunde ohnehin liegt.</li></ol>
+        <div class="field"><label for="llBs">Ergebnis Brettchen</label><select class="input" id="llBs" name="llBside">${opts(['nicht gemacht','gerade','links tiefer','rechts tiefer'],bk.side||'nicht gemacht')}</select></div>
+        <div class="field"><label for="llBm">Brettchen gesamt in mm</label><input class="input num" id="llBm" name="llBmm" type="number" step="1" min="0" max="40" inputmode="numeric" value="${bk.mm??''}"></div></details>`; }
     if(it.k==='sitBone'){ const sb=s.sitBone||{}; const V=sb.vals||(chkVal(s,'sitBone','')!=null&&chkVal(s,'sitBone','')!==''?[chkVal(s,'sitBone','')]:[]); const rg=rangeFor(CHECK_RANGE.sitBone,c);
       fields=`<div class="sbgrid">${[0,1,2].map(j=>`<div class="field"><label for="sb${j}">Messung ${j+1}${j?' (optional)':''} in mm</label><input class="input num" id="sb${j}" name="sb${j}" type="number" step="1" inputmode="numeric" value="${V[j]??''}" ${rangeAttr(rg,'sb'+j)}>${rangeHint(rg,'sb'+j,V[j])}</div>`).join('')}</div>
       <div class="field"><label for="sbM">Methode</label><select class="input" id="sbM" name="sbMethod">${opts(['Wellpappe','Gelkissen','Memory-Schaum','Messgerät','andere'],sb.method||'Wellpappe')}</select></div>
@@ -3730,8 +3833,10 @@ function ckWizard(s,c,items,i){
     const nt=(s.ckNote||{})[it.k]||{};
     fields+=`<details class="more" ${nt.obs||nt.int?'open':''}><summary>Beobachtung und Einschätzung (optional)</summary><div class="stack mt8"><div class="field"><label for="ckObs">Beobachtung – was du gesehen hast</label><textarea class="input" id="ckObs" name="obs" rows="2" placeholder="z. B. Knie links weicht bei der 3. Wiederholung nach innen ab">${esc(nt.obs||'')}</textarea></div><div class="field"><label for="ckInt">Einschätzung – deine Interpretation</label><textarea class="input" id="ckInt" name="int" rows="2" placeholder="z. B. vermutlich Ermüdung, beim Fahren prüfen">${esc(nt.int||'')}</textarea></div><p class="faint13">Messwert, Beobachtung und Einschätzung werden getrennt gespeichert und im Bericht getrennt gezeigt.</p></div></details>`;
   }
-  const how=it.steps?`<details class="more" open><summary>So geht's · ${esc(it.tool)}</summary><ol class="how">${it.steps.map(x=>`<li>${esc(x)}</li>`).join('')}</ol></details>`:`<details class="more" open><summary>So geht's · ${esc(it.tool)}</summary><ol class="how"><li>Körpergröße barfuß an der Wand messen.</li><li>Schrittlänge: barfuß an die Wand, ein Buch waagerecht fest in den Schritt drücken.</li><li>Vom Boden bis zur Buchoberkante messen.</li></ol></details>`;
-  return wizFrame(i,items.length,esc(it.label),esc(it.why),`${IL(it.k)}<form id="wizForm" class="stack" data-form="checkOne" data-id="${s.id}" data-i="${i}" ${auto?'data-auto="1"':''}>${fields}</form>${how}`);
+  const how=it.steps?`<details class="more howtop" open><summary>So gehst du vor · ${esc(it.tool)}</summary><ol class="how">${it.steps.map(x=>`<li>${esc(x)}</li>`).join('')}</ol></details>`:`<details class="more howtop" open><summary>So gehst du vor · ${esc(it.tool)}</summary><ol class="how"><li>Kunde steht barfuß mit dem Rücken an der Wand, Füße 15–20 cm auseinander (wie auf dem Rad).</li><li>Körpergröße: Buch flach auf den Kopf, an der Wand anlegen, Bleistiftstrich an der Unterkante. Vom Boden bis zum Strich messen.</li><li>Schrittlänge: Buch hochkant zwischen die Beine, mit der Kante fest nach oben in den Schritt drücken (so fest wie ein Sattel beim Sitzen). Wasserwaage auf das Buch: Es muss waagerecht sein.</li><li>Oberkante Buch an der Wand markieren, vom Boden bis zur Markierung messen. 2-mal messen, Mittelwert eintragen.</li></ol></details>`;
+  const seq=ckSeq(s,c), pos=seq.indexOf(i), P=CK_POS[ckPos(it.k)], nx=ckNext(s,c,i), nIt=nx!=null?items[nx]:null, prevPos=(()=>{ const pv=ckPrev(s,c,i); return pv!=null?ckPos(items[pv].k):null; })();
+  const posBox=`<div class="posbox ${prevPos!==ckPos(it.k)?'new':''}"><span class="posbox-k">${prevPos!==ckPos(it.k)?'Neue Position':'Position'}</span><b>${esc(P.t)}</b><span>${esc(P.d)}</span>${nIt?`<span class="posbox-n">Danach: ${esc(nIt.label)}${ckPos(nIt.k)===ckPos(it.k)?' – gleiche Position':` – Wechsel: ${esc(CK_POS[ckPos(nIt.k)].t)}`}</span>`:''}</div>`;
+  return wizFrame(pos>=0?pos:i,pos>=0?seq.length:items.length,esc(it.label),esc(it.why),`${posBox}${IL(it.k)}${how}<form id="wizForm" class="stack" data-form="checkOne" data-id="${s.id}" data-i="${i}" ${auto?'data-auto="1"':''}><div class="label">Ergebnis eintragen</div>${fields}</form>`);
 }
 function measureTable(s,side){
   const recs=Object.keys(MK).filter(k=>s[side][k]).map(k=>s[side][k]);
@@ -3752,7 +3857,9 @@ function measureForm(s,side,isChange){
   </form>`;
 }
 const MAKER={stemLength:'stem',barWidth:'bar',crankLength:'crank'};
-const MEASURE_NOW=['saddleHeight','kneeBDC','saddleSetback','reach','drop','cleatFore','saddleTilt','spacer','spacerAbove','stemAngle','bbHeight','saddleFloor','barFloor','hoodFloor','saddleToHood'];
+const MEASURE_NOW=['saddleHeight','saddleSetback','saddleTilt','reach','drop','spacer','spacerAbove','stemAngle','bbHeight','saddleFloor','barFloor','hoodFloor','saddleToHood','cleatFore','kneeBDC','kneeOverPedal'];
+const M_POS={rad:{t:'Rad ohne Fahrer',d:'Rad steht im Rollentrainer, Vorder- und Hinterradachse gleich hoch (Wasserwaage aufs Oberrohr oder an die Achsen), Reifen mit Fahrdruck. Der Kunde muss noch nicht aufsitzen.'},schuh:{t:'Radschuhe',d:'Kunde zieht die Radschuhe an und klickt rechts ein.'},fahrer:{t:'Kunde auf dem Rad',d:'Kunde fährt 5 Minuten locker warm (ca. 90 Umdrehungen pro Minute), Hände an den Schalthebeln. Dann für die Messung kurz anhalten.'}};
+const mPos=k=>['cleatFore'].includes(k)?'schuh':['kneeBDC','kneeOverPedal'].includes(k)?'fahrer':'rad';
 function makerValues(s){ const b=bike(s.bikeId); const g=b&&b.geo&&geoById(b.geo.id); const r=g&&geoRow(g,b.geo.size); if(!r) return null; const vals={}; Object.entries(MAKER).forEach(([k,c])=>{ if(r[c]!=null) vals[k]=r[c]; }); return {vals,g,r}; }
 function applyMaker(s){ let n=0; const bk=bike(s.bikeId)||{}, P=bk.parts||{}; const fromBike={crankLength:P.crank,stemLength:P.stem,barWidth:P.bar,stemAngle:P.stemAngle}; let nb=0;
   Object.entries(fromBike).forEach(([k,v])=>{ if(MK[k]&&v!=null&&v!==''&&!s.before[k]){ s.before[k]={...mv(k,Number(v),'Herstellerangabe','vom Hersteller',null),time:nowStamp(),from:'Fahrradakte'}; nb++; } }); if(nb) audit(`${nb} Werte aus der Fahrradakte übernommen (Komponenten)`,s.id); n+=nb;
@@ -3775,12 +3882,16 @@ SESSTAB.ausgang = s => { if(ui.wIdx==null) return SESSTAB.ausgang0(s).replace(/<
 SESSTAB.ausgang0 = s => {
   const c=cust(s.customerId), b=bike(s.bikeId), mk=makerValues(s);
   if(ui.wIdx!=null&&MEASURE_NOW[ui.wIdx]){ const i=ui.wIdx, k=MEASURE_NOW[i], m=MK[k], cur=s.before[k], h=HOW[k]||{m:'Maßband',steps:[],tool:''}, rg=measureRange(k,c,b);
-    return wizFrame(i,MEASURE_NOW.length,m.label,esc(m.def||'')+(MEASURE_NOW.length-i-1?` · danach ${MEASURE_NOW.length-i-1} ${MEASURE_NOW.length-i-1===1?'Wert':'Werte'}`:''),`${IL(k)||'<div class="illus"><p class="faint13 m0">Für diesen Messpunkt gibt es keine Skizze. Die Anleitung unten beschreibt jeden Schritt.</p></div>'}<form id="wizForm" class="stack" data-form="measure" data-wiz="1" data-id="${s.id}" data-side="before" data-i="${i}"><input type="hidden" name="key" value="${k}"><input type="hidden" name="source" value="gemessen">
+    const P=M_POS[mPos(k)], pk=i>0?mPos(MEASURE_NOW[i-1]):null, nk=MEASURE_NOW[i+1];
+    const posBox=`<div class="posbox ${pk!==mPos(k)?'new':''}"><span class="posbox-k">${pk!==mPos(k)?'Neue Situation':'Situation'}</span><b>${esc(P.t)}</b><span>${esc(P.d)}</span>${nk?`<span class="posbox-n">Danach: ${esc(MK[nk].label)}${mPos(nk)!==mPos(k)?` – Wechsel: ${esc(M_POS[mPos(nk)].t)}`:''}</span>`:''}</div>`;
+    const howHtml=`<details class="more howtop" open><summary>So misst du · ${esc(h.tool)}</summary><ol class="how">${h.steps.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>${h.tip?`<p class="faint13 mt6">Tipp: ${esc(h.tip)}</p>`:''}</details>`;
+    const cam=k==='kneeBDC'||k==='kneeOverPedal'?`<div class="camrow"><button type="button" class="btn primary" data-act="vidQuick" data-id="${s.id}" data-mode="${k==='kneeBDC'?'knee':'kops'}">${ic('camera')}Foto machen und Punkte antippen</button></div>`:'';
+    const short=k==='saddleSetback'?`<div class="field"><span class="label">Sattellänge</span><div class="bigchips">${[['','normal (ca. 265–280 mm)'],['1','kurz (unter ca. 255 mm)']].map(([v,l])=>`<button type="button" class="chipbtn" data-act="saddleShort" data-id="${b.id}" data-v="${v}" aria-pressed="${!!b.saddleShort===!!v}">${l}</button>`).join('')}</div><div class="hint">Kurze Sättel haben die Spitze 20–30 mm weiter vorn. Bikey verschiebt den Zielbereich dann entsprechend.</div></div>`:'';
+    return wizFrame(i,MEASURE_NOW.length,m.label,esc(m.def||''),`${posBox}${IL(k)||''}${howHtml}${cam}<form id="wizForm" class="stack" data-form="measure" data-wiz="1" data-id="${s.id}" data-side="before" data-i="${i}"><input type="hidden" name="key" value="${k}"><input type="hidden" name="source" value="gemessen">
         ${TILT_KEYS[k]?`<button type="button" class="btn sm align-start" data-act="tiltOpen" data-k="${k}" data-t="mc_${k}">${ic('fit')}iPhone als Winkelmesser</button>`:''}<div class="field"><label for="mc_${k}">1. Messung in ${m.unit}</label><input class="input num" id="mc_${k}" name="value" type="number" step="0.1" inputmode="decimal" enterkeyhint="next" value="${cur?(cur.m1??cur.value):''}" required ${rangeAttr(rg,'mc_'+k)}>${rangeHint(rg,'mc_'+k,cur?cur.value:'')}</div>
         <div class="field"><label for="mc2_${k}">2. Messung (Kontrolle) in ${m.unit}</label><input class="input num" id="mc2_${k}" name="value2" type="number" step="0.1" inputmode="decimal" enterkeyhint="next" value="${cur&&cur.m2!=null?cur.m2:''}" placeholder="Maßband ab, neu anlegen, nochmal messen"><div class="hint">Weichen beide mehr als ${m.unit==='°'?'1°':'3 mm'} ab, misst du ein drittes Mal. Bikey speichert den Mittelwert.</div></div>
         <details class="more"><summary>Methode und Genauigkeit</summary><div class="form" style="margin-top:8px"><div class="field"><label for="mm_${k}">Methode</label><select class="input" id="mm_${k}" name="method">${opts(METHODS,cur?cur.method:h.m)}</select></div><div class="field"><label for="mu_${k}">± Genauigkeit (${m.unit})</label><input class="input num" id="mu_${k}" name="unc" type="number" step="0.1" min="0" inputmode="decimal" value="${cur&&cur.unc!=null?cur.unc:''}" placeholder="optional"></div></div></details>
-      </form>
-      <details class="more" open><summary>So misst du · ${esc(h.tool)}</summary><ol class="how">${h.steps.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>${h.tip?`<p class="faint13 mt6">Tipp: ${esc(h.tip)}</p>`:''}</details>`); }
+${short}</form>`); }
   const fromMaker=Object.keys(MAKER).filter(k=>s.before[k]&&s.before[k].source==='vom Hersteller');
   const done=MEASURE_NOW.filter(k=>s.before[k]).length, first=MEASURE_NOW.findIndex(k=>!s.before[k]);
   const optional=Object.keys(MK).filter(k=>!MEASURE_NOW.includes(k)&&!fromMaker.includes(k));
@@ -3800,7 +3911,7 @@ SESSTAB.ausgang0 = s => {
   ${mk?(fromMaker.length?`<details class="more"><summary>Vom Hersteller: ${esc(mk.g.brand+' '+mk.g.model)}, ${esc(mk.r.size)}</summary><table style="margin-top:6px"><tbody>${fromMaker.map(k=>`<tr><td>${MK[k].label}</td><td class="r num">${fmtNum(s.before[k].value)} ${MK[k].unit}</td><td class="r"><button class="btn sm ghost" data-act="editMaker" data-k="${k}">Ändern</button></td></tr>`).join('')}</tbody></table><p class="faint13">Serienausstattung. Wurde etwas getauscht, tippe auf „Ändern“.</p></details>`:`<button class="btn" data-act="applyMaker" data-id="${s.id}">Serienwerte vom Hersteller übernehmen</button>`)
     :`<div class="statusbox"><div style="flex:1;min-width:0"><b>Kein Modell zugeordnet</b><span class="muted13">Dann übernimmt die App Vorbau, Lenker und Kurbel automatisch.</span></div><button class="btn sm" data-act="bikeGeo" data-id="${b.id}">Zuordnen</button></div>`}
   <details class="more" ${fm.src?'open':''}><summary>Rad per Foto vermessen (Beta)</summary><div style="margin-top:10px">${fotoMessPanel(s,'before')}</div></details>
-  <details class="more" ${vid.src?'open':''}><summary>Kniewinkel, Hüftwinkel und Knielot per Kamera messen</summary><div style="margin-top:10px">${vidPanel(s,'before')}</div></details>
+
   <details class="more" ${ui.editMaker?'open':''}><summary>Weitere Messpunkte (optional)</summary><div class="stack" style="margin-top:10px">
     ${[...(ui.editMaker?[ui.editMaker]:[]),...optional.filter(k=>k!==ui.editMaker),...fromMaker.filter(k=>k!==ui.editMaker)].map(k=>measureCard(s,'before',k,c,b)).join('')}
     <div class="row"><button class="btn sm" type="button" data-act="simCapture" data-id="${s.id}">Fehlende Werte aus Körpermaßen simulieren</button>${st('s')}</div>
@@ -3869,28 +3980,33 @@ function effectsHtml(s,key,d){
 /* ---------- Zielbereiche statt fester Zielwerte ----------
    Grundsatz: Was im Bereich liegt und keine Beschwerden macht, bleibt.
    Reihenfolge der Gründe: 1. gemessene Winkel (Kamera)  2. Beschwerden  3. Werte außerhalb des Bereichs. */
+/* v.319: Eine Faustregel für den Sattelversatz überall (Zielbereich, Körpermodell, Simulation):
+   Sitzpunkt ≈ 14 cm hinter der Sattelspitze (kurzer Sattel ≈ 11,5 cm) liegt auf einer Linie mit dem üblichen Sitzwinkel (Rennrad 73,5°) durch das Tretlager.
+   Nur Startwert (±15 mm) – den Endwert liefert das gemessene Knielot. */
+const SB_NOSE=140, SB_NOSE_SHORT=115;
+function sbStart(type,h,short){ const sa=SEAT_ANG[type]||73.5; return Math.round(h*Math.cos(sa*Math.PI/180)-(short?SB_NOSE_SHORT:SB_NOSE)); }
 const DROP_RANGE={Rennrad:[20,100],Gravel:[-10,70],Triathlon:[40,140],MTB:[-20,50],'E-Bike':[-120,10],Trekking:[-120,10]};
 const REACH_K={Rennrad:.45,Gravel:.43,Triathlon:.47,MTB:.47,'E-Bike':.40,Trekking:.41};
 function targetFit(s){
   const c=cust(s.customerId), b=bike(s.bikeId); if(!c||!b) return {rows:[]};
-  const e={...s.before,...s.after}; const cur=k=>e[k]?Number(e[k].value):null; const A=bikeAngles(s);
+  const e0={...s.before,...s.after}; const bad={}; const e={}; Object.entries(e0).forEach(([k,m])=>{ if(m&&!mPlaus(k,Number(m.value))) bad[k]=Number(m.value); else e[k]=m; }); const cur=k=>e[k]?Number(e[k].value):null; const A=bikeAngles(s);
   const I=Number(c.body.inseam)||null, ins=bodyVal(c,'inseam'); const comfort=s.anamnesis.comfort||'';
   const ham=Number((s.check&&s.check.hamstring)||0), stiff=ham>20||(!ham&&/eingeschränkt/.test(c.flex.hamstring||'')), mild=!stiff&&ham>10;
   const rows=[]; const R=(key,lo,hi,basis,need)=>{ const v=cur(key); const diff=v==null||lo==null?null:v<lo?Math.round((lo-v)*10)/10:v>hi?Math.round((hi-v)*10)/10:0; rows.push({key,lo:lo==null?null:Math.round(lo*10)/10,hi:hi==null?null:Math.round(hi*10)/10,cur:v,diff,basis,need}); };
   const kb=kneeOf(s); if(kb&&cur('saddleHeight')!=null){ const a=saddleAdvice(s,Number(kb.value)); const h=kneeRefH(s)??cur('saddleHeight'); R('saddleHeight',h+(a.lo-kb.value)/a.slope,h+(a.hi-kb.value)/a.slope,`gemessener Kniewinkel ${fmtNum(kb.value)}° (Ziel ${a.lo}–${a.hi}°, ${a.label})`); }
   else if(I){ const sm=saddleModel(s); if(sm) R('saddleHeight',sm.lo,sm.hi,`Startwert aus dem Beinmodell (Schrittlänge ${fmtNum(I)} cm${ins.src==='eingetragen'?'':', geschätzt'}, Kurbel ${fmtNum(sm.crank)} mm, Ziel-Kniewinkel ${sm.T.lo}–${sm.T.hi}°) – den Endwert liefert erst der gemessene Kniewinkel`); else R('saddleHeight',I*10*0.865,I*10*0.895,`86,5–89,5 % der Schrittlänge (${fmtNum(I)} cm${ins.src==='eingetragen'?'':', geschätzt'})`); } else R('saddleHeight',null,null,'','Schrittlänge');
-  const kp=e.kneeOverPedal, sb=cur('saddleSetback'), h=cur('saddleHeight');
-  if(kp&&sb!=null) R('saddleSetback',sb+Number(kp.value)-15,sb+Number(kp.value)+15,`gemessenes Knielot ${fmtNum(kp.value)} mm (Ziel ±15 mm)`);
-  else if(h&&b.type!=='Triathlon') R('saddleSetback',h*A.cs-170,h*A.cs-80,`Rahmengeometrie (Sitzwinkel ${fmtNum(A.sa)}°)${A.known?'':', geschätzt'}`);
+  const kp=e.kneeOverPedal, sb=cur('saddleSetback'), h=cur('saddleHeight'); const G=GOAL_ADJ[b.type==='Triathlon'?'mitte':fitGoal(s)]||GOAL_ADJ.mitte; const gTxt=G.sb?`, Ziel ${G.label}: ${G.sb>0?'+':''}${G.sb} mm`:'';
+  if(kp&&sb!=null) R('saddleSetback',sb+Number(kp.value)+G.sb-15,sb+Number(kp.value)+G.sb+15,`gemessenes Knielot ${fmtNum(kp.value)} mm (Knie ±15 mm über der Pedalachse${gTxt})`);
+  else if(h){ const st=sbStart(b.type,h,b.saddleShort)+G.sb; R('saddleSetback',st-15,st+15,`Startwert aus der Sattelhöhe ${fmtNum(h)} mm: Sitzpunkt (${b.saddleShort?'kurzer Sattel, ca. 11,5 cm':'ca. 14 cm'} hinter der Spitze) auf der ${fmtNum(SEAT_ANG[b.type]||73.5)}°-Linie durch das Tretlager${gTxt} – den Endwert liefert erst das Knielot`); }
   else R('saddleSetback',null,null,'','Sattelhöhe');
   const tor=Number(c.body.torso)||null, arm=Number(c.body.arm)||null, est=c.est||[];
-  if(tor&&arm&&!est.includes('torso')&&!est.includes('arm')){ const k=(REACH_K[b.type]||.44)-(/Komfort/.test(comfort)?.02:/Leistung/.test(comfort)?-.01:0); R('reach',(tor+arm)*10*(k-.035),(tor+arm)*10*(k+.035),`Rumpf ${fmtNum(tor)} + Arm ${fmtNum(arm)} cm, Radtyp ${b.type}`); }
+  if(tor&&arm&&!est.includes('torso')&&!est.includes('arm')){ const k=REACH_K[b.type]||.44; R('reach',(tor+arm)*10*(k-.035)+G.reach,(tor+arm)*10*(k+.035)+G.reach,`Rumpf ${fmtNum(tor)} + Arm ${fmtNum(arm)} cm, Radtyp ${b.type}${G.reach?`, Ziel ${G.label}: ${G.reach>0?'+':''}${G.reach} mm`:''}`); }
   else R('reach',null,null,'','Rumpf- und Armlänge');
-  let [dl,dh]=DROP_RANGE[b.type]||[0,90]; if(/Komfort/.test(comfort)) dh-=20; if(/Leistung|Aero/.test(comfort)) dl+=10; if(stiff) dh=Math.min(dh,Math.round(dl+(dh-dl)*0.5)); else if(mild) dh=Math.min(dh,Math.round(dl+(dh-dl)*0.75));
-  let dropBasis=`Radtyp ${b.type}${comfort?', '+comfort:''}${stiff?', deutlich eingeschränkte Beweglichkeit':mild?', leicht eingeschränkte Beweglichkeit':''}`;
+  let [dl,dh]=DROP_RANGE[b.type]||[0,90]; dl+=G.drop; dh+=G.drop; if(stiff) dh=Math.min(dh,Math.round(dl+(dh-dl)*0.5)); else if(mild) dh=Math.min(dh,Math.round(dl+(dh-dl)*0.75));
+  let dropBasis=`Radtyp ${b.type}${G.drop?`, Ziel ${G.label}: ${G.drop>0?'+':''}${G.drop} mm`:''}${stiff?', deutlich eingeschränkte Beweglichkeit':mild?', leicht eingeschränkte Beweglichkeit':''}`;
   // Besser: vom Rahmen aus (Serienposition bei der jetzigen Sattelhöhe) plus Ziel und Körper
   try{ const g=b.geo&&geoById(b.geo.id), x=g&&geoRow(g,b.geo.size); const pp=bikeParts(s);
-    if(x&&x.stack!=null&&x.reach!=null&&x.headAngle!=null){ const BT=bodyTarget(c,b.type,s.anamnesis,s.check,null,{x,L:pp.L||x.stem||100,ang:pp.ang,spacer:pp.under??25,h:cur('saddleHeight'),sb:cur('saddleSetback')});
+    if(x&&x.stack!=null&&x.reach!=null&&x.headAngle!=null){ const BT=bodyTarget(c,b.type,s.anamnesis,s.check,null,{x,L:pp.L||x.stem||100,ang:pp.ang,spacer:pp.under??25,h:cur('saddleHeight'),sb:cur('saddleSetback'),short:b.saddleShort});
       if(BT&&!BT.need){ const dn=cur('drop'); const reasonsTxt=[BT.style!=='mitte'?({aero:'sportliches',komfort:'komfortables'}[BT.style]+' Ziel'):null,...(BT.why||[])].filter(Boolean).join(', ');
         if(dn!=null){ const t=dn+BT.adjD; dl=t-10; dh=t+10; dropBasis=`Ausgangspunkt deine jetzige Position ${fmtNum(dn)} mm${BT.adjD?`, ${BT.adjD>0?'+':''}${BT.adjD} mm wegen ${reasonsTxt}`:''}`; }
         else { dl=BT.d-15; dh=BT.d+15; dropBasis=BT.basis.d; } } } }catch(err){}
@@ -3900,7 +4016,8 @@ function targetFit(s){
   R('drop',dl,dh,dropBasis);
   if(I){ const t=I<78?165:I<84?170:I<90?172.5:175; R('crankLength',t-2.5,t+2.5,`Schrittlänge ${fmtNum(I)} cm`); }
   R('cleatFore',0,10,'Pedalachse 0–10 mm hinter dem Großzehengrundgelenk');
-  return {rows,ins:ins.v,insSrc:ins.src,type:b.type,stiff};
+  rows.forEach(r=>{ if(bad[r.key]!=null){ r.cur=null; r.diff=null; r.lo=null; r.hi=null; r.bad=bad[r.key]; r.need=`unplausibel (${fmtNum(bad[r.key])} ${MK[r.key].unit}) – neu messen`; } });
+  return {rows,bad,ins:ins.v,insSrc:ins.src,type:b.type,stiff};
 }
 function targetHtml(s){ const tg=targetFit(s); if(!tg.rows.length) return '';
   return `<details class="more"><summary>Zielbereiche und wo du liegst</summary><div class="stack mt8"><div class="cmp">${tg.rows.map(r=>{ const m=MK[r.key];
@@ -3994,8 +4111,8 @@ function computePlan(s){
     if(k==='saddleHeight'){ const kn=kneeOf(s);
       if(!kn&&Math.abs(d)>=1.5){ const est=Math.round(d); why.length=0; why.push(`Laut Schrittlänge eher ${Math.abs(est)} mm ${est>0?'höher':'tiefer'}. Die Schrittlänge allein ist aber auf etwa ±10 mm ungenau (Schuhsohle, Pedal, Sattel, Messfehler). Deshalb hier noch keine Änderung: erst den Kniewinkel unten messen (Pflichtpunkt unter Messen: Goniometer, oder iPhone als Kamera). Dann rechnet Bikey die Millimeter genau aus.`); d=0; }
       else if(kn&&Math.abs(d)>5){ const full=Math.round(d); d=Math.sign(d)*5; why.push(`Insgesamt ${Math.abs(full)} mm. Profis ändern die Sattelhöhe in Schritten von höchstens 5 mm: erst ${d>0?'+':''}${d} mm, 10–15 Minuten fahren, Kniewinkel neu messen.`); }
-      if(Math.abs(hOffset)>=1.5) why.push(`${why.length?'Dazu':'Nur'} ${hOffset>0?'+':''}${Math.round(hOffset)} mm als Ausgleich für die Cleat-Änderung (Faustregel: halbe Verschiebung).`); d+=hOffset; }
-    if(k==='saddleSetback'&&!(s.after.kneeOverPedal||s.before.kneeOverPedal)&&Math.abs(d)>=1.5&&!/Triathlon/.test((bike(s.bikeId)||{}).type||'')){ const est=Math.round(d); why.length=0; why.push(`Laut Rahmengeometrie eher ${Math.abs(est)} mm ${est>0?'weiter hinten':'weiter vorn'}. Das ist nur eine Schätzung. Prüfe zuerst, ob der Versatz richtig gemessen ist (Lot durch die Tretlagermitte bis Sattelspitze), und miss das Knielot (Winkelmesser-Lot oder iPhone als Kamera). Erst dann ändert Bikey den Versatz.`); d=0; }
+      if(Math.abs(hOffset)>=1.5){ if(d===0&&!kn){ why.length=0; why.push(`Nur ${hOffset>0?'+':''}${Math.round(hOffset)} mm als Ausgleich für die Cleat-Änderung (Faustregel: halbe Verschiebung), damit die Beinstreckung gleich bleibt. Ob die Sattelhöhe insgesamt passt, entscheidet erst der Kniewinkel unten (Messschritt „Kniewinkel unten“, Goniometer oder Foto).`); } else why.push(`${why.length?'Dazu':'Nur'} ${hOffset>0?'+':''}${Math.round(hOffset)} mm als Ausgleich für die Cleat-Änderung (Faustregel: halbe Verschiebung).`); } d+=hOffset; }
+    if(k==='saddleSetback'&&!(s.after.kneeOverPedal||s.before.kneeOverPedal)&&Math.abs(d)>=1.5&&!/Triathlon/.test((bike(s.bikeId)||{}).type||'')){ const est=Math.round(d); why.length=0; why.push(`Nach der Faustregel aus der Sattelhöhe läge die Spitze eher ${Math.abs(est)} mm ${est>0?'weiter hinten':'weiter vorn'}. Das ist nur ein Startwert (±15 mm): Oberschenkellänge und Sattelform streuen stark. Prüfe zuerst die Messung (Laser genau durch die Tretlagermitte, waagerecht bis zur Sattelspitze) und ob „kurzer Sattel“ richtig eingestellt ist. Den Ausschlag gibt das Knielot (letzter Messschritt: Laser an die Kniescheibe oder Foto). Bis dahin ändert Bikey den Versatz nicht.`); d=0; }
     if(Math.abs(d)<1.5){ if(why.length) steps.push({key:k,want:0,d:0,from:cur[k],to:cur[k],target:cur[k],why:why.join(' '),acts:[],alt:[],need:[],info:true}); return; }
     const rz=realize(s,k,d,A);
     steps.push({key:k,want:Math.round(d),d:rz.d,from:cur[k],to:cur[k]+rz.d,target:cur[k]+d,why:order+' '+why.join(' '),parts:rz.parts||null,acts:rz.acts,alt:rz.alt,need:rz.need,left:rz.left,effects:rz.d?sideEffects(s,k,rz.d):[]});
@@ -4154,8 +4271,8 @@ function ampel(k,v,r){ if(v==null) return {c:'none',t:'nicht gemessen'}; if(!r||
 function glanceHtml(s){
   const tg=targetFit(s); const R=Object.fromEntries(tg.rows.map(r=>[r.key,r])); const e={...s.before,...s.after};
   const keys=['saddleHeight','saddleSetback','reach','drop','cleatFore'];
-  return `<div class="glance">${keys.map(k=>{ const v=e[k]?Number(e[k].value):null; const r=R[k]; const a=ampel(k,v,r); const m=MK[k];
-    return `<div class="gl ${a.c}"><span class="dot"></span><div class="grow" style="min-width:0"><div class="t">${m.label}</div><div class="sub">${r&&r.lo!=null?`Bereich ${fmtNum(Math.round(r.lo))}–${fmtNum(Math.round(r.hi))} ${m.unit}`:r&&r.need?`fehlt: ${esc(r.need)}`:''}</div></div><div class="gv"><b>${v!=null?fmtNum(Math.round(v)):'–'}</b> ${m.unit}<div class="sub">${a.t}</div></div></div>`; }).join('')}</div>`;
+  return `<div class="glance">${keys.map(k=>{ const v=e[k]?Number(e[k].value):null; const r=R[k]; const m=MK[k]; const a=v!=null&&!mPlaus(k,v)?{c:'bad',t:'unplausibel – neu messen'}:ampel(k,v,r);
+    return `<div class="gl ${a.c}"><span class="dot"></span><div class="grow" style="min-width:0"><div class="t">${m.label}</div><div class="sub">${r&&r.bad!=null?`Wert kann nicht stimmen (erlaubt ${M_HARD[k][0]} bis ${M_HARD[k][1]} ${m.unit}). Messschritt öffnen und neu eintragen.`:r&&r.lo!=null?`Bereich ${fmtNum(Math.round(r.lo))}–${fmtNum(Math.round(r.hi))} ${m.unit}`:r&&r.need?`fehlt: ${esc(r.need)}`:''}</div></div><div class="gv"><b>${v!=null?fmtNum(Math.round(v)):'–'}</b> ${m.unit}<div class="sub">${a.t}</div></div></div>`; }).join('')}</div>`;
 }
 function freezePlan(s){ const P=computePlan(s); const cards=[];
   if(P.body.length) cards.push({type:'body',items:P.body.map(f=>({title:f.title,text:f.text,arzt:f.cat==='arzt'}))});
@@ -4371,7 +4488,7 @@ function trainerHtml(s){
   </div></details>`;
 }
 /* ---------- Koordinaten vom Tretlager, Querprüfung und 1:1-Übertragung ---------- */
-const MGROUPS=[['Grundmessung',['saddleHeight','kneeBDC','saddleSetback','reach','drop','cleatFore']],['Sattel und Cockpit',['saddleTilt','spacer','spacerAbove','stemAngle']],['Koordinaten für die 1:1-Übertragung',['bbHeight','saddleFloor','barFloor','hoodFloor','saddleToHood']]];
+const MGROUPS=[['Rad ohne Fahrer: Sattel und Cockpit',['saddleHeight','saddleSetback','saddleTilt','reach','drop','spacer','spacerAbove','stemAngle']],['Rad ohne Fahrer: Koordinaten für die 1:1-Übertragung',['bbHeight','saddleFloor','barFloor','hoodFloor','saddleToHood']],['Radschuhe',['cleatFore']],['Kunde auf dem Rad (warmgefahren)',['kneeBDC','kneeOverPedal']]];
 function coords(s){ // Endposition: gemessene Koordinaten (vorher) plus Änderungen aus dem Fitting
   const o=coords0(s,s.before); const B=s.before, E={...s.before,...s.after}; const v=(r,k)=>r[k]?Number(r[k].value):null; const A=bikeAngles(s);
   const ch=k=>v(B,k)!=null&&v(E,k)!=null&&Math.abs(v(E,k)-v(B,k))>0.05; if(!['saddleHeight','saddleSetback','reach','drop'].some(ch)) return o;
@@ -4461,7 +4578,7 @@ function guidedHtml(s){
   if(!s.plan||ui.adjIdx==null){
     const done=s.plan?Object.values(s.plan.res).filter(r=>r.status==='done').length:0;
     return `<div class="stack">
-    <div><h3>Deine Position auf einen Blick</h3><p class="muted13">Grün passt, Gelb knapp daneben, Rot außerhalb des Bereichs.</p></div>
+    <div><h3>Deine Position auf einen Blick</h3><p class="muted13">Grün passt, Gelb knapp daneben, Rot außerhalb des Bereichs. Ziel: <b>${esc((GOAL_ADJ[fitGoal(s)]||GOAL_ADJ.mitte).label)}</b> – ändern unter „Ziel“.</p></div>
     ${glanceHtml(s)}
     ${hoodHtml(s)}
     ${cockpitHtml(s)}
@@ -4512,7 +4629,7 @@ SESSTAB.anpassung = s => { if(s.plan&&ui.adjIdx!=null) return guidedHtml(s); con
   ${changeLogHtml(s)}
   <details class="more" ${ui.vizOpen?'open':''}><summary data-act="vizToggle">Fahrradgrafik (nach deinen Messwerten)</summary><div style="margin-top:8px">${ui.vizOpen?bikeVizHtml(bike(s.bikeId),s.before,s.after,{sid:s.id}):''}</div></details>
   <div class="camcard"><span class="ico">${ic('camera')}</span><div style="flex:1;min-width:0"><b>Fahr-Analyse mit Kamera</b><span class="muted13">Optional · neue Position beim Fahren filmen und Winkel messen</span></div><button class="btn sm" type="button" data-act="vidOpen" data-id="${s.id}" data-side="after">Öffnen</button></div>
-  <details class="more" ${vid.src?'open':''}><summary>Fahr-Analyse öffnen</summary><div style="margin-top:10px">${vidPanel(s,'after')}</div></details>
+
   </div>`; };
 function bikeSvg(s,view){
   const b=bike(s.bikeId), A=bikeAngles(s); const g=b&&b.geo&&geoById(b.geo.id); const gr=g&&geoRow(g,b.geo.size)||{};
@@ -5029,7 +5146,7 @@ const FITBASE={Rennrad:{sb:55,r:.45,dr:60},Gravel:{sb:50,r:.43,dr:40},Triathlon:
 function simFit(c,b){
   const ins=bodyVal(c,'inseam').v, tor=bodyVal(c,'torso').v, arm=bodyVal(c,'arm').v, foot=bodyVal(c,'footR').v;
   const k=FITBASE[b.type]||{sb:55,r:.44,dr:50}; const stiff=/eingeschränkt/.test(c.flex.hamstring||'');
-  return {saddleHeight:Math.round(ins*10*0.883-(stiff?5:0)),saddleSetback:Math.round(k.sb+(ins-80)*1.5),saddleTilt:b.type==='Triathlon'?-2:0,
+  return {saddleHeight:Math.round(ins*10*0.883-(stiff?5:0)),saddleSetback:sbStart(b.type,Math.round(ins*10*0.883-(stiff?5:0)),b.saddleShort),saddleTilt:b.type==='Triathlon'?-2:0,
     reach:Math.round((tor+arm)*10*k.r),drop:Math.round(k.dr-(stiff?15:0)),crankLength:ins<78?165:ins<84?170:ins<90?172.5:175,
     cleatFore:foot>270?7:5,cleatRotL:0,cleatRotR:0};
 }
@@ -5081,7 +5198,8 @@ function simCaptureInto(s,side,withFit){
 const VMODES={
   knee:{label:'Kniewinkel',key:'kneeBDC',pts:['Hüfte','Knie','Knöchel'],tip:'Video an die Stelle schieben, an der die Kurbel ganz unten steht. Dann nacheinander antippen: Hüfte (großer Knochen außen), Knie (Mitte), Außenknöchel.'},
   hip:{label:'Hüftwinkel',key:'hipAngle',pts:['Schulter','Hüfte','Knie'],tip:'Kurbel ganz oben. Nacheinander antippen: Schulter, Hüfte, Knie.'},
-  torso:{label:'Oberkörperwinkel',key:'torsoAngle',pts:['Hüfte','Schulter'],tip:'Hände an den Bremsgriffen. Nacheinander antippen: Hüfte, Schulter. Gemessen wird zur Waagerechten.'}
+  torso:{label:'Oberkörperwinkel',key:'torsoAngle',pts:['Hüfte','Schulter'],tip:'Hände an den Bremsgriffen. Nacheinander antippen: Hüfte, Schulter. Gemessen wird zur Waagerechten.'},
+  kops:{label:'Knielot',key:'kneeOverPedal',unit:'mm',pts:['Tretlager','Pedalachse','Kniescheibe vorn'],tip:'Kurbel waagerecht nach vorn (3 Uhr). Nacheinander antippen: Mitte Tretlager (Kurbelschraube), Pedalachse, vorderster Punkt der Kniescheibe. Die Kurbellänge ist der Maßstab – Foto genau von der Seite.'}
 };
 const vid={src:null,kind:null,mode:'knee',pts:[],t:0};
 let vidEl=null, imgEl=null;
@@ -5092,6 +5210,7 @@ function vidMedia(){
 function vidAngle(){
   const m=VMODES[vid.mode], p=vid.pts; if(p.length<m.pts.length) return null;
   if(vid.mode==='torso'){ const dx=p[1][0]-p[0][0], dy=p[0][1]-p[1][1]; return Math.round(Math.abs(Math.atan2(dy,Math.abs(dx))*180/Math.PI)); }
+  if(vid.mode==='kops'){ const [bb,pe,kn]=p; const L=Math.hypot(pe[0]-bb[0],pe[1]-bb[1]); if(L<5) return null; const s=sess(ui.sess); const mm=(s?crankOf(s):172.5)/L; const fwd=Math.sign(pe[0]-bb[0])||1; return Math.round((kn[0]-pe[0])*fwd*mm); }
   const [a,b,c]=p; const v1=[a[0]-b[0],a[1]-b[1]], v2=[c[0]-b[0],c[1]-b[1]];
   return Math.round(Math.acos(Math.max(-1,Math.min(1,(v1[0]*v2[0]+v1[1]*v2[1])/(Math.hypot(...v1)*Math.hypot(...v2)))))*180/Math.PI);
 }
@@ -5104,11 +5223,12 @@ function drawVid(){
   const p=vid.pts; if(p.length>1){ ctx.beginPath(); ctx.moveTo(...p[0]); p.slice(1).forEach(q=>ctx.lineTo(...q)); ctx.stroke(); }
   if(vid.mode==='torso'&&p.length===2){ ctx.setLineDash([8,6]); ctx.beginPath(); ctx.moveTo(...p[0]); ctx.lineTo(p[0][0]+(p[1][0]>p[0][0]?1:-1)*cv.width*0.25,p[0][1]); ctx.stroke(); ctx.setLineDash([]); }
   p.forEach((q,i)=>{ ctx.beginPath(); ctx.arc(q[0],q[1],r,0,Math.PI*2); ctx.fill(); ctx.fillStyle='#fff'; ctx.fillText(VMODES[vid.mode].pts[i],q[0]+r*1.6,q[1]-r); ctx.fillStyle='#ff8030'; });
-  const ang=vidAngle(); const out=document.getElementById('vidResult'); if(out) out.textContent=ang!=null?`${VMODES[vid.mode].label}: ${ang}°`:`Tippe: ${VMODES[vid.mode].pts[p.length]}`;
-  if(ang!=null&&p.length>=2){ const q=p[vid.mode==='torso'?0:1]; ctx.fillStyle='#fff'; ctx.strokeStyle='rgba(0,0,0,.6)'; ctx.lineWidth=4; const t=ang+'°'; ctx.strokeText(t,q[0]-r*5,q[1]+r*3.5); ctx.fillText(t,q[0]-r*5,q[1]+r*3.5); }
+  const ang=vidAngle(); const U=VMODES[vid.mode].unit==='mm'?' mm':'°'; const out=document.getElementById('vidResult'); if(out) out.textContent=ang!=null?`${VMODES[vid.mode].label}: ${vid.mode==='kops'&&ang>0?'+':''}${ang}${U}`:`Tippe: ${VMODES[vid.mode].pts[p.length]}`;
+  if(ang!=null&&p.length>=2){ const q=p[vid.mode==='torso'?0:vid.mode==='kops'?2:1]; ctx.fillStyle='#fff'; ctx.strokeStyle='rgba(0,0,0,.6)'; ctx.lineWidth=4; const t=ang+(VMODES[vid.mode].unit==='mm'?' mm':'°'); ctx.strokeText(t,q[0]-r*5,q[1]+r*3.5); ctx.fillText(t,q[0]-r*5,q[1]+r*3.5); }
 }
+function vidUi(){ const db=document.getElementById('drawerBody'); if(ui.vidDrawer&&db&&db.querySelector('[data-vidpanel]')){ const s=sess(ui.vidDrawer.sid); if(s){ db.innerHTML=vidPanel(s,ui.vidDrawer.side); wireVid(); return; } } render(); }
 function wireVid(){
-  const cv=document.getElementById('vidCanvas'); if(!cv) return;
+  const cv=document.getElementById('vidCanvas'); if(!cv) return; if(cv.dataset.wired){ if(vid.src) setTimeout(drawVid,30); return; } cv.dataset.wired='1';
   cv.addEventListener('pointerdown',e=>{ const rc=cv.getBoundingClientRect(); const x=(e.clientX-rc.left)*cv.width/rc.width, y=(e.clientY-rc.top)*cv.height/rc.height; const need=VMODES[vid.mode].pts.length; if(vid.pts.length>=need) vid.pts=[]; vid.pts.push([x,y]); drawVid(); });
   const sk=document.getElementById('vidSeek'); if(sk) sk.addEventListener('input',()=>{ if(vidEl&&vidEl.duration){ vid.t=vidEl.duration*Number(sk.value)/1000; vidEl.currentTime=vid.t; } });
   if(vid.src) setTimeout(drawVid,30);
@@ -5152,13 +5272,13 @@ function markerGuideHtml(open){
 
 function vidPanel(s,side){
   const m=VMODES[vid.mode];
-  return panel('Video oder Foto auswerten',`<div class="stack">
-    ${markerGuideHtml(false)}
+  return panel('Video oder Foto auswerten',`<div class="stack" data-vidpanel>
+    ${ui.vidDrawer&&ui.vidDrawer.wiz?`<p class="muted13 m0">${esc(m.tip)}</p>`:markerGuideHtml(false)}
     <details class="more" ${vid.src?'':'open'}><summary>So nimmst du richtig auf</summary><ol style="margin:8px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:4px">
       <li>iPhone quer halten oder auf ein Stativ, auf Hüfthöhe, genau seitlich zum Rad, etwa 2–3 m Abstand.</li><li>Rad steht gerade im Rollentrainer. Kunde trägt enge Kleidung.</li><li>Tipp: Klebepunkte auf Hüfte, Knie und Außenknöchel machen das Antippen genauer.</li><li>5–10 Sekunden locker fahren lassen und filmen.</li></ol></details>
     <div class="livecta"><button class="btn primary big" data-act="liveCam" data-id="${s.id}" data-side="${side||ui.motionSide||'after'}">${ic('camera')}Live-Analyse starten</button><button class="btn big" data-act="livePhone" data-id="${s.id}" data-side="${side||ui.motionSide||'after'}">${ic('camera')}iPhone als Kamera, PC rechnet</button><span class="muted13">Automatisch über ${LIVE_N} Kurbelumdrehungen, mit Knielot, ±-Bereich und Empfehlung in mm (Beta). Am PC: „iPhone als Kamera“ und QR-Code scannen.</span></div>
     <div class="label">Oder selbst antippen</div>
-    <div class="row"><label class="btn" for="vidCam">${ic('camera')}Mit Kamera filmen</label><input class="vh" type="file" id="vidCam" accept="video/*" capture="environment" data-change="vidFile"><label class="btn" for="vidFile">Aus Mediathek</label><input class="vh" type="file" id="vidFile" accept="video/*,image/*" data-change="vidFile"></div>
+    <div class="row"><label class="btn primary" for="vidPhoto">${ic('camera')}Foto aufnehmen</label><input class="vh" type="file" id="vidPhoto" accept="image/*" capture="environment" data-change="vidFile"><label class="btn" for="vidCam">${ic('camera')}Mit Kamera filmen</label><input class="vh" type="file" id="vidCam" accept="video/*" capture="environment" data-change="vidFile"><label class="btn" for="vidFile">Aus Mediathek</label><input class="vh" type="file" id="vidFile" accept="video/*,image/*" data-change="vidFile"></div>
     <div class="seg" role="group" aria-label="Was messen">${Object.entries(VMODES).map(([k,v])=>`<button data-act="vidMode" data-v="${k}" aria-pressed="${vid.mode===k}">${v.label}</button>`).join('')}</div>
     <p class="muted13">${m.tip}</p>
     <div class="stack" ${vid.src?'':'hidden'}>
@@ -5483,6 +5603,14 @@ const median=a=>{ const b=a.filter(x=>x!=null&&isFinite(x)).sort((x,y)=>x-y); if
 const ang3=(a,b,c)=>{ const v1=[a.x-b.x,a.y-b.y], v2=[c.x-b.x,c.y-b.y]; return deg(Math.acos(clamp1((v1[0]*v2[0]+v1[1]*v2[1])/((Math.hypot(...v1)*Math.hypot(...v2))||1)))); };
 function crankOf(s){ const r=s.after.crankLength||s.before.crankLength; if(r) return Number(r.value); const mk=makerValues(s); return mk&&mk.r&&mk.r.crank?Number(mk.r.crank):172.5; }
 /* ---------- Zielbereiche je Radtyp, Ziel und Beschwerden (Richtwerte aus der Fitting-Literatur) ---------- */
+/* v.321: Was die Wahl Komfort / Ausgewogen / Aero konkret verschiebt (eine Tabelle für alle Zielbereiche) */
+const GOAL_ADJ={
+  komfort:{label:'Komfort zuerst',knee:-2,torso:6,hip:5,drop:-25,reach:-15,sb:5,txt:'Lenker ca. 25 mm höher und 15 mm näher, Sattel eher 2° Kniewinkel tiefer und etwas weiter hinten – aufrechter, weniger Druck auf Hände und Sitzbereich vorn.'},
+  mitte:{label:'Ausgewogen',knee:0,torso:0,hip:0,drop:0,reach:0,sb:0,txt:'Mittelwerte für den Radtyp.'},
+  aero:{label:'Leistung / Aero zuerst',knee:3,torso:-8,hip:-5,drop:20,reach:10,sb:-10,txt:'Lenker ca. 20 mm tiefer und 10 mm weiter weg, Sattel eher 3° Kniewinkel höher und etwas weiter vorn – flacher Rücken, weniger Luftwiderstand.'}
+};
+function fitGoal(s){ const a=(s&&s.anamnesis)||{}; const cf=a.comfort||''; if(!cf&&!a.goal) return 'mitte';
+  return goalStyleOf(s).style; }
 const FIT_PROFILES={
   endurance:{label:'Rennrad Komfort',knee:[140,150],kneeTop:[65,80],hip:[50,65],torso:[45,55],shoulder:[80,95],elbow:[150,165]},
   race:{label:'Rennrad sportlich',knee:[145,152],kneeTop:[65,80],hip:[45,55],torso:[35,45],shoulder:[85,100],elbow:[150,165]},
@@ -5491,9 +5619,10 @@ const FIT_PROFILES={
 };
 function fitProfile(s){
   const b=bike(s.bikeId)||{}; const t=b.type||''; const a=s.anamnesis||{}; const txt=((a.goal||'')+' '+(a.comfort||'')).toLowerCase();
-  let key=t==='Triathlon'||/zeitfahr|triathlon|aero/.test(txt)&&t==='Triathlon'?'tt':t==='Gravel'||t==='MTB'||t==='Cyclocross'?'gravel':/rennen|leistung|sportlich|race|schnell|wettkampf/.test(txt)?'race':'endurance';
-  if(t==='Triathlon') key='tt';
+  let key=t==='Triathlon'?'tt':t==='Gravel'||t==='MTB'||t==='Cyclocross'?'gravel':'endurance';
   const P=JSON.parse(JSON.stringify(FIT_PROFILES[key])); const why=[];
+  const gk=key==='tt'?'mitte':goalStyleOf(s).style; const G=GOAL_ADJ[gk]||GOAL_ADJ.mitte;
+  if(G!==GOAL_ADJ.mitte){ P.knee=P.knee.map(x=>x+G.knee); P.torso=P.torso.map(x=>x+G.torso); P.hip=P.hip.map(x=>x+G.hip); P.label=P.label.replace(/ Komfort$/,'')+' · '+G.label; why.push(`Ziel ${G.label}: Kniewinkel ${G.knee>0?'+':''}${G.knee}°, Oberkörper ${G.torso>0?'+':''}${G.torso}°`); }
   const comp=(a.complaints||'').toLowerCase();
   const ham=s.check&&s.check.hamstring!=null?Number(s.check.hamstring.value??s.check.hamstring):null;
   if(ham!=null&&ham>20){ P.hip=P.hip.map(x=>x+5); P.torso=P.torso.map(x=>x+5); why.push('Rückseite Oberschenkel stark eingeschränkt: Hüft- und Oberkörperwinkel +5°'); }
@@ -6509,7 +6638,7 @@ const ACT = {
   liveReset(){ liveReset(); },
   liveSave(){ if(live.view==='front'){ const r=frontResult(); if(!r||r.L.sway==null){ toast(r?'Für Millimeter fehlt die Körpergröße':'Noch zu wenig Bewegung erkannt',true); return; } const s=sess(live.sid); const side=document.getElementById('liveSide').value; const meth='2D-Video von vorn (automatisch)'; [['kneeSwayL',r.L.sway],['kneeSwayR',r.R.sway],['kneeInL',r.L.mean],['kneeInR',r.R.mean],['pelvisRock',r.rock]].forEach(([k,v])=>{ s[side][k]={...mv(k,v,meth,'gemessen',k==='pelvisRock'?1:5),time:nowStamp(),note:`${r.n} Umdrehungen`}; }); if(s.status==='geplant') s.status='in Arbeit'; audit(`Video von vorn: Knie L ${r.L.sway} mm, R ${r.R.sway} mm, Becken ${r.rock}°`,s.id); save(); closeDrawer(); render(); toast(`Gespeichert: Knie pendelt L ${r.L.sway} / R ${r.R.sway} mm, Becken ${fmtNum(r.rock)}°`); return; }
     const r=live.last||liveResult(); if(!r){ toast('Noch keine vollständige Umdrehung erkannt',true); return; } const s=sess(live.sid); const side=document.getElementById('liveSide').value; const meth=`2D-Video live (automatisch)${r.calib?' · mit Winkelmesser abgeglichen':''}`;
-    [['kneeBDC',r.knee],['kneeTDC',r.kneeTop],['hipAngle',r.hip],['torsoAngle',r.torso],['shoulderAngle',r.shoulder],['elbowAngle',r.elbow],['ankleRange',r.ankle],['hipRock',r.hipRock],['kneeOverPedal',r.kops]].filter(([k,v])=>v!=null).forEach(([k,v])=>{ const tol=k==='kneeOverPedal'?10:k==='hipRock'?3:k==='kneeBDC'&&r.ci&&r.ci.knee!=null?Math.max(1,Math.round(r.ci.knee*10)/10):3; const ent={...mv(k,Math.round(v*10)/10,meth,'gemessen',tol),time:nowStamp(),note:`Kurve über ${r.n} Umdrehungen · Aufnahme ${r.grade}`}; if(k==='kneeBDC') storeVideoKnee(s[side],ent); else s[side][k]=ent; });
+    [['kneeBDC',r.knee],['kneeTDC',r.kneeTop],['hipAngle',r.hip],['torsoAngle',r.torso],['shoulderAngle',r.shoulder],['elbowAngle',r.elbow],['ankleRange',r.ankle],['hipRock',r.hipRock],['kneeOverPedal',r.kops]].filter(([k,v])=>v!=null&&mPlaus(k,v)).forEach(([k,v])=>{ const tol=k==='kneeOverPedal'?10:k==='hipRock'?3:k==='kneeBDC'&&r.ci&&r.ci.knee!=null?Math.max(1,Math.round(r.ci.knee*10)/10):3; const ent={...mv(k,Math.round(v*10)/10,meth,'gemessen',tol),time:nowStamp(),note:`Kurve über ${r.n} Umdrehungen · Aufnahme ${r.grade}`}; if(k==='kneeBDC') storeVideoKnee(s[side],ent); else s[side][k]=ent; });
     if(s.status==='geplant') s.status='in Arbeit'; audit(`Live-Analyse (${r.n} Umdrehungen): Knie ${r.knee}°, Knielot ${r.kops} mm (${side==='before'?'Ausgangswert':'Endwert'})`,s.id); save(); closeDrawer(); render(); toast(`Gespeichert: Knie ${fmtNum(r.knee)}°, Knielot ${r.kops>0?'+':''}${r.kops} mm und ${[r.shoulder,r.elbow,r.ankle,r.hipRock].filter(x=>x!=null).length} weitere Werte`); },
   finderPick(el){ ui.advGeo=el.dataset.id; render(); window.scrollTo({top:0,behavior:'smooth'}); },
   shopLogoDel(){ if(S.shop){ delete S.shop.logo; save(); render(); } },
@@ -6550,7 +6679,7 @@ const ACT = {
   exportCopy(){ S.lastBackup=nowStamp(); save(); setTimeout(render,0); copyText(JSON.stringify({app:'FYF',exported:nowStamp(),data:S})); toast('Sicherung kopiert – füge sie z. B. in eine Notiz oder Mail an dich ein'); },
   importText(){ const t=document.getElementById('importText').value.trim(); if(!t){ toast('Bitte zuerst den Sicherungstext einfügen',true); return; } importJson(t); },
   restoreKey(el){ try{ importJson(localStorage.getItem(el.dataset.k)); }catch(e){ toast('Sicherung nicht lesbar',true); } },
-  vidMode(el){ vid.mode=el.dataset.v; vid.pts=[]; render(); },
+  vidMode(el){ vid.mode=el.dataset.v; vid.pts=[]; vidUi(); },
   vidReset(){ vid.pts=[]; drawVid(); },
   fmLevel(){ fmLevelStart(); },
   krConnect(){ krConnect(); },
@@ -6586,9 +6715,9 @@ const ACT = {
   vidStep(el){ if(!vidEl||!vidEl.duration) return; vid.t=Math.max(0,Math.min(vidEl.duration,vidEl.currentTime+Number(el.dataset.d)/30)); vidEl.currentTime=vid.t; const sk=document.getElementById('vidSeek'); if(sk) sk.value=Math.round(vid.t/vidEl.duration*1000); },
   vidSave(el){ const ang=vidAngle(); if(ang==null){ toast(`Bitte erst alle Punkte antippen: ${VMODES[vid.mode].pts.join(', ')}`,true); return; } const s=sess(el.dataset.id); const side=document.getElementById('vidSide').value; const key=VMODES[vid.mode].key;
     const ent={...mv(key,ang,'2D-Video (unkalibriert)','gemessen',null),time:nowStamp()}; const asCheck=key==='kneeBDC'?storeVideoKnee(s[side],ent):(s[side][key]=ent,false); if(s.status==='geplant') s.status='in Arbeit';
-    audit(`${MK[key].label} aus Video gemessen: ${ang}° (${side==='before'?'Ausgangswert':'Endwert'}${asCheck?', als Kontrolle zum Goniometer':''})`,s.id); save(); render(); toast(asCheck?`Video ${ang}° als Kontrolle gespeichert – maßgeblich bleibt der Goniometer-Wert`:`${MK[key].label} ${ang}° in der Sitzung gespeichert`); },
+    const U=MK[key].unit==='mm'?' mm':'°'; audit(`${MK[key].label} aus Foto/Video gemessen: ${ang}${U} (${side==='before'?'Ausgangswert':'Endwert'}${asCheck?', als Kontrolle zum Goniometer':''})`,s.id); save(); if(ui.vidDrawer&&ui.vidDrawer.wiz) closeDrawer(); render(); toast(asCheck?`Foto ${ang}${U} als Kontrolle gespeichert – maßgeblich bleibt der Goniometer-Wert`:`${MK[key].label} ${ang}${U} gespeichert`); },
   wGo(el){ ui.wIdx=el.dataset.i===''?null:Number(el.dataset.i); render(); window.scrollTo({top:0}); if(ui.wIdx!=null) setTimeout(()=>{ const f=document.querySelector('#wizForm input.num:not([type=hidden])'); if(f&&!f.value) f.focus({preventScroll:true}); },50); },
-  wSkip(){ const n=WIZ_N[ui.sessTab](); ui.wIdx=ui.wIdx+1>=n?null:ui.wIdx+1; render(); window.scrollTo({top:0}); },
+  wSkip(){ if(ui.sessTab==='koerper'){ const s=sess(ui.sess); ui.wIdx=ckNext(s,cust(s.customerId),ui.wIdx); } else { const n=WIZ_N[ui.sessTab](); ui.wIdx=ui.wIdx+1>=n?null:ui.wIdx+1; } render(); window.scrollTo({top:0}); },
   resTab(el){ ui.resTab=el.dataset.v; if(el.dataset.v==='bericht'){ const s=sess(ui.sess); if(s&&!s.reportAt){ s.reportAt=nowStamp(); save(); } } render(); },
   sessMenu(el){ const s=sess(el.dataset.id); const list=S.sessions.slice().sort((a,b)=>b.date.localeCompare(a.date));
     openDrawer('Fitting',`<div class="stack"><button class="btn primary big" data-act="newSession">${ic('plus')}Neues Fitting anlegen</button>
@@ -6848,9 +6977,12 @@ const FORMS = {
     if(it.k==='grund'){ c.est=c.est||[]; ['height','inseam','torso','arm','shoulder'].forEach(k=>{ const v=data.get(k); const nv=v===''||v===null?null:Number(v); if(nv!==c.body[k]) c.est=c.est.filter(x=>x!==k); c.body[k]=nv; }); audit(`Grundmaße gespeichert: ${c.name}`); }
     else { s.check=s.check||{};
       if(it.k==='legLen'){ const rd=sd=>[0,1,2].map(j=>String(data.get('ll'+sd+j)??'').replace(',','.').trim()).filter(x=>x!=='').map(Number).filter(x=>isFinite(x)&&x>0);
-        const L=rd('L'), R=rd('R'), bs=String(data.get('llBside')||'nicht gemacht'), bm=data.get('llBmm');
-        s.legM={L,R,method:'Maßband liegend, vorderer Beckenknochen bis Außenknöchel',block:{side:bs,mm:bm===''||bm===null?null:Math.max(0,Math.min(40,Number(bm)))},date:today()};
+        const L=rd('L'), R=rd('R'); const oldBk=(s.legM||{}).block||{side:'nicht gemacht',mm:null};
+        s.legM={L,R,method:'Maßband liegend, vorderer Beckenknochen bis Außenknöchel',block:oldBk,date:today()};
         const mn=a=>a.length?Math.round(a.reduce((x,y)=>x+y,0)/a.length*10)/10:null; ['L','R'].forEach(sd=>{ const v=mn(sd==='L'?L:R); if(v==null) delete s.check['legLen'+sd]; else s.check['legLen'+sd]=v; });
+      }
+      else if(it.k==='pelvis'){ const v=data.get('pelvis'); if(v===null||v==='') delete s.check.pelvis; else s.check.pelvis=v;
+        const bs=String(data.get('llBside')||'nicht gemacht'), bm=data.get('llBmm'); s.legM=s.legM||{L:[],R:[],method:'Maßband liegend, vorderer Beckenknochen bis Außenknöchel',date:today()}; s.legM.block={side:bs,mm:bm===''||bm===null?null:Math.max(0,Math.min(40,Number(bm)))};
         if(bs==='links tiefer'||bs==='rechts tiefer') s.check.pelvis=bs==='links tiefer'?'rechts höher':'links höher'; else if(bs==='gerade') s.check.pelvis='gerade'; }
       else if(it.k==='sitBone'){ const V=[0,1,2].map(j=>String(data.get('sb'+j)??'').trim()).filter(x=>x!=='').map(Number).filter(x=>isFinite(x)&&x>0);
         if(V.length){ s.sitBone={vals:V,method:data.get('sbMethod')||'',pos:data.get('sbPos')||'',date:today()}; s.check.sitBone=Math.round(V.reduce((a,x)=>a+x,0)/V.length); } else { delete s.sitBone; delete s.check.sitBone; } }
@@ -6863,7 +6995,7 @@ const FORMS = {
       if(it.k==='sitBone'&&ch.sitBone){ c.body.sitBone=ch.sitBone; c.est=(c.est||[]).filter(x=>x!=='sitBone'); }
       audit(`Körpercheck: ${it.label} gespeichert`,s.id); }
     if(s.status==='geplant'||s.status==='eingetroffen') s.status='in Arbeit';
-    save(); ui.wIdx=i+1<items.length?i+1:null; render(); window.scrollTo({top:0});
+    save(); ui.wIdx=ckNext(s,c,i); render(); window.scrollTo({top:0});
     if(ui.wIdx==null){ const n=checkFindings(s).filter(x=>x.lvl!=='ok').length; toast(n?`Körpercheck fertig – ${n} Punkte zum Beachten`:'Körpercheck fertig – keine Auffälligkeiten'); } },
   consent(f,data){ const c=cust(f.dataset.id); if(String(data.get('name')).trim().toLowerCase()!==c.name.trim().toLowerCase()){ toast(`Bitte den Namen „${c.name}“ genau eintragen`,true); return; }
     const sig=String(data.get('sig')||''); if(!/^data:image\/png;base64,/.test(sig)||sig.length<800){ toast('Bitte mit dem Finger im weißen Feld unterschreiben',true); return; }
@@ -6886,7 +7018,7 @@ const FORMS = {
     if(v1==null||v1<100||v1>180){ toast('Bitte einen Kniewinkel zwischen 100 und 180° eingeben',true); return; } if(v2!=null&&Math.abs(v1-v2)>2){ toast(`Die Messungen weichen um ${fmtNum(Math.abs(v1-v2))}° ab. Bitte ein drittes Mal messen.`,true); return; }
     const v=v2!=null?Math.round((v1+v2)/2*10)/10:v1; const old=s.after.kneeBDC; const ent={...mv('kneeBDC',v,'Goniometer','gemessen',v2!=null?Math.max(1,Math.round(Math.abs(v1-v2)/2*10)/10):2),time:nowStamp(),m1:v1,m2:v2,double:v2!=null}; kneeMerge(old,ent); s.after.kneeBDC=ent;
     const KT=kneeTarget(s); audit(`Kniewinkel nach Anpassung gemessen: ${fmtNum(v)}° (Ziel ${KT.lo}–${KT.hi}°)`,s.id); save(); render(); toast(v>=KT.lo&&v<=KT.hi?`Kniewinkel ${fmtNum(v)}° – im Zielbereich`:`Kniewinkel ${fmtNum(v)}° – noch außerhalb ${KT.lo}–${KT.hi}°`,!(v>=KT.lo&&v<=KT.hi)); },
-  measure(f,data){ const s=sess(f.dataset.id); const k=data.get('key'); const v1=parseFloat(String(data.get('value')).replace(',','.')); if(isNaN(v1)){toast('Bitte einen Zahlenwert eingeben',true);return;}
+  measure(f,data){ const s=sess(f.dataset.id); const k=data.get('key'); const v1=parseFloat(String(data.get('value')).replace(',','.')); if(isNaN(v1)){toast('Bitte einen Zahlenwert eingeben',true);return;} if(!mPlaus(k,v1)){ toast(`${MK[k].label}: ${fmtNum(v1)} ${MK[k].unit} kann nicht stimmen (möglich ${M_HARD[k][0]} bis ${M_HARD[k][1]} ${MK[k].unit}). Bitte prüfen.`,true); return; }
     const v2raw=data.get('value2'); const v2=v2raw==null||v2raw===''?null:parseFloat(String(v2raw).replace(',','.')); const tol=k==='kneeBDC'?2:MK[k].unit==='°'?1:3;
     if(v2!=null&&!isNaN(v2)&&Math.abs(v1-v2)>tol){ toast(`Die Messungen weichen um ${fmtNum(Math.round(Math.abs(v1-v2)*10)/10)} ${MK[k].unit} ab. Bitte ein drittes Mal messen und die zwei passenden Werte eintragen.`,true); const el=document.getElementById('mc2_'+k); if(el){ el.value=''; el.focus(); } return; }
     const v=v2!=null&&!isNaN(v2)?Math.round((v1+v2)/2*10)/10:v1;
@@ -7001,7 +7133,7 @@ const CHG = {
   scanFile(el){ const f=el.files&&el.files[0]; if(!f) return; const url=URL.createObjectURL(f); const img=new Image(); img.onload=()=>{ scanImg[scan.view]=img; scan.src[scan.view]=url; scan.pts[scan.view]={}; scanDrawer(); toast('Foto geladen – tippe zuerst den Scheitel an'); }; img.onerror=()=>toast('Foto konnte nicht geladen werden',true); img.src=url; },
   vidFile(el){ const f=el.files&&el.files[0]; if(!f) return; vidMedia(); if(vid.src) try{ URL.revokeObjectURL(vid.src); }catch(e){}
     vid.src=URL.createObjectURL(f); vid.kind=f.type.startsWith('image')?'image':'video'; vid.pts=[]; vid.t=0;
-    if(vid.kind==='image') imgEl.src=vid.src; else { vidEl.src=vid.src; vidEl.load(); } render(); toast(vid.kind==='image'?'Foto geladen – jetzt Punkte antippen':'Video geladen – an die richtige Stelle schieben, dann Punkte antippen'); },
+    if(vid.kind==='image') imgEl.src=vid.src; else { vidEl.src=vid.src; vidEl.load(); } vidUi(); setTimeout(()=>{ const cv=document.getElementById('vidCanvas'); if(cv) try{ cv.scrollIntoView({block:'center',behavior:'smooth'}); }catch(e){} },120); toast(vid.kind==='image'?'Foto geladen – jetzt Punkte antippen':'Video geladen – an die richtige Stelle schieben, dann Punkte antippen'); },
   importFile(el){ const f=el.files&&el.files[0]; if(!f) return; const r=new FileReader(); r.onload=()=>importJson(String(r.result)); r.onerror=()=>toast('Datei konnte nicht gelesen werden',true); r.readAsText(f); },
   geoPick(el){ const sel=document.getElementById(el.dataset.size); const wrap=document.getElementById(el.dataset.size+'_wrap'); const g=geoById(el.value);
     if(sel){ sel.innerHTML=geoSizeOptions(el.value,''); } if(wrap) wrap.hidden=!g;
@@ -9552,7 +9684,10 @@ document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==
 Object.assign(ACT,{
   liveFront:function(el){ const s=sess(el.dataset.id); if(!s) return; live.view='front'; liveOpen(s.id,'cam','before'); },
   vidOpen:function(el){ const s=sess(el.dataset.id); if(!s) return; const side=el.dataset.side==='after'?'after':'before'; ui.motionSide=side;
-    openDrawer('Kamera-Messung · '+(side==='before'?'Ausgangswert':'neue Position'),vidPanel(s,side)); }
+    ui.vidDrawer={sid:s.id,side}; openDrawer('Kamera-Messung · '+(side==='before'?'Ausgangswert':'neue Position'),vidPanel(s,side)); wireVid(); },
+  vidQuick:function(el){ const s=sess(el.dataset.id); if(!s) return; vid.mode=el.dataset.mode||'knee'; vid.pts=[]; if(vid.src){ try{ URL.revokeObjectURL(vid.src); }catch(e){} vid.src=null; } ui.motionSide='before'; ui.vidDrawer={sid:s.id,side:'before',wiz:true};
+    openDrawer(VMODES[vid.mode].label+' per Foto',vidPanel(s,'before')); wireVid(); const inp=document.getElementById('vidPhoto'); if(inp&&!vid.src) try{ inp.click(); }catch(e){} },
+  saddleShort:function(el){ const b=bike(el.dataset.id); if(!b) return; b.saddleShort=el.dataset.v==='1'; audit(`Sattellänge: ${b.saddleShort?'kurzer Sattel':'normal'}`); save(); render(); }
 });
 ACT.apptCalPreview=function(el){ const a=appts().find(x=>x.id===el.dataset.id); if(!a) return; const u=apptCalLink(a);
   openDrawer('Kalender-Link zum Termin',`<div class="stack"><p class="muted" style="margin:0;font-size:13.5px">Der Link steht schon in der Nachricht oben. Der Kunde tippt ihn an und trägt den Termin dort in seinen Kalender ein – iPhone/iPad (Kalender-Datei), Google oder Outlook.</p><textarea class="input" readonly rows="3">${esc(u)}</textarea><div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn sm primary" type="button" data-act="msgCopy" data-t="${esc(u)}">Link kopieren</button><a class="btn sm" href="${esc(u)}" target="_blank" rel="noopener">Link öffnen</a></div></div>`); };
@@ -10248,7 +10383,7 @@ try{ if('serviceWorker' in navigator && (location.protocol==='https:'||location.
         else { try{ toast('Neue Version da – nach dem Speichern neu öffnen'); }catch(e){} } } }catch(e){} };
   try{ check(); document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible') check(); }); window.addEventListener('focus',check); }catch(e){} })();
 /* ---------- Stufe 3 (v.254): Eingabe – Zahlentastatur, −/+, Autospeichern (500 ms) ---------- */
-const WIZ_DRAFT='fyf:wizdraft:v1';
+const WIZ_DRAFT='fyf:wizdraft:v2'; try{ localStorage.removeItem('fyf:wizdraft:v1'); }catch(e){}
 function wzDrafts(){ try{ return JSON.parse(localStorage.getItem(WIZ_DRAFT)||'{}')||{}; }catch(e){ return {}; } }
 function wzPut(sid,key,val){ try{ const d=wzDrafts(); const k=String(sid||'?'); d[k]=d[k]||{}; if(val===''||val==null) delete d[k][key]; else d[k][key]=val; localStorage.setItem(WIZ_DRAFT,JSON.stringify(d)); }catch(e){} }
 function wzSaved(msg){ const t='✓ '+(msg||'gespeichert');
@@ -10260,12 +10395,12 @@ function inputEnhance(rootEl){
   v.querySelectorAll('input[type="number"]').forEach(i=>{ if(!i.getAttribute('inputmode')) i.setAttribute('inputmode','decimal'); });
   const f0=v.querySelector('form[data-wiz]');
   /* Entwurf zurückholen: leere Felder im geführten Ablauf füllen sich aus dem Autospeichern */
-  if(f0){ const d=wzDrafts()[String(f0.dataset.id||'?')]||{};
-    Object.keys(d).forEach(k=>{ let el=null; try{ el=f0.querySelector('[name="'+k+'"]'); }catch(e){ el=null; }
+  if(f0){ const d=wzDrafts()[String(f0.dataset.id||'?')]||{}; const pre=((f0.querySelector('input[name="key"]')||{}).value||('i'+(f0.dataset.i||'')))+'|';
+    Object.keys(d).filter(k=>k.startsWith(pre)).forEach(k=>{ let el=null; try{ el=f0.querySelector('[name="'+k.slice(pre.length)+'"]'); }catch(e){ el=null; }
       if(el&&!el.value&&el.type!=='hidden'&&el.type!=='checkbox'&&el.type!=='radio') el.value=d[k]; });
     f0.querySelectorAll('input,textarea,select').forEach(el=>{
       if(el.dataset.wz==='1'||el.type==='hidden'||!el.name) return; el.dataset.wz='1';
-      el.addEventListener('input',()=>{ clearTimeout(el._wzT); el._wzT=setTimeout(()=>{ wzPut(f0.dataset.id,el.name,el.value); wzSaved('gespeichert '+new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})); },500); });
+      el.addEventListener('input',()=>{ clearTimeout(el._wzT); el._wzT=setTimeout(()=>{ wzPut(f0.dataset.id,pre+el.name,el.value); wzSaved('gespeichert '+new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})); },500); });
     });
   }
   /* −/+ je Zahlenfeld im geführten Ablauf: 1 mm bzw. 0,5°, langes Drücken schneller */
