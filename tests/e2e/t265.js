@@ -43,7 +43,7 @@ const {chromium,devices}=require('playwright'); const BASE='http://localhost:876
   await q.evaluate(()=>document.querySelectorAll('.tpage').forEach(e=>e.remove())); await q.evaluate(()=>document.querySelector('[data-tool="routes"]').click()); await q.waitForTimeout(400);
   await q.evaluate(()=>[...document.querySelectorAll('[data-tr="parks"]')].pop().click()); await q.waitForTimeout(2500);
   if(process.env.SHOT) await q.screenshot({path:'/home/claude/shots/Vorschau Bikeparks.png'});
-  const pk=await q.evaluate(()=>[...document.querySelectorAll('.tr-park')].length); log('7 Bikeparks auf Karte:',pk); if(pk!==2) bad('Bikeparks nicht angezeigt');
+  const pk=await q.evaluate(()=>[...document.querySelectorAll('.tr-park')].length); log('7 Bikeparks auf Karte:',pk); const nb=await q.evaluate(()=>TR_BP.length); if(pk!==nb+2) bad('Bikeparks nicht angezeigt (feste Liste + OSM)');
   // v.323 Menüpunkt Karte
   await q.evaluate(()=>document.querySelectorAll('.tpage').forEach(e=>e.remove()));
   const tab=await q.evaluate(()=>[...document.querySelectorAll('#tabs a')].map(a=>a.textContent.trim())); log('8 Menü:',tab.join(' | ')); if(!tab.includes('Karte')) bad('Menüpunkt Karte fehlt');
