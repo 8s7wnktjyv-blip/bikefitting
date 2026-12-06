@@ -45,3 +45,9 @@ Falls der Knopf „Run workflow“ am iPhone fehlt: in Safari über das **aA**-M
 - `stand34.sql` (Polizei-Schnittstelle, Freigaben) ist jetzt in `alles.sql` (`tools/build-alles.sh`, SCHEMA=34). Die App erwartet Stand 34.
 - Fehler behoben: `public_products` wurde in `netz.sql` mit weniger Spalten angelegt als in `stand32.sql` – ein zweiter Lauf brach mit „cannot drop columns from view“ ab. Jetzt `drop view if exists` vor dem Anlegen (eine Ansicht enthält keine Daten).
 - Geprüft gegen lokales PostgreSQL 16 mit nachgebauten Supabase-Grundlagen: Update von Stand 33 → 34 und zweiter Lauf ohne Fehler, vorhandene Daten bleiben.
+
+## Stand 37 (06.12.2026) – Community-Touren
+- `stand37.sql`: Tabellen `public_routes`, `route_reports` und die Funktionen `route_publish`, `route_feed`, `route_get`, `route_mine`, `route_del`, `route_report`. Nur Neues, nichts wird geändert oder gelöscht.
+- Einspielen: **Actions → „Datenbank aktualisieren“ → Run workflow**.
+- Ausblenden/Einblenden einer Tour von Hand: Supabase → Table editor → `public_routes` → Spalte `hidden`.
+- Geprüft lokal mit Postgres 16: `alles.sql` zweimal eingespielt, `tests/stand37_test.sql` ok.
