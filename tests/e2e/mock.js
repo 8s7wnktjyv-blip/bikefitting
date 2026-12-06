@@ -23,6 +23,7 @@ http.createServer((req,res)=>{
     if(u.pathname==='/__post'){ db.posts=db.posts||[]; const q=u.searchParams, at=q.get('at')||new Date().toISOString(), id='p'+(db.posts.length+1); db.posts.push({id,publisher:q.get('pub')||null,creator:q.get('creator')||null,handle:q.get('handle')||null,source:q.get('source')||null,price:q.get('price')!=null?Number(q.get('price')):null,tenant_id:q.get('shop')||null,created_at:at,kind:q.get('kind')||'beitrag',title:q.get('title')||'Testbeitrag',body:q.get('body')||null,img:q.get('img')||null,link:q.get('link')||null,ad:q.get('ad')==='1',status:q.get('status')||'freigegeben',until_date:q.get('until')||null}); return send(res,200,{ok:true,id}); }
     if(u.pathname==='/__posts') return send(res,200,db.posts||[]);
     if(u.pathname==='/__pass') return send(res,200,{pass:db.pass||{},ent:db.pent||[],st:db.st||{}});
+    if(u.pathname==='/ig-embed.js'){ res.writeHead(200,{'Content-Type':'text/javascript'}); return res.end(fs.readFileSync(ROOT+'/ig-embed.js')); }
     if(u.pathname==='/pass-en.js'){ res.writeHead(200,{'Content-Type':'text/javascript'}); return res.end(fs.readFileSync(ROOT+'/pass-en.js')); }
     if(u.pathname==='/fyf-basis.css'){ res.writeHead(200,{'Content-Type':'text/css'}); return res.end(fs.readFileSync(ROOT+'/fyf-basis.css')); }
     if(u.pathname==='/pass-theme.css'){ res.writeHead(200,{'Content-Type':'text/css'}); return res.end(fs.readFileSync(ROOT+'/pass-theme.css')); }

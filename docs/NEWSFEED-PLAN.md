@@ -151,3 +151,31 @@ für Posts für Läden, Magazine oder Influencer gedacht.“
 - Angebote der Läden (Art „Angebot“ mit Preis) sind **Beiträge** und bleiben in den News.
 - Test `t262.js` prüft jetzt das Gegenteil: keine Artikel, kein „Zuletzt eingestellt“, keine
   Marktplatz-Überschrift in den News.
+
+
+## v.327: Instagram-Posts mit Bild und Text (nach Zustimmung)
+
+Wunsch Dominik (06.12.2026): „Jeder soll seine eigenen Instagram-Posts posten können – und Bild und Text
+von Instagram sollen in den News stehen.“
+
+- **Offizielle Einbettung von Instagram** (`ig-embed.js`, genutzt von `rad.html` und `finder.html`):
+  Ein öffentlicher Post (`/p/…`, `/reel/…`, `/tv/…`, auch `instagram.com/<name>/p/…`) erscheint in der
+  Karte mit Bild, Bildtext und Profil – wie auf Instagram. Gespeichert wird weiter **nur der Link**;
+  Datenbank unverändert (kein neuer Stand).
+- **2-Klick-Lösung (DSGVO, § 25 TDDDG):** Vor der Zustimmung lädt nichts von Instagram – nur ein Platzhalter
+  (eigenes Vorschaubild des Absenders, falls vorhanden) mit „Instagram-Posts anzeigen“. Erst danach lädt
+  `https://www.instagram.com/embed.js`. Zustimmung gilt auf dem Gerät für alle Posts (`fyf:igembed`),
+  „Ausschalten“ unter dem Feed nimmt sie zurück. Datenschutzerklärung ergänzt.
+- **Posten einfacher:** Bei einem Instagram-Post-Link ist der Titel optional – automatisch
+  „Instagram-Post von @handle“ (sonst Name). Bei anderen Links bleibt der Titel Pflicht.
+- Profil-Links (`instagram.com/name/`) werden nicht eingebettet, nur verlinkt.
+- Freigabe durch die Plattform, 3 Posts je Gerät und Tag, „Meine Posts“: unverändert.
+- Test: `tests/e2e/t269.js` (Instagram im Test nachgebildet – kein Aufruf vor der Zustimmung, Einbettung
+  danach, Ausschalten, Posten ohne Titel).
+
+### Ehrlich offen
+
+- Gegen das echte Instagram nur im Browser zu prüfen (der Test bildet `embed.js` nach).
+- Private Posts lassen sich nicht einbetten – dann bleibt nur der Knopf „Auf Instagram ansehen“.
+- Kein automatischer Abruf neuer Posts („Instagram verbinden“): braucht Meta-App-Prüfung und
+  Unternehmensverifizierung, also erst nach der Gewerbeanmeldung.
