@@ -23,6 +23,7 @@ http.createServer((req,res)=>{
     if(u.pathname==='/__post'){ db.posts=db.posts||[]; const q=u.searchParams, at=q.get('at')||new Date().toISOString(), id='p'+(db.posts.length+1); db.posts.push({id,publisher:q.get('pub')||null,creator:q.get('creator')||null,handle:q.get('handle')||null,source:q.get('source')||null,price:q.get('price')!=null?Number(q.get('price')):null,tenant_id:q.get('shop')||null,created_at:at,kind:q.get('kind')||'beitrag',title:q.get('title')||'Testbeitrag',body:q.get('body')||null,img:q.get('img')||null,link:q.get('link')||null,ad:q.get('ad')==='1',status:q.get('status')||'freigegeben',until_date:q.get('until')||null}); return send(res,200,{ok:true,id}); }
     if(u.pathname==='/__posts') return send(res,200,db.posts||[]);
     if(u.pathname==='/__pass') return send(res,200,{pass:db.pass||{},ent:db.pent||[],st:db.st||{}});
+    if(u.pathname==='/ig-embed.js'){ res.writeHead(200,{'Content-Type':'text/javascript'}); return res.end(fs.readFileSync(ROOT+'/ig-embed.js')); }
     if(u.pathname==='/pass-en.js'){ res.writeHead(200,{'Content-Type':'text/javascript'}); return res.end(fs.readFileSync(ROOT+'/pass-en.js')); }
     if(u.pathname==='/fyf-basis.css'){ res.writeHead(200,{'Content-Type':'text/css'}); return res.end(fs.readFileSync(ROOT+'/fyf-basis.css')); }
     if(u.pathname==='/pass-theme.css'){ res.writeHead(200,{'Content-Type':'text/css'}); return res.end(fs.readFileSync(ROOT+'/pass-theme.css')); }
@@ -180,7 +181,7 @@ http.createServer((req,res)=>{
     if(u.pathname==='/rest/v1/rpc/market_post_set'){ if(!(db.platform||{})[uid]) return perr('FYF_DENIED'); const o=db.posts.find(x=>x.id===j.p_id); if(!o) return perr('FYF_NOT_FOUND'); o.status=j.p_status; return send(res,200,{ok:true}); }
     if(u.pathname==='/rest/v1/rpc/market_post_del'){ const mm=db.members.find(x=>x.user===uid), o=db.posts.find(x=>x.id===j.p_id); if(!mm||!o||o.tenant_id!==mm.tenant) return perr('FYF_DENIED'); db.posts=db.posts.filter(x=>x!==o); return send(res,200,{ok:true}); }
     // Stand 36: Posten in der App durch Influencer und Firmen (ohne Konto, je Gerät 3 am Tag)
-    // v.328 Community-Touren (Nachbau von stand37.sql)
+    // v.329 Community-Touren (Nachbau von stand37.sql)
     if(u.pathname.startsWith('/rest/v1/rpc/route_')){ db.routes=db.routes||[]; const nm=u.pathname.split('/').pop(), dv=String(j.p_device||(j.p&&j.p.device)||'').trim();
       if(nm==='route_publish'){ const p=j.p||{}; if(!/^[A-Za-z0-9_-]{8,64}$/.test(dv)) return perr('FYF_DEVICE'); const pt=p.pts; if(!String(p.name||'').trim()) return perr('FYF_NAME'); if(!Array.isArray(pt)||pt.length<2||pt.length>3000||pt.some(x=>!Array.isArray(x)||Math.abs(x[0])>90||Math.abs(x[1])>180)) return perr('FYF_PTS');
         const r={id:'r'+Math.random().toString(36).slice(2,10),created_at:new Date().toISOString(),device:dv,name:String(p.name).trim().slice(0,80),descr:p.descr||null,prof:p.prof||'trekking',km:+p.km||0,up:+p.up||0,asph:p.asph??null,pts:pt,lat:pt[0][0],lon:pt[0][1],dl:0,reports:0,hidden:false,rep:[]}; db.routes.push(r); return send(res,200,r.id); }

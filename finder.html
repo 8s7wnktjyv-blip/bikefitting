@@ -139,6 +139,7 @@ main h2{font-size:20px!important}
 </head>
 <body>
 <main id="app"><p class="muted">Lädt …</p></main>
+<script src="ig-embed.js"></script>
 <script>
 "use strict";
 // Öffentliche Händlersuche. Liest nur veröffentlichte Profile und freigegebene Produkte (Supabase, öffentlicher Schlüssel).
@@ -397,9 +398,10 @@ async function feedPosts(){ if(FEEDP!==null) return FEEDP;
   return FEEDP; }
 const feSrcLabel=s=>({instagram:'Auf Instagram ansehen',youtube:'Auf YouTube ansehen',tiktok:'Auf TikTok ansehen',facebook:'Auf Facebook ansehen'}[s]||'Zur Website');
 function feedCard(p){ const im=feImg(p.img), ad=!!p.ad, offer=p.kind==='angebot', who=p.handle?('@'+String(p.handle).replace(/^@/,'')):'';
+  const igb=(window.FYFIG&&p.link)?FYFIG.box(p.link,im):''; /* v.327 Instagram-Post mit Bild und Text */
   return `<div class="card">
     <div class="row" style="gap:6px;margin:0 0 8px">${ad?'<span class="chip f">Anzeige</span>':''}${offer?'<span class="chip ok">Angebot</span>':''}${p.kind==='neu'?'<span class="chip">Kurznews</span>':''}${(p.creator||p.publisher)?`<span class="chip">${esc(p.creator||p.publisher)}</span>`:''}${who?`<span class="muted small">${esc(who)}</span>`:''}${p.city?`<span class="muted small">${esc(p.city)}</span>`:''}</div>
-    ${im?`<img src="${esc(im)}" alt="" loading="lazy" decoding="async" style="width:100%;max-height:230px;object-fit:cover;border-radius:16px;display:block;margin:0 0 10px">`:''}
+    ${igb||(im?`<img src="${esc(im)}" alt="" loading="lazy" decoding="async" style="width:100%;max-height:230px;object-fit:cover;border-radius:16px;display:block;margin:0 0 10px">`:'')}
     <b style="font-size:18px;letter-spacing:-.01em">${esc(p.title)}</b>
     ${offer&&p.price!=null?`<p style="margin:6px 0 0"><b style="font-size:17px">${eur(p.price)}</b>${p.until?` <span class="muted small">· bis ${esc(feDay(p.until))}</span>`:''}</p>`:''}
     ${p.body?`<p class="muted" style="margin:6px 0 0;white-space:pre-wrap;font-size:15px">${esc(p.body)}</p>`:''}
@@ -411,10 +413,12 @@ async function feed(){ setHash('',0,1); tabs('news'); document.title='Bikey News
   const posts=await feedPosts();
   const P=feOpen(posts);
   app.innerHTML=`<p class="muted small" style="margin:0;letter-spacing:.1em;font-weight:700">BIKEY</p><h1>News</h1><p class="muted" style="margin:-6px 0 12px">Was Läden, Magazine, Influencer und Firmen posten.</p>
-   ${helpBox('Wer postet hier?','<b>News ist nur für Beiträge</b> von Läden, Magazinen, Influencern und Firmen – keine Artikel aus dem Marktplatz. <b>Influencer und Firmen</b> posten in der Bikey-Pass-App (News → „＋ Beitrag posten“) – ohne Konto, mit Link zum Beitrag (Instagram, YouTube, TikTok oder eigene Website). Es wird nichts von Instagram eingebettet und kein fremdes Skript geladen. <b>Läden</b> posten Beiträge und <b>Angebote</b> (mit Preis) in der Bikey-Software (Händlernetzwerk → Newsfeed &amp; Anzeigen). Jeder Beitrag wird vorher geprüft, Werbung ist als <b>Anzeige</b> gekennzeichnet. Artikel und Räder stehen im <b>Marktplatz</b>.')}
+   ${helpBox('Wer postet hier?','<b>News ist nur für Beiträge</b> von Läden, Magazinen, Influencern und Firmen – keine Artikel aus dem Marktplatz. <b>Influencer und Firmen</b> posten in der Bikey-Pass-App (News → „＋ Beitrag posten“) – ohne Konto, mit Link zum Beitrag (Instagram, YouTube, TikTok oder eigene Website). <b>Öffentliche Instagram-Posts</b> erscheinen mit Bild und Text – Instagram lädt aber erst, wenn du „Instagram-Posts anzeigen“ tippst. <b>Läden</b> posten Beiträge und <b>Angebote</b> (mit Preis) in der Bikey-Software (Händlernetzwerk → Newsfeed &amp; Anzeigen). Jeder Beitrag wird vorher geprüft, Werbung ist als <b>Anzeige</b> gekennzeichnet. Artikel und Räder stehen im <b>Marktplatz</b>.')}
    ${P.length?`<div class="stack">${P.map(feedCard).join('')}</div>`:'<div class="card"><b>Noch keine Beiträge.</b><p class="muted small" style="margin:4px 0 0">Läden, Magazine und Influencer kündigen hier an, was neu ist – freigegeben von der Plattform.</p></div>'}
+   ${window.FYFIG?FYFIG.offLink():''}
    <p class="muted small" style="text-align:center;margin:14px 0 0"><a class="small" href="finder.html#markt=1${cfgQ()}">Artikel und Räder im Marktplatz ›</a></p>
-   ${foot}`; }
+   ${foot}`;
+  if(window.FYFIG) FYFIG.mount(app); }
 start();
 try{ if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js'); }catch(e){}
 /* v.274: Home-Bildschirm-App lädt neue Versionen selbst (iOS weckt sie sonst nur auf). */
