@@ -71,4 +71,16 @@ const {chromium,devices}=require('playwright'); const BASE='http://localhost:876
  const sb=await q.evaluate(()=>{ const F=window.__fitframe; const s=F.T118.S().sessions.find(x=>x.id==='s1'); const k=s.before.kneeOverPedal; delete s.before.kneeOverPedal; delete s.after.kneeOverPedal; const r=F.targetFit(s).rows.find(r=>r.key==='saddleSetback'); return r; });
  log('10 Versatz-Bereich:',JSON.stringify(sb)); if(!sb||sb.hi-sb.lo>31) bad('Bereich Sattelversatz zu breit'); if(sb&&(sb.lo<30||sb.hi>110)) bad('Bereich Sattelversatz unplausibel');
 
+ // v.320: Entwurf darf nicht in den nächsten Messpunkt rutschen (725 mm landete bei Cleat)
+ await q.evaluate(()=>{ const F=window.__fitframe.T118; const S=F.S(); const s=S.sessions.find(x=>x.id==='s3'); s.before={}; const u=F.ui(); u.route='sitzung'; u.sess='s3'; u.sessTab='ausgang'; u.wIdx=0; F.render(); });
+ await q.waitForTimeout(300);
+ await q.fill('#mc_saddleHeight','725'); await q.waitForTimeout(800);
+ await q.evaluate(()=>document.querySelector('#wizForm').requestSubmit()); await q.waitForTimeout(400);
+ const nxt=await q.evaluate(()=>({h:document.querySelector('.wiz h2').textContent,v:(document.querySelector('#wizForm input.num:not([type=hidden])')||{}).value}));
+ log('11 Nächster Messpunkt:',JSON.stringify(nxt)); if(nxt.v) bad('Wert aus dem vorigen Messpunkt steht im nächsten Feld');
+ // Unplausible Werte: nicht rechnen, sondern „neu messen“
+ const gl=await q.evaluate(()=>{ const F=window.__fitframe; const S=F.T118.S(); const s=S.sessions.find(x=>x.id==='s1'); const mv=(v)=>({value:v,method:'Maßband',source:'gemessen'}); s.before.cleatFore=mv(725); s.before.kneeOverPedal=mv(-431); s.after.kneeOverPedal=mv(-431); s.after.cleatFore=mv(725);
+   const tg=F.targetFit(s); const sb=tg.rows.find(r=>r.key==='saddleSetback'), cl=tg.rows.find(r=>r.key==='cleatFore'); return {sb:[sb.lo,sb.hi],cl:cl.need||''}; });
+ log('12 Unplausibel:',JSON.stringify(gl)); if(!(gl.sb[0]>0)) bad('Versatz-Bereich rechnet mit unplausiblem Knielot'); if(!/unplausibel/.test(gl.cl)) bad('Cleat 725 mm nicht als unplausibel erkannt');
+
  log('Fehler:',errs.length?errs:'keine'); await b.close(); process.exit(errs.length?1:0); })();

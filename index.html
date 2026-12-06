@@ -1025,6 +1025,9 @@ const MK = {
   kneeInR:{label:'Knie rechts innen/außen',unit:'mm',group:'Bewegung',def:'Mittlere Lage zur Linie Hüfte–Knöchel; + = innen (Richtung Rahmen)'},
   pelvisRock:{label:'Becken kippt seitlich (Vorderansicht)',unit:'°',group:'Bewegung',def:'Seitliches Kippen der Hüfte pro Umdrehung, aus der Vorderansicht'}
 };
+/* v.320: harte Grenzen – Werte außerhalb sind Tippfehler oder Fehlmessungen und fließen nicht in Berechnungen ein */
+const M_HARD={saddleHeight:[450,1000],saddleSetback:[-120,160],saddleTilt:[-20,20],reach:[300,800],drop:[-200,250],spacer:[0,100],spacerAbove:[0,60],stemAngle:[-45,45],stemLength:[30,160],barWidth:[300,560],crankLength:[140,185],cleatFore:[-40,40],kneeBDC:[100,180],kneeOverPedal:[-100,100],hipAngle:[20,120],torsoAngle:[0,90],bbHeight:[200,380],saddleFloor:[600,1400],barFloor:[600,1400],hoodFloor:[600,1400],saddleToHood:[350,950]};
+const mPlaus=(k,v)=>{ const h=M_HARD[k]; return !h||v==null||!isFinite(v)||(v>=h[0]&&v<=h[1]); };
 const REQUIRED = ['saddleHeight','saddleSetback','reach','drop','crankLength','cleatFore']; // Kurbel meist vom Hersteller
 const METHODS = ['Maßband','Laser-Wasserwaage','Digitaler Winkelmesser','Goniometer','2D-Video (unkalibriert)','2D-Video (kalibriert)','2D-Video live (automatisch)','2D-Foto mit Messzeichen (Beta)','Herstellerangabe','Berechnet','CleatLab (Prototyp, nicht validiert)'];
 const SOURCES = ['gemessen','vom Hersteller','manuell eingegeben','berechnet','geschätzt'];
@@ -2213,7 +2216,7 @@ const KEY = 'fitframe-demo-v3';
 const STORE={kind:'lokal im Browser (localStorage)',read(){ return localStorage.getItem(KEY); },write(json){ localStorage.setItem(KEY,json); return localStorage.getItem(KEY); }};
 let S;
 let storageOk = true;
-const APP_VER='2026-12-06.319';
+const APP_VER='2026-12-06.320';
 let loadIssue = null;
 function load(){
   let raw=null;
@@ -3976,7 +3979,7 @@ const DROP_RANGE={Rennrad:[20,100],Gravel:[-10,70],Triathlon:[40,140],MTB:[-20,5
 const REACH_K={Rennrad:.45,Gravel:.43,Triathlon:.47,MTB:.47,'E-Bike':.40,Trekking:.41};
 function targetFit(s){
   const c=cust(s.customerId), b=bike(s.bikeId); if(!c||!b) return {rows:[]};
-  const e={...s.before,...s.after}; const cur=k=>e[k]?Number(e[k].value):null; const A=bikeAngles(s);
+  const e0={...s.before,...s.after}; const bad={}; const e={}; Object.entries(e0).forEach(([k,m])=>{ if(m&&!mPlaus(k,Number(m.value))) bad[k]=Number(m.value); else e[k]=m; }); const cur=k=>e[k]?Number(e[k].value):null; const A=bikeAngles(s);
   const I=Number(c.body.inseam)||null, ins=bodyVal(c,'inseam'); const comfort=s.anamnesis.comfort||'';
   const ham=Number((s.check&&s.check.hamstring)||0), stiff=ham>20||(!ham&&/eingeschränkt/.test(c.flex.hamstring||'')), mild=!stiff&&ham>10;
   const rows=[]; const R=(key,lo,hi,basis,need)=>{ const v=cur(key); const diff=v==null||lo==null?null:v<lo?Math.round((lo-v)*10)/10:v>hi?Math.round((hi-v)*10)/10:0; rows.push({key,lo:lo==null?null:Math.round(lo*10)/10,hi:hi==null?null:Math.round(hi*10)/10,cur:v,diff,basis,need}); };
@@ -4003,7 +4006,8 @@ function targetFit(s){
   R('drop',dl,dh,dropBasis);
   if(I){ const t=I<78?165:I<84?170:I<90?172.5:175; R('crankLength',t-2.5,t+2.5,`Schrittlänge ${fmtNum(I)} cm`); }
   R('cleatFore',0,10,'Pedalachse 0–10 mm hinter dem Großzehengrundgelenk');
-  return {rows,ins:ins.v,insSrc:ins.src,type:b.type,stiff};
+  rows.forEach(r=>{ if(bad[r.key]!=null){ r.cur=null; r.diff=null; r.lo=null; r.hi=null; r.bad=bad[r.key]; r.need=`unplausibel (${fmtNum(bad[r.key])} ${MK[r.key].unit}) – neu messen`; } });
+  return {rows,bad,ins:ins.v,insSrc:ins.src,type:b.type,stiff};
 }
 function targetHtml(s){ const tg=targetFit(s); if(!tg.rows.length) return '';
   return `<details class="more"><summary>Zielbereiche und wo du liegst</summary><div class="stack mt8"><div class="cmp">${tg.rows.map(r=>{ const m=MK[r.key];
@@ -4257,8 +4261,8 @@ function ampel(k,v,r){ if(v==null) return {c:'none',t:'nicht gemessen'}; if(!r||
 function glanceHtml(s){
   const tg=targetFit(s); const R=Object.fromEntries(tg.rows.map(r=>[r.key,r])); const e={...s.before,...s.after};
   const keys=['saddleHeight','saddleSetback','reach','drop','cleatFore'];
-  return `<div class="glance">${keys.map(k=>{ const v=e[k]?Number(e[k].value):null; const r=R[k]; const a=ampel(k,v,r); const m=MK[k];
-    return `<div class="gl ${a.c}"><span class="dot"></span><div class="grow" style="min-width:0"><div class="t">${m.label}</div><div class="sub">${r&&r.lo!=null?`Bereich ${fmtNum(Math.round(r.lo))}–${fmtNum(Math.round(r.hi))} ${m.unit}`:r&&r.need?`fehlt: ${esc(r.need)}`:''}</div></div><div class="gv"><b>${v!=null?fmtNum(Math.round(v)):'–'}</b> ${m.unit}<div class="sub">${a.t}</div></div></div>`; }).join('')}</div>`;
+  return `<div class="glance">${keys.map(k=>{ const v=e[k]?Number(e[k].value):null; const r=R[k]; const m=MK[k]; const a=v!=null&&!mPlaus(k,v)?{c:'bad',t:'unplausibel – neu messen'}:ampel(k,v,r);
+    return `<div class="gl ${a.c}"><span class="dot"></span><div class="grow" style="min-width:0"><div class="t">${m.label}</div><div class="sub">${r&&r.bad!=null?`Wert kann nicht stimmen (erlaubt ${M_HARD[k][0]} bis ${M_HARD[k][1]} ${m.unit}). Messschritt öffnen und neu eintragen.`:r&&r.lo!=null?`Bereich ${fmtNum(Math.round(r.lo))}–${fmtNum(Math.round(r.hi))} ${m.unit}`:r&&r.need?`fehlt: ${esc(r.need)}`:''}</div></div><div class="gv"><b>${v!=null?fmtNum(Math.round(v)):'–'}</b> ${m.unit}<div class="sub">${a.t}</div></div></div>`; }).join('')}</div>`;
 }
 function freezePlan(s){ const P=computePlan(s); const cards=[];
   if(P.body.length) cards.push({type:'body',items:P.body.map(f=>({title:f.title,text:f.text,arzt:f.cat==='arzt'}))});
@@ -6615,7 +6619,7 @@ const ACT = {
   liveReset(){ liveReset(); },
   liveSave(){ if(live.view==='front'){ const r=frontResult(); if(!r||r.L.sway==null){ toast(r?'Für Millimeter fehlt die Körpergröße':'Noch zu wenig Bewegung erkannt',true); return; } const s=sess(live.sid); const side=document.getElementById('liveSide').value; const meth='2D-Video von vorn (automatisch)'; [['kneeSwayL',r.L.sway],['kneeSwayR',r.R.sway],['kneeInL',r.L.mean],['kneeInR',r.R.mean],['pelvisRock',r.rock]].forEach(([k,v])=>{ s[side][k]={...mv(k,v,meth,'gemessen',k==='pelvisRock'?1:5),time:nowStamp(),note:`${r.n} Umdrehungen`}; }); if(s.status==='geplant') s.status='in Arbeit'; audit(`Video von vorn: Knie L ${r.L.sway} mm, R ${r.R.sway} mm, Becken ${r.rock}°`,s.id); save(); closeDrawer(); render(); toast(`Gespeichert: Knie pendelt L ${r.L.sway} / R ${r.R.sway} mm, Becken ${fmtNum(r.rock)}°`); return; }
     const r=live.last||liveResult(); if(!r){ toast('Noch keine vollständige Umdrehung erkannt',true); return; } const s=sess(live.sid); const side=document.getElementById('liveSide').value; const meth=`2D-Video live (automatisch)${r.calib?' · mit Winkelmesser abgeglichen':''}`;
-    [['kneeBDC',r.knee],['kneeTDC',r.kneeTop],['hipAngle',r.hip],['torsoAngle',r.torso],['shoulderAngle',r.shoulder],['elbowAngle',r.elbow],['ankleRange',r.ankle],['hipRock',r.hipRock],['kneeOverPedal',r.kops]].filter(([k,v])=>v!=null).forEach(([k,v])=>{ const tol=k==='kneeOverPedal'?10:k==='hipRock'?3:k==='kneeBDC'&&r.ci&&r.ci.knee!=null?Math.max(1,Math.round(r.ci.knee*10)/10):3; const ent={...mv(k,Math.round(v*10)/10,meth,'gemessen',tol),time:nowStamp(),note:`Kurve über ${r.n} Umdrehungen · Aufnahme ${r.grade}`}; if(k==='kneeBDC') storeVideoKnee(s[side],ent); else s[side][k]=ent; });
+    [['kneeBDC',r.knee],['kneeTDC',r.kneeTop],['hipAngle',r.hip],['torsoAngle',r.torso],['shoulderAngle',r.shoulder],['elbowAngle',r.elbow],['ankleRange',r.ankle],['hipRock',r.hipRock],['kneeOverPedal',r.kops]].filter(([k,v])=>v!=null&&mPlaus(k,v)).forEach(([k,v])=>{ const tol=k==='kneeOverPedal'?10:k==='hipRock'?3:k==='kneeBDC'&&r.ci&&r.ci.knee!=null?Math.max(1,Math.round(r.ci.knee*10)/10):3; const ent={...mv(k,Math.round(v*10)/10,meth,'gemessen',tol),time:nowStamp(),note:`Kurve über ${r.n} Umdrehungen · Aufnahme ${r.grade}`}; if(k==='kneeBDC') storeVideoKnee(s[side],ent); else s[side][k]=ent; });
     if(s.status==='geplant') s.status='in Arbeit'; audit(`Live-Analyse (${r.n} Umdrehungen): Knie ${r.knee}°, Knielot ${r.kops} mm (${side==='before'?'Ausgangswert':'Endwert'})`,s.id); save(); closeDrawer(); render(); toast(`Gespeichert: Knie ${fmtNum(r.knee)}°, Knielot ${r.kops>0?'+':''}${r.kops} mm und ${[r.shoulder,r.elbow,r.ankle,r.hipRock].filter(x=>x!=null).length} weitere Werte`); },
   finderPick(el){ ui.advGeo=el.dataset.id; render(); window.scrollTo({top:0,behavior:'smooth'}); },
   shopLogoDel(){ if(S.shop){ delete S.shop.logo; save(); render(); } },
@@ -6995,7 +6999,7 @@ const FORMS = {
     if(v1==null||v1<100||v1>180){ toast('Bitte einen Kniewinkel zwischen 100 und 180° eingeben',true); return; } if(v2!=null&&Math.abs(v1-v2)>2){ toast(`Die Messungen weichen um ${fmtNum(Math.abs(v1-v2))}° ab. Bitte ein drittes Mal messen.`,true); return; }
     const v=v2!=null?Math.round((v1+v2)/2*10)/10:v1; const old=s.after.kneeBDC; const ent={...mv('kneeBDC',v,'Goniometer','gemessen',v2!=null?Math.max(1,Math.round(Math.abs(v1-v2)/2*10)/10):2),time:nowStamp(),m1:v1,m2:v2,double:v2!=null}; kneeMerge(old,ent); s.after.kneeBDC=ent;
     const KT=kneeTarget(s); audit(`Kniewinkel nach Anpassung gemessen: ${fmtNum(v)}° (Ziel ${KT.lo}–${KT.hi}°)`,s.id); save(); render(); toast(v>=KT.lo&&v<=KT.hi?`Kniewinkel ${fmtNum(v)}° – im Zielbereich`:`Kniewinkel ${fmtNum(v)}° – noch außerhalb ${KT.lo}–${KT.hi}°`,!(v>=KT.lo&&v<=KT.hi)); },
-  measure(f,data){ const s=sess(f.dataset.id); const k=data.get('key'); const v1=parseFloat(String(data.get('value')).replace(',','.')); if(isNaN(v1)){toast('Bitte einen Zahlenwert eingeben',true);return;}
+  measure(f,data){ const s=sess(f.dataset.id); const k=data.get('key'); const v1=parseFloat(String(data.get('value')).replace(',','.')); if(isNaN(v1)){toast('Bitte einen Zahlenwert eingeben',true);return;} if(!mPlaus(k,v1)){ toast(`${MK[k].label}: ${fmtNum(v1)} ${MK[k].unit} kann nicht stimmen (möglich ${M_HARD[k][0]} bis ${M_HARD[k][1]} ${MK[k].unit}). Bitte prüfen.`,true); return; }
     const v2raw=data.get('value2'); const v2=v2raw==null||v2raw===''?null:parseFloat(String(v2raw).replace(',','.')); const tol=k==='kneeBDC'?2:MK[k].unit==='°'?1:3;
     if(v2!=null&&!isNaN(v2)&&Math.abs(v1-v2)>tol){ toast(`Die Messungen weichen um ${fmtNum(Math.round(Math.abs(v1-v2)*10)/10)} ${MK[k].unit} ab. Bitte ein drittes Mal messen und die zwei passenden Werte eintragen.`,true); const el=document.getElementById('mc2_'+k); if(el){ el.value=''; el.focus(); } return; }
     const v=v2!=null&&!isNaN(v2)?Math.round((v1+v2)/2*10)/10:v1;
@@ -10360,7 +10364,7 @@ try{ if('serviceWorker' in navigator && (location.protocol==='https:'||location.
         else { try{ toast('Neue Version da – nach dem Speichern neu öffnen'); }catch(e){} } } }catch(e){} };
   try{ check(); document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible') check(); }); window.addEventListener('focus',check); }catch(e){} })();
 /* ---------- Stufe 3 (v.254): Eingabe – Zahlentastatur, −/+, Autospeichern (500 ms) ---------- */
-const WIZ_DRAFT='fyf:wizdraft:v1';
+const WIZ_DRAFT='fyf:wizdraft:v2'; try{ localStorage.removeItem('fyf:wizdraft:v1'); }catch(e){}
 function wzDrafts(){ try{ return JSON.parse(localStorage.getItem(WIZ_DRAFT)||'{}')||{}; }catch(e){ return {}; } }
 function wzPut(sid,key,val){ try{ const d=wzDrafts(); const k=String(sid||'?'); d[k]=d[k]||{}; if(val===''||val==null) delete d[k][key]; else d[k][key]=val; localStorage.setItem(WIZ_DRAFT,JSON.stringify(d)); }catch(e){} }
 function wzSaved(msg){ const t='✓ '+(msg||'gespeichert');
@@ -10372,12 +10376,12 @@ function inputEnhance(rootEl){
   v.querySelectorAll('input[type="number"]').forEach(i=>{ if(!i.getAttribute('inputmode')) i.setAttribute('inputmode','decimal'); });
   const f0=v.querySelector('form[data-wiz]');
   /* Entwurf zurückholen: leere Felder im geführten Ablauf füllen sich aus dem Autospeichern */
-  if(f0){ const d=wzDrafts()[String(f0.dataset.id||'?')]||{};
-    Object.keys(d).forEach(k=>{ let el=null; try{ el=f0.querySelector('[name="'+k+'"]'); }catch(e){ el=null; }
+  if(f0){ const d=wzDrafts()[String(f0.dataset.id||'?')]||{}; const pre=((f0.querySelector('input[name="key"]')||{}).value||('i'+(f0.dataset.i||'')))+'|';
+    Object.keys(d).filter(k=>k.startsWith(pre)).forEach(k=>{ let el=null; try{ el=f0.querySelector('[name="'+k.slice(pre.length)+'"]'); }catch(e){ el=null; }
       if(el&&!el.value&&el.type!=='hidden'&&el.type!=='checkbox'&&el.type!=='radio') el.value=d[k]; });
     f0.querySelectorAll('input,textarea,select').forEach(el=>{
       if(el.dataset.wz==='1'||el.type==='hidden'||!el.name) return; el.dataset.wz='1';
-      el.addEventListener('input',()=>{ clearTimeout(el._wzT); el._wzT=setTimeout(()=>{ wzPut(f0.dataset.id,el.name,el.value); wzSaved('gespeichert '+new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})); },500); });
+      el.addEventListener('input',()=>{ clearTimeout(el._wzT); el._wzT=setTimeout(()=>{ wzPut(f0.dataset.id,pre+el.name,el.value); wzSaved('gespeichert '+new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})); },500); });
     });
   }
   /* −/+ je Zahlenfeld im geführten Ablauf: 1 mm bzw. 0,5°, langes Drücken schneller */
