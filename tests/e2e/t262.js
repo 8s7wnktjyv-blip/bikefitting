@@ -30,7 +30,7 @@ const {chromium,devices}=require('playwright'); const BASE='http://localhost:876
  if(/AR40 Laufradsatz/.test(t)) bad('Marktplatz-Artikel in den News');
  const tb=await q.evaluate(()=>[...document.querySelectorAll('#tabs a')].map(a=>({t:a.innerText.trim(),on:a.classList.contains('on')})));
  log('2 Reiter:',JSON.stringify(tb));
- if(tb.length!==5||!tb.some(x=>x.t==='News')) bad('Reiter „News“ fehlt');
+ if(tb.length!==6||!tb.some(x=>x.t==='News')) bad('Reiter „News“ fehlt');
  if(!tb.some(x=>x.t==='News'&&x.on)) bad('Reiter „News“ nicht markiert');
  const ov=await q.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1); if(ov) bad('Querscroll im Feed');
 

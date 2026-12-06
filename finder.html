@@ -32,6 +32,7 @@ a{color:var(--acc)}
 .slotw{display:flex;gap:10px;overflow-x:auto;padding:4px 0 8px}.slotd{display:flex;flex-direction:column;gap:6px;min-width:76px}.slot{font:inherit;font-weight:600;padding:8px 0;border-radius:10px;border:1px solid var(--line,#ddd);background:transparent;color:inherit;cursor:pointer}.slot[aria-pressed=true]{background:var(--acc,#d9612c);color:#fff;border-color:transparent}
 .tabs{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:space-around;background:var(--card);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom));z-index:50}
 .tabs a{flex:1;text-align:center;font-size:11.5px;font-weight:600;color:var(--muted);text-decoration:none;padding:4px 0;display:flex;flex-direction:column;align-items:center;gap:2px}
+.tabs a{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:9.8px!important;letter-spacing:-.15px}.tabs{padding-left:4px!important;padding-right:4px!important}
 .tabs a svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .tabs a.on{color:var(--acc)}body{padding-bottom:72px}
 
@@ -171,10 +172,10 @@ const helpBox=(t,body)=>`<details class="help"><summary>${t}</summary><div style
 
 // Untere Leiste der App „Bikey Pass“ (gleich in rad.html und finder.html)
 function tabs(on){ const c=(()=>{ const x=new URLSearchParams((location.hash||'').slice(1)).get('cfg'); return x?'&cfg='+x:''; })();
-  const I={bike:'<circle cx="6" cy="16" r="3.5"/><circle cx="18" cy="16" r="3.5"/><path d="M6 16l4-8h5l3 8M10 8l2 8h-6M14 5h3"/>',scan:'<path d="M4 8V5a1 1 0 011-1h3M16 4h3a1 1 0 011 1v3M20 16v3a1 1 0 01-1 1h-3M8 20H5a1 1 0 01-1-1v-3M7 12h10"/>',shop:'<path d="M4 10l1.5-5h13L20 10M5 10v9h14v-9M9 19v-5h6v5M4 10h16"/>',tag:'<path d="M3 12V4h8l9 9-8 8-9-9z"/><circle cx="7.5" cy="7.5" r="1.3"/>',news:'<path d="M4 11v3a1 1 0 001 1h2l4 4h2V5H9l-4 4H5a1 1 0 00-1 1z"/><path d="M17 9a4 4 0 010 7M19.5 6.5a7 7 0 010 12"/>'};
+  const I={bike:'<circle cx="6" cy="16" r="3.5"/><circle cx="18" cy="16" r="3.5"/><path d="M6 16l4-8h5l3 8M10 8l2 8h-6M14 5h3"/>',scan:'<path d="M4 8V5a1 1 0 011-1h3M16 4h3a1 1 0 011 1v3M20 16v3a1 1 0 01-1 1h-3M8 20H5a1 1 0 01-1-1v-3M7 12h10"/>',shop:'<path d="M4 10l1.5-5h13L20 10M5 10v9h14v-9M9 19v-5h6v5M4 10h16"/>',tag:'<path d="M3 12V4h8l9 9-8 8-9-9z"/><circle cx="7.5" cy="7.5" r="1.3"/>',news:'<path d="M4 11v3a1 1 0 001 1h2l4 4h2V5H9l-4 4H5a1 1 0 00-1 1z"/><path d="M17 9a4 4 0 010 7M19.5 6.5a7 7 0 010 12"/>',map:'<path d="M9 4L3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5L9 4z"/><path d="M9 4v13.5M15 6.5V20"/>'};
   const T=(k,href,icon,label)=>`<a href="${href}" class="${on===k?'on':''}"><svg viewBox="0 0 24 24">${I[icon]}</svg>${label}</a>`;
   let el=document.getElementById('tabs'); if(!el){ el=document.createElement('nav'); el.id='tabs'; el.className='tabs'; el.setAttribute('aria-label','Bikey Pass'); document.body.appendChild(el); }
-  el.innerHTML=T('meine','rad.html#meine'+c,'bike','Garage')+T('pruefen','rad.html#pruefen'+c,'scan','Rad prüfen')+T('werk','finder.html#w=1'+c,'shop','Werkstätten')+T('markt','finder.html#markt=1'+c,'tag','Marktplatz')+T('news','finder.html#news'+c,'news','News');
+  el.innerHTML=T('meine','rad.html#meine'+c,'bike','Garage')+T('pruefen','rad.html#pruefen'+c,'scan','Rad prüfen')+T('werk','finder.html#w=1'+c,'shop','Werkstätten')+T('markt','finder.html#markt=1'+c,'tag','Marktplatz')+T('karte','rad.html#karte'+c,'map','Karte')+T('news','finder.html#news'+c,'news','News');
   el.querySelectorAll('a').forEach(x=>x.onclick=e=>{ if(x.href===location.href){ e.preventDefault(); const h=new URLSearchParams((location.hash||'').slice(1)); if(h.has('news')) feed(); else if(h.get('markt')) market(); else list(); } }); }
 
 const foot=`<footer class="muted"><a href="${LEGAL.impressum}">Impressum</a> · <a href="${LEGAL.datenschutz}">Datenschutz</a> · Angaben der Händler ohne Gewähr. Preise inkl. MwSt.; Kauf und Bezahlung direkt beim Händler.</footer>`;
