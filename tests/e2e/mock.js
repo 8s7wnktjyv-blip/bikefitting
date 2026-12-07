@@ -190,6 +190,7 @@ http.createServer((req,res)=>{
       if(nm==='route_mine') return send(res,200,db.routes.filter(r=>r.device===dv&&dv.length>=8).map(r=>({id:r.id,created_at:r.created_at,name:r.name,km:r.km,dl:r.dl,hidden:r.hidden,reports:r.reports})));
       if(nm==='route_del'){ const r=db.routes.find(x=>x.id===j.p_id); if(!r||r.device!==dv) return perr('FYF_DENIED'); db.routes=db.routes.filter(x=>x!==r); return send(res,200,null); }
       if(nm==='route_report'){ const r=db.routes.find(x=>x.id===j.p_id); if(!r) return perr('FYF_NOT_FOUND'); if(!r.rep.includes(dv)){ r.rep.push(dv); r.reports++; if(r.reports>=3) r.hidden=true; } return send(res,200,null); } }
+    if(u.pathname==='/rest/v1/rpc/posts_auto_approve') return send(res,200,db.autoPost===true);
     if(u.pathname==='/rest/v1/rpc/creator_post_save'){ const p=j.p||{}, dvc=String(p.device||'').trim(), cr=String(p.creator||'').trim(), ti=String(p.title||'').trim(), l=String(p.link||'').trim();
       if(!/^[A-Za-z0-9_-]{8,64}$/.test(dvc)) return perr('FYF_BAD_DEVICE');
       if(cr.length<2||cr.length>80||ti.length<3||ti.length>120) return perr('FYF_BAD_DATA');

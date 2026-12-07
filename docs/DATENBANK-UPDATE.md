@@ -51,3 +51,7 @@ Falls der Knopf „Run workflow“ am iPhone fehlt: in Safari über das **aA**-M
 - Einspielen: **Actions → „Datenbank aktualisieren“ → Run workflow**.
 - Ausblenden/Einblenden einer Tour von Hand: Supabase → Table editor → `public_routes` → Spalte `hidden`.
 - Geprüft lokal mit Postgres 16: `alles.sql` zweimal eingespielt, `tests/stand37_test.sql` ok.
+
+## Stand 38 (07.12.2026) – Beiträge automatisch freigeben
+- `stand38.sql`: Tabelle `platform_settings`, Funktionen `posts_auto_approve`, `posts_auto_approve_set`, Trigger auf `market_posts`. Wartende Beiträge werden beim Einspielen freigegeben.
+- Ausschalten: Software → Händlernetzwerk → Newsfeed & Anzeigen → „Ausschalten“.
