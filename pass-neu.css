@@ -107,3 +107,42 @@ html body .tabs a.on svg,html body .tabs a svg{color:currentColor}
 html body .ck-l,html body .ck-stats span{text-transform:none!important;letter-spacing:0!important}
 :root[data-theme="dark"] body .hv,:root[data-theme="dark"] body .hv[class*="hv-"]{color:inherit!important;border:0!important}
 html{overflow-x:clip}
+
+/* ===== v.331 UX: Kontrast, Knopf-Zustände, leere Zustände, Foto beim Anlegen, Pass-Struktur, Desktop ===== */
+/* Sekundärtext kräftiger (hell ca. 5:1 statt 3,4:1) */
+:root,:root[data-theme="light"]{--muted:#6E6E73}
+:root[data-theme="dark"]{--muted:#A1A1A6}
+/* Dunkel: Hauptknopf war weiße Schrift auf hellem Grund und wirkte ausgegraut */
+:root[data-theme="dark"] .btn:not(.ghost),:root[data-theme="dark"] button.btn:not(.ghost),:root[data-theme="dark"] a.btn:not(.ghost){background:var(--acc)!important;color:var(--onacc)!important}
+/* Einheitliche Zustände: Hover, Drücken, Fokus, deaktiviert */
+.btn,a.btn,button{transition:transform .12s ease,filter .15s ease,opacity .15s ease}
+@media (hover:hover){.btn:not(:disabled):hover,a.btn:hover{filter:brightness(1.18)}:root[data-theme="dark"] .btn:not(.ghost):not(:disabled):hover{filter:brightness(.88)}.btn.ghost:not(:disabled):hover{filter:brightness(.97)}}
+.btn:not(:disabled):active,a.btn:active,button:not(:disabled):active{transform:scale(.97)}
+.btn:disabled,button:disabled,.btn[aria-disabled="true"]{opacity:.4!important;cursor:not-allowed!important;filter:saturate(.3)!important;transform:none!important}
+.btn:focus-visible,button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid #d9612c!important;outline-offset:2px}
+/* Leere Zustände */
+.es{text-align:center;padding:26px 18px!important}
+.es .es-i{width:60px;height:60px;margin:0 auto 12px;border-radius:18px;display:grid;place-items:center;background:rgba(217,97,44,.12);color:#d9612c}
+.es .es-i svg{width:30px;height:30px}
+.es .es-t{display:block;font-size:18px;margin:0 0 6px;color:var(--ink)}
+.es p{margin:0 auto 16px;max-width:360px;color:var(--muted);font-size:15px;line-height:1.45}
+.es .es-a{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}.es .es-a .btn{padding:11px 18px}
+.es .es-f{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 16px;font-size:12.5px;color:var(--muted)}
+.es .es-f span{display:flex;flex-direction:column;align-items:center;gap:6px;line-height:1.25}.es .es-f svg{width:24px;height:24px;color:#d9612c}
+/* Onboarding: Aufzählungspunkte im Akzent */
+.intro .ilist li::marker{color:#d9612c}.intro .ilist{gap:8px}
+/* Foto beim Rad-Anlegen */
+.regph{display:flex;align-items:center;gap:14px;padding:12px;border-radius:18px;border:1.5px dashed rgba(217,97,44,.55);background:rgba(217,97,44,.06);cursor:pointer;margin:0 0 6px}
+.regph-i{flex:none;width:52px;height:52px;border-radius:14px;display:grid;place-items:center;background:rgba(217,97,44,.14);color:#d9612c}.regph-i svg{width:28px;height:28px}
+.regph img{flex:none;width:84px;height:62px;object-fit:cover;border-radius:12px}.regph.has{border-style:solid}
+.regph-t{display:flex;flex-direction:column;gap:2px;text-align:left}
+/* Pass-Struktur nach dem Anlegen */
+.ps-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.ps-i{display:flex!important;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;padding:12px!important;border-radius:16px!important;background:rgba(127,127,127,.08)!important;color:var(--ink)!important}
+.ps-i b{font-size:14.5px}.ps-ic{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:rgba(217,97,44,.12);color:#d9612c}.ps-ic svg{width:20px;height:20px}
+@media (min-width:640px){.ps-grid{grid-template-columns:repeat(3,1fr)}}
+/* Desktop: weniger toter Raum */
+@media (min-width:900px){.tools{grid-template-columns:repeat(3,1fr)!important}.card{padding-top:14px;padding-bottom:14px}.es{padding:22px 18px!important}}
+@media (min-width:1000px){main{max-width:860px!important}}
+/* Garage-Einstieg: Überschrift in voller Schrift statt grau */
+#app .empty h2{color:var(--ink)!important;opacity:1!important}
