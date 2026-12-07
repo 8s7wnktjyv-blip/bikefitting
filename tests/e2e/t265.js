@@ -23,7 +23,7 @@ const {chromium,devices}=require('playwright'); const BASE='http://localhost:876
   log('2 Import:',JSON.stringify(r)); if(r.n!==1||r.src!=='komoot') bad('Komoot-Tour nicht übernommen'); if(!(r.km>30&&r.km<45)) bad('Länge falsch (erwartet ca. 37 km)'); if(!(r.up>150)) bad('Höhenmeter fehlen'); if(!(r.pts<400)) bad('Punkte nicht ausgedünnt'); if(!r.map) bad('Karte fehlt in der Tour-Ansicht'); if(!r.elev) bad('Höhenprofil fehlt');
   // Kilometer zum Rad
   q.on('dialog',d=>d.accept()); const km0=await q.evaluate(c=>X(c).km||0,code);
-  await q.evaluate(()=>[...document.querySelectorAll('[data-tv="ride"]')].pop().click()); await q.waitForTimeout(500);
+  await q.evaluate(()=>[...document.querySelectorAll('[data-tv="ride"]')].pop().click()); await q.waitForTimeout(300); await q.click('.sheet [data-ok]'); await q.waitForTimeout(500);
   const km1=await q.evaluate(c=>X(c).km||0,code); log('3 km:',km0,'→',km1); if(!(km1-km0>30)) bad('Kilometer nicht zum Rad addiert');
   // GPX-Export erzeugt gültige Datei
   const g2=await q.evaluate(c=>{ const t=X(c).routes[0]; const x=trGpx(t); const p=trParseGpx(x); return p&&p.pts.length===t.pts.length&&p.name===t.name; },code); log('4 Export rund:',g2); if(!g2) bad('GPX-Export nicht wieder einlesbar');

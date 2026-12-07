@@ -46,7 +46,7 @@ const {chromium,devices}=require('playwright'); const BASE='http://localhost:876
  // 3 Posten im Pass: Name, Link, Titel → geprüft, erscheint unter „Meine Posts“
  await q.click('#ncNew'); await q.waitForTimeout(400);
  if(!(await q.locator('#ncLink').count())) bad('Formular „Beitrag posten“ fehlt');
- await q.fill('#ncName','Rennrad Max'); await q.fill('#ncHandle','@rennrad.max');
+ await q.click('#ncMore summary'); await q.fill('#ncName','Rennrad Max'); await q.fill('#ncHandle','@rennrad.max');
  await q.fill('#ncLink','https://www.instagram.com/p/neu/'); await q.fill('#ncTitle','Mein Testbeitrag');
  await q.fill('#ncBody','Kurz zum Test.'); await q.click('#nc button[type=submit]'); await q.waitForTimeout(1200);
  t=await txt(); log('4 nach dem Posten:',t.slice(0,160));

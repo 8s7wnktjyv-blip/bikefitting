@@ -22,14 +22,14 @@ const {chromium,devices}=require('playwright'); const BASE='http://localhost:876
  let t=await txt(); log('1 Pass:',t.slice(0,160));
  if(!/Gravel Gerda/.test(t)) bad('Instagram-Post fehlt im Pass');
  if(!(await q.locator('.igph[data-ig="https://www.instagram.com/p/ABCdef123_x/"]').count())) bad('Platzhalter mit fester Post-Adresse fehlt');
- if(!/Instagram-Posts anzeigen/.test(t)) bad('Knopf „Instagram-Posts anzeigen“ fehlt');
+ if(/Instagram-Posts anzeigen/.test(t)) bad('Instagram-Knopf ist wieder das Primärerlebnis (v.336: nur noch aufklappbar)'); if(!/Post hier einblenden/.test(t)) bad('Fallback „Post hier einblenden“ fehlt');
  if(igCalls.length) bad('Instagram vor der Zustimmung aufgerufen: '+igCalls.join(', '));
  if(!/Auf Instagram ansehen/.test(t)) bad('Knopf „Auf Instagram ansehen“ fehlt');
  const prof=await q.evaluate(()=>[...document.querySelectorAll('.card')].filter(x=>/Profil-Link ohne Post/.test(x.innerText)).map(x=>!!x.querySelector('.igph,blockquote')));
  if(!prof.length) bad('Post mit Profil-Link fehlt'); else if(prof[0]) bad('Profil-Link wird eingebettet');
 
  // 2 Zustimmung: embed.js geladen, Einbettung statt Platzhalter
- await q.click('[data-igok]'); await q.waitForTimeout(800);
+ await q.click('.igph summary'); await q.click('[data-igok]'); await q.waitForTimeout(800);
  const st=await q.evaluate(()=>({ph:document.querySelectorAll('.igph').length,bq:document.querySelectorAll('blockquote.instagram-media').length,done:document.querySelectorAll('blockquote.instagram-media[data-done]').length,pr:window.__igProcessed||0,key:localStorage.getItem('fyf:igembed'),perma:(document.querySelector('blockquote.instagram-media')||{}).getAttribute?document.querySelector('blockquote.instagram-media').getAttribute('data-instgrm-permalink'):''}));
  log('2 nach Zustimmung:',JSON.stringify(st),igCalls.length);
  if(st.ph) bad('Platzhalter nach Zustimmung noch da');
@@ -56,14 +56,14 @@ const {chromium,devices}=require('playwright'); const BASE='http://localhost:876
  // 5 Posten nur mit Instagram-Link (ohne Titel) → Titel automatisch
  await q.goto(BASE+'/rad.html#news&cfg='+cfg); await q.waitForTimeout(2000);
  await q.click('#ncNew'); await q.waitForTimeout(400);
- await q.fill('#ncName','Gravel Gerda'); await q.fill('#ncHandle','gravel.gerda');
+ await q.click('#ncMore summary'); await q.fill('#ncName','Gravel Gerda'); await q.fill('#ncHandle','gravel.gerda');
  await q.fill('#ncLink','https://www.instagram.com/reel/XYZ98765/'); await q.click('#nc button[type=submit]'); await q.waitForTimeout(1200);
  const mine=await fetch(BASE+'/__posts').then(r=>r.json()).catch(()=>[]);
  log('5 gespeichert:',JSON.stringify(mine.filter(m=>/XYZ98765/.test(m.link||'')).map(m=>m.title)));
  if(!mine.some(m=>/XYZ98765/.test(m.link||'')&&m.title==='Instagram-Post von @gravel.gerda'&&m.source==='instagram')) bad('Instagram-Post ohne Titel nicht gespeichert');
  // Ohne Instagram-Link bleibt der Titel Pflicht
  await q.click('#ncNew'); await q.waitForTimeout(400);
- await q.fill('#ncName','Firma X'); await q.fill('#ncLink','https://example.com/neu'); await q.click('#nc button[type=submit]'); await q.waitForTimeout(500);
+ await q.click('#ncMore summary'); await q.fill('#ncHandle',''); await q.fill('#ncName','Firma X'); await q.fill('#ncLink','https://example.com/neu'); await q.click('#nc button[type=submit]'); await q.waitForTimeout(500);
  const er=await q.evaluate(()=>(document.querySelector('#ncErr')||{}).textContent||'');
  if(!/Titel/.test(er)) bad('Website-Link ohne Titel wird nicht abgelehnt');
 
