@@ -186,37 +186,18 @@ main a:not(.btn):not(.card):not(.tr-row):not([class*="tab"]){text-decoration-col
 @media (min-width:1000px){main{max-width:900px!important;padding-left:28px!important;padding-right:28px!important}#app .empty{max-width:620px;margin:0 auto}.es{max-width:640px;margin-left:auto!important;margin-right:auto!important}}
 .es.es-s{padding:18px!important}
 
-/* ===== v.334 Glasflächen deutlich sichtbar: farbiger Hintergrund hinter dem Glas, Glanzkante, stärkere Unschärfe ===== */
-/* Farbflächen hinter allem (ohne Farbe dahinter wirkt Glas nur grau) – Blau, Orange, Violett, ruhig verteilt */
-body::before{background:
-  radial-gradient(520px 520px at 6% -6%,rgba(96,150,255,.55),transparent 68%),
-  radial-gradient(460px 460px at 102% 30%,rgba(255,138,76,.42),transparent 68%),
-  radial-gradient(520px 520px at 50% 108%,rgba(160,120,255,.32),transparent 70%),
-  radial-gradient(380px 380px at -8% 72%,rgba(80,200,220,.30),transparent 70%)!important;
-  filter:blur(30px)!important;opacity:1!important}
-:root[data-theme="dark"] body::before{opacity:.5!important}
-/* Glas: heller, durchscheinender, mit Glanz von oben links und feiner Lichtkante */
-:root,:root[data-theme="light"]{--gl:linear-gradient(145deg,rgba(255,255,255,.72),rgba(255,255,255,.42));--glb:rgba(255,255,255,.85);
-  --glh:inset 0 1px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(255,255,255,.25),0 1px 2px rgba(16,24,40,.04),0 10px 30px rgba(16,24,40,.08)}
-:root[data-theme="dark"]{--gl:linear-gradient(145deg,rgba(58,58,62,.58),rgba(28,28,30,.42));--glb:rgba(255,255,255,.14);
-  --glh:inset 0 1px 0 rgba(255,255,255,.12),inset 0 -1px 0 rgba(255,255,255,.03),0 12px 32px rgba(0,0,0,.5)}
-.card,.tool,.hero,.bikecard,details.more,.actions.qa>*,.ck-rider,.bdg,.pc-f,.ns,.sheet>div,.sheet .card,.help,.tools>*,.tr-row,.es-i,.ps-i,.tp-res>div{
-  backdrop-filter:blur(28px) saturate(190%)!important;-webkit-backdrop-filter:blur(28px) saturate(190%)!important}
-:root .card,:root .tool,:root .hero,:root details.more,:root .tools>*{background:var(--gl)!important;box-shadow:var(--glh)!important;border:0.5px solid var(--glb)!important}
-/* Unterflächen in Glaskarten: leicht abgesetzt statt flach grau */
-details.more .card,.card .card,.ps-i{background:rgba(255,255,255,.38)!important;border:0.5px solid rgba(255,255,255,.6)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.7)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
-:root[data-theme="dark"] details.more .card,:root[data-theme="dark"] .card .card,:root[data-theme="dark"] .ps-i{background:rgba(255,255,255,.05)!important;border-color:rgba(255,255,255,.08)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.06)!important}
-/* Navigation, Knöpfe ohne Füllung, Chips, Eingabefelder als Glas */
-.tabs,nav.tabs{background:linear-gradient(145deg,rgba(255,255,255,.88),rgba(255,255,255,.7))!important;backdrop-filter:blur(30px) saturate(200%)!important;-webkit-backdrop-filter:blur(30px) saturate(200%)!important;border:0.5px solid rgba(255,255,255,.9)!important}
-:root[data-theme="dark"] .tabs,:root[data-theme="dark"] nav.tabs{background:linear-gradient(145deg,rgba(58,58,62,.85),rgba(28,28,30,.75))!important;border-color:rgba(255,255,255,.12)!important}
-.btn.ghost,button.btn.ghost,a.btn.ghost,#app .em-chips span[style]{background:linear-gradient(145deg,rgba(255,255,255,.8),rgba(255,255,255,.5))!important;border:0.5px solid rgba(255,255,255,.9)!important;box-shadow:inset 0 1px 0 #fff,0 4px 14px rgba(16,24,40,.07)!important;backdrop-filter:blur(20px) saturate(180%);-webkit-backdrop-filter:blur(20px) saturate(180%)}
-:root[data-theme="dark"] .btn.ghost,:root[data-theme="dark"] button.btn.ghost,:root[data-theme="dark"] a.btn.ghost,:root[data-theme="dark"] #app .em-chips span[style]{background:linear-gradient(145deg,rgba(70,70,74,.6),rgba(40,40,44,.45))!important;border-color:rgba(255,255,255,.14)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 4px 14px rgba(0,0,0,.35)!important}
-input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea{background:rgba(255,255,255,.6)!important;box-shadow:inset 0 1px 2px rgba(16,24,40,.06)!important;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
-:root[data-theme="dark"] input:not([type=checkbox]):not([type=radio]):not([type=range]),:root[data-theme="dark"] select,:root[data-theme="dark"] textarea{background:rgba(255,255,255,.07)!important}
-/* Onboarding: Glas-Kreis und farbiger Hintergrund auch hier */
-.intro{background:radial-gradient(420px 420px at 8% 6%,rgba(96,150,255,.32),transparent 70%),radial-gradient(380px 380px at 98% 42%,rgba(255,138,76,.26),transparent 70%),radial-gradient(420px 420px at 40% 106%,rgba(160,120,255,.2),transparent 72%),var(--bg)!important}
-:root[data-theme="dark"] .intro{background:radial-gradient(420px 420px at 8% 6%,rgba(96,150,255,.16),transparent 70%),radial-gradient(380px 380px at 98% 42%,rgba(255,138,76,.13),transparent 70%),radial-gradient(420px 420px at 40% 106%,rgba(160,120,255,.1),transparent 72%),var(--bg)!important}
-.intro .ill{background:linear-gradient(145deg,rgba(255,255,255,.85),rgba(255,255,255,.5))!important;backdrop-filter:blur(24px) saturate(180%);-webkit-backdrop-filter:blur(24px) saturate(180%);border:0.5px solid rgba(255,255,255,.9)}
-:root[data-theme="dark"] .intro .ill{background:linear-gradient(145deg,rgba(70,70,74,.6),rgba(30,30,32,.45))!important;border-color:rgba(255,255,255,.14)}
-/* Weniger Effekte, wenn das Gerät es wünscht */
-@media (prefers-reduced-transparency:reduce){.card,.tool,.hero,details.more,.tabs,nav.tabs{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:var(--card)!important}}
+/* ===== v.335 Menüleiste als Glasleiste wie beim iPhone (übrige Flächen wieder wie vor v.334) ===== */
+.tabs,nav.tabs{background:rgba(255,255,255,.42)!important;
+  backdrop-filter:blur(22px) saturate(190%) brightness(1.06)!important;-webkit-backdrop-filter:blur(22px) saturate(190%) brightness(1.06)!important;
+  border:0.5px solid rgba(255,255,255,.75)!important;border-radius:999px!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.85),inset 0 -0.5px 0 rgba(255,255,255,.35),0 8px 28px rgba(0,0,0,.12),0 1px 3px rgba(0,0,0,.06)!important}
+:root[data-theme="dark"] .tabs,:root[data-theme="dark"] nav.tabs{background:rgba(40,40,44,.42)!important;border-color:rgba(255,255,255,.16)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 10px 30px rgba(0,0,0,.5)!important;
+  backdrop-filter:blur(22px) saturate(170%)!important;-webkit-backdrop-filter:blur(22px) saturate(170%)!important}
+/* aktiver Reiter: eigene Glas-Kapsel in der Leiste */
+html body .tabs a.on,html body .tabs a[aria-current]{background:rgba(255,255,255,.55)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 2px 8px rgba(0,0,0,.08)!important;color:var(--fyo)!important}
+:root[data-theme="dark"] .tabs a.on,:root[data-theme="dark"] .tabs a[aria-current]{background:rgba(255,255,255,.12)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.12)!important;color:var(--fyo)!important}
+.tabs a{color:var(--ink)!important;opacity:.78}
+html body .tabs a.on,html body .tabs a[aria-current]{opacity:1}
+@media (prefers-reduced-transparency:reduce){.tabs,nav.tabs{background:var(--bg)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}}
+
