@@ -2216,7 +2216,7 @@ const KEY = 'fitframe-demo-v3';
 const STORE={kind:'lokal im Browser (localStorage)',read(){ return localStorage.getItem(KEY); },write(json){ localStorage.setItem(KEY,json); return localStorage.getItem(KEY); }};
 let S;
 let storageOk = true;
-const APP_VER='2026-12-07.331';
+const APP_VER='2026-12-07.332';
 let loadIssue = null;
 function load(){
   let raw=null;
@@ -2333,7 +2333,7 @@ async function cloudRoleCheck(){ const uid=clUid(); let m;
   if(!m||!m[0]){ CL.tenant=null; CL.role=null; CL.ver=0; CL.removed=true; await clClosedCheck(); clSave(); clStatus('setup'); render(); return false; }
   if(m[0].role!==CL.role){ CL.role=m[0].role; clSave(); render(); } return true; }
 // Datenbank-Stand prüfen: fyf_schema() kommt aus docs/supabase/alles.sql. Fehlt sie oder ist sie älter, zeigt die App, wie man aktualisiert.
-const DB_SCHEMA=37; let dbSchema=null;
+const DB_SCHEMA=38; let dbSchema=null;
 async function dbCheck(){ if(!(CL.url&&CL.key)) return;
   try{ const v=await clRaw('/rest/v1/rpc/fyf_schema',{method:'POST',body:'{}'},false); dbSchema=Number(v)||0; }
   catch(e){ if(e.offline) return; dbSchema=(e.status===404||/fyf_schema|could not find/i.test(String(e.message||'')))?0:null; }
@@ -10196,6 +10196,7 @@ async function feedRefresh(force){ if(!cloudReady()||!dbN()) return; if(FEED.bus
   catch(e){ FEED.mine=[]; FEED.err=e.offline?'Keine Verbindung.':netErr(e); }
   try{ FEED.adm=await clApi('/rest/v1/rpc/market_post_list',{method:'POST',body:'{}'})||[]; }
   catch(e){ FEED.adm=null; }
+  try{ FEED.auto=FEED.adm===null?null:(await clApi('/rest/v1/rpc/posts_auto_approve',{method:'POST',body:'{}'}))===true; }catch(e){ FEED.auto=null; }
   FEED.at=Date.now(); FEED.busy=false; if(ui.route==='newsfeed') render(); }
 function feedHtml(){ const L=FEED.mine||[], A=FEED.adm||[], off=A.filter(x=>x.status==='offen');
   if(!cloudReady()) return noCloudHtml('Der Newsfeed');
@@ -10207,6 +10208,7 @@ function feedHtml(){ const L=FEED.mine||[], A=FEED.adm||[], off=A.filter(x=>x.st
    <div class="row"><button class="btn primary" data-act="feedNew">${ic('plus')}Neuer Beitrag</button><button class="btn sm ghost" data-act="feedLoad">Aktualisieren</button></div>
    ${FEED.err?`<div class="notice warn">${ic('warn')}<span>${esc(FEED.err)}</span></div>`:''}
    ${panel(`Eigene Beiträge (${L.length})`,L.length?`<div class="tw"><table><thead><tr><th>Beitrag</th><th>Art</th><th>Status</th><th>Datum</th><th></th></tr></thead><tbody>${L.map(m=>`<tr><td><b>${esc(m.title)}</b>${m.body?`<div class="faint13">${esc(String(m.body).slice(0,90))}${String(m.body).length>90?' …':''}</div>`:''}${m.link?`<div class="faint13">${esc(m.link)}</div>`:''}</td><td>${esc(postKind(m.kind))}${m.price!=null?`<div class="faint13">${eur(m.price)}</div>`:''}${m.ad?'<div class="chip nodot c-warn">Anzeige</div>':''}</td><td>${postChip(m.status)}</td><td>${m.created_at?esc(fmtDate(String(m.created_at).slice(0,10))):'–'}</td><td class="r"><button class="btn sm ghost" data-act="feedEdit" data-id="${esc(m.id)}">Bearbeiten</button></td></tr>`).join('')}</tbody></table></div><p class="faint13 m0">Freigegeben steht der Beitrag im Newsfeed der Pass-App. Abgelehnt bleibt er hier sichtbar – warum, sagt dir die Plattform.</p>`:`<div class="empty">${ic('bell')}<span>Noch kein Beitrag. „Neuer Beitrag“ schreibt eine Ankündigung oder eine Anzeige.</span></div>`)}
+   ${FEED.adm===null?'':FEED.auto==null?'':`<div class="notice ${FEED.auto?'':'warn'}">${ic('info')}<span><b>Automatisch freigeben: ${FEED.auto?'an':'aus'}.</b> ${FEED.auto?'Neue Beiträge aus Pass-App und Software erscheinen sofort. Ablehnen oder beenden geht weiter jederzeit.':'Neue Beiträge erscheinen erst nach deiner Freigabe.'} <button class="btn sm ghost" data-act="feedAuto" data-on="${FEED.auto?'0':'1'}">${FEED.auto?'Ausschalten':'Einschalten'}</button></span></div>`}
    ${FEED.adm===null?'':panel(`Freigabe durch die Plattform${off.length?` <span class="chip c-warn nodot">${off.length} offen</span>`:''}`,A.length?`<div class="tw"><table><thead><tr><th>Beitrag</th><th>Absender</th><th>Anzeige</th><th>Status</th><th></th></tr></thead><tbody>${A.slice(0,30).map(m=>`<tr><td><b>${esc(m.title)}</b>${m.body?`<div class="faint13">${esc(String(m.body).slice(0,120))}</div>`:''}${m.link?`<div class="faint13">${esc(m.link)}</div>`:''}</td><td>${esc(m.shop||'')}${m.handle?`<div class="faint13">${esc(m.handle)}</div>`:''}${m.byShop===false?'<div class="chip nodot c-warn">Influencer / Firma</div>':''}${m.price!=null?`<div class="faint13">Angebot ${eur(m.price)}</div>`:''}</td><td>${m.ad?'<span class="chip nodot c-warn">Anzeige</span>':'<span class="faint">nein</span>'}</td><td>${postChip(m.status)}</td><td class="r"><button class="btn sm primary" data-act="feedSet" data-id="${esc(m.id)}" data-s="freigegeben">Freigeben</button> <button class="btn sm ghost" data-act="feedSet" data-id="${esc(m.id)}" data-s="abgelehnt">Ablehnen</button></td></tr>`).join('')}</tbody></table></div><p class="faint13 m0">Nur die Plattform gibt frei. „Anzeige“ prüfen: Werbung muss in der App erkennbar sein.</p>`:'<div class="empty">'+ic('bell')+'<span>Nichts zu prüfen.</span></div>')}
    <p class="faint13 m0">Schreiben dürfen nur geprüfte Läden mit Rolle Admin oder Fitter; höchstens 5 Beiträge je Tag. Jede Änderung wird neu geprüft.</p>
   </div>`; }
@@ -10252,6 +10254,7 @@ Object.assign(ACT,{
     try{ await clApi('/rest/v1/rpc/market_post_del',{method:'POST',body:JSON.stringify({p_id:id})});
       audit('Marktplatz-Beitrag gelöscht'); FEED.at=0; closeDrawer(); await feedRefresh(true); render(); toast('Gelöscht'); }
     catch(e){ toast(netErr(e),true); } },
+  async feedAuto(el){ const on=el.dataset.on==='1'; try{ await clApi('/rest/v1/rpc/posts_auto_approve_set',{method:'POST',body:JSON.stringify({p_on:on})}); audit(`Beiträge automatisch freigeben: ${on?'an':'aus'}`); toast(on?'Beiträge erscheinen jetzt sofort':'Beiträge brauchen wieder eine Freigabe'); FEED.at=0; await feedRefresh(true); render(); }catch(e){ toast(netErr(e),true); } },
   async feedSet(el){ const id=el.dataset.id||'', st=el.dataset.s||'';
     try{ await clApi('/rest/v1/rpc/market_post_set',{method:'POST',body:JSON.stringify({p_id:id,p_status:st})});
       audit(`Marktplatz-Beitrag ${st}`); FEED.at=0; await feedRefresh(true); render();

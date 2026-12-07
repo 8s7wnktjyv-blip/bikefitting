@@ -226,9 +226,9 @@ function newsCard(p){ const im=newsImg(p.img), ad=!!p.ad, offer=p.kind==='angebo
 async function newsMine(){ try{ const r=await rpc('creator_posts_mine',{p_device:newsDev()}); return Array.isArray(r)?r:[]; }catch(e){ return []; } }
 function newsMineHtml(L){ if(!L||!L.length) return '';
   const st=s=>({offen:'c-warn',freigegeben:'c-ok',abgelehnt:'c-bad',beendet:''}[s]||'');
-  return `<div class="card"><b>Meine Posts</b>${L.map(m=>`<div class="prod"><span><b>${esc(m.title)}</b><br><span class="muted small">${esc(newsDay(m.created_at))} · <span class="chip nodot ${st(m.status)}">${esc(m.status)}</span></span></span><span style="text-align:right;white-space:nowrap"><button class="btn sm ghost" type="button" data-newsdel="${esc(m.id)}">Löschen</button></span></div>`).join('')}<p class="muted small" style="margin:8px 0 0">Freigegeben erscheint ein Post bei allen – vorher prüft die Plattform.</p></div>`; }
+  return `<div class="card"><b>Meine Posts</b>${L.map(m=>`<div class="prod"><span><b>${esc(m.title)}</b><br><span class="muted small">${esc(newsDay(m.created_at))} · <span class="chip nodot ${st(m.status)}">${esc(m.status)}</span></span></span><span style="text-align:right;white-space:nowrap"><button class="btn sm ghost" type="button" data-newsdel="${esc(m.id)}">Löschen</button></span></div>`).join('')}<p class="muted small" style="margin:8px 0 0">${POST_AUTO?'Neue Posts erscheinen sofort bei allen. Die Plattform kann sie jederzeit entfernen.':'Freigegeben erscheint ein Post bei allen – vorher prüft die Plattform.'}</p></div>`; }
 function newsCompose(){ const dev=newsDev();
-  const el=page('Beitrag posten',`<div class="card"><p class="muted small" style="margin:0 0 10px">Für Influencer und Firmen – ohne Konto. Jeder Post wird vorher geprüft, höchstens 3 am Tag.</p>
+  const el=page('Beitrag posten',`<div class="card"><p class="muted small" style="margin:0 0 10px">Für Influencer und Firmen – ohne Konto. ${POST_AUTO?'Dein Post erscheint sofort':'Jeder Post wird vorher geprüft'}, höchstens 3 am Tag.</p>
    <form id="nc" style="display:grid;gap:10px">
     ${fld('ncName','Dein Name oder deine Firma *','required minlength="2" maxlength="80" autocomplete="off"')}
     ${fld('ncHandle','Handle (optional)','maxlength="60" autocomplete="off" placeholder="@rennrad.max"')}
@@ -253,16 +253,18 @@ function newsCompose(){ const dev=newsDev();
       if(q2('ncName').length<2||title.length<3){ if(err) err.textContent=igu?'Bitte deinen Namen eintragen.':'Bitte Name und Titel eintragen (Titel nur bei Instagram-Posts optional).'; return; }
       if(!/^https:\/\//.test(link)){ if(err) err.textContent='Der Link muss mit https:// beginnen (Link kopieren, nicht die App-Adresse).'; return; }
       try{ await rpc('creator_post_save',{p:{device:dev,creator:q2('ncName'),handle:q2('ncHandle'),title:title,body:q2('ncBody'),link:link,img:img||null,ad:!!((R.querySelector('#ncAd')||{}).checked),kind:'beitrag'}});
-        NEWSP=null; toast('Gepostet – wird geprüft'); if(close) close(); newsPage(); }
+        NEWSP=null; toast(POST_AUTO?'Gepostet – jetzt für alle sichtbar':'Gepostet – wird geprüft'); if(close) close(); newsPage(); }
       catch(x){ const m=String(x&&x.message||''); if(err) err.textContent=/FYF_RATE/.test(m)?'Heute schon 3 Posts – morgen wieder.':/FYF_BAD_LINK/.test(m)?'Der Link muss mit https:// beginnen.':/FYF_BAD_DATA|FYF_TOO_LONG/.test(m)?'Bitte Name und Titel prüfen.':'Hat nicht geklappt – bitte später noch einmal.'; } }; }); }
+// v.332: Startphase – Beiträge erscheinen sofort, solange die Plattform „automatisch freigeben“ an hat (Datenbank Stand 38)
+let POST_AUTO=null; async function postAuto(){ if(POST_AUTO!==null) return POST_AUTO; try{ POST_AUTO=(await rpc('posts_auto_approve',{}))===true; }catch(e){ POST_AUTO=false; } return POST_AUTO; }
 async function newsPage(){ tabs('news'); document.title='News';
   app.innerHTML=`${head}<h1>News</h1><p class="muted" style="margin:-6px 0 14px">Was Läden, Magazine, Influencer und Firmen posten.</p><div class="card"><p class="muted small" style="margin:0">Lädt …</p></div>`;
-  const [posts,mine]=await Promise.all([newsPosts(),newsMine()]);
+  const [posts,mine]=await Promise.all([newsPosts(),newsMine(),postAuto()]);
   const P=newsOpen(posts);
   app.innerHTML=`${head}<h1>News</h1><p class="muted" style="margin:-6px 0 14px">Was Läden, Magazine, Influencer und Firmen posten.</p>
    <div style="display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px"><button class="btn" type="button" id="ncNew">＋ Beitrag posten</button><button class="btn ghost" type="button" id="ncReload">Aktualisieren</button></div>
    ${helpBox('Wer kann hier posten?','<b>News ist nur für Beiträge</b> von Läden, Magazinen, Influencern und Firmen – keine Artikel aus dem Marktplatz. <b>Influencer und Firmen</b> posten direkt hier – ohne Konto, höchstens 3 am Tag. Dazu den <b>Link zum Beitrag</b> einfügen (Instagram, YouTube, TikTok, Facebook oder eigene Website): Instagram → Beitrag → ⋯ → „Link kopieren“. <b>Öffentliche Instagram-Posts</b> erscheinen hier mit Bild und Text – Instagram lädt aber erst, wenn du „Instagram-Posts anzeigen“ tippst.<br><b>Läden</b> posten Beiträge und <b>Angebote</b> (mit Preis) in der Bikey-Software: Händlernetzwerk → Newsfeed &amp; Anzeigen. <b>Anzeige</b> heißt: dafür wurde geworben. FYF verkauft keine Werbung und verwahrt kein Geld. Artikel und Räder stehen im <b>Marktplatz</b>.')}
-   ${P.length?P.map(newsCard).join(''):emptyState('news','Noch ist es ruhig hier','Hier posten Läden, Magazine und Creator Neuheiten, Events und Angebote – jeder Beitrag wird vorher geprüft.','<button class="btn" type="button" data-es="post">Selbst etwas posten</button><a class="btn ghost" href="finder.html#markt=1'+(CF?'&cfg='+CF:'')+'">Zum Marktplatz</a>')}
+   ${P.length?P.map(newsCard).join(''):emptyState('news','Noch ist es ruhig hier','Hier posten Läden, Magazine und Creator Neuheiten, Events und Angebote'+(POST_AUTO?' – dein Beitrag erscheint sofort.':' – jeder Beitrag wird vorher geprüft.'),'<button class="btn" type="button" data-es="post">Selbst etwas posten</button><a class="btn ghost" href="finder.html#markt=1'+(CF?'&cfg='+CF:'')+'">Zum Marktplatz</a>')}
    ${window.FYFIG?FYFIG.offLink():''}
    ${newsMineHtml(mine)}
    <p class="muted small" style="text-align:center;margin:14px 0 0"><a class="small" href="finder.html#markt=1${CF?'&cfg='+CF:''}">Artikel und Räder im Marktplatz ›</a></p>`;
