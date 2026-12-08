@@ -224,12 +224,11 @@ function newsCompose(d){ d=d||{}; const dev=newsDev(); let img=d.img||''; const 
    <form id="nc" novalidate>
     <label class="nfs-ph" for="ncImg"><span data-phv></span></label><input class="tr-vh" type="file" id="ncImg" accept="image/*" aria-label="Foto wählen">
     <div><label for="ncBody">Text</label><textarea id="ncBody" rows="3" maxlength="1400" placeholder="Was gibt’s Neues?">${esc(d.text||'')}</textarea></div>
+    <div class="nfs-ig"><label for="ncLink">Instagram-Post (optional)</label><div class="nfs-igf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3.1-3.1a4 4 0 0 0-5.7-5.7L12 6.3M14 10a4 4 0 0 0-5.7 0l-3.1 3.1a4 4 0 0 0 5.7 5.7L12 17.7"/></svg><input id="ncLink" maxlength="300" inputmode="url" placeholder="Link zum Post" value="${esc(d.link||'')}" autocomplete="off" autocapitalize="off"><button type="button" id="ncPaste">Einfügen</button></div><button type="button" class="nfs-igo" id="ncIg">Instagram öffnen und Link kopieren ›</button></div>
     ${F('ncName','Dein Name oder deine Firma','maxlength="80"',nm)}
     ${F('ncOrt','Ort (optional)','maxlength="60" placeholder="z. B. Uttenreuth"',d.ort)}
-    <details id="ncMore"${d.link?' open':''}><summary>Link oder Instagram-Post hinzufügen</summary><div class="nfs-g">
-     ${F('ncLink','Link (Instagram, YouTube, TikTok, Website)','maxlength="300" inputmode="url" placeholder="https://www.instagram.com/p/…"',d.link)}
-     <div class="tr-btns"><button class="btn ghost" type="button" id="ncIg">Instagram öffnen</button><button class="btn ghost" type="button" id="ncPaste">Link einfügen</button></div>
-     ${F('ncHandle','Handle (optional)','maxlength="60" placeholder="@rennrad.max"',hd)}
+    <details id="ncMore"${d.title?' open':''}><summary>Handle oder Titel ergänzen</summary><div class="nfs-g">
+     ${F('ncHandle','Instagram-Name (optional)','maxlength="60" placeholder="@rennrad.max"',hd)}
      ${F('ncTitle','Titel (optional)','maxlength="120"',d.title)}</div></details>
     <label class="nfs-ad"><input type="checkbox" id="ncAd"${d.ad?' checked':''}><span>Das ist Werbung – erscheint als „Anzeige“.</span></label>
     <p class="muted small" style="margin:0">${POST_AUTO?'Erscheint sofort für alle':'Wird vor dem Erscheinen geprüft'}, höchstens 3 am Tag. Nur eigene Fotos. <a href="datenschutz.html" target="_blank">Datenschutz</a></p>
@@ -243,7 +242,7 @@ function newsCompose(d){ d=d||{}; const dev=newsDev(); let img=d.img||''; const 
   Q('#ncPaste').onclick=async()=>{ try{ const t=String(await navigator.clipboard.readText()||'').trim(); if(/^https:\/\//.test(t)){ Q('#ncLink').value=t; fieldError(Q('#ncLink'),''); } else fieldError(Q('#ncLink'),'In der Zwischenablage ist kein Link.'); }catch(e){ fieldError(Q('#ncLink'),'Einfügen nicht erlaubt – bitte von Hand einfügen.'); } };
   Q('#nc').onsubmit=e=>{ e.preventDefault(); const err=Q('#ncErr'); err.textContent=''; const name=v('ncName'), text=v('ncBody'), ort=v('ncOrt'), link=v('ncLink'), hnd=v('ncHandle'), igu=link&&window.FYFIG?FYFIG.url(link):''; let title=v('ncTitle');
     if(name.length<2){ fieldError(Q('#ncName'),'Bitte deinen Namen eintragen.'); Q('#ncName').focus(); return; }
-    if(link&&!/^https:\/\/\S+\.\S+/.test(link)){ Q('#ncMore').open=true; fieldError(Q('#ncLink'),'Der Link muss mit https:// beginnen.'); Q('#ncLink').focus(); return; }
+    if(link&&!/^https:\/\/\S+\.\S+/.test(link)){ fieldError(Q('#ncLink'),'Der Link muss mit https:// beginnen.'); Q('#ncLink').focus(); return; }
     if(!img&&!igu&&text.length<3&&title.length<3){ err.textContent='Bitte ein Foto wählen, einen Text schreiben oder einen Titel eintragen.'; return; }
     if(title.length<3){ const l1=text.split('\n')[0].trim(); title=l1.length>=3?(l1.length>80?l1.slice(0,79)+'…':l1):igu?('Instagram-Post von '+(hnd?'@'+hnd.replace(/^@/,''):name)).slice(0,120):('Foto von '+name).slice(0,120); }
     LSset('fyfpass:newsname',name); LSset('fyfpass:newshandle',hnd);

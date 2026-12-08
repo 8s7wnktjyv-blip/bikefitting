@@ -415,3 +415,16 @@ html body .nf-m img,html body .nf-m video{border-radius:0!important}
 .tr-me span{display:block;box-sizing:border-box;width:22px;height:22px;border-radius:50%;background:#0a84ff;border:3px solid #fff;box-shadow:0 1px 6px rgba(0,0,0,.4);position:relative}
 .tr-me span::after{content:"";position:absolute;inset:-3px;border-radius:50%;background:#0a84ff;opacity:.4;z-index:-1;animation:mePulse 2s ease-out infinite}
 @keyframes mePulse{to{transform:scale(2.4);opacity:0}}@media (prefers-reduced-motion:reduce){.tr-me span::after{animation:none;opacity:0}}
+/* v.340 Beitrag-Blatt: Instagram als eigenes, sichtbares Feld */
+.nfs-igf{display:flex;align-items:center;gap:8px;background:var(--solid);border:1px solid var(--line);border-radius:14px;padding:0 4px 0 12px;min-height:52px}
+.nfs-igf:focus-within{border-color:var(--o);box-shadow:0 0 0 3px rgba(217,97,44,.28)}
+.nfs-igf svg{width:22px;height:22px;flex:none;color:var(--o)}
+html body #nc .nfs-igf input{flex:1;min-width:0;border:0!important;background:none!important;box-shadow:none!important;outline:0!important;padding:12px 0!important}
+html body .nfs-igf button{flex:none;min-height:44px;padding:0 16px!important;border-radius:12px;border:0;background:var(--o-t)!important;color:var(--ink)!important;font-size:15px;font-weight:600}
+html body .nfs-igo{min-height:44px;padding:0!important;background:none!important;border:0!important;color:var(--muted)!important;font-size:14px;font-weight:500}
+html body #nc input:not([type=checkbox]){text-transform:none!important;letter-spacing:normal!important;font-family:inherit!important;font-weight:400!important;font-size:16px}
+.nfs-ph{height:132px}
+#ncMore summary::before{content:"＋";margin-right:8px;color:var(--o);font-weight:600}#ncMore[open] summary::before{content:"–"}
+html:root body #nc .nfs-igf #ncLink#ncLink{border:0!important;background:none!important;box-shadow:none!important;padding:12px 0!important}
+.nfs-ph{height:104px}
+#nc>button[type=submit]{position:sticky;bottom:0;z-index:2;box-shadow:0 -4px 20px rgba(0,0,0,.12)!important}

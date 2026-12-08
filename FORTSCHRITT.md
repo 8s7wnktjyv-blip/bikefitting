@@ -14,6 +14,7 @@ Bei jedem Lauf „Stand“ und „Nächster Schritt“ aktualisieren.
 ### Zuletzt erledigt
 | Version | Inhalt |
 |---|---|
+| v.340 (8.12.) | Beitrag posten: Instagram-Link als eigenes, sofort sichtbares Feld mit „Einfügen“. Cache p236. |
 | v.339 (8.12.) | **Karte zeigt den eigenen Standort:** blauer Punkt läuft auf allen Touren-Karten mit; Karte-Tab und leerer Planer starten am Standort. Test t275. Cache p235. |
 | v.338 (8.12.) | **Rundtouren wurden ohne Verlauf gespeichert.** Das Ausdünnen der Punkte (`trSimplify`) löschte bei Start = Ziel alles bis auf zwei Punkte. Korrigiert; alte kaputte Touren werden erkannt: geplante neu berechnet, importierte per Datei repariert. Test t274. Cache p234. |
 | v.337 (8.12.) | **Pass: Feinschliff 2.** Menüleiste: Reiter so breit wie ihr Text (nichts mehr abgeschnitten, auch iPhone SE). News-Karten randlos wie Instagram, Bild im echten Verhältnis (4:5 bis 1,91:1), Herz-Animation und Doppeltipp. Planer: Karte, Werte und Höhenprofil auf einem Bildschirm. Karte: Ebenen in Gruppen, einzeln schaltbar und gemerkt; Fenster verschwinden nicht mehr beim Verschieben; ausgeschaltete Ebenen kommen nicht zurück; Standort mit Punkt. Dunkle Kartenkacheln, einheitliche Symbole, leere Zustände mit Knopf. Cache p233. |

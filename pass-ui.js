@@ -56,7 +56,7 @@
   window.FYFCARD={html,mount,skeleton,ago,APPLINK};
 
   /* ---------- Formulare: Fehler unter dem Feld ---------- */
-  function fieldError(f,msg){ if(!f) return; const host=(f.type==='checkbox'||f.type==='radio')?(f.closest('label')||f):f; const id=(f.id||f.name||'f')+'-fe'; let p=document.getElementById(id);
+  function fieldError(f,msg){ if(!f) return; const host=(f.type==='checkbox'||f.type==='radio')?(f.closest('label')||f):(f.closest('.nfs-igf')||f); const id=(f.id||f.name||'f')+'-fe'; let p=document.getElementById(id);
     if(!msg){ if(p) p.remove(); f.removeAttribute('aria-invalid'); f.removeAttribute('aria-describedby'); return; }
     if(!p){ p=document.createElement('p'); p.id=id; p.className='fe'; p.setAttribute('role','alert'); host.insertAdjacentElement('afterend',p); }
     p.textContent=msg; f.setAttribute('aria-invalid','true'); f.setAttribute('aria-describedby',id); }
