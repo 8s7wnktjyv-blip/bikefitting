@@ -365,3 +365,49 @@ html:root[data-theme="dark"] body .tabs a.on{background:rgba(255,122,61,.18)!imp
 html:root[data-theme="dark"] body :is(input,textarea)::placeholder{color:#98989f!important}
 /* Unsichtbare Kurzmeldung darf keine Tipps abfangen */
 #fyToast{pointer-events:none}
+
+/* ===== v.337 Menüleiste ohne Abschneiden, Feed randlos, Ebenen gruppiert, Dunkelkarte ===== */
+/* Reiter so breit wie ihr Text (statt fünf gleiche Fünftel) – so passt „Werkstätten“ auch aufs iPhone SE */
+html body .tabs a{flex:1 1 auto;padding:4px 5px!important;align-items:center;text-align:center;font-size:clamp(9.5px,2.8vw,11px)!important}
+html body .tabs a,html body .tabs a.on{font-weight:600}
+html body .tabs a svg{stroke-width:1.8;flex:none}
+/* Inhalt läuft unter der Leiste weich aus, statt durch die Beschriftung zu scheinen */
+body::after{content:"";position:fixed;z-index:49;pointer-events:none;left:0;right:0;bottom:0;height:calc(92px + env(safe-area-inset-bottom));background:linear-gradient(to top,var(--bg) 30%,transparent)}
+@media print{body::after{display:none}}
+
+/* News 1:1 wie ein Instagram-Beitrag: volle Breite, Bild randlos, Aktionen direkt darunter */
+html body .card.nf{margin:0 calc(var(--pad)*-1);padding:0!important;border:0!important;border-bottom:.5px solid var(--line)!important;border-radius:0!important;background:var(--solid)!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html body .card.nf+.card.nf{margin-top:12px}#nfList{margin-bottom:16px}
+.nf-h{padding:12px 16px}.nf-av{width:36px;height:36px;font-size:14px}.nf-who b{font-size:14px}
+.nf-m{margin:0;border-radius:0;position:relative}.nf-ad{font-size:13px;color:var(--muted);align-self:center}
+.nf-act{padding:2px 6px 0;min-height:48px}.nf-x{padding:0 10px}.nf-x svg{stroke-width:1.8}
+.nf-cap,.nf-pr{margin:0 16px}.nf-pr{margin-bottom:4px}.nf-cap{padding-bottom:0;margin-bottom:16px}.nf-cap:has(+.nf-more:not([hidden])){margin-bottom:0}
+html body .nf-more{padding:0 16px!important;margin:-6px 0 4px}.nf-ft{margin:-8px 16px 16px}.nf-ig{margin:0 16px 8px}.nf-sk>.sk:last-child{margin:16px}
+@keyframes nfPop{0%{transform:scale(.7)}45%{transform:scale(1.28)}70%{transform:scale(.94)}100%{transform:none}}
+@keyframes nfBig{0%{transform:scale(.3);opacity:0}25%{transform:scale(1.15);opacity:1}40%,70%{transform:scale(1);opacity:1}100%{transform:scale(1.1);opacity:0}}
+.nf-b.pop svg{animation:nfPop .42s cubic-bezier(.3,1.3,.5,1)}html body .nf-b.hit{color:var(--o)!important}
+.nf-big{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;color:#fff;filter:drop-shadow(0 4px 16px rgba(0,0,0,.35));animation:nfBig .8s ease both}.nf-big svg{width:96px;height:96px;fill:#fff}
+
+/* Karte: Ebenen in drei Gruppen */
+.ml{gap:0}.mg{display:flex;align-items:center;gap:8px;flex:none}.mg+.mg{margin-left:12px;padding-left:12px;border-left:1px solid var(--line)}.mg-l{font-size:13px;color:var(--muted)}
+html body .ml button:not(.on){color:var(--muted);background:transparent;border-color:var(--line)}.ml button:not(.on)>i{opacity:.35}
+html body :is(.tr-poi,.tr-park,.tr-help) svg{display:block;width:16px;height:16px;color:inherit}
+:root[data-theme="dark"] .nr-map .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.92) contrast(.88) saturate(.75)!important}
+:root[data-theme="dark"] .tr-th img{filter:invert(1) hue-rotate(180deg) brightness(.92) contrast(.88)}
+:root[data-theme="dark"] .nr-map.leaflet-container{background:#1b1c1e}
+
+/* Planer: Karte, Werte und Höhenprofil auf einen Blick */
+html body .mpw .tr-plan{height:55vh;height:max(300px,55.5dvh)}
+.tp-plan .mpw{margin-bottom:8px}html body .tp-plan .tr-kpi{margin:0 0 8px}html body .k4>div{padding:6px 4px!important}
+.tp-plan .tr-elevc{position:relative;min-height:120px;margin-bottom:8px;padding:8px!important}.tr-elph{min-height:104px;line-height:1.4}
+.tr-elo{position:absolute;right:16px;top:8px;margin:0;padding:2px 8px;border-radius:8px;background:var(--solid);color:var(--ink);font-weight:600}.tr-elo:empty{display:none}.tr-elevc{position:relative}
+.tr-st{margin:4px 0 0;color:var(--ink)}
+.tr-kpi b{transition:opacity var(--ease)}.tp-busy .tr-kpi b,.tp-busy .tr-elev{opacity:.45}
+
+/* Weiche Übergänge */
+@view-transition{navigation:auto}
+::view-transition-old(root),::view-transition-new(root){animation-duration:180ms}
+.sheet>div{animation:shUp 220ms cubic-bezier(.32,.72,0,1) both}
+@media (prefers-reduced-motion:reduce){@view-transition{navigation:none}.nf-b.pop svg,.nf-big{animation:none}}
+html body .nf-m img,html body .nf-m video{border-radius:0!important}
+:root[data-theme="dark"] .nr-map .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(1.15) contrast(.85) saturate(.75)!important}
