@@ -411,3 +411,7 @@ html body .mpw .tr-plan{height:55vh;height:max(300px,55.5dvh)}
 @media (prefers-reduced-motion:reduce){@view-transition{navigation:none}.nf-b.pop svg,.nf-big{animation:none}}
 html body .nf-m img,html body .nf-m video{border-radius:0!important}
 :root[data-theme="dark"] .nr-map .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(1.15) contrast(.85) saturate(.75)!important}
+/* v.339 eigener Standort */
+.tr-me span{display:block;box-sizing:border-box;width:22px;height:22px;border-radius:50%;background:#0a84ff;border:3px solid #fff;box-shadow:0 1px 6px rgba(0,0,0,.4);position:relative}
+.tr-me span::after{content:"";position:absolute;inset:-3px;border-radius:50%;background:#0a84ff;opacity:.4;z-index:-1;animation:mePulse 2s ease-out infinite}
+@keyframes mePulse{to{transform:scale(2.4);opacity:0}}@media (prefers-reduced-motion:reduce){.tr-me span::after{animation:none;opacity:0}}

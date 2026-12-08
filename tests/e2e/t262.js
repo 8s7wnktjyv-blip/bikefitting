@@ -1,4 +1,4 @@
-// v.304 News: Reiter „News“ im Pass und öffentlich – NUR Beiträge (Läden, Magazine, Influencer, Firmen),
+// v.304 News: Reiter „News“ im Pass und öffentlich – NUR Beiträge (Läden, Magazine, Content Creator, Firmen),
 // keine Artikel aus dem Marktplatz. Geprüft: nur freigegebene Posts, „Anzeige“ und „Angebot“ gekennzeichnet,
 // Posten ohne Konto („Meine Posts“ mit Status), Karte und Reiter im Pass, Bereich in der Software.
 const {chromium,devices}=require('playwright'); const BASE='http://localhost:8765';
@@ -20,7 +20,7 @@ const {chromium,devices}=require('playwright'); const BASE='http://localhost:876
  if(!/\bNews\b/.test(t)) bad('Überschrift „News“ fehlt');
  if(!/Neue AR40 ab Lager/.test(t)) bad('Freigegebener Beitrag fehlt');
  if(!/Anzeige/.test(t)) bad('Anzeige nicht gekennzeichnet');
- if(!/Rennrad Max/.test(t)||!/@rennrad\.max/.test(t)) bad('Influencer mit Handle fehlt');
+ if(!/Rennrad Max/.test(t)||!/@rennrad\.max/.test(t)) bad('Content Creator mit Handle fehlt');
  if(!/Auf Instagram ansehen/.test(t)) bad('Instagram-Knopf fehlt');
  if(!/Angebot: Sattel 611 Ergowave/.test(t)) bad('Angebot des Ladens fehlt');
  if(!/Angebot/.test(t)||!/149/.test(t)) bad('Angebot ohne Preis');

@@ -81,3 +81,4 @@ Läuft automatisch bei jedem Push (GitHub → Actions → „Tests“). Lokal: `
 - `t227.js` – Fit-Test: Rechenwege (Auswertung ohne erste Minute, Watt pro Puls, Schwankung, Differenz in %), Speichern, Vergleich (automatisch vor/nach, Komfort, Schmerzen), Ablauf mit Start/Pause/Abbruch und klar angesagtem Demo-Modus
 - `t273.js` – Pass v.336: News-Karten, leere Zustände, Beitrag sofort sichtbar (auch Fehlerfall), Planer mit 3 Punkten + Höhenprofil, Bedienziele 44 px, hell/dunkel, Desktop und 320 px
 - `t274.js` – Rundtour (Start = Ziel) behält ihren Verlauf; alte kaputte Rundtouren lassen sich reparieren
+- `t275.js` – eigener Standort auf Karte und Planer (automatisch, läuft mit, ohne Freigabe still)

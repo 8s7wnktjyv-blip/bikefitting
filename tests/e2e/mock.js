@@ -180,7 +180,7 @@ http.createServer((req,res)=>{
       return send(res,200,db.posts.filter(m=>['offen','freigegeben'].includes(m.status)).map(m=>{ const o=postOut(m); o.shop=o.publisher; return o; })); }
     if(u.pathname==='/rest/v1/rpc/market_post_set'){ if(!(db.platform||{})[uid]) return perr('FYF_DENIED'); const o=db.posts.find(x=>x.id===j.p_id); if(!o) return perr('FYF_NOT_FOUND'); o.status=j.p_status; return send(res,200,{ok:true}); }
     if(u.pathname==='/rest/v1/rpc/market_post_del'){ const mm=db.members.find(x=>x.user===uid), o=db.posts.find(x=>x.id===j.p_id); if(!mm||!o||o.tenant_id!==mm.tenant) return perr('FYF_DENIED'); db.posts=db.posts.filter(x=>x!==o); return send(res,200,{ok:true}); }
-    // Stand 36: Posten in der App durch Influencer und Firmen (ohne Konto, je Gerät 3 am Tag)
+    // Stand 36: Posten in der App durch Content Creator und Firmen (ohne Konto, je Gerät 3 am Tag)
     // v.329 Community-Touren (Nachbau von stand37.sql)
     if(u.pathname.startsWith('/rest/v1/rpc/route_')){ db.routes=db.routes||[]; const nm=u.pathname.split('/').pop(), dv=String(j.p_device||(j.p&&j.p.device)||'').trim();
       if(nm==='route_publish'){ const p=j.p||{}; if(!/^[A-Za-z0-9_-]{8,64}$/.test(dv)) return perr('FYF_DEVICE'); const pt=p.pts; if(!String(p.name||'').trim()) return perr('FYF_NAME'); if(!Array.isArray(pt)||pt.length<2||pt.length>3000||pt.some(x=>!Array.isArray(x)||Math.abs(x[0])>90||Math.abs(x[1])>180)) return perr('FYF_PTS');
