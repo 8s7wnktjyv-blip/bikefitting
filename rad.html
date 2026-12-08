@@ -3376,8 +3376,9 @@ function trStats(P){ let m=0, up=0, dn=0, ref=null; for(let i=0;i<P.length;i++){
 /* Punkte ausdünnen (Douglas-Peucker, ca. 8 m Toleranz), damit Touren klein im Speicher bleiben */
 function trSimplify(P,tol=8){ if(P.length<3) return P; const k=111320, cos=Math.cos(P[0][0]*Math.PI/180), xy=P.map(p=>[p[1]*k*cos,p[0]*k]);
   const keep=new Uint8Array(P.length); keep[0]=keep[P.length-1]=1; const st=[[0,P.length-1]];
-  while(st.length){ const [a,b]=st.pop(); let mx=0, mi=-1; const [ax,ay]=xy[a], [bx,by]=xy[b], dx=bx-ax, dy=by-ay, L=Math.hypot(dx,dy)||1;
-    for(let i=a+1;i<b;i++){ const d=Math.abs(dy*xy[i][0]-dx*xy[i][1]+bx*ay-by*ax)/L; if(d>mx){ mx=d; mi=i; } }
+  while(st.length){ const [a,b]=st.pop(); let mx=0, mi=-1; const [ax,ay]=xy[a], [bx,by]=xy[b], dx=bx-ax, dy=by-ay, L2=dx*dx+dy*dy;
+    /* v.338: Abstand zur Strecke, nicht zur Geraden – bei Rundtouren (Start = Ziel) kam sonst 0 heraus und alle Punkte gingen verloren */
+    for(let i=a+1;i<b;i++){ const px=xy[i][0]-ax, py=xy[i][1]-ay, u=L2?Math.max(0,Math.min(1,(px*dx+py*dy)/L2)):0, d=Math.hypot(px-u*dx,py-u*dy); if(d>mx){ mx=d; mi=i; } }
     if(mx>tol&&mi>0){ keep[mi]=1; st.push([a,mi],[mi,b]); } }
   return P.filter((_,i)=>keep[i]); }
 function trParseGpx(text){ const doc=new DOMParser().parseFromString(text,'application/xml'); if(doc.getElementsByTagName('parsererror').length) return null;
@@ -3467,9 +3468,18 @@ function toolRoutes(code){ page('Touren','',(r)=>{ const draw=()=>{ const L=trLi
   draw(); }); }
 
 /* --- Einzelne Tour --- */
-function toolRouteView(code,t,back){ if(!t) return; page(t.name||'Tour','',(r,close)=>{ const st=trStats(t.pts);
+/* v.338: Rundtouren, die vor der Korrektur gespeichert wurden, haben ihren Verlauf verloren */
+const trBroken=t=>t&&t.km>0.5&&trStats(t.pts||[]).km<t.km*.4;
+async function trFix(code,t,g){ const L=trList(code), i=L.findIndex(z=>z.id===t.id), st=trStats(g.pts); t.pts=trSimplify(g.pts); t.km=g.km||st.km; t.up=g.up!=null?g.up:st.up; t.down=st.down; if(i>=0){ L[i]={...L[i],pts:t.pts,km:t.km,up:t.up,down:t.down}; trSave(code,L); } }
+function trFixPage(code,t,back){ page(t.name||'Tour','',(r,close)=>{ const again=()=>{ close(); toolRouteView(code,t,back); }; const plan=t.wp&&t.wp.length>1;
+  r.innerHTML=emptyState('route','Verlauf fehlt',plan?'Die Strecke wird aus deinen Punkten neu berechnet …':'Ein Fehler beim Speichern hat den Verlauf dieser Rundtour gelöscht. Wähle die Datei noch einmal – Name und Fahrten bleiben.',`${plan?'<button class="btn" type="button" data-fx="re">Neu berechnen</button>':''}<label class="btn${plan?' ghost':''}" for="fxFile" style="cursor:pointer">Datei wählen</label><input class="tr-vh" type="file" id="fxFile" aria-label="Tour-Datei wählen" accept=".gpx,.kml,.tcx,application/gpx+xml,application/vnd.google-earth.kml+xml,application/xml,text/xml"><button class="btn ghost" type="button" data-fx="del">Tour löschen</button>`);
+  const re=async()=>{ try{ await trFix(code,t,await trBR(t.wp,t.prof)); if(!trBroken(t)) again(); }catch(e){ toast('Routen-Server nicht erreichbar – gleich nochmal versuchen'); } };
+  r.querySelector('#fxFile').onchange=async e=>{ const f=e.target.files[0]; if(!f) return; const g=trParseAny(await f.text()); if(!g) return toast('Keine Strecke in der Datei gefunden (GPX, KML oder TCX)'); await trFix(code,t,{pts:g.pts}); again(); };
+  r.querySelector('[data-fx="del"]').onclick=async()=>{ if(!(await askYes('Diese Tour löschen?','','Löschen'))) return; trSave(code,trList(code).filter(z=>z.id!==t.id)); close(); if(back) back(); };
+  if(plan){ r.querySelector('[data-fx="re"]').onclick=re; re(); } }); }
+function toolRouteView(code,t,back){ if(!t) return; if(trBroken(t)) return trFixPage(code,t,back); page(t.name||'Tour','',(r,close)=>{ const st=trStats(t.pts);
   r.innerHTML=`<div class="nr-map tr-map" data-trmap></div>
-   <div class="tr-kpi"><div><b>${t.km}</b><span>km</span></div><div><b>${st.hasEle?t.up:'–'}</b><span>Höhenmeter ↑</span></div><div><b>${st.hasEle?t.down:'–'}</b><span>Höhenmeter ↓</span></div></div>
+   <div class="tr-kpi"><div><b>${String(t.km).replace('.',',')}</b><span>km</span></div><div><b>${st.hasEle?t.up:'–'}</b><span>Höhenmeter ↑</span></div><div><b>${st.hasEle?t.down:'–'}</b><span>Höhenmeter ↓</span></div></div>
    ${st.hasEle?`<div class="card tr-elevc" style="--rc:${tpCol(t.prof)}">${trElev(t.pts)}</div>`:'<p class="muted small">Diese Datei enthält keine Höhendaten.</p>'}
    <div class="card"><b>Aufs Navi übertragen</b><div class="tr-exp"><button class="btn" type="button" data-tv="gpx">GPX-Strecke</button><button class="btn ghost" type="button" data-tv="rte">GPX-Route</button><button class="btn ghost" type="button" data-tv="tcx">TCX-Kurs</button></div>
     <details class="more"><summary class="small">Welches Format für welches Gerät?</summary><ul class="small" style="margin:6px 0 0;padding-left:18px;line-height:1.5"><li><b>GPX-Strecke</b> – passt fast überall: Garmin Edge/Uhren (über die Garmin-Connect-App), Wahoo ELEMNT (Wahoo-App), Hammerhead Karoo, Sigma, Bryton, Coros, Komoot, Strava, OsmAnd.</li><li><b>GPX-Route</b> – für ältere Navis und Auto-/Outdoor-Navis, die nur Wegpunkte verstehen (max. 500 Punkte).</li><li><b>TCX-Kurs</b> – für ältere Garmin-Edge-Geräte (z. B. Edge 500/800), die Kurse brauchen.</li><li>So geht's am iPhone: Format tippen → im Teilen-Menü die App des Navis wählen (z. B. „Connect“ oder „ELEMNT“) oder „In Dateien sichern“ und am Computer aufs Gerät kopieren.</li></ul></details></div>
