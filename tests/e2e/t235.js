@@ -7,7 +7,7 @@ const {chromium,devices}=require('playwright'); const BASE='http://localhost:876
 
  const ready=await E(()=>{ try{ return typeof window.__fitframe==='object'; }catch(e){ return false; } });
  if(!ready) bad('App startet nicht ohne Cloud');
- await E(()=>{ const F=window.__fitframe; F.go('dashboard'); });
+ await E(()=>{ const F=window.__fitframe, S=F.S(); S.customers.push({id:'own1',name:'Eigener Kunde',email:'',phone:'',consent:true,body:{},flex:{},est:[],tags:[]}); F.save(); F.go('dashboard'); });
  await p.waitForTimeout(300);
  let t=await E(()=>document.body.innerText.replace(/\s+/g,' '));
  console.log('1 Heute mit Hinweis:',/Für mehrere Geräte und Mitarbeiter/.test(t),/Cloud einrichten/.test(t));

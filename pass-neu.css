@@ -428,3 +428,7 @@ html body #nc input:not([type=checkbox]){text-transform:none!important;letter-sp
 html:root body #nc .nfs-igf #ncLink#ncLink{border:0!important;background:none!important;box-shadow:none!important;padding:12px 0!important}
 .nfs-ph{height:104px}
 #nc>button[type=submit]{position:sticky;bottom:0;z-index:2;box-shadow:0 -4px 20px rgba(0,0,0,.12)!important}
+
+/* v.341 Formulare: sichtbare Feldränder auch draußen und im Hellmodus */
+html body :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]),select,textarea){border:1px solid color-mix(in srgb,var(--ink) 30%,transparent)!important;background:var(--solid)!important}
+html body #nc .nfs-igf input{border:0!important;background:none!important}

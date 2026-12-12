@@ -4,9 +4,9 @@ const {chromium,devices}=require('playwright'); const BASE='http://localhost:876
  const p=await (await b.newContext({...devices['iPhone 13'],locale:'de-DE'})).newPage(); p.on('pageerror',e=>errs.push(e.message));
  await p.goto(BASE+'/pruefen.html'); await p.waitForTimeout(400);
  let t=await p.evaluate(()=>document.body.innerText.replace(/\s+/g,' '));
- console.log('1 Seite:',/Rad prüfen/.test(t),'· Demo:',/Demo – fiktive Daten/.test(t));
+ console.log('1 Seite:',/Rad prüfen/.test(t),'· Demo:',/Demo – keine echte Prüfung/.test(t));
  if(!/Rad prüfen/.test(t)) bad('Prüfseite lädt nicht');
- if(!/Demo – fiktive Daten/.test(t)) bad('Demo-Kennzeichnung fehlt');
+ if(!/Demo – keine echte Prüfung/.test(t)) bad('Demo-Kennzeichnung fehlt');
 
  // gestohlenes Demo-Rad über die Rahmennummer
  await p.fill('#q','WS-GH-654321'); await p.click('#go'); await p.waitForTimeout(300);
@@ -23,8 +23,8 @@ const {chromium,devices}=require('playwright'); const BASE='http://localhost:876
  // unbekannte Nummer: keine Teiltreffer
  await p.fill('#q','WS-GH-654'); await p.click('#go'); await p.waitForTimeout(250);
  t=await p.evaluate(()=>document.body.innerText.replace(/\s+/g,' '));
- console.log('3 Teiltreffer:',/Nicht gefunden/.test(t));
- if(!/Nicht gefunden/.test(t)) bad('Teiltreffer wurde gefunden (darf nicht sein)');
+ console.log('3 Teiltreffer:',/nicht gefunden/.test(t));
+ if(!/nicht gefunden/.test(t)) bad('Teiltreffer wurde gefunden (darf nicht sein)');
 
  // Englisch
  await p.click('#lang'); await p.waitForTimeout(250);

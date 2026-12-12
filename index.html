@@ -1985,9 +1985,6 @@ const GEO=[
  {id:'bmc-teammachine-slr',brand:'BMC',model:'Teammachine SLR',year:2026,type:'Rennrad',src:'https://bmc-switzerland.com/products/teammachine-slr-two-bikes-bmc-26a-000020',note:'Kettenstrebe = „Rear Center“ 410 mm. Lenker: Serie 390–430 (Griffbreite).',rows:[
   ['47',506,367,517,423,73.5,71.5,110,410,968,69,717,90,390,170],['51',530,377,534,468,73.5,71.5,130,410,986,69,752,100,390,170],['54',550,386,549,504,73.5,72.3,145,410,989,69,779,100,390,172.5],
   ['56',565,392,559,524,73.5,72.3,165,410,1000,69,797,110,410,172.5],['58',584,401,574,545,73.5,72.3,184,410,1015,69,817,110,410,175],['61',608,409,589,574,73.5,72.3,210,410,1030,69,843,120,430,175]]},
- {id:'focus-izalco-max',brand:'Focus',model:'Izalco Max',year:2025,type:'Rennrad',src:'https://www.focus-bikes.com/int/izalco-max-8-9',rows:[
-  ['XXS',500,370,505,455,75,70,90,410,975,72,746,80,380,165],['XS',513,375,517,475,74.5,71,100,410,976,72,762,90,380,165],['S',531,378,530,495,74,72,115,410,975,72,778,100,380,170],['M',552,380,543,515,73.5,72.5,135,410,979,72,795,110,400,170],
-  ['L',571,399,568,535,73.5,72.5,155,410,1004,72,814,110,400,170],['XL',592,401,582,555,73,73,175,410,1008,72,835,120,420,172.5],['XXL',611,420,607,585,73,73,195,410,1033,72,857,120,420,175]]},
  {id:'bxt-gravel-135',brand:'BXT',model:'Gravel 135 (Rahmen)',year:2025,type:'Gravel',src:'https://bikeinsights.com/bikes/634540af519a28001cd467b9-bxt-bxt-gravel-135',note:'Quelle: Bike Insights (Nutzerdaten, keine Herstellerseite). Nur Rahmen: Vorbau und Lenker je nach Aufbau. Sitzrohr = Mitte–Oberkante. Bitte am eigenen Rahmen nachmessen.',rows:[
   ['49',519,374,518,477,74.5,70,95,435,1020,71,_,_,_,170],['52',544,378,535,507,74,70,122,435,1033,71,_,_,_,170],['54',565,387,555,528,73.5,71,140,435,1039,71,_,_,_,170],['56',590,398,579,546,73,71,166,435,1059,71,_,_,_,170],['58',610,406,593,566,73,71,187,435,1074,71,_,_,_,170]]},
  {id:'bombtrack-beyond-al',brand:'Bombtrack',model:'Beyond AL',year:2025,type:'Gravel',src:'https://www.bombtrack.com/my25/complete-bikes/beyond-al-sword',note:'Herstellerangaben (Beyond AL Sword, MY25). Größe S mit 27,5"-Laufrädern, M–XL 29". Oberrohr = horizontal. Lenker = Breite unten (Drops), Flare 25°.',rows:[
@@ -2177,37 +2174,9 @@ function seed(){
   return S;
 }
 
-/* ---------- Feste Kunden: werden ergänzt, wenn sie fehlen (nie überschrieben) ---------- */
-// Übernommen von Fotos am 26.10.2026, auf Wunsch des Kunden vollständig.
-function permanentData(){
-  const t='2026-10-26 00:30', m=(k,v,meth,src)=>({...mv(k,v,meth,src,null),time:t});
-  return {
-    customers:[{id:'p-dominik-boehm',name:'Dominik Böhm',email:'',phone:'',since:'2026-10-26',discipline:'Gravel',consent:true,body:{height:180,inseam:88,torso:null,arm:null,shoulder:null,footL:null,footR:null,sitBone:130},flex:{hamstring:'',hip:'',ankle:''},tags:['Fest gespeichert'],est:[]}],
-    bikes:[{id:'p-bike-grizl',customerId:'p-dominik-boehm',name:'Gravel',brand:'Canyon',model:'Grail CF 7',size:'M',year:null,type:'Gravel',cockpit:'unit',frameNo:'',geo:{id:'canyon-grail-cf-sl-7-axs',size:'M'},pedal:'Shimano SPD',saddle:'',km:null}],
-    sessions:[{id:'p-sess-dominik-1',customerId:'p-dominik-boehm',bikeId:'p-bike-grizl',date:'2026-10-26',time:'',type:'Erstfitting',status:'in Arbeit',fitter:'Dominik Böhm',version:1,
-      anamnesis:{goal:'Beschwerden loswerden, Längere Touren, Neues Rad richtig einstellen',complaints:'Füße / Zehen, Nacken, Rücken',training:'unter 2 h pro Woche',experience:'1–3 Jahre',previous:'Fitting bei anderem Anbieter',limits:'Keine',comfort:'Ausgewogen'},
-      before:{saddleHeight:m('saddleHeight',750,'Maßband','gemessen'),saddleSetback:m('saddleSetback',13,'Maßband','gemessen'),reach:m('reach',545,'Maßband','gemessen'),drop:m('drop',100,'Maßband','gemessen'),cleatFore:m('cleatFore',15,'Maßband','gemessen'),
-        stemLength:m('stemLength',70,'Herstellerangabe','vom Hersteller'),barWidth:m('barWidth',440,'Herstellerangabe','vom Hersteller'),crankLength:m('crankLength',172.5,'Herstellerangabe','vom Hersteller')},
-      after:{},changes:[],notes:'',feedback:[],followUps:[],check:{pain:'nein',legLenL:92,legLenR:93,pelvis:'rechts höher',shoulder:'gerade',kneeTrackL:'gerade',kneeTrackR:'fällt nach innen',archL:'hoch',archR:'hoch',forefootL:'neutral',forefootR:'Außenkante höher',hamstring:10,hipFlexL:'frei',hipFlexR:'frei',ankleL:13.5,ankleR:13,sitBone:130},comp:[]}]
-  };
-}
-function fixDominikCockpit(){ if(S.fixCockpit1) return; const c=S.customers.find(x=>x.name.trim().toLowerCase()==='dominik böhm'); if(c) S.bikes.filter(b=>b.customerId===c.id&&/Grail/.test(b.model||'')&&!b.cockpit).forEach(b=>{ b.cockpit='unit'; }); S.fixCockpit1=true; save(); }
-function fixDominikBike(){ if(S.fixGrail2) return; const c=S.customers.find(x=>x.name.trim().toLowerCase()==='dominik böhm'); if(c){ S.bikes.filter(b=>b.customerId===c.id&&/Grizl|Grail CF SL 7 AXS/.test(b.model||'')).forEach(b=>{ b.model='Grail CF 7'; b.geo={id:'canyon-grail-cf-sl-7-axs',size:b.size||'M'};
-    S.sessions.filter(x=>x.bikeId===b.id).forEach(x=>{ const st=x.before.stemLength; if(st&&st.source==='vom Hersteller'&&Number(st.value)===80) st.value=70; }); }); }
-  S.fixGrail2=true; save(); }
-function fixDominikPedal(){ if(S.fixPedal1) return; const c=S.customers.find(x=>x.name.trim().toLowerCase()==='dominik böhm'); if(c) S.bikes.filter(b=>b.customerId===c.id&&/Grail/.test(b.model||'')&&!String(b.pedal||'').trim()).forEach(b=>{ b.pedal='Shimano SPD'; }); S.fixPedal1=true; save(); }
-function ensurePermanent(){
-  const P=permanentData(); let n=0;
-  P.customers.forEach(c=>{ const ex=S.customers.find(x=>x.id===c.id||x.name.trim().toLowerCase()===c.name.toLowerCase());
-    if(ex){ // vorhandenen Eintrag nie überschreiben, nur leere Felder füllen
-      ex.body=ex.body||{}; Object.entries(c.body).forEach(([k,v])=>{ if(v!=null&&(ex.body[k]==null||ex.body[k]===''||(k==='sitBone'&&Number(ex.body[k])<30))){ ex.body[k]=v; ex.est=(ex.est||[]).filter(z=>z!==k); n++; } });
-      if(!S.sessions.some(x=>x.customerId===ex.id)){ P.bikes.filter(b=>b.customerId===c.id&&!S.bikes.some(x=>x.id===b.id)).forEach(b=>S.bikes.push({...b,customerId:ex.id})); P.sessions.filter(x=>x.customerId===c.id&&!S.sessions.some(y=>y.id===x.id)).forEach(x=>S.sessions.push({...x,customerId:ex.id})); n++; }
-      S.sessions.filter(x=>x.customerId===ex.id&&x.check&&Number(x.check.sitBone)<30).forEach(x=>{ x.check.sitBone=130; n++; });
-      return; }
-    S.customers.push(c); P.bikes.filter(b=>b.customerId===c.id&&!S.bikes.some(x=>x.id===b.id)).forEach(b=>S.bikes.push(b));
-    P.sessions.filter(x=>x.customerId===c.id&&!S.sessions.some(y=>y.id===x.id)).forEach(x=>S.sessions.push(x)); n++; });
-  if(n) save(); return n;
-}
+/* v.341 Datenschutz: Keine persönlichen Kundendaten fest in der App.
+   Bereits vorhandene eigene Einträge bleiben unverändert erhalten und können wie andere Kunden gelöscht werden. */
+function ensurePermanent(){ return 0; }
 
 /* ---------- State ---------- */
 const KEY = 'fitframe-demo-v3';
@@ -2216,13 +2185,23 @@ const KEY = 'fitframe-demo-v3';
 const STORE={kind:'lokal im Browser (localStorage)',read(){ return localStorage.getItem(KEY); },write(json){ localStorage.setItem(KEY,json); return localStorage.getItem(KEY); }};
 let S;
 let storageOk = true;
-const APP_VER='2026-12-07.335';
+const APP_VER='2026-12-11.341';
 let loadIssue = null;
+const STATE_ARRAYS=['customers','bikes','sessions','workshop','inventory','sales','warranty','geoCustom','motionMarks','team','services','audit','invoices','payments','suppliers','purchaseOrders','appts','loaners','locations','media','tasks','handovers','suspension','fitPacks','products','offers','reservations','academy','auftritte'];
+const STATE_OBJECTS=['messages','shared','settings','shop','datev','dunCfg','invSeq'];
+function normalizeState(d){
+  if(!d||typeof d!=='object'||Array.isArray(d)||d.version!==3||!Array.isArray(d.customers)) return null;
+  STATE_ARRAYS.forEach(k=>{ d[k]=Array.isArray(d[k])?d[k].filter(x=>x&&typeof x==='object'):[]; });
+  STATE_OBJECTS.forEach(k=>{ if(!d[k]||typeof d[k]!=='object'||Array.isArray(d[k])) d[k]={}; });
+  d.customers.forEach(c=>{ c.body=c.body&&typeof c.body==='object'?c.body:{}; c.flex=c.flex&&typeof c.flex==='object'?c.flex:{}; c.est=Array.isArray(c.est)?c.est:[]; c.tags=Array.isArray(c.tags)?c.tags:[]; });
+  d.sessions.forEach(x=>{ x.check=x.check&&typeof x.check==='object'?x.check:{}; x.comp=Array.isArray(x.comp)?x.comp:[]; x.before=x.before&&typeof x.before==='object'?x.before:{}; x.after=x.after&&typeof x.after==='object'?x.after:{}; x.changes=Array.isArray(x.changes)?x.changes:[]; x.followUps=Array.isArray(x.followUps)?x.followUps:[]; });
+  return d;
+}
 function load(){
   let raw=null;
   try{ raw=STORE.read(); }catch(e){ storageOk=false; return seed(); }
   if(raw){
-    try{ const d=JSON.parse(raw); if(d && d.version===3 && Array.isArray(d.customers)) return d; loadIssue='Gespeicherte Daten hatten ein unbekanntes Format.'; }
+    try{ const d=normalizeState(JSON.parse(raw)); if(d) return d; loadIssue='Gespeicherte Daten hatten ein unbekanntes Format.'; }
     catch(e){ loadIssue='Gespeicherte Daten waren nicht lesbar.'; }
     // Nie überschreiben, ohne vorher eine Kopie zu sichern
     try{ localStorage.setItem('fitframe-rescue-'+Date.now(), raw); }catch(e){}
@@ -2241,6 +2220,7 @@ function mergeData(d){
   byId('customers',x=>x.id); byId('bikes',x=>x.id); byId('sessions',x=>x.id); byId('workshop',x=>x.id); byId('inventory',x=>x.sku);
   byId('sales',x=>x.id); byId('warranty',x=>x.id); byId('geoCustom',x=>x.id); byId('motionMarks',x=>x.id); byId('team',x=>x.name);
   byId('services',x=>x.bikeId+'|'+x.task); byId('audit',x=>x.time+'|'+x.what);
+  ['invoices','payments','suppliers','purchaseOrders','appts','loaners','locations','media','tasks','handovers','suspension','fitPacks','products','offers','reservations','academy','auftritte'].forEach(k=>byId(k,x=>x.id||x.sku||JSON.stringify(x).slice(0,120)));
   S.messages=S.messages||{}; Object.entries(d.messages||{}).forEach(([k,v])=>{ if(!S.messages[k]) S.messages[k]=v; });
   S.shared={...(d.shared||{}),...(S.shared||{})};
   return n;
@@ -2251,13 +2231,13 @@ function savePill(){ const b=document.getElementById('savePill'); const on=cloud
   /* v.316: sagt die Wahrheit – „nur Gerät" heißt: nicht in der Cloud (iPad/Handy holen es nicht) */
   let cls='bad', txt='⚠ Nicht gespeichert', title='Nicht gespeichert';
   if(!storageOk){ txt='⚠ Nicht gespeichert'; title='Der Browser konnte nicht speichern (privater Modus?)'; }
-  else if(!on){ cls='ok'; txt='✓ gespeichert · nur Gerät'; title='Nur auf diesem Gerät gespeichert – keine Cloud verbunden. Für iPad, Handy oder PC: Mehr → Cloud-Speicherung'; }
+  else if(!on){ cls='ok'; txt='✓ gespeichert · nur Gerät'; title='Nur auf diesem Gerät gespeichert – keine Cloud verbunden. Für iPad, Handy oder PC: Alle Bereiche → Cloud-Speicherung'; }
   else if(st==='conflict'||st==='err'||st==='denied'){ cls='bad'; txt='✓ gespeichert · Cloud-Fehler'; title=(CL.msg||'Cloud-Fehler')+' – die Daten liegen auf diesem Gerät'; }
   else if(st==='busy'||dirty){ cls='ok'; txt='… lädt in die Cloud'; title='Wird gerade in die Cloud gesichert'; }
   else { cls='ok'; txt='☁ gespeichert'+(tm?' '+tm:''); title='In der Cloud gespeichert'+(tm?' um '+tm:''); }
   [b,...document.querySelectorAll('.savepill[data-drawer]')].forEach(x=>{ if(!x) return; x.className='savepill '+cls; x.textContent=txt; x.title=title; }); }
 /* ---------- Cloud-Speicherung (optional, Supabase) ----------
-   Aus, bis der Laden unter Mehr → Deine Daten sichern eine Supabase-Adresse und den öffentlichen Schlüssel einträgt und sich anmeldet.
+   Aus, bis der Laden unter Alle Bereiche → Deine Daten sichern eine Supabase-Adresse und den öffentlichen Schlüssel einträgt und sich anmeldet.
    Gespeichert wird der komplette Stand je Laden (docs/supabase/start.sql). Fotos/Videos liegen als Dateien im privaten Speicher „media“ unter <Laden>/<id> (docs/supabase/media.sql). */
 const CLOUD_KEY='fyf-cloud';
 // Feste Verbindung zum Bikey-Projekt (nur Projekt-Adresse und öffentlicher Schlüssel – kein Geheimnis). Gilt auf der veröffentlichten Seite, solange nichts anderes eingetragen ist.
@@ -2302,7 +2282,8 @@ async function cloudPull(){
     CL.serverVer=sv; clStatus('conflict',firstOwn?'Auf diesem Gerät gibt es eigene Kunden, und in der Cloud liegt schon ein Stand.':'In der Cloud liegt ein neuerer Stand, und auf diesem Gerät gibt es ungespeicherte Änderungen.'); }
   catch(e){ clStatus('err',e.message); } }
 function cloudApply(data,ver){
-  if(!data||data.version!==3||!Array.isArray(data.customers)){ clStatus('err','Stand aus der Cloud hat ein unbekanntes Format. Nichts geändert.'); return; }
+  data=normalizeState(data);
+  if(!data){ clStatus('err','Stand aus der Cloud hat ein unbekanntes Format. Nichts geändert.'); return; }
   try{ localStorage.setItem('fitframe-rescue-'+Date.now(),JSON.stringify(S)); }catch(e){}
   S=data; try{ modsMigrate(); }catch(e){} CL.ver=ver; CL.dirty=false; CL.lastSync=new Date().toISOString(); clSave();
   try{ STORE.write(JSON.stringify(S)); lastSave=new Date(); }catch(e){}
@@ -2321,7 +2302,11 @@ async function cloudInit(){
     try{ history.replaceState({fyf:1},'',location.pathname+location.search+'#mehr'); }catch(e){}
     if(er) setTimeout(()=>toast(er,true),300);
     else if(CL.session&&clBase()===url) setTimeout(()=>toast('Dieses Gerät ist schon verbunden'),300);
-    else { CL={url,key}; clSave(); setTimeout(()=>{ try{ go('mehr'); setTimeout(()=>{ const bx=document.getElementById('cloudBox'); if(bx) bx.scrollIntoView({block:'center'}); },200); }catch(e){} toast('Verbunden. Jetzt mit deiner E-Mail anmelden.'); },400); } }
+    else { const connect=()=>{ CL={url,key}; clSave(); setTimeout(()=>{ try{ go('mehr'); setTimeout(()=>{ const bx=document.getElementById('cloudBox'); if(bx) bx.scrollIntoView({block:'center'}); },200); }catch(e){} toast('Verbunden. Jetzt mit deiner E-Mail anmelden.'); },400); };
+      if(CL.url&&CL.url!==url){ const host=(()=>{ try{ return new URL(url).host; }catch(e){ return url; } })();
+        const ok=await fyfAsk('Cloud-Verbindung ersetzen?','Der Link verbindet dieses Gerät mit '+host+'. Die bisherige Cloud-Verbindung und Anmeldung auf diesem Gerät werden ersetzt. Lokale Daten werden nicht gelöscht.','Verbindung ersetzen');
+        if(ok) connect(); else setTimeout(()=>toast('Cloud-Verbindung nicht geändert'),300);
+      } else connect(); } }
   dbCheck();
   if(!(CL.url&&CL.key&&CL.session)) { savePill(); return; }
   try{ if(!CL.tenant&&!(await cloudFindTenant())){ clStatus('setup'); return; } if(!(await cloudRoleCheck())) return; await cloudPull(); }catch(e){ clStatus('err',e.message); } }
@@ -2333,7 +2318,7 @@ async function cloudRoleCheck(){ const uid=clUid(); let m;
   if(!m||!m[0]){ CL.tenant=null; CL.role=null; CL.ver=0; CL.removed=true; await clClosedCheck(); clSave(); clStatus('setup'); render(); return false; }
   if(m[0].role!==CL.role){ CL.role=m[0].role; clSave(); render(); } return true; }
 // Datenbank-Stand prüfen: fyf_schema() kommt aus docs/supabase/alles.sql. Fehlt sie oder ist sie älter, zeigt die App, wie man aktualisiert.
-const DB_SCHEMA=38; let dbSchema=null;
+const DB_SCHEMA=39; let dbSchema=null;
 async function dbCheck(){ if(!(CL.url&&CL.key)) return;
   try{ const v=await clRaw('/rest/v1/rpc/fyf_schema',{method:'POST',body:'{}'},false); dbSchema=Number(v)||0; }
   catch(e){ if(e.offline) return; dbSchema=(e.status===404||/fyf_schema|could not find/i.test(String(e.message||'')))?0:null; }
@@ -2341,17 +2326,18 @@ async function dbCheck(){ if(!(CL.url&&CL.key)) return;
 function dbVerHtml(){ const t=!(CL.url&&CL.key)?'keine Cloud':dbSchema===null?'nicht geprüft':dbSchema>=DB_SCHEMA?`aktuell (Stand ${dbSchema})`:`Update fehlt (Stand ${dbSchema||'alt'}, nötig ${DB_SCHEMA})`;
   return `<span class="mono" id="dbVer"${dbSchema!==null&&dbSchema<DB_SCHEMA?' style="color:var(--bad)"':''}>${esc(t)}</span>`; }
 function dbWarnHtml(){ if(dbSchema===null||dbSchema>=DB_SCHEMA) return '';
-  return `<div class="notice warn" style="margin:0 0 10px">${ic('warn')}<div><b>Datenbank braucht ein Update.</b> Neue Funktionen (z. B. Kundenportal-Link, Terminwunsch) gehen erst danach. ${(!cloudRole()||role()==='admin')?'In GitHub: Repo bikefitting → <b>Actions</b> → <b>Datenbank aktualisieren</b> → <b>Run workflow</b>. Danach Bikey neu öffnen.':'Bitte dem Admin Bescheid geben.'}</div></div>`; }
+  const adm=!cloudRole()||role()==='Admin';
+  return `<div class="notice warn" style="margin:0 0 10px">${ic('warn')}<div><b>Ein Bikey-Update ist nötig.</b> Neue Funktionen (z. B. Kundenportal-Link, Terminwunsch) gehen erst danach. ${adm?'<details style="margin-top:6px"><summary>Für Admin: Update einspielen</summary><span>GitHub: Repo bikefitting → <b>Actions</b> → <b>Datenbank aktualisieren</b> → <b>Run workflow</b>. Danach Bikey neu öffnen.</span></details>':'Bitte dem Admin Bescheid geben.'}</div></div>`; }
 function cloudBody(){
   const st=CL.status, t=CL.lastSync?new Date(CL.lastSync).toLocaleString('de-DE',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'noch nie';
   if(!CL.url||!CL.key) return `<p class="muted13 m0">Aus. Deine Daten liegen nur auf diesem Gerät. Mit der Cloud-Speicherung sind sie gesichert und auf iPad, Handy und PC gleich.</p>
-    <div class="notice" style="margin:0">${ic('info')}<div><b>Schon ein Gerät angemeldet?</b> Dann dort unter Mehr → Cloud-Speicherung auf „Weiteres Gerät verbinden“ tippen und den Code hier eingeben – ohne E-Mail.
+    <div class="notice" style="margin:0">${ic('info')}<div><b>Schon ein Gerät angemeldet?</b> Dann dort unter Alle Bereiche → Cloud-Speicherung auf „Weiteres Gerät verbinden“ tippen und den Code hier eingeben – ohne E-Mail.
     <form class="form" data-form="cloudPair" style="margin-top:8px"><div class="field wide"><label for="cl_pair">Kopplungscode oder Link</label><input class="input" id="cl_pair" name="pair" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="z. B. K7QP-M3XA" required></div><div class="wide"><button class="btn primary" type="submit">Gerät koppeln</button></div></form></div></div><p class="faint13 m0">Erstes Gerät? Dann hier die Verbindung eintragen:</p>
     <form class="form" data-form="cloudCfg"><div class="field wide"><label for="cl_url">Projekt-Adresse (Supabase)</label><input class="input" id="cl_url" name="url" placeholder="https://xxxx.supabase.co" inputmode="url" autocomplete="off" required></div>
     <div class="field wide"><label for="cl_key">Öffentlicher Schlüssel (anon / publishable key)</label><input class="input" id="cl_key" name="key" autocomplete="off" required></div>
     <div class="wide"><button class="btn primary" type="submit">Verbinden</button></div></form><p class="faint" style="font-size:12px;margin:0">Nur den öffentlichen Schlüssel eintragen, nie den geheimen „service_role“-Schlüssel.</p>`;
   if(!CL.session) return `<p class="muted13 m0">Verbunden mit ${esc(clBase().replace(/^https?:\/\//,''))}. Jetzt anmelden.</p>
-    <div class="notice" style="margin:0">${ic('info')}<div><b>Schon ein Gerät angemeldet?</b> Dann dort unter Mehr → Cloud-Speicherung auf „Weiteres Gerät verbinden“ tippen und den Code hier eingeben – ohne E-Mail.
+    <div class="notice" style="margin:0">${ic('info')}<div><b>Schon ein Gerät angemeldet?</b> Dann dort unter Alle Bereiche → Cloud-Speicherung auf „Weiteres Gerät verbinden“ tippen und den Code hier eingeben – ohne E-Mail.
     <form class="form" data-form="cloudPair" style="margin-top:8px"><div class="field wide"><label for="cl_pair">Kopplungscode oder Link</label><input class="input" id="cl_pair" name="pair" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="z. B. K7QP-M3XA" required></div><div class="wide"><button class="btn primary" type="submit">Gerät koppeln</button></div></form></div></div><p class="faint13 m0">Oder mit E-Mail anmelden:</p>
     <form class="form" data-form="cloudMail"><div class="field wide"><label for="cl_mail">E-Mail</label><input class="input" id="cl_mail" name="email" type="email" required value="${esc(CL.pendingEmail||'')}" autocomplete="email"></div><div class="wide"><button class="btn primary" type="submit">Anmelde-Link senden</button></div></form>
     ${CL.pendingEmail?`<form class="form" data-form="cloudCode"><div class="field wide"><label for="cl_code">Link oder Code aus der E-Mail</label><input class="input" id="cl_code" name="code" autocomplete="one-time-code" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Link hier einfügen" required></div><div class="wide"><button class="btn primary" type="submit">Anmelden</button></div></form><p class="faint" style="font-size:12px;margin:0">${standalone()?'<b>App auf dem Home-Bildschirm:</b> In der E-Mail <b>nicht</b> auf den Link tippen. Lange auf den Link drücken → „Link kopieren“ → hier einfügen → Anmelden.':'In Safari: in der E-Mail auf den Link tippen. Er muss sich in demselben Browser öffnen.'} Steht in der E-Mail ein 6-stelliger Code, kannst du auch ihn eintragen.</p>`:''}
@@ -2361,7 +2347,7 @@ function cloudBody(){
   if(!CL.tenant&&CL.removed) return `<div class="notice warn">${ic('warn')}<div><b>Du wurdest aus dem Laden entfernt.</b><br>Die Daten des Ladens (Kunden, Fittings, Fotos) liegen noch auf diesem Gerät. Bitte von diesem Gerät löschen.</div></div>
     <div class="around"><button class="btn sm danger" data-act="cloudWipeLocal">Daten des Ladens von diesem Gerät löschen</button><button class="btn sm ghost" data-act="cloudLogout">Abmelden</button></div>`;
   if(!CL.tenant&&!CL.session.email) return `<p class="muted13 m0">Dieses Gerät ist noch mit keinem Laden gekoppelt.</p>
-    <div class="notice" style="margin:0">${ic('info')}<div><b>Schon ein Gerät angemeldet?</b> Dann dort unter Mehr → Cloud-Speicherung auf „Weiteres Gerät verbinden“ tippen und den Code hier eingeben – ohne E-Mail.
+    <div class="notice" style="margin:0">${ic('info')}<div><b>Schon ein Gerät angemeldet?</b> Dann dort unter Alle Bereiche → Cloud-Speicherung auf „Weiteres Gerät verbinden“ tippen und den Code hier eingeben – ohne E-Mail.
     <form class="form" data-form="cloudPair" style="margin-top:8px"><div class="field wide"><label for="cl_pair">Kopplungscode oder Link</label><input class="input" id="cl_pair" name="pair" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="z. B. K7QP-M3XA" required></div><div class="wide"><button class="btn primary" type="submit">Gerät koppeln</button></div></form></div></div>
     <div><button class="btn sm ghost" data-act="cloudLogout">Abbrechen</button></div>`;
   if(!CL.tenant) return `<p class="muted13 m0">Angemeldet als ${esc(CL.session.email||'dieses Gerät (gekoppelt)')}. Noch kein Laden in der Cloud.</p>
@@ -2420,7 +2406,7 @@ function cloudPanel(){ if(dbSchema===null&&CL.url&&CL.key&&!dbCheck.t){ dbCheck.
 let TEAM={at:0,members:[],invites:[],err:'',busy:false};
 const TEAM_ROLES=[['admin','Admin'],['fitter','Fitter'],['mitarbeiter','Mitarbeiter'],['werkstattleitung','Werkstattleitung'],['verkauf','Verkauf'],['filialleitung','Filialleitung'],['buchhaltung','Buchhaltung']];
 /* v.128: Was jede Rolle sieht (Server filtert, Stand 26). Neue Rollen erst ab Datenbank-Stand 26 anbieten. */
-const ROLE_INFO={admin:'alles, verwaltet Team',fitter:'alles außer Team-Verwaltung',mitarbeiter:'Kunden, Werkstatt, Fittings – kein Geld, kein Lager-Einkauf',werkstattleitung:'Werkstatt, Lager, Einkauf – keine Rechnungen und Umsätze',verkauf:'Kunden, Verkauf, Rechnungen, Lager – kein DATEV, kein Mahnwesen',filialleitung:'alles außer Team-Verwaltung',buchhaltung:'alles außer Team-Verwaltung'};
+const ROLE_INFO={admin:'alles, verwaltet Team',fitter:'alles außer Team-Verwaltung',mitarbeiter:'Kunden, Werkstatt, Fittings – kein Geld, kein Lager-Einkauf',werkstattleitung:'Werkstatt, Lager, Einkauf – keine Rechnungen und Umsätze',verkauf:'Kunden, Verkauf, Rechnungen, Lager – kein DATEV, kein Mahnwesen',filialleitung:'alles außer Team-Verwaltung',buchhaltung:'Rechnungen und Auswertungen – keine Kunden-/Körperdaten'};
 const teamRoles=()=>dbSchema!==null&&dbSchema<26?TEAM_ROLES.slice(0,3):TEAM_ROLES;
 function clErrText(m){ m=String(m||''); const map={FYF_ALREADY_MEMBER:'Diese E-Mail ist schon im Team',FYF_BAD_EMAIL:'E-Mail prüfen',FYF_LAST_ADMIN:'Der letzte Admin kann nicht entfernt oder herabgestuft werden',FYF_DENIED:'Das darf nur ein Admin',FYF_NOT_FOUND:'Nicht mehr vorhanden',FYF_BAD_ROLE:'Diese Rolle braucht das Datenbank-Update (Stand 26)'};
   const k=Object.keys(map).find(k=>m.includes(k)); if(k) return map[k];
@@ -2448,10 +2434,10 @@ function teamBody(){ if(!TEAM.at&&!TEAM.err){ setTimeout(teamLoad,30); return '<
 
 function storageTest(){ try{ const k='fitframe-test'; localStorage.setItem(k,'1'); const ok=localStorage.getItem(k)==='1'; localStorage.removeItem(k); return ok; }catch(e){ return false; } }
 const inAppBrowser=/iPhone|iPad/.test(navigator.userAgent)&&!/Safari\//.test(navigator.userAgent)&&!navigator.standalone;
-function audit(what,ref){ S.audit.unshift({time:nowStamp(),who:'Demo-Nutzer',what,ref:ref||''}); }
+function audit(what,ref){ S.audit=S.audit||[]; let who='Lokal'; try{ who=(CL&&CL.session&&CL.session.email)||role()||who; }catch(e){} S.audit.unshift({time:nowStamp(),who,what,ref:ref||''}); }
 S = load(); setTimeout(()=>{ try{ cloudInit(); }catch(e){} },0); try{ navigator.storage&&navigator.storage.persist&&navigator.storage.persist(); }catch(e){} S.customers.forEach(c=>{ c.est=c.est||[]; }); S.sessions.forEach(x=>{ x.check=x.check||{}; x.comp=x.comp||[]; }); S.geoCustom=S.geoCustom||[]; S.bikes.forEach(b=>{ if(!b.geo&&b.brand==='Canyon'&&b.model==='Endurace CF 7'&&b.size==='M') b.geo={id:'canyon-endurace-cf-7',size:'M'}; }); (function(){ const sd=seed(); sd.sessions.forEach(d=>{ const x=S.sessions.find(y=>y.id===d.id); if(x&&!Object.keys(x.check).length&&Object.keys(d.check||{}).length&&x.customerId===d.customerId){ x.check=d.check; x.comp=d.comp; } }); })();
 
-snapshotBeforeUpdate(); ensurePermanent(); fixDominikBike(); fixDominikCockpit(); fixDominikPedal();
+snapshotBeforeUpdate();
 const ui = {route:'dashboard', sess:'s4', sessTab:'anamnese', cust:null, search:'', bikeSearch:'', woFilter:'alle', invSearch:'', invCat:'alle', aiSess:'s1', aiOut:null, portalCust:'c1', motionSess:'s1', motionSide:'after', cmpA:'s1', cmpB:'s2', cmpChanged:true, fitView:'both', hwSel:'cleatlab', cleatSys:'SPD-SL', apptFilter:'heute', fuFilter:'offen'};
 
 const cust = id => S.customers.find(c=>c.id===id);
@@ -2511,7 +2497,7 @@ const modsOn=()=>{ const st=S.settings||{}; return Array.isArray(st.mods)?st.mod
 const modOn=k=>modsOn().includes(k);
 const routeOn=r=>!ROUTE_MOD[r]||modOn(ROUTE_MOD[r]);
 function shopTypeHtml(compact){ const st=(S.settings||{}).shopType;
-  return `<div class="stack gap10">${compact?'<p class="muted" style="margin:0;font-size:14px">Was für ein Laden bist du? Bikey zeigt dann nur die passenden Bereiche. Alles andere kannst du jederzeit unter Mehr → Ladentyp & Module einschalten.</p>':''}
+  return `<div class="stack gap10">${compact?'<p class="muted" style="margin:0;font-size:14px">Was für ein Laden bist du? Bikey zeigt dann nur die passenden Bereiche. Alles andere kannst du jederzeit unter Alle Bereiche → Ladentyp & Module einschalten.</p>':''}
   <div class="tiles">${SHOP_TYPES.map(([k,l,d])=>`<button class="tile ${st===k?'main':''}" data-act="shopType" data-v="${k}"><b>${l}</b><span>${d}</span></button>`).join('')}</div>
   ${compact?'':`<div class="stack gap6"><div class="label">Module</div>${MODS.map(([k,l,d])=>`<label class="row" style="gap:8px;flex-wrap:nowrap;align-items:flex-start"><input type="checkbox" data-change="modSet" data-k="${k}" ${modOn(k)?'checked':''} style="margin-top:4px"><span><b>${l}</b><br><span class="muted13">${d}</span></span></label>`).join('')}</div>
   <div class="around"><button class="btn sm primary" data-act="modPreset">${ic('fit')}Standard Fitting-Studio</button><button class="btn sm" data-act="modAll">${ic('check')}Alles zeigen</button></div>
@@ -2569,7 +2555,7 @@ function renderNav(){
   document.getElementById('side').innerHTML = `
     <div class="brand">
       <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="9" style="fill:var(--accent)"/><path d="M10 23l6-14h7M13 16h7" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      <div><b>Bikey</b><small>Bikey · Bikefitting für deinen Laden</small></div>
+      <div><b>Bikey</b><small>Für den kompletten Fahrradbereich</small></div>
     </div>
     ${(isStudio()?STUDIO_AREAS:NAV_AREAS).map(([g,items])=>{ const it=navVisible(items); if(!it.length) return ''; if(g==='Bikefitting') return `<div class="navgroup area"><button class="navbtn" data-nav="fitting" ${ui.route==='fitting'||FIT_HUB.includes(ui.route)?'aria-current="page"':''}>${ic('fit')}<span>Bikefitting</span></button></div>`; return `<div class="navgroup area">${it.length>1?`<div class="label">${g}</div>`:''}${it.map(([r,l,i],k)=>btn(r,it.length>1?l:g,i,k?'small':'')).join('')}</div>`; }).join('')}
     <div class="demo-note">
@@ -2602,6 +2588,7 @@ function go(r,o){
 }
 let lastNav={route:null,tab:null,w:null,sess:null};
 function render(){
+  try{ document.title=(TITLES[ui.route]?TITLES[ui.route]+' · ':'')+'Bikey'; }catch(e){}
   renderNav();
   const v = document.getElementById('view'); const y=window.scrollY;
   const nav={route:ui.route,tab:ui.sessTab,w:ui.wIdx,sess:ui.sess}; let anim=null;
@@ -2610,7 +2597,7 @@ function render(){
   lastNav=nav;
   const needS=['sitzung','motion','ki','verlauf'].includes(ui.route)&&!S.sessions.length, needC=['portal'].includes(ui.route)&&!S.customers.length;
   try{ v.innerHTML = needS||needC?`${head(TITLES[ui.route]||'',' ')}<div class="empty">${ic('fit')}<span>${needC?'Noch keine Kunden.':'Noch kein Fitting angelegt.'}</span><button class="btn sm primary" data-act="${needC?'newCustomer':'newSession'}">${needC?'Kunde anlegen':'Fitting anlegen'}</button></div>`:VIEWS[ui.route](); window.scrollTo(0,y); if(anim){ const t=(anim==='anim-in'?null:v.querySelector('.panel-b'))||v; t.classList.add(anim); setTimeout(()=>t.classList.remove(anim),900); if(anim==='anim-in') animIn(v); } }
-  catch(e){ console.error(e); v.innerHTML = `<div class="notice warn">${ic('warn')}<div><b>Diese Ansicht konnte nicht geladen werden.</b><br>Fehler: ${esc(e.message)}. Setze die Demo unter „Mehr“ zurück, falls der Fehler bleibt.</div></div>`; }
+  catch(e){ console.error(e); v.innerHTML = `<div class="notice warn" role="alert">${ic('warn')}<div><b>Diese Ansicht konnte nicht geladen werden.</b><br>Deine Daten wurden nicht gelöscht. Lade die Ansicht neu oder sichere zuerst deine Daten.<div class="row" style="margin-top:10px;gap:8px;flex-wrap:wrap"><button class="btn sm primary" data-act="reloadApp">Neu laden</button><button class="btn sm" data-act="exportData">Sicherung herunterladen</button></div><details style="margin-top:8px"><summary>Technische Details</summary><span class="mono">${esc(e.message||'Unbekannter Fehler')}</span></details></div></div>`; }
   afterRender();
 }
 const hostTheme=document.documentElement.getAttribute('data-theme');
@@ -2774,7 +2761,7 @@ VIEWS.dashboard = () => {
   const appt=s=>{const c=cust(s.customerId),b=bike(s.bikeId);return `<div class="li"><span class="time">${esc(s.time)}</span><div class="avatar">${initials(c.name)}</div><div class="grow"><div class="t">${esc(c.name)}</div><div class="sub">${esc(s.type)} · ${esc(b.brand+' '+b.model)}</div></div>${sessChip(s.status)}${s.status==='geplant'||s.status==='eingetroffen'?`<button class="btn sm primary" data-act="startSession" data-id="${s.id}">Starten</button>`:`<button class="btn sm" data-act="openSession" data-id="${s.id}">Öffnen</button>`}</div>`;};
   return `
   ${!storageOk||inAppBrowser?`<div class="notice warn">${ic('warn')}<div><b>${!storageOk?'Achtung: Hier wird nichts gespeichert.':'Achtung: eingebetteter Browser.'}</b> ${!storageOk?'Wahrscheinlich privater Modus.':'Daten können verloren gehen.'} Öffne den Link direkt in Safari. <button class="btn sm" data-act="saveInfo">Mehr dazu</button></div></div>`:''}
-  ${loadIssue?`<div class="notice warn">${ic('warn')}<div><b>${esc(loadIssue)}</b> Eine Kopie wurde gesichert. Unter Mehr → Deine Daten sichern kannst du sie wiederherstellen.</div></div>`:''}
+  ${loadIssue?`<div class="notice warn">${ic('warn')}<div><b>${esc(loadIssue)}</b> Eine Kopie wurde gesichert. Unter Alle Bereiche → Deine Daten sichern kannst du sie wiederherstellen.</div></div>`:''}
   ${backupNudge()}
   ${setupHtml()}
   ${!(S.settings||{}).shopType&&!(S.settings||{}).shopAsked?panel('Ladentyp wählen',shopTypeHtml(true),`<button class="btn sm ghost" data-act="shopTypeLater">Später</button>`):''}
@@ -2851,7 +2838,7 @@ function kpiTiles(){ const td=today(); const fin=S.sessions.filter(s=>s.status==
   const m=td.slice(0,7); const recs=S.sessions.flatMap(x=>(x.recs||[]).filter(r=>r.status==='angenommen')); const P=products(); const recSum=recs.reduce((a,r)=>a+(Number((P.find(p=>p.id===r.prodId)||{}).price)||0),0);
   const hoM=(S.handovers||[]).filter(h=>(h.date||'').startsWith(m)).length, spN=(S.suspension||[]).length;
   const L=[t('kunden',S.customers.length,'Kunden',S.bikes.length+' Fahrräder')];
-  if(modOn('fitting')) L.push(t('fitting',fin,'Fittings abgeschlossen',[upc?upc+' geplant':'',fuDue?fuDue+' Nachkontrollen fällig':''].filter(Boolean).join(' · ')));
+  if(modOn('fitting')) L.push(t('fitting',fin,'Fittings abgeschlossen',[upc?upc+' geplant':'',fuDue?fuDue+(fuDue===1?' Nachkontrolle fällig':' Nachkontrollen fällig'):''].filter(Boolean).join(' · ')));
   if(modOn('quickfit')) L.push(t('quickfit',hoM,'Übergaben diesen Monat',(S.handovers||[]).length+' insgesamt'));
   if(modOn('fahrwerk')) L.push(t('fahrwerk',spN,'Fahrwerk-Einstellungen',''));
   if(recs.length) L.push(t('produktdb',recs.length,'Empfehlungen angenommen',recSum?eur(recSum)+' Umsatz (VK)':''));
@@ -2923,7 +2910,7 @@ VIEWS.kunden = () => {
   const list=S.customers.filter(c=>!q||(c.name+c.email+c.discipline).toLowerCase().includes(q));
   return `
   ${head('Kunden','Tippe auf einen Namen, um Maße, Fahrräder und Fittings zu sehen.',`<div class="seg"><button data-nav="kunden" aria-pressed="true">Kunden</button><button data-nav="fahrraeder" aria-pressed="false">Fahrräder</button></div><button class="btn primary" data-act="newCustomer" style="width:100%!important;min-height:44px!important;height:44px!important;justify-content:center">${ic('plus')}Kunde anlegen</button>`)}
-  ${!cloudOn()?`<div class="notice" style="margin:0 0 10px">${ic('info')}<div><b>${S.customers.length?`Diese ${S.customers.length} Kunde${S.customers.length===1?'':'n'} liegen nur auf diesem Gerät.`:'Noch keine Kunden – und keine Cloud verbunden.'}</b> Ein Datei-Backup holt sie nicht auf ein neues Gerät. Für iPad, Handy oder PC: <b>Mehr → Cloud-Speicherung</b> verbinden und mit deiner E-Mail anmelden.<div class="row" style="margin-top:6px;flex-wrap:wrap"><button class="btn sm" data-nav="mehr">Cloud-Speicherung öffnen</button></div></div></div>`:(S.customers.length?'':`<div class="notice" style="margin:0 0 10px">${ic('info')}<div><b>Noch keine Kunden auf diesem Gerät.</b> Der Stand aus der Cloud wird beim Öffnen geladen – oder jetzt holen.<div class="row" style="margin-top:6px;flex-wrap:wrap"><button class="btn sm" data-act="cloudPullNow">Aus der Cloud laden</button></div></div></div>`)}
+  ${!cloudOn()?`<div class="notice" style="margin:0 0 10px">${ic('info')}<div><b>${S.customers.length?`Diese ${S.customers.length} Kunde${S.customers.length===1?'':'n'} liegen nur auf diesem Gerät.`:'Noch keine Kunden – und keine Cloud verbunden.'}</b> Ein Datei-Backup holt sie nicht auf ein neues Gerät. Für iPad, Handy oder PC: <b>Alle Bereiche → Cloud-Speicherung</b> verbinden und mit deiner E-Mail anmelden.<div class="row" style="margin-top:6px;flex-wrap:wrap"><button class="btn sm" data-nav="mehr">Cloud-Speicherung öffnen</button></div></div></div>`:(S.customers.length?'':`<div class="notice" style="margin:0 0 10px">${ic('info')}<div><b>Noch keine Kunden auf diesem Gerät.</b> Der Stand aus der Cloud wird beim Öffnen geladen – oder jetzt holen.<div class="row" style="margin-top:6px;flex-wrap:wrap"><button class="btn sm" data-act="cloudPullNow">Aus der Cloud laden</button></div></div></div>`)}
   ${panelFlush('',`<div class="panel-h"><input class="input search" id="custSearch" type="search" placeholder="Name, E-Mail, Disziplin" value="${esc(ui.search)}" data-input="search"><span class="muted13">${list.length} von ${S.customers.length}</span></div>
   ${list.length?`<div class="tw"><table><thead><tr><th>Name</th><th>Disziplin</th><th>Fahrräder</th><th>Sitzungen</th><th>Letztes Fitting</th><th>Einwilligung</th></tr></thead><tbody>
   ${list.map(c=>{const ss=sessOf(c.id).filter(s=>s.status==='abgeschlossen');const last=ss[ss.length-1];return `<tr class="click" data-act="openCustomer" data-id="${c.id}"><td><div class="row nowrap" style="gap:8px"><div class="avatar">${initials(c.name)}</div><div class="grow" style="min-width:0"><div>${esc(c.name)}</div><div class="faint13">${esc(c.email)}</div></div>${allowed('custDelete')&&!PERMANENT_IDS.includes(c.id)?`<button class="btn sm ghost danger" type="button" data-act="custDelete" data-id="${c.id}" aria-label="Kunde ${esc(c.name)} löschen" title="Kunde löschen">${ic('x')}</button>`:''}</div></td><td>${esc(c.discipline)}</td><td class="num">${bikesOf(c.id).length}</td><td class="num">${sessOf(c.id).length}</td><td>${last?fmtDate(last.date):'–'}</td><td>${c.consent?'<span class="chip c-ok">liegt vor</span>':'<span class="chip c-bad">fehlt</span>'}</td></tr>`;}).join('')}
@@ -3031,7 +3018,7 @@ VIEWS.fahrraeder = () => {
   const q=ui.bikeSearch.toLowerCase();
   const list=S.bikes.filter(b=>!q||(b.brand+b.model+b.type+cust(b.customerId).name+b.frameNo).toLowerCase().includes(q));
   return `
-  ${head('Fahrräder','Jedes Rad hat eine eigene Akte mit Einstellungen und Servicehistorie (BikePassport).',`<div class="seg"><button data-nav="kunden" aria-pressed="false">Kunden</button><button data-nav="fahrraeder" aria-pressed="true">Fahrräder</button></div>`)}
+  ${head('Fahrräder','Jedes Rad hat eine eigene Akte mit Einstellungen und Servicehistorie (Bikey Pass).',`<div class="seg"><button data-nav="kunden" aria-pressed="false">Kunden</button><button data-nav="fahrraeder" aria-pressed="true">Fahrräder</button></div>`)}
   ${panelFlush('',`<div class="panel-h"><input class="input search" type="search" placeholder="Marke, Modell, Rahmennummer, Kunde" value="${esc(ui.bikeSearch)}" data-input="bikeSearch" id="bikeSearch"><span class="muted13">${list.length} Fahrräder</span></div>
   ${list.length?`<div class="tw"><table><thead><tr><th>Fahrrad</th><th>Besitzer</th><th>Typ</th><th>Größe</th><th>Pedalsystem</th><th class="r">Kilometer</th><th>Aktuelle Sattelhöhe</th></tr></thead><tbody>
   ${list.map(b=>{const sh=currentSetting(b.id,'saddleHeight');return `<tr class="click" data-act="openBike" data-id="${b.id}"><td>${esc(b.brand+' '+b.model)}<div class="faint mono" style="font-size:11px">${esc(b.frameNo)}</div></td><td>${esc(cust(b.customerId).name)}</td><td>${esc(b.type)}</td><td>${esc(b.size)}</td><td>${esc(b.pedal)}</td><td class="r num">${fmtNum(b.km)}</td><td class="num">${sh?fmtNum(sh.value)+' mm':'<span class="faint">noch nicht gefittet</span>'}</td></tr>`;}).join('')}
@@ -3225,11 +3212,21 @@ const CL_ROLE={admin:'Admin',fitter:'Fitter',mitarbeiter:'Mitarbeiter',werkstatt
 const cloudRole=()=>{ try{ return CL.removed?'Mitarbeiter':(CL&&CL.session&&CL.tenant&&CL_ROLE[CL.role]||''); }catch(e){ return ''; } };
 const role=()=>cloudRole()||(ROLES.includes(S.role)?S.role:'Admin');
 const DENY_F=['custDelete','custDeleteGo','reset','resetConfirm','removeDemo','removeDemoConfirm','pdbEdit','packDel','prodDel','packAdd','prodAdd','toolDel','cloudReset','pdbImgDel'];
-const DENY={Admin:[],Fitter:DENY_F,Mitarbeiter:[...DENY_F,'invStorno','invPaid','bmDel','delMeasure','delPos','delItem','delGeo','delGeoRow','delMark','mediaDel','finishSession','qAck','recSet','toolEdit','toolQuick','liveNoteDel','flowSkip']};
-const DENY_FORM={Admin:[],Fitter:['pdb','custDelete','cloudCfg','cloudTenant'],Mitarbeiter:['pdb','custDelete','tool','cloudCfg','cloudTenant','invCreate']};
-function allowed(act,form){ const r=role(); return form?!DENY_FORM[r].includes(form):!DENY[r].includes(act); }
+const DENY_M=[...DENY_F,'invStorno','invPaid','bmDel','delMeasure','delPos','delItem','delGeo','delGeoRow','delMark','mediaDel','finishSession','qAck','recSet','toolEdit','toolQuick','liveNoteDel','flowSkip'];
+const DENY={Admin:[],Fitter:[...DENY_F],Mitarbeiter:[...DENY_M],
+  Werkstattleitung:[...DENY_F,'invStorno','invPaid','payUndo'],
+  Verkauf:[...DENY_F],
+  Filialleitung:[...DENY_F],
+  Buchhaltung:[...DENY_M]};
+const DENY_FORM={Admin:[],Fitter:['pdb','custDelete','cloudCfg','cloudTenant'],
+  Mitarbeiter:['pdb','custDelete','tool','cloudCfg','cloudTenant','invCreate'],
+  Werkstattleitung:['pdb','custDelete','cloudCfg','cloudTenant','invCreate','payAdd'],
+  Verkauf:['pdb','custDelete','cloudCfg','cloudTenant'],
+  Filialleitung:['pdb','custDelete','cloudCfg','cloudTenant'],
+  Buchhaltung:['pdb','custDelete','tool','cloudCfg','cloudTenant']};
+function allowed(act,form){ const r=role(); const list=(form?DENY_FORM[r]:DENY[r])||(form?DENY_FORM.Mitarbeiter:DENY.Mitarbeiter); return !list.includes(form||act); }
 function mediaGC(){ return mdb().then(db=>new Promise(res=>{ const keep=new Set((S.media||[]).map(m=>m.id)); const t=db.transaction('m','readwrite'); const st=t.objectStore('m'); const q=st.getAllKeys(); q.onsuccess=()=>{ q.result.filter(k=>!keep.has(k)).forEach(k=>st.delete(k)); }; t.oncomplete=()=>res(true); t.onerror=()=>res(false); })).catch(()=>false); }
-const PERMANENT_IDS=['p-dominik-boehm'];
+const PERMANENT_IDS=[]; /* v.341: keine gesperrten Kundendaten */
 function custDataOf(cid){ const c=cust(cid); const bs=S.bikes.filter(b=>b.customerId===cid).map(b=>b.id); const ss=S.sessions.filter(x=>x.customerId===cid); const sids=ss.map(x=>x.id);
   return {customer:c,bikes:S.bikes.filter(b=>b.customerId===cid),sessions:ss,sales:(S.sales||[]).filter(x=>x.customerId===cid),workshop:(S.workshop||[]).filter(w=>w.customerId===cid),services:(S.services||[]).filter(x=>bs.includes(x.bikeId)),handovers:(S.handovers||[]).filter(h=>h.customerId===cid),suspension:(S.suspension||[]).filter(r=>bs.includes(r.bikeId)),messages:(S.messages||{})[cid]||[],media:(S.media||[]).filter(m=>m.owner==='c:'+cid||bs.some(b=>m.owner==='b:'+b)||sids.some(i=>m.owner==='s:'+i)).map(({id,owner,kind,name,date,note,phase})=>({id,owner,kind,name,date,note,phase}))}; }
 function deleteCustomer(cid){ const d=custDataOf(cid); const bs=d.bikes.map(b=>b.id), sids=d.sessions.map(x=>x.id), mids=new Set(d.media.map(m=>m.id));
@@ -4887,7 +4884,7 @@ function offerHtml(s){
   return `<div class="offer"><div class="between"><h3>Angebot aus dem Fitting</h3><button class="btn sm ghost" data-act="offerRebuild" data-id="${s.id}">Neu berechnen</button></div>
   ${it.length?`<div class="offlist">${it.map((x,i)=>`<div class="offrow ${x.on?'':'off'}"><input type="checkbox" ${x.on?'checked':''} data-change="offerOn" data-id="${s.id}" data-i="${i}" aria-label="Position übernehmen"><div class="offname${x.cat!=='Paket'?' hasimg':''}">${x.cat!=='Paket'?`<span class="offimg">${prodImg(products().find(q=>q.id===x.pid)||{cat:x.cat,name:x.name},52)}</span>`:''}${x.cat==="Paket"?`<select class="input" style="min-height:36px" data-change="offerProd" data-id="${s.id}" data-i="${i}" aria-label="Fitting-Paket">${fitPacks().map(p=>`<option value="${p.id}" ${p.id===x.pid?"selected":""}>${esc(p.name)}</option>`).join("")}</select>`:(x.alts&&x.alts.length>1)?`<b>${esc(x.name)}</b><select class="input" style="min-height:34px;margin-top:4px;font-size:13.5px" data-change="offerProd" data-id="${s.id}" data-i="${i}" aria-label="Anderes Produkt wählen">${x.alts.map(id=>{ const p=products().find(z=>z.id===id); return p?`<option value="${p.id}" ${p.id===x.pid?"selected":""}>${esc(p.name)} – ${eur(p.price)}</option>`:""; }).join("")}</select>`:`<b>${esc(x.name)}</b>`}<span class="faint">${esc(x.cat)} · ${esc(x.why)}${x.note?` · ${esc(x.note)}`:""}</span></div><div class="offnum"><label><span>Menge</span><input class="input num" type="number" min="0" value="${x.qty}" data-change="offerQty" data-id="${s.id}" data-i="${i}"></label><label><span>Preis €</span><input class="input num" type="number" step="0.5" min="0" value="${x.price}" data-change="offerPrice" data-id="${s.id}" data-i="${i}"></label><b class="num">${eur(x.on?x.qty*x.price:0)}</b></div></div>`).join('')}</div>
   <div class="between"><b class="num" style="font-size:18px">Summe ${eur(sum)}</b><div class="row gap6"><button class="btn" data-act="offerCopy" data-id="${s.id}">Text kopieren</button><button class="btn" data-act="offerWO" data-id="${s.id}">Als Werkstattauftrag</button><button class="btn" data-act="offerSale" data-id="${s.id}">Als Verkauf anlegen</button><button class="btn primary" data-act="invNew" data-sess="${s.id}">Rechnung erstellen</button></div></div>
-  <p class="faint13">Einstellarbeiten sind im Fitting-Paket enthalten. Produkte und Preise aus deiner Liste (Mehr → Fitting-Preise und Produkte). Preise hier für diesen Kunden änderbar, Positionen ohne Haken kommen nicht ins Angebot.</p>`
+  <p class="faint13">Einstellarbeiten sind im Fitting-Paket enthalten. Produkte und Preise aus deiner Liste (Alle Bereiche → Fitting-Preise und Produkte). Preise hier für diesen Kunden änderbar, Positionen ohne Haken kommen nicht ins Angebot.</p>`
   :'<p class="muted">Laut Plan sind keine neuen Teile nötig.</p>'}</div>`;
 }
 function offerText(s){ const c=cust(s.customerId); const it=(s.offer&&s.offer.items||[]).filter(x=>x.on); const sum=it.reduce((a,x)=>a+x.qty*x.price,0);
@@ -5063,7 +5060,7 @@ function reportHtml(s){
   <div class="sec">${H('Datum und verantwortlicher Bikefitter')}<p>${fmtDate(s.date)}${s.status==='abgeschlossen'?' · abgeschlossen':' · noch nicht abgeschlossen'} · ${esc(s.fitter||'nicht angegeben')}${shopName()?' · '+esc(shopName()):''}</p><div class="sig"><span>Unterschrift Bikefitter</span></div></div>
   ${q.length?`<div class="sec"><h3>Offene Punkte zur Datenqualität</h3><ul style="margin:0;padding-left:18px">${q.map(x=>`<li>${esc(x[1])}</li>`).join('')}</ul></div>`:''}
   <p class="fine" style="margin-top:18px">${isDemoCust(s.customerId)?'Demo-Bericht mit fiktiven Daten. ':''}Kein medizinischer Befund. Winkel aus Videoaufnahmen sind Orientierungswerte. Erstellt mit Bikey.</p></article>
-  <div class="row"><button class="btn primary" data-act="printReport">${ic('doc')}Drucken oder als PDF sichern</button><button class="btn" data-act="shareReport" data-id="${s.id}">Teilen</button><button class="btn" data-act="copyReport" data-id="${s.id}">${ic('copy')}Berichtstext kopieren</button></div>${shopName()?'':'<p class="faint13">Tipp: Unter Mehr → Dein Laden Name und Logo eintragen. Sie erscheinen dann oben im Bericht.</p>'}
+  <div class="row"><button class="btn primary" data-act="printReport">${ic('doc')}Drucken oder als PDF sichern</button><button class="btn" data-act="shareReport" data-id="${s.id}">Teilen</button><button class="btn" data-act="copyReport" data-id="${s.id}">${ic('copy')}Berichtstext kopieren</button></div>${shopName()?'':'<p class="faint13">Tipp: Unter Alle Bereiche → Dein Laden Name und Logo eintragen. Sie erscheinen dann oben im Bericht.</p>'}
   <p class="faint13">Am iPhone: Drucken → oben auf Teilen → „In Dateien sichern“ ergibt ein PDF. Funktioniert über den GitHub-Link, nicht in der Claude-Vorschau.</p>`;
 }
 function reportText(s){
@@ -5370,7 +5367,7 @@ function stRide(p){ const num=(v,lim)=>typeof v==='number'&&isFinite(v)&&Math.ab
   return (Array.isArray(p&&p.ride)?p.ride:[]).slice(0,8).filter(r=>r&&typeof r==='object'&&num(r.w,3000)!=null).map(r=>({label:typeof r.label==='string'?r.label.slice(0,40):'Messung',target:num(r.target,3000),w:num(r.w,3000),cad:num(r.cad,250),sdW:num(r.sd_w,3000),sdCad:num(r.sd_cad,250)})); }
 function stApplyTo(s,p,stamp){ const V=stValues(p); let n=0;
   ['before','after'].forEach(side=>{ s[side]=s[side]||{}; Object.entries(V[side]).forEach(([k,v])=>{ const old=s[side][k]; const meth=ST_METHOD[k]||(old&&old.method)||'Maßband';
-    s[side][k]=lvlFix(s,k,{...mv(k,v,meth,'gemessen',null),time:stamp,from:'Tab5'}); n++; }); });
+    const ent={...mv(k,v,meth,'gemessen',null),time:stamp,from:'Tab5'}; s[side][k]=typeof lvlFix==='function'?lvlFix(s,k,ent):ent; n++; }); });
   const ob=stInfo({payload:p}).obs; if(ob.length) s.notes=(s.notes?s.notes+'\n\n':'')+`[Tab5-Beobachtungen, ${stamp}]\n`+ob.map(x=>'- '+x).join('\n');
   const rd=stRide(p); if(rd.length) s.notes=(s.notes?s.notes+'\n\n':'')+`[Tab5-Rolle, ${stamp}]\n`+rd.map(r=>`- ${r.label}: Ø ${r.w} W (Soll ${r.target} W), ${r.cad!=null?r.cad+' U/min':'Trittfrequenz –'}${r.sdW!=null?`, Schwankung ±${r.sdW} W`:''}`).join('\n');
   return n; }
@@ -5382,7 +5379,7 @@ function stConsent(p){ const c=p&&p.consent; if(!c||typeof c!=='object'||c.data!
   return {date,health:c.health===true,media:c.media===true,research:c.research===true,remind:c.remind===true,sig,version:typeof c.version==='string'?c.version.slice(0,40):'Muster 3 (Tab5)'}; }
 /* STATION-END */
 const ST={list:[],rows:[],at:0,err:'',busy:false};
-async function stLoad(){ if(!cloudReady()){ ST.err='Erst Cloud-Speicherung einrichten (Mehr → Cloud-Speicherung).'; render(); return; }
+async function stLoad(){ if(!cloudReady()){ ST.err='Erst Cloud-Speicherung einrichten (Alle Bereiche → Cloud-Speicherung).'; render(); return; }
   ST.busy=true; render();
   try{ const rows=await clApi('/rest/v1/rpc/station_list',{method:'POST',body:JSON.stringify({p_tenant:CL.tenant})})||[]; ST.rows=rows; ST.list=rows.map(stInfo); ST.err=''; }
   catch(e){ ST.err=/station_list|Could not find the function/.test(e.message)?'Die Datenbank kennt die Tab5-Station noch nicht (docs/supabase/station.sql einspielen).':(e.offline?'Keine Verbindung zum Server':e.message); }
@@ -5622,7 +5619,9 @@ function camMode(pcId){
   const orient=()=>{ $('ctip').textContent=innerHeight>innerWidth?'Tipp: iPhone quer drehen, dann passt die ganze Person ins Bild.':'iPhone genau seitlich zum Rad auf Hüfthöhe, 2–3 m Abstand. Ganze Person und Pedal im Bild.'; };
   addEventListener('resize',orient);
   const connect=()=>{ if(call){ try{ call.close(); }catch(e){} } call=peer.call(pcId,stream); conn=peer.connect(pcId,{reliable:true});
-    conn.on('data',d=>{ if(!d) return; const g=d.grade?`<span class="badge g-${d.grade}">${d.grade}</span>`:''; say(`Verbunden · ${d.n} von ${d.need} Umdrehungen${g}`,(d.knee!=null?`Knie unten ${String(d.knee).replace('.',',')}°${d.issues&&d.issues.length?' · '+d.issues[0]:''}`:(d.status||'Kunde soll locker treten.'))+(d.mk!=null?` · Klebepunkte: ${d.mk}`:'')+(d.tight?'<br><span class="warnt">Nicht alles im Bild: 0,5× tippen oder weiter weg.</span>':'')); });
+    conn.on('data',d=>{ if(!d||typeof d!=='object') return; const grade=['gut','mittel','schlecht'].includes(d.grade)?d.grade:null; const num=(v,fb)=>Number.isFinite(Number(v))?Number(v):fb;
+      const g=grade?`<span class="badge g-${grade}">${grade}</span>`:''; const issue=Array.isArray(d.issues)&&d.issues.length?String(d.issues[0]).slice(0,160):'';
+      say(`Verbunden · ${num(d.n,0)} von ${num(d.need,0)} Umdrehungen${g}`,(d.knee!=null&&Number.isFinite(Number(d.knee))?`Knie unten ${String(Number(d.knee)).replace('.',',')}°${issue?' · '+esc(issue):''}`:esc(String(d.status||'Kunde soll locker treten.').slice(0,160)))+(d.mk!=null&&Number.isFinite(Number(d.mk))?` · Klebepunkte: ${Number(d.mk)}`:'')+(d.tight?'<br><span class="warnt">Nicht alles im Bild: 0,5× tippen oder weiter weg.</span>':'')); });
     call.on('close',()=>{ say('Getrennt','Tippe auf „Neu verbinden“.'); $('cagain').hidden=false; });
     call.on('error',()=>{ say('Verbindung fehlgeschlagen','PC und iPhone im selben WLAN? Sonst Hotspot vom iPhone nutzen.'); $('cagain').hidden=false; });
     say('Verbinde mit dem PC …',''); $('cagain').hidden=true; };
@@ -6050,7 +6049,7 @@ function shopName(){ return (S.shop&&S.shop.name)||''; }
 const VAT_RATE=19;
 const r2=v=>Math.round((Number(v)+Number.EPSILON)*100)/100;
 const r4=v=>Math.round((Number(v)+Number.EPSILON)*10000)/10000;
-function addDays(d,n){ const x=new Date((d||today())+'T12:00:00'); x.setDate(x.getDate()+Number(n||0)); return x.toISOString().slice(0,10); }
+function addDays(d,n){ const x=new Date((d||today())+'T12:00:00'); x.setDate(x.getDate()+Number(n||0)); return iso(x); }
 function invoices(){ return S.invoices=S.invoices||[]; }
 function invNextNo(date){ const y=(date||today()).slice(0,4); S.invSeq=S.invSeq||{}; const used=invoices().filter(i=>i.no.startsWith('RE-'+y+'-')).map(i=>Number(i.no.slice(8))||0); const n=Math.max(S.invSeq[y]||0,...used,0)+1; S.invSeq[y]=n; return `RE-${y}-${String(n).padStart(4,'0')}`; }
 function invCalc(inv){ const gross=inv.mode!=='netto';
@@ -6399,7 +6398,7 @@ VIEWS.portal = () => {
   ${head('Kundenportal','So sieht die Kundin bzw. der Kunde die eigenen Daten. Nur freigegebene Berichte sind sichtbar.',`<select class="input" style="width:auto" data-change="portalCust" aria-label="Ansicht als Kunde">${S.customers.map(x=>`<option value="${x.id}" ${x.id===c.id?'selected':''}>Ansicht als ${esc(x.name)}</option>`).join('')}</select>`)}
   <div class="notice">${ic('info')}<div>Vorschau ${st('s')}. Ein echtes Portal braucht Anmeldung, Mandantentrennung und Hosting ${st('x')}. Freigaben und Nachrichten werden hier nur lokal gespeichert.</div></div>
   <div class="grid g2">
-    ${panelFlush('BikePassport',bikesOf(c.id).map(b=>{const sh=currentSetting(b.id,'saddleHeight'),r=currentSetting(b.id,'reach'),cf=currentSetting(b.id,'cleatFore');return `<div class="li"><div class="grow"><div class="t">${esc(b.brand+' '+b.model)}</div><div class="sub">${esc(b.type)} · Größe ${esc(b.size)} · <span class="mono">${esc(b.frameNo)}</span></div><div class="row" style="margin-top:6px">${sh?`<span class="chip nodot">Sattelhöhe ${fmtNum(sh.value)} mm</span>`:''}${r?`<span class="chip nodot">Sattel–Lenker ${fmtNum(r.value)} mm</span>`:''}${cf?`<span class="chip nodot">Cleat ${fmtNum(cf.value)} mm</span>`:''}${!sh?'<span class="chip nodot">noch kein Fitting</span>':''}</div></div></div>`;}).join('')||'<div class="empty">Kein Fahrrad.</div>',`<span class="faint13">QR-Code zeigt später nur einen Verweis, keine Kundendaten</span>`)}
+    ${panelFlush('Bikey Pass',bikesOf(c.id).map(b=>{const sh=currentSetting(b.id,'saddleHeight'),r=currentSetting(b.id,'reach'),cf=currentSetting(b.id,'cleatFore');return `<div class="li"><div class="grow"><div class="t">${esc(b.brand+' '+b.model)}</div><div class="sub">${esc(b.type)} · Größe ${esc(b.size)} · <span class="mono">${esc(b.frameNo)}</span></div><div class="row" style="margin-top:6px">${sh?`<span class="chip nodot">Sattelhöhe ${fmtNum(sh.value)} mm</span>`:''}${r?`<span class="chip nodot">Sattel–Lenker ${fmtNum(r.value)} mm</span>`:''}${cf?`<span class="chip nodot">Cleat ${fmtNum(cf.value)} mm</span>`:''}${!sh?'<span class="chip nodot">noch kein Fitting</span>':''}</div></div></div>`;}).join('')||'<div class="empty">Kein Fahrrad.</div>',`<span class="faint13">QR-Code zeigt später nur einen Verweis, keine Kundendaten</span>`)}
     ${panelFlush('Berichte',shared.length?`<div class="list">${shared.map(s=>`<div class="li click" data-act="portalReport" data-id="${s.id}"><span class="mono faint13">${fmtDate(s.date)}</span><div class="grow">${esc(s.type)} · ${esc(bike(s.bikeId).model)}</div>${ic('doc','width="18" height="18"')}</div>`).join('')}</div>`:'<div class="empty">Noch keine freigegebenen Berichte.</div>')}
     ${panelFlush('Freigaben',wos.length?`<div class="list">${wos.map(w=>{const tot=w.positions.reduce((a,p)=>a+p.qty*p.price,0);return `<div class="li"><div class="grow"><div class="t">${esc(w.title)}</div><div class="sub">${w.id} · Kostenvoranschlag ${eur(tot)}</div></div>${w.status==='Freigabe ausstehend'?`<button class="btn sm primary" data-act="approve" data-id="${w.id}">Freigeben</button><button class="btn sm" data-act="decline" data-id="${w.id}">Ablehnen</button>`:w.approval?`<span class="chip c-ok">freigegeben ${fmtDate(w.approval.time)}</span>`:woChip(w.status)}</div>`;}).join('')}</div>`:'<div class="empty">Keine offenen Freigaben.</div>')}
     ${panelFlush('Termine & Follow-up',`<div class="list">${[...ss.filter(s=>s.date>=today()).map(s=>`<div class="li"><span class="mono faint13">${fmtDate(s.date)}</span><div class="grow">${esc(s.type)} um ${esc(s.time)}</div>${sessChip(s.status)}</div>`),...ss.filter(s=>s.portal&&s.portal.follow).flatMap(s=>s.followUps.filter(f=>f.status==='offen').map(f=>`<div class="li"><span class="mono faint13">${fmtDate(f.due)}</span><div class="grow">Nachkontrolle (${f.days} Tage)</div><span class="chip c-info">offen</span></div>`))].join('')||'<div class="empty">Keine anstehenden Termine.</div>'}</div>`)}
@@ -6469,7 +6468,7 @@ function itemDrawer(sku){
 
 /* --- Betrieb --- */
 VIEWS.betrieb = () => {
-  if(!showExtra()) return `${head('Zahlen & Team','Deine Kennzahlen aus echten Einträgen. Als PDF für dich, die Bank oder den Businessplan.')}${kpiHtml()}<p class="faint13">Team-Planung und Auslastung findest du unter Mehr → Profi-Bereiche einblenden.</p>`;
+  if(!showExtra()) return `${head('Zahlen & Team','Deine Kennzahlen aus echten Einträgen. Als PDF für dich, die Bank oder den Businessplan.')}${kpiHtml()}<p class="faint13">Team-Planung und Auslastung findest du unter Alle Bereiche → Profi-Bereiche einblenden.</p>`;
   const days=[0,1,2,3,4].map(i=>dayOff(i)); const fitters=S.team.filter(t=>/fitter/i.test(t.role)||/Mechaniker/.test(t.role));
   const load=(name,d)=>{ const f=S.sessions.filter(s=>s.fitter===name&&s.date===d&&s.status!=='abgesagt').length*2; const w=S.workshop.filter(w=>w.mechanic===name&&w.due===d&&!woIsDone(w.status)).reduce((a,w)=>a+Math.max(1,w.positions.filter(p=>p.kind==='Arbeit').reduce((x,p)=>x+p.qty,0)),0); return f+w; };
   const rev=S.workshop.reduce((a,w)=>a+w.positions.reduce((x,p)=>x+p.qty*p.price,0),0); const lab=S.workshop.reduce((a,w)=>a+w.positions.filter(p=>p.kind==='Arbeit').reduce((x,p)=>x+p.qty*p.price,0),0);
@@ -6493,11 +6492,11 @@ const MODULES = [
   ['FitQuality','Messung','Regelbasierte Prüfung auf Vollständigkeit und Vergleichbarkeit','i','qualitaet'],
   ['FitReplay','Messung','Vergleich von Endpositionen über Sitzungen','i','verlauf'],
   ['ProgressLoop','Bikefitting','Nachkontrollen, Rückmeldungen, neue Sitzung aus Historie','i','followup'],
-  ['BikePassport','Daten','Digitale Akte je Fahrrad inkl. Fitting und Service','i','fahrraeder'],
+  ['Bikey Pass','Daten','Digitale Akte je Fahrrad inkl. Fitting und Service','i','fahrraeder'],
   ['Motion / Motion360','Analyse','Videoarbeitsplatz mit Seitenansicht, Abspielen, Markierungen und Messwerten','i','motion'],
   ['Bikey Lab','Hardware','UniversalBase, CleatLab, PositionTrack, MotionTiles, CameraFit, FootMap, SaddleMap','k','hardware'],
   ['Bikey AI','Analyse','Zusammenfassung, Datenlücken, Vergleich, Kundennachricht (regelbasiert)','i','ki'],
-  ['Connect / Kundenportal','Kunden','Berichte, BikePassport, Freigaben, Nachrichten','i','portal'],
+  ['Connect / Kundenportal','Kunden','Berichte, Bikey Pass, Freigaben, Nachrichten','i','portal'],
   ['Approve','Werkstatt','Kostenvoranschlag, Kundenfreigabe mit Zeitstempel','i','werkstatt'],
   ['Workshop','Werkstatt','Aufträge, Positionen, Status, Übergabe','i','werkstatt'],
   ['Service','Werkstatt','Wartungsintervalle, Erinnerungen, Fälligkeit je Rad','i','werkstatt'],
@@ -6572,7 +6571,7 @@ const ACT = {
   goShop(){ go('mehr'); setTimeout(()=>{ const e=document.getElementById('shopBox'); if(e) e.scrollIntoView({block:'start'}); },150); },
   async cloudQR(){ let code=''; try{ code=String(await clApi('/rest/v1/rpc/pair_create',{method:'POST',body:'{}'})||'').replace(/"/g,''); }catch(e){ if(!e.offline&&!/pair_create|Could not find the function/.test(e.message)){ toast(pairErr(e.message),true); return; } }
     if(code){ const link=cloudLink()+'&pair='+code; ui.pairLink=link; const show=code.slice(0,4)+'-'+code.slice(4);
-      openDrawer('Weiteres Gerät verbinden',`<div class="stack"><p style="margin:0">Auf dem neuen Gerät Bikey öffnen → <b>Mehr → Cloud-Speicherung</b> → diesen Code eingeben:</p>
+      openDrawer('Weiteres Gerät verbinden',`<div class="stack"><p style="margin:0">Auf dem neuen Gerät Bikey öffnen → <b>Alle Bereiche → Cloud-Speicherung</b> → diesen Code eingeben:</p>
         <div class="mono" style="font-size:34px;font-weight:700;letter-spacing:.12em;text-align:center;padding:10px;border:1px dashed var(--line,#ccc);border-radius:12px">${show}</div>
         <p class="faint" style="font-size:12.5px;margin:0;text-align:center">10 Minuten gültig · nur einmal nutzbar · neues Gerät bekommt deine Rolle (${esc(role())})</p>
         <p style="margin:0">Oder mit der Kamera scannen (öffnet sich in Safari):</p>
@@ -6634,7 +6633,7 @@ const ACT = {
     const kg=Number(d.riderKg); const r={id:uid('sp'),bikeId:b.id,date:today(),who:d.who||ui.lastWho||'Demo-Nutzer',riderKg:isFinite(kg)&&kg>20&&kg<250?kg:null,fork:f,shock:sh,note:String(d.note||'').trim().slice(0,300)};
     (S.suspension=S.suspension||[]).push(r); audit(`Fahrwerk eingestellt: ${b.brand} ${b.model}`,b.customerId); save(); render(); toast('Fahrwerk gespeichert'); },
   suspSheet(el){ const r=(S.suspension||[]).find(x=>x.id===el.dataset.id); if(r) openDrawer('Kundenblatt Fahrwerk',suspSheetHtml(r)); },
-  shopType(el){ S.settings=S.settings||{}; S.settings.shopType=el.dataset.v; S.settings.mods=[...MOD_DEFAULT[el.dataset.v]]; S.settings.shopAsked=true; audit(`Ladentyp: ${(SHOP_TYPES.find(t=>t[0]===el.dataset.v)||[])[1]}`); save(); render(); toast('Bereiche angepasst – weitere unter Mehr → Ladentyp & Module'); },
+  shopType(el){ S.settings=S.settings||{}; S.settings.shopType=el.dataset.v; S.settings.mods=[...MOD_DEFAULT[el.dataset.v]]; S.settings.shopAsked=true; audit(`Ladentyp: ${(SHOP_TYPES.find(t=>t[0]===el.dataset.v)||[])[1]}`); save(); render(); toast('Bereiche angepasst – weitere unter Alle Bereiche → Ladentyp & Module'); },
   shopTypeLater(){ S.settings=S.settings||{}; S.settings.shopAsked=true; save(); render(); },
   bmView(el){ ui.bmView=el.dataset.v; render(); },
   bmToggle(el){ const d=el.closest('details'); ui.bmOpen=!(d&&d.open); render(); },
@@ -6710,7 +6709,7 @@ const ACT = {
     <div><h3>So geht nichts mehr verloren</h3><ol style="margin:6px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:6px">
       <li>Immer auf <b>einem</b> Weg öffnen: in Safari den GitHub-Link als Lesezeichen speichern und nur darüber öffnen.</li>
       <li>Nach jedem Fitting: <b>Sicherung herunterladen</b> (unten) und in iCloud Drive ablegen.</li>
-      <li>Auf einem anderen Gerät: Sicherung dort über Mehr → Sicherung laden einspielen.</li>
+      <li>Auf einem anderen Gerät: Sicherung dort über Alle Bereiche → Sicherung laden einspielen.</li>
       <li>Dauerhafte Lösung: Speicherung in der Cloud mit Anmeldung (Punkt 5 aus dem Plan, braucht deine Freigabe).</li></ol></div>
     <div class="row"><button class="btn primary" data-act="exportData">Sicherung herunterladen</button><button class="btn" data-act="exportCopy">${ic('copy')}Als Text kopieren</button></div>
     <p class="faint13">Adresse: ${esc(location.host||'lokale Datei')} · Speichertest: ${storageTest()?'funktioniert':'fehlgeschlagen'}</p></div>`); },
@@ -6741,7 +6740,7 @@ const ACT = {
   exportCsv(){ try{ download(`fyf-fittings-${today()}.csv`,sessionsCsv(),'text/csv;charset=utf-8'); toast('Tabelle erstellt'); }catch(e){ toast('Export nicht möglich',true); } },
   shareReport(el){ const s=sess(el.dataset.id); const t=reportText(s); if(navigator.share){ navigator.share({title:'Fitting-Bericht',text:t}).catch(()=>{}); } else copyText(t); },
   setExtra(el){ S.settings=S.settings||{}; S.settings.extra=el.dataset.v==='1'; save(); render(); toast(S.settings.extra?'Zusatzbereiche eingeblendet':'Zusatzbereiche ausgeblendet'); },
-  removeDemo(){ openDrawer('Beispielkunden entfernen',`<div class="stack"><p>Entfernt werden die 4 erfundenen Kunden mit ihren Rädern, Fittings, Werkstattaufträgen und Beispiel-Lagerartikeln.</p><div class="notice">${ic('info')}<div>Deine eigenen Kunden, Räder und Fittings bleiben. Vorher wird automatisch eine Sicherung in diesem Browser angelegt (Mehr → Deine Daten sichern).</div></div><div class="row"><button class="btn danger" data-act="removeDemoConfirm">Beispielkunden entfernen</button><button class="btn" data-act="close">Abbrechen</button></div></div>`); },
+  removeDemo(){ openDrawer('Beispielkunden entfernen',`<div class="stack"><p>Entfernt werden die 4 erfundenen Kunden mit ihren Rädern, Fittings, Werkstattaufträgen und Beispiel-Lagerartikeln.</p><div class="notice">${ic('info')}<div>Deine eigenen Kunden, Räder und Fittings bleiben. Vorher wird automatisch eine Sicherung in diesem Browser angelegt (Alle Bereiche → Deine Daten sichern).</div></div><div class="row"><button class="btn danger" data-act="removeDemoConfirm">Beispielkunden entfernen</button><button class="btn" data-act="close">Abbrechen</button></div></div>`); },
   removeDemoConfirm(){ const n=removeDemo(); mediaGC(); closeDrawer(); render(); toast(`${n} Beispielkunden entfernt. Deine Einträge sind geblieben.`); },
   menu(){ document.getElementById('side').classList.toggle('open'); },
   close(){ closeDrawer(); closeMenu(); },
@@ -6771,6 +6770,7 @@ const ACT = {
   liveNoteDel(el){ const s=sess(el.dataset.id); (s.liveNotes||[]).splice(Number(el.dataset.i),1); save(); render(); },
   addComp(el){ const s=sess(el.dataset.id); const f=checkFindings(s).find(x=>x.title===el.dataset.t); s.comp.push({t:`${f.title} – ${f.text.split('.')[0]}`,status:'geplant'}); audit(`Ausgleich eingeplant: ${f.title}`,s.id); save(); render(); toast('Ausgleich eingeplant'); },
   prepChange(el){ ui.prepKey=el.dataset.key; ui.prepVal=el.dataset.v||''; ui.prepReason=el.dataset.reason||''; render(); const h=document.getElementById('changeHead'); if(h) h.scrollIntoView({behavior:'smooth',block:'start'}); const v=document.getElementById('m_val_after'); if(v) v.focus({preventScroll:true}); },
+  reloadApp(){ location.reload(); },
   exportData(){ S.lastBackup=nowStamp(); save(); setTimeout(render,0); const txt=JSON.stringify({app:'FYF',exported:nowStamp(),data:S}); try{ const blob=new Blob([txt],{type:'application/json'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=`fyf-sicherung-${today()}.json`; document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href); a.remove();},1000); toast('Sicherung erstellt. Falls kein Download startet: „Als Text kopieren“ nutzen'); }catch(e){ toast('Download nicht möglich – bitte „Als Text kopieren“ nutzen',true); } },
   exportCopy(){ S.lastBackup=nowStamp(); save(); setTimeout(render,0); copyText(JSON.stringify({app:'FYF',exported:nowStamp(),data:S})); toast('Sicherung kopiert – füge sie z. B. in eine Notiz oder Mail an dich ein'); },
   importText(){ const t=document.getElementById('importText').value.trim(); if(!t){ toast('Bitte zuerst den Sicherungstext einfügen',true); return; } importJson(t); },
@@ -6912,7 +6912,7 @@ const ACT = {
   compareCustomer(el){ const ss=sessOf(el.dataset.id).filter(s=>Object.keys(s.before).length); if(ss.length>=2){ui.cmpA=ss[ss.length-2].id; ui.cmpB=ss[ss.length-1].id;} closeDrawer(); go('verlauf'); },
   consent(el){ const c=cust(el.dataset.id); openDrawer('Einwilligung',`<div class="stack">
     <div class="notice warn">${ic('warn')}<div>Mustertext für die Demo, keine Rechtsberatung. Vor dem Einsatz mit echten Kunden von einer Fachperson für Datenschutz prüfen lassen.</div></div>
-    <article class="panel"><div class="panel-b stack" style="font-size:14px">${CONSENT_TEXT.replace('%%SHOP%%',esc(S.shop&&S.shop.name?[S.shop.name,S.shop.addr].filter(Boolean).join(', '):'[Name und Anschrift deines Ladens – unter Mehr → Dein Laden eintragen]'))}</div></article>
+    <article class="panel"><div class="panel-b stack" style="font-size:14px">${CONSENT_TEXT.replace('%%SHOP%%',esc(S.shop&&S.shop.name?[S.shop.name,S.shop.addr].filter(Boolean).join(', '):'[Name und Anschrift deines Ladens – unter Alle Bereiche → Dein Laden eintragen]'))}</div></article>
     <form class="stack" data-form="consent" data-id="${c.id}">
       <label class="row" style="align-items:flex-start;flex-wrap:nowrap"><input type="checkbox" name="basic" required style="margin-top:4px"><span>Ich bin einverstanden, dass meine Kontaktdaten, Körpermaße und Fahrradeinstellungen für das Bikefitting gespeichert werden.</span></label>
       <label class="row" style="align-items:flex-start;flex-wrap:nowrap"><input type="checkbox" name="health" style="margin-top:4px"><span>Ich bin ausdrücklich einverstanden, dass auch gesundheitsbezogene Angaben (Beschwerden, Ergebnisse des Körperchecks) gespeichert werden. Freiwillig.</span></label>
@@ -7285,9 +7285,9 @@ if((location.hash||'').indexOf('#pass=')===0){ const ph=location.hash.slice(6); 
 else go(VIEWS[start]?start:'dashboard');
 /* ===================== Plattform-Ausbau (v.65) ===================== */
 // Marke an einer Stelle. Der Name der Dachmarke ist noch nicht entschieden (Platzhalter).
-const BRAND={platform:'PLATFORM BRAND',fit:'Bikey',placeholder:true};
+const BRAND={platform:'Bikey',fit:'Bikey',placeholder:false};
 const cloudReady=()=>!!(CL&&CL.session&&CL.tenant);
-const noCloudHtml=what=>panel('',`<div class="notice">${ic('info')}<span>${what} braucht die Cloud-Speicherung. Einrichten unter <button class="btn sm ghost" data-nav="mehr">Mehr → Cloud-Speicherung</button>.</span></div>`);
+const noCloudHtml=what=>panel('',`<div class="notice">${ic('info')}<span>${what} braucht die Cloud-Speicherung. Einrichten unter <button class="btn sm ghost" data-nav="mehr">Alle Bereiche → Cloud-Speicherung</button>.</span></div>`);
 const errMap={FYF_BAD_SLUG:'Adresse (Kurzname) bitte nur mit Buchstaben, Zahlen und Bindestrich, 3–60 Zeichen',FYF_SLUG_TAKEN:'Diese Adresse ist schon vergeben',FYF_NOT_VERIFIED:'Dein Laden ist noch nicht geprüft, oder deine Rolle darf das nicht (Admin oder Fitter)',FYF_OWN_OFFER:'Das ist dein eigenes Angebot',FYF_RATE:'Zu viele Anfragen, bitte später erneut'};
 const netErr=e=>{ const m=String(e&&e.message||e||''); const k=Object.keys(errMap).find(k=>m.includes(k)); return k?errMap[k]:clErrText(m).replace('team.sql','netz.sql'); };
 
@@ -7332,7 +7332,7 @@ const FEATURES=[
  ['Kundenportal','Persönlicher Link ohne Konto: Räder, Einstellungen, Fittings, Fahrradpass, Feedback',1],
  ['Datenbank-Tabellen','Lesekopie in Tabellen bei jedem Speichern. Schreiben weiter als ein Datensatz je Laden',6]];
 VIEWS.module = () => `
-  ${head('Stand aller Funktionen',`${esc(BRAND.platform)} (Name noch offen) mit ${esc(BRAND.fit)}. Jede Funktion mit ehrlichem Stand. „Fertig“ heißt: läuft und ist automatisch getestet – im Alltag eines echten Ladens ist noch nichts erprobt (Stand vor dem ersten Kunden).`)}
+  ${head('Stand aller Funktionen',`Alle Bereiche von ${esc(BRAND.platform)} mit ehrlichem Stand. „Fertig“ heißt: läuft und ist automatisch getestet – im Alltag eines echten Ladens ist noch nichts erprobt (Stand vor dem ersten Kunden).`)}
   ${panel('Module & Bereiche',`<p class="muted m0 mb8">Ein Schalter gilt für alle Bereiche eines Moduls. „Standard Fitting-Studio“ setzt Start, Kunden, Fitting, Berichte, Termine.</p><div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:10px"><button class="btn sm primary" data-act="modPreset">${ic('fit')}Standard Fitting-Studio</button><button class="btn sm" data-act="modAll">${ic('check')}Alles zeigen</button></div>${moduleSwitchHtml()}`)}
   ${panel('Legende',`<div class="grid g3">${Object.keys(ST6).map(k=>`<div class="row" style="flex-wrap:nowrap;align-items:flex-start;gap:8px">${st6(k)}<span class="muted13">${esc(ST6[k][2])}</span></div>`).join('')}</div>`)}
   ${panel('',`<div class="stack" style="gap:0">${FEATURES.map(([n,d,s])=>`<div class="row" style="justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line,#e5e0d8);flex-wrap:wrap"><span style="flex:1 1 240px"><b style="font-weight:600">${esc(n)}</b><br><span class="muted13">${esc(d)}</span></span>${st6(s)}</div>`).join('')}</div>`)}`;
@@ -7677,8 +7677,8 @@ Object.assign(CHG,{
   async trOfferStatus(el){ const o=TR.offers.find(x=>x.id===el.dataset.id); if(!o) return; try{ await clApi('/rest/v1/rpc/trade_offer_save',{method:'POST',body:JSON.stringify({p:{...o,status:el.value}})}); o.status=el.value; toast('Gespeichert'); }catch(e){ toast(netErr(e),true); } },
   async platSet(el){ try{ await clApi('/rest/v1/rpc/platform_set',{method:'POST',body:JSON.stringify({p_tenant:el.dataset.id,p_field:el.dataset.f,p_on:el.checked})}); toast('Gespeichert'); }catch(e){ toast(netErr(e),true); el.checked=!el.checked; } }
 });
-DENY.Fitter.push('lifeDel','profileSave'); DENY.Mitarbeiter.push('lifeDel','payUndo','impGo','supEdit','stocktake');
-DENY_FORM.Fitter.push('profileSave'); DENY_FORM.Mitarbeiter.push('payAdd','profileSave','supplier','stocktake','locAdd');
+['Fitter','Werkstattleitung','Verkauf','Filialleitung'].forEach(r=>DENY[r].push('lifeDel','profileSave')); DENY.Mitarbeiter.push('lifeDel','payUndo','impGo','supEdit','stocktake'); DENY.Buchhaltung.push('lifeDel','impGo','supEdit','stocktake');
+['Fitter','Werkstattleitung','Verkauf','Filialleitung'].forEach(r=>DENY_FORM[r].push('profileSave')); DENY_FORM.Mitarbeiter.push('payAdd','profileSave','supplier','stocktake','locAdd'); DENY_FORM.Buchhaltung.push('profileSave','supplier','stocktake','locAdd');
 
 /* Bereiche in vorhandene Seiten einhängen */
 const _lager=VIEWS.lager; VIEWS.lager=()=>_lager()+wawiHtml();
@@ -7734,7 +7734,7 @@ Object.assign(ACT,{
     else { w.status='Kostenvoranschlag'; w.log.push({time:nowStamp(),text:'Kunde hat den Kostenvoranschlag abgelehnt'}); }
     if(w.kva) w.kva.done=w.kva.done||'manuell'; audit(`${w.id}: Freigabe ${el.dataset.v==='ok'?'erteilt':'abgelehnt'} (manuell)`); save(); woDrawer(w.id); render(); }
 });
-DENY.Mitarbeiter.push('woManual');
+DENY.Mitarbeiter.push('woManual'); DENY.Buchhaltung.push('woManual');
 FEATURES.forEach(f=>{ if(f[0]==='Werkstatt'){ f[1]='Aufträge, Kostenvoranschlag, Kundenfreigabe per Link (mit Cloud) oder persönlich, Wartung. Werkstatt-Kalender fehlt'; f[2]=2; } if(f[0]==='Anfragen') f[1]='Anfrage an den Laden ohne Konto, Spam-Schutz, Posteingang, Hinweis im Dashboard und am Menü'; });
 
 /* ---------- Kalender mit Kapazität, Terminwünsche, Bestand je Filiale, Unternehmensstruktur, Kundenportal (v.70) ---------- */
@@ -7873,7 +7873,7 @@ Object.assign(FORMS,{
 { const st=ACT.stock; ACT.stock=function(el){ const x=S.inventory.find(i=>i.sku===el.dataset.sku), before=x?x.stock:0; st.call(this,el); if(x&&x.stock!==before){ locAdjust(x,x.stock-before); save(); } }; }
 { const lg=VIEWS.lager; VIEWS.lager=()=>lg()+stockLocHtml(); }
 { const mh=VIEWS.mehr; VIEWS.mehr=()=>mh()+(locations().length?panel('Unternehmensstruktur',orgHtml()):''); }
-DENY.Mitarbeiter.push('apptDel','stockMove'); DENY_FORM.Mitarbeiter.push('capSave','stockMove','orgSave');
+DENY.Mitarbeiter.push('apptDel','stockMove'); DENY_FORM.Mitarbeiter.push('capSave','stockMove','orgSave'); DENY.Buchhaltung.push('apptDel','stockMove'); DENY_FORM.Buchhaltung.push('capSave','stockMove','orgSave');
 FEATURES.forEach(f=>{ if(f[0]==='Termine'){ f[1]='Kalender mit Wochenansicht, Kapazität je Mitarbeiter, Werkstatt-Auslastung, Terminwünsche aus der Profilseite übernehmen, Bestätigung per Nachricht'; f[2]=1; }
   if(f[0]==='Filialen'){ f[1]='Filialen, Gerät einer Filiale zuordnen, Vergleich, Bestand je Filiale, Umlagerung'; f[2]=1; }
   if(f[0]==='Unternehmensgruppen'){ f[1]='Gruppe → Unternehmen → Marke → Filiale innerhalb eines Kontos. Mehrere getrennte Konten unter einer Gruppe: noch nicht'; f[2]=2; }
@@ -8040,7 +8040,7 @@ Object.assign(ACT,{
   remDone(el){ remMark(el.dataset.k,el.dataset.id); audit('Erinnerung verschickt'); save(); closeDrawer(); render(); toast('Erledigt'); },
   onboardHide(){ S.onboardDone=1; save(); render(); },
   woChk(el){ const w=S.workshop.find(x=>x.id===el.dataset.id); const x=w&&w.checklist&&w.checklist[Number(el.dataset.i)]; if(!x) return; x.ok=el.checked; x.at=el.checked?nowStamp():''; save(); },
-  woReview(el){ const w=S.workshop.find(x=>x.id===el.dataset.id); if(!w) return; if(!(S.shop&&/^https:\/\//.test(S.shop.reviewUrl||''))){ toast('Erst unter Mehr → Dein Laden den Link zu deinen Google-Bewertungen eintragen',true); return; }
+  woReview(el){ const w=S.workshop.find(x=>x.id===el.dataset.id); if(!w) return; if(!(S.shop&&/^https:\/\//.test(S.shop.reviewUrl||''))){ toast('Erst unter Alle Bereiche → Dein Laden den Link zu deinen Google-Bewertungen eintragen',true); return; }
     remMark('review',w.id); save(); openDrawer('Um Bewertung bitten',`<div class="stack">${msgButtons(reviewText(w),cust(w.customerId))}<p class="faint13 m0">Die Bitte geht an jeden Kunden gleich – egal wie zufrieden er ist. So verlangen es die Google-Regeln.</p></div>`); },
   intakeNew(){ openDrawer('Rad annehmen',`<form class="form" data-form="intakeStart"><div class="field wide"><label for="in_b">Fahrrad</label><select class="input" id="in_b" name="bid" required><option value="">Fahrrad wählen</option>${S.bikes.filter(b=>b.id).map(b=>`<option value="${b.id}">${esc(cust(b.customerId).name)} · ${esc(bikeName(b))}</option>`).join('')}</select></div><div class="field wide"><label for="in_t">Auftrag</label><input class="input" id="in_t" name="title" required placeholder="z. B. Inspektion, Bremsen quietschen"></div><div class="wide row"><button class="btn primary" type="submit">Weiter zur Annahme</button><span class="faint13">Neuer Kunde? Erst unter Kunden anlegen.</span></div></form>`); },
   intakeOpen(el){ intakeDrawer(el.dataset.id); },
@@ -8193,7 +8193,7 @@ async function stPush(w,silent){ if(!cloudReady()||!needDb(10,silent)) return nu
   catch(e){ if(!silent) toast(e.offline?'Keine Verbindung':clErrText(e.message),true); return null; } }
 function stText(w){ const c=cust(w.customerId)||{}, b=bike(w.bikeId)||{}; return `Hallo ${firstName(c)},\nhier siehst du jederzeit, wie weit dein ${bikeName(b)} ist (${w.title}):\n${stLink(w.st.token)}\n\nWir melden uns, sobald es abholbereit ist.\n\nViele Grüße\n${shopName()||''}`; }
 Object.assign(ACT,{
-  async stShare(el){ const w=S.workshop.find(x=>x.id===el.dataset.id); if(!w) return; if(!cloudReady()){ toast('Live-Status braucht die Cloud-Speicherung (Mehr → Rolle und Datenspeicherung)',true); return; }
+  async stShare(el){ const w=S.workshop.find(x=>x.id===el.dataset.id); if(!w) return; if(!cloudReady()){ toast('Live-Status braucht die Cloud-Speicherung (Alle Bereiche → Rolle und Datenspeicherung)',true); return; }
     const tk=await stPush(w); if(!tk) return; if(!w.log.some(l=>l.text==='Live-Status-Link erstellt')) w.log.push({time:nowStamp(),text:'Live-Status-Link erstellt'}); audit(`${w.id}: Live-Status-Link`); save();
     openDrawer('Live-Status an den Kunden',`<div class="stack"><p class="muted" style="margin:0;font-size:14px">Der Kunde sieht über den Link, wo sein Rad gerade steht – ohne Anruf. Jeder Statuswechsel hier wird automatisch übernommen. Der Link gilt 90 Tage nach der letzten Änderung.</p>
       ${msgButtons(stText(w),cust(w.customerId))}<div class="around"><button class="btn sm" data-act="stCopy" data-id="${w.id}">Link kopieren</button><a class="btn sm ghost" href="${esc(stLink(tk))}" target="_blank" rel="noopener">Vorschau öffnen</a><button class="btn sm ghost" data-act="openWO" data-id="${w.id}">Zum Auftrag</button></div></div>`); },
@@ -8293,12 +8293,17 @@ function fyfAsk(title,text,okLabel){ return new Promise(resolve=>{ let done=fals
   el.setAttribute('role','dialog'); el.setAttribute('aria-modal','true'); el.setAttribute('aria-label',String(title||''));
   el.style.cssText='position:fixed;inset:0;z-index:2147483000;background:rgba(15,20,25,.45);display:flex;align-items:flex-end';
   el.innerHTML=`<div style="background:var(--surface,#fff);color:var(--fg,#111416);width:100%;max-width:520px;margin:0 auto;border-radius:22px 22px 0 0;padding:22px 22px calc(22px + env(safe-area-inset-bottom));border:1px solid var(--line,#e6e6e2);border-bottom:0;box-shadow:0 -20px 50px -20px rgba(0,0,0,.5)"><div style="font-size:19px;font-weight:750;line-height:1.25">${esc(title||'')}</div>${text?`<p style="margin:8px 0 0;color:var(--muted,#5c626a);font-size:14px;line-height:1.5">${esc(text)}</p>`:''}<div style="display:grid;gap:10px;margin-top:18px"><button type="button" data-ok style="font:inherit;font-weight:650;border:0;border-radius:999px;padding:14px;background:var(--accent,#e8620f);color:var(--accent-ink,#fff)">${esc(okLabel||'Ja')}</button><button type="button" data-no style="font:inherit;font-weight:650;border:1px solid var(--line,#e6e6e2);border-radius:999px;padding:14px;background:transparent;color:var(--fg,#111416)">Abbrechen</button></div></div>`;
-  const fin=v=>{ if(done) return; done=true; try{ el.remove(); }catch(e){} resolve(v); };
+  const prev=document.activeElement; let mo=null;
+  const fin=v=>{ if(done) return; done=true; try{ mo&&mo.disconnect(); }catch(e){} try{ el.remove(); }catch(e){} try{ prev&&prev.focus&&prev.focus({preventScroll:true}); }catch(e){} resolve(v); };
   el.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-ok],[data-no]'); if(!b){ if(e.target===el) fin(false); return; } fin(b.hasAttribute('data-ok')); });
+  el.addEventListener('keydown',e=>{ if(e.key==='Escape'){ e.preventDefault(); fin(false); }
+    if(e.key==='Tab'){ const bs=[...el.querySelectorAll('button')]; if(!bs.length) return; const i=bs.indexOf(document.activeElement);
+      if(e.shiftKey&&i<=0){ e.preventDefault(); bs[bs.length-1].focus(); } else if(!e.shiftKey&&i===bs.length-1){ e.preventDefault(); bs[0].focus(); } } });
   document.body.appendChild(el);
-  const mo=new MutationObserver(()=>{ if(!el.isConnected) fin(false); }); mo.observe(document.body,{childList:true}); }); }
+  mo=new MutationObserver(()=>{ if(!el.isConnected) fin(false); }); mo.observe(document.body,{childList:true});
+  setTimeout(()=>{ const no=el.querySelector('[data-no]')||el.querySelector('[data-ok]'); no&&no.focus({preventScroll:true}); },30); }); }
 Object.assign(FORMS,{
-  async qrPass(f,d){ const b=bike(f.dataset.id); if(!b) return; if(!cloudReady()){ toast('Der QR-Fahrradpass braucht die Cloud-Speicherung (Mehr → Rolle und Datenspeicherung)',true); return; } if(!needDb(10)) return;
+  async qrPass(f,d){ const b=bike(f.dataset.id); if(!b) return; if(!cloudReady()){ toast('Der QR-Fahrradpass braucht die Cloud-Speicherung (Alle Bereiche → Rolle und Datenspeicherung)',true); return; } if(!needDb(10)) return;
     if(d.get('consent')!=='on'){ toast('Bitte die Zustimmung des Besitzers bestätigen',true); return; }
     const was=b.qr?{...b.qr}:null; b.qr={...(b.qr||{}),vis:String(d.get('vis')||'shops'),stolen:d.get('stolen')==='on',consent:(b.qr&&b.qr.consent)||today()};
     const c=await passPush(b); if(!c){ if(was) b.qr={...was,moved:b.qr.moved}; else delete b.qr; save(); if(b.qr&&b.qr.moved) ACT.qrPass({dataset:{id:b.id}}); return; }
@@ -8604,7 +8609,7 @@ VIEWS.passport=()=>{ const P=S.bikes.filter(b=>b.qr&&b.qr.code), act=P.filter(b=
   const base=location.origin+location.pathname.replace(/[^/]*$/,''), cl=cloudReady();
   const K=(n,l)=>`<div class="kpi"><div class="k">${l}</div><div class="v">${n}</div></div>`;
   return `${head('Bikey Pass','Der digitale Lebenslauf jedes Rads: QR-Aufkleber, Service-Geschichte, Diebstahl-Abgleich, Besitzerwechsel. Für Läden und Radfahrer kostenlos.')}
-  ${cl?'':`<div class="notice">${ic('info')}<span>Der Fahrradpass braucht die Cloud-Speicherung (Mehr → Rolle und Datenspeicherung).</span></div>`}
+  ${cl?'':`<div class="notice">${ic('info')}<span>Der Fahrradpass braucht die Cloud-Speicherung (Alle Bereiche → Rolle und Datenspeicherung).</span></div>`}
   <div class="kpis">${K(act.length,'Pässe aktiv')}${K(pub,'öffentlich sichtbar')}${K(stol.length,'als gestohlen gemeldet')}${K(sale.length,'Gebrauchträder angeboten')}</div>
   ${stol.length?panel('Als gestohlen gemeldet',`<div class="list">${stol.map(b=>`<div class="li click" data-act="openBike" data-id="${b.id}"><div class="grow"><div class="t">${esc(bikeName(b))}</div><div class="sub">${esc((cust(b.customerId)||{}).name||'')} · ${esc(b.qr.code)}</div></div><span class="chip warn">gestohlen</span></div>`).join('')}</div>`):''}
   ${panel('Rad scannen oder Code eingeben',`<p class="muted" style="margin:0 0 8px;font-size:13.5px">QR-Aufkleber mit der iPhone-Kamera scannen – oder den 8-stelligen Code eingeben. Du siehst die Geschichte (auch von anderen Werkstätten), trägst Arbeit nach oder übernimmst den Pass mit Teil II.</p><div class="row" style="gap:6px;flex-wrap:nowrap"><input class="input mono" id="passCode" maxlength="9" placeholder="z. B. K7QM3XPA" autocapitalize="characters" autocomplete="off" style="text-transform:uppercase;max-width:200px"><button class="btn" data-act="passLookup">Öffnen</button></div>`)}
@@ -8619,7 +8624,7 @@ TITLES.passport='Bikey Pass'; AREA_OF.passport='Kunden & Räder';
 // Werkstatt: kurzer Verweis statt doppelter Felder
 { const W4=VIEWS.werkstatt; VIEWS.werkstatt=()=>W4()+panel('Bikey Pass',`<p class="muted" style="margin:0 0 8px;font-size:13.5px">QR-Code eines Rads öffnen, Rahmennummer auf Diebstahl prüfen, Pass anlegen.</p><button class="btn sm" data-nav="passport">${ic('quality')} Zum Fahrradpass</button>`); }
 // Dashboard: Kachel
-{ const FT=FEATURES.find(f=>f[0]==='BikePassport'); if(FT){ FT[1]='Digitale Akte je Fahrrad – jetzt als Bikey Pass mit eigenem Bereich'; } }
+{ const FT=FEATURES.find(f=>f[0]==='Bikey Pass'); if(FT){ FT[1]='Digitale Akte je Fahrrad – jetzt als Bikey Pass mit eigenem Bereich'; } }
 
 /* ===================== v.94 Fahrradpass: Ausstattung aus der Werkstatt + Akku-Werte vom Check in den Pass (die Pass-App übernimmt sie automatisch) ===================== */
 { const PL5=passPayload; passPayload=function(b){ const p=PL5(b); if(p&&p.bike&&b){ const pp=b.parts||{}, o={}; PART_F.forEach(([k,l,u])=>{ const v=pp[k]; if(v!==''&&v!=null){ const t=String(v).trim().slice(0,60); o[k]=u&&/^[\d.,]+$/.test(t)?t+' '+u:t; } }); if(Object.keys(o).length) p.bike.parts=o; const pl=(S.services||[]).filter(x=>x.bikeId===b.id&&x.task&&x.next).map(x=>({task:String(x.task).slice(0,60),interval:String(x.interval||'').slice(0,30),next:x.next,last:x.last||null})).slice(0,10); if(pl.length) p.plan=pl; } return p; }; }
@@ -8710,7 +8715,7 @@ Object.assign(ACT,{ reissueClear(){ ui.reissue=null; render(); }, reissuePrint()
 
 /* ===================== v.97 Partnerseite: Sichtbarkeit prüfen (warum ist mein Laden nicht zu finden?) ===================== */
 async function visCheck(){ const I=[]; const FIT=/fitting|cleat|sattel.*analyse|schuh|quick-?fit|triathlon/i, SALE=/^verkauf|^gebrauchträder$/i;
-  if(!cloudReady()){ ui.vis=[['bad','Nicht mit Bikey Cloud verbunden','Unter „Mehr → Bikey Cloud“ verbinden und anmelden. Ohne Cloud gibt es keinen Eintrag auf der Partnerseite.']]; render(); return; }
+  if(!cloudReady()){ ui.vis=[['bad','Nicht mit Bikey Cloud verbunden','Unter „Alle Bereiche → Bikey Cloud“ verbinden und anmelden. Ohne Cloud gibt es keinen Eintrag auf der Partnerseite.']]; render(); return; }
   ui.vis=[['info','Prüfe …','']]; render();
   let own=null, pub=null, err='';
   try{ const r=await clApi(`/rest/v1/dealer_profiles?tenant_id=eq.${CL.tenant}&select=slug,published,name,city,zip,services,features,partner`); own=(r||[])[0]||null; }catch(e){ err=e.offline?'Keine Verbindung':netErr(e); }
@@ -10089,7 +10094,7 @@ VIEWS.erinnerung=()=>`${head('Service-Erinnerung','Kunden mit Fahrradpass per Wh
 /* ===== v.223 Auftritte: zweite Filiale und eigene Marke im selben Konto (Plan docs/FILIALEN-MARKEN-PLAN.md) =====
    Ein Konto, ein Dashboard. Filialen erscheinen auch im Händlerfinder, Marken nur im Marktplatz (dort mit Markenname). */
 function acts(){ S.acts=S.acts||[]; return S.acts; }
-/* Anbieter-Liste: eigene Auftritte + die schon vorhandenen Filialen aus dem Konto (Mehr → Filialen) */
+/* Anbieter-Liste: eigene Auftritte + die schon vorhandenen Filialen aus dem Konto (Alle Bereiche → Filialen) */
 function allActs(){ const A=acts().slice();
   try{ locations().forEach(l=>{ if(!l||!l.name) return; const id='loc:'+(l.id||l.name);
     if(A.some(a=>a.id===id||String(a.name).toLowerCase()===String(l.name).toLowerCase())) return;
@@ -11002,7 +11007,7 @@ FORMS.dzVelo=function(f,d){ S.settings=S.settings||{}; S.settings.velo={glid:Str
 function dzCloudHint(){ try{ if(cloudReady()) return ''; }catch(e){ return ''; }
   const own=S.customers.filter(function(c){ return !isDemoCust(c.id); }).length; if(!own) return '';
   if((S.settings||{}).cloudAsk) return '';
-  return '<section class="dn-grp" style="margin-top:14px"><div class="dn-row" style="align-items:flex-start"><div><p>Für mehrere Geräte und Mitarbeiter: Cloud einrichten</p><p class="s">'+own+' eigene Kunden liegen nur auf diesem Gerät. Freiwillig – ohne Cloud läuft die Demo weiter lokal.</p></div></div>'+
+  return '<section class="dn-grp" style="margin-top:14px"><div class="dn-row" style="align-items:flex-start"><div><p>Für mehrere Geräte und Mitarbeiter: Cloud einrichten</p><p class="s">'+own+(own===1?' eigener Kunde liegt':' eigene Kunden liegen')+' nur auf diesem Gerät. Freiwillig – ohne Cloud läuft die Demo weiter lokal.</p></div></div>'+
   '<div class="row" style="gap:6px;padding:0 14px 12px;flex-wrap:wrap"><button class="btn sm primary" data-act="dzCloudGo" style="min-height:44px">Cloud einrichten</button><button class="btn sm ghost" data-act="dzCloudLater" style="min-height:44px">Später</button></div></section>'; }
 ACT.dzCloudGo=function(){ closeDrawer(); go('mehr'); setTimeout(function(){ const e=document.getElementById('cloudBox'); if(e) e.scrollIntoView({block:'start'}); },150); };
 ACT.dzCloudLater=function(){ S.settings=S.settings||{}; S.settings.cloudAsk=true; save(); render(); toast('Später – nichts umgestellt'); };
@@ -11119,20 +11124,8 @@ try{ setTimeout(function(){ Object.assign(window.__fitframe||{},{invPayState:inv
    Bikey verschickt nichts automatisch. Die Liste steht auf „Heute“: ab 17 Uhr alles Offene,
    vorher nur, was heute oder früher fällig ist. Speicher: wie bisher im Gerät/Laden-Stand. */
 function tasks(){ S.tasks=Array.isArray(S.tasks)?S.tasks:[]; return S.tasks; }
-function dzTasksSeed(){ if(S.dzTasksSeeded) return false; S.dzTasksSeeded=true; if(tasks().length) return false;
-  const t=d=>addDays(today(),d);
-  [['Tests laufen lassen: sh tests/e2e/run.sh (t232–t237)',0,1,'Rot? Fehlermeldung schicken.'],
-   ['Sicherung ziehen: Mehr → Deine Daten sichern',0,1,'Vor jedem größeren Schritt.'],
-   ['Cloud-Rechte einspielen: Actions → „Datenbank aktualisieren“',1,1,'stand33.sql · Secret SUPABASE_DB_URL nötig.'],
-   ['Rollen in Supabase setzen (memberships.role)',1,1,'buchhaltung / verkauf / filialleitung.'],
-   ['E-Rechnung durch den KoSIT-Validator prüfen',3,1,'Erst danach an eine Firma senden.'],
-   ['Branch ausbau-dez freigeben (erst nach grünen Tests)',3,1,'Nicht gemergt, nichts veröffentlicht.'],
-   ['Kasse/TSE entscheiden: Kasse und Anbieter wählen',7,0,'docs/KASSE-TSE-PLAN.md'],
-   ['Veloconnect: Händler-Zugang beantragen',7,0,'docs/VELOCONNECT-PLAN.md'],
-   ['Paket 2: Teile reservieren – Bestand erst bei „fertig“?',7,0,'Deine Entscheidung.'],
-   ['Paket 5/7/8 planen: Heute, Kundenakte, Design, Pass-PDF',14,0,'Siehe docs/AUSBAU-DEZ.md']
-  ].forEach(function(x){ tasks().push({id:uid('task'),text:x[0],due:t(x[1]),done:false,big:!!x[2],note:x[3]||'',created:nowStamp()}); });
-  return true; }
+function dzTasksSeed(){ if(S.dzTasksSeeded) return false; S.dzTasksSeeded=true; return false; }
+/* v.341: Neue Läden starten mit leerer Aufgabenliste. Interne Entwicklungs-Aufgaben gehören nicht in die Händler-App; bereits vorhandene Aufgaben bleiben unverändert. */
 function dzEvening(){ const h=new Date().getHours(); return h>=17||h<4; }
 function dzTaskRow(t){
   return '<div class="dn-row" style="align-items:flex-start;flex-wrap:wrap"><button class="btn sm ghost" data-act="dzTaskDone" data-id="'+esc(t.id)+'" style="min-height:44px;min-width:44px" aria-label="'+(t.done?'wieder offen':'erledigt')+'">'+(t.done?ic('check'):'○')+'</button>'+

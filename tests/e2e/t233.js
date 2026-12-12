@@ -20,9 +20,14 @@ const {chromium,devices}=require('playwright'); const BASE='http://localhost:876
 
  await E(()=>window.__fitframe.ACT.woInvoice({dataset:{id:'WO-T233'}}));
  await p.waitForTimeout(350);
- t=await E(()=>document.getElementById('drawerBody').innerText.replace(/\s+/g,' '));
- console.log('2 Formular:',/Rechnung zu WO-T233/.test(t),'· Position übernommen:',/Inspektion E-Bike/.test(t));
- if(!/Inspektion E-Bike/.test(t)) bad('Position aus dem Auftrag fehlt im Rechnungsformular');
+ // Titel steht im Drawer-Kopf (.drawer-h), Positionen in sichtbaren Eingabefeldern (value, nicht innerText)
+ const kopf=await E(()=>{ const h=document.querySelector('.drawer-h'); return h?h.innerText.replace(/\s+/g,' '):''; });
+ const felder=await E(()=>[...document.querySelectorAll('#drawerBody input')].map(i=>{ const r=i.getBoundingClientRect(); return {val:i.value,sichtbar:r.width>0&&r.height>0&&getComputedStyle(i).visibility!=='hidden'}; }));
+ const pos=felder.find(f=>f.val==='Inspektion E-Bike');
+ console.log('2 Formular:',/Rechnung zu WO-T233/.test(kopf),'· Position übernommen:',!!pos,'· sichtbar:',!!(pos&&pos.sichtbar));
+ if(!/Rechnung zu WO-T233/.test(kopf)) bad('Titel „Rechnung zu WO-T233“ fehlt im Drawer-Kopf');
+ if(!pos) bad('Position aus dem Auftrag fehlt im Rechnungsformular');
+ else if(!pos.sichtbar) bad('Position im Rechnungsformular ist für Nutzer unsichtbar');
 
  await E(()=>{ const f=document.querySelector('#drawerBody form[data-form="invCreate"]'); f.querySelector('#iv_name').value='Anna Test'; f.querySelector('#iv_street').value='Weg 2'; f.querySelector('#iv_zip').value='91054'; f.querySelector('#iv_city').value='Erlangen'; f.querySelector('#iv_email').value='anna@example.com'; f.requestSubmit(); });
  await p.waitForTimeout(450);
