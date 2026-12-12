@@ -38,7 +38,7 @@
  </div>
  <h1 id="h1">Rad prüfen</h1>
  <p class="muted" id="lead">Rahmennummer, Pass-Code oder QR-Code eingeben. Es werden nur exakte Eingaben geprüft – keine Liste, keine Teiltreffer.</p>
- <p class="demo" id="demo">Demo – fiktive Daten. Ohne Server: geprüft werden nur die Beispielräder unten.</p>
+ <section class="card" role="note" style="margin-top:14px"><b>Demo – keine echte Prüfung.</b><p class="fine" id="demo" style="margin:6px 0">Geprüft werden nur drei erfundene Beispielräder auf dieser Seite. „Nicht gefunden“ bedeutet hier nicht, dass ein Rad nicht registriert oder nicht gestohlen ist.</p><a class="btn" href="rad.html#pruefen" style="text-decoration:none">Echte Prüfung im Bikey Pass öffnen</a></section>
 
  <section class="card" style="margin-top:14px">
   <div style="margin-bottom:10px">
@@ -52,7 +52,7 @@
   <p class="fine" id="rate" style="margin:10px 0 0"></p>
  </section>
 
- <div id="out" style="margin-top:14px"></div>
+ <div id="out" style="margin-top:14px" aria-live="polite"></div>
 
  <p class="fine" style="margin-top:18px" id="fine">Diese Seite zeigt nie Namen, Adresse, Telefon oder E-Mail. Nur: registriert ja/nein, Status, Marke, Modell, Farbe und – wenn der Besitzer es erlaubt – ein Foto. Höchstens 20 Abfragen pro Stunde und Gerät.</p>
  <p class="fine" style="margin-top:10px"><a href="impressum.html">Impressum</a> · <a href="datenschutz.html">Datenschutz</a></p>
@@ -65,30 +65,30 @@
  var LANG=(function(){ try{ return localStorage.getItem('fyf-pruefen-lang')==='en'?'en':'de'; }catch(e){ return 'de'; } })();
  var TXT={
   de:{h1:'Rad prüfen',lead:'Rahmennummer, Pass-Code oder QR-Code eingeben. Es werden nur exakte Eingaben geprüft – keine Liste, keine Teiltreffer.',
-   demo:'Demo – fiktive Daten. Ohne Server: geprüft werden nur die Beispielräder unten.',
+   demo:'Geprüft werden nur drei erfundene Beispielräder auf dieser Seite. „Nicht gefunden“ bedeutet hier nicht, dass ein Rad nicht registriert oder nicht gestohlen ist.',
    lq:'Rahmennummer oder Pass-Code',ph:'z. B. WS-XY-123456 oder ABCD-EF23',go:'Prüfen',scan:'QR scannen',
-   rate:'Noch {n} von 20 Abfragen in dieser Stunde.',limit:'Zu viele Abfragen. Bitte in einer Stunde noch einmal.',
-   none:'Nicht gefunden. Bitte Zeichen für Zeichen mit der Rahmennummer vergleichen.',bad:'Bitte Rahmennummer (6–20 Zeichen) oder Pass-Code (8 Zeichen) eingeben.',
+   rate:'Demo-Limit auf diesem Gerät: noch {n} von 20 Abfragen in dieser Stunde.',limit:'Demo-Limit auf diesem Gerät erreicht. Bitte in einer Stunde noch einmal.',
+   none:'In der Demo nicht gefunden. Das ist kein Beweis, dass das Rad nicht registriert oder nicht gestohlen ist. Für eine echte Prüfung den Bikey Pass öffnen.',bad:'Bitte Rahmennummer (6–20 Zeichen) oder Pass-Code (8 Zeichen) eingeben.',
    reg:'Registriert',yes:'ja',no:'nein',status:'Status',brand:'Marke',model:'Modell',color:'Farbe',photo:'Foto',photoNo:'kein Foto freigegeben',
    aktiv:'aktiv',gestohlen:'als gestohlen gemeldet',gefunden:'als gefunden gemeldet',verkauft:'verkauft / übertragen',
    rep:'Gemeldet am',place:'Ort (wie angegeben)',caseNo:'Aktenzeichen',adfc:'ADFC-Codierung',codiert:'codiert',nicht:'nicht codiert',
-   contact:'Besitzer kontaktieren',msg:'Ihre Nachricht an den Besitzer (ohne Ihre Kontaktdaten)',send:'Nachricht senden',
-   sent:'Nachricht im Pass hinterlegt. Der Besitzer sieht sie dort. Es wird nichts automatisch versendet.',sentNo:'Bitte zuerst eine Nachricht schreiben.',
-   info:'Der Besitzer bekommt die Nachricht im Pass und meldet sich selbst. Diese Seite zeigt keine Besitzerdaten.',lang:'Deutsch',
-   fine:'Diese Seite zeigt nie Namen, Adresse, Telefon oder E-Mail. Nur: registriert ja/nein, Status, Marke, Modell, Farbe und – wenn der Besitzer es erlaubt – ein Foto. Höchstens 20 Abfragen pro Stunde und Gerät.',
+   contact:'Besitzer kontaktieren',msg:'Demo-Nachricht (wird nicht gesendet)',send:'Nur auf diesem Gerät speichern (Demo)',
+   sent:'Nur auf diesem Gerät gespeichert. Die Nachricht wurde nicht gesendet und der Besitzer sieht sie nicht.',sentNo:'Bitte zuerst eine Nachricht schreiben.',
+   info:'Demo: Es gibt keine Zustellung an den Besitzer. Diese Seite zeigt keine Besitzerdaten.',lang:'English',
+   fine:'Demo-Seite: Sie zeigt keine Namen, Adresse, Telefon oder E-Mail und prüft keinen echten Bestand. Das Limit von 20 Abfragen gilt nur auf diesem Gerät.',
    scanNo:'QR-Scan geht nur im Browser mit Kamera-Unterstützung. Bitte die Rahmennummer eingeben.'},
   en:{h1:'Check a bike',lead:'Enter the frame number, pass code or QR code. Only exact matches are checked – no list, no partial search.',
-   demo:'Demo – fictitious data. No server: only the example bikes below are checked.',
+   demo:'Only three invented example bikes on this page are checked. “Not found” here does not mean a bike is unregistered or not stolen.',
    lq:'Frame number or pass code',ph:'e.g. WS-XY-123456 or ABCD-EF23',go:'Check',scan:'Scan QR',
-   rate:'{n} of 20 checks left this hour.',limit:'Too many checks. Please try again in an hour.',
-   none:'Not found. Please compare the frame number character by character.',bad:'Please enter a frame number (6–20 characters) or a pass code (8 characters).',
+   rate:'Demo limit on this device: {n} of 20 checks left this hour.',limit:'Demo limit on this device reached. Please try again in an hour.',
+   none:'Not found in the demo. This does not prove the bike is unregistered or not stolen. Open Bikey Pass for a real check.',bad:'Please enter a frame number (6–20 characters) or a pass code (8 characters).',
    reg:'Registered',yes:'yes',no:'no',status:'Status',brand:'Brand',model:'Model',color:'Colour',photo:'Photo',photoNo:'no photo released',
    aktiv:'active',gestohlen:'reported stolen',gefunden:'reported found',verkauft:'sold / transferred',
    rep:'Reported on',place:'Place (as given)',caseNo:'Case number',adfc:'ADFC coding',codiert:'coded',nicht:'not coded',
-   contact:'Contact the owner',msg:'Your message to the owner (without your contact details)',send:'Send message',
-   sent:'Message stored in the pass. The owner sees it there. Nothing is sent automatically.',sentNo:'Please write a message first.',
-   info:'The owner gets the message in the pass and will contact you. This page never shows owner data.',lang:'German',
-   fine:'This page never shows name, address, phone or email. Only: registered yes/no, status, brand, model, colour and – if the owner allows – one photo. At most 20 checks per hour and device.',
+   contact:'Contact the owner',msg:'Demo message (not sent)',send:'Save on this device only (demo)',
+   sent:'Saved on this device only. The message was not sent and the owner cannot see it.',sentNo:'Please write a message first.',
+   info:'Demo: there is no delivery to the owner. This page never shows owner data.',lang:'Deutsch',
+   fine:'Demo page: it shows no name, address, phone or email and does not check a real registry. The 20-check limit applies on this device only.',
    scanNo:'QR scanning needs a browser with camera support. Please enter the frame number.'}
  };
  var t=function(k){ return (TXT[LANG][k]||TXT.de[k]||''); };
@@ -102,7 +102,9 @@
  function hits(){ var a=[]; try{ a=JSON.parse(store('fyf-pruefen-hits')||'[]'); }catch(e){ a=[]; } var now=Date.now(); a=a.filter(function(x){ return typeof x==='number'&&now-x<3600000; }); return a; }
  function hitSave(a){ store('fyf-pruefen-hits',JSON.stringify(a.slice(-40))); }
  function localPasses(){ var out=[]; try{ for(var i=0;i<localStorage.length;i++){ var k=localStorage.key(i); if(!/^fyf-pass-/.test(k)) continue; var v=JSON.parse(localStorage.getItem(k)||'null'); if(v&&v.frame) out.push(v); } }catch(e){} return out; }
- function norm(s){ return String(s||'').trim().toUpperCase().replace(/\s+/g,''); }
+ function norm(s){ return String(s||'').trim().toUpperCase().replace(/[\s-]+/g,''); }
+ function maskVal(v){ var n=norm(v); return n.length>6?n.slice(0,3)+'…'+n.slice(-3):'…'; }
+ function codeFromText(v){ var raw=String(v||'').trim(); try{ var u=new URL(raw); var h=new URLSearchParams((u.hash||'').replace(/^#/,'')); var q=u.searchParams.get('q')||u.searchParams.get('code')||h.get('c')||h.get('code')||h.get('q'); if(q) return q; var last=u.pathname.split('/').filter(Boolean).pop(); if(last&&/^[A-Za-z0-9-]{6,20}$/.test(last)) return last; }catch(e){} return raw; }
  function find(q){ var n=norm(q); if(!n) return null;
   var all=DEMO.concat(localPasses());
   for(var i=0;i<all.length;i++){ var b=all[i]; if(norm(b.frame)===n||norm(b.code)===n) return b; }
@@ -130,9 +132,9 @@
   if(b.status==='gestohlen'&&b.publicShow!==false){ rows+='<dt>'+esc(t('rep'))+'</dt><dd>'+esc(b.reported||'–')+'</dd>'+
     '<dt>'+esc(t('place'))+'</dt><dd>'+esc(b.place||'–')+'</dd>'+
     (b.caseNo?'<dt>'+esc(t('caseNo'))+'</dt><dd>'+esc(b.caseNo)+'</dd>':''); }
-  var photo=b.photo?'<img src="'+esc(b.photo)+'" alt="" style="width:100%;border-radius:16px;margin-top:12px">':'<p class="fine" style="margin:10px 0 0">'+esc(t('photoNo'))+'</p>';
-  document.getElementById('out').innerHTML='<section class="card"><div class="between" style="margin-bottom:8px"><b style="font-size:19px">'+esc(b.brand+' '+b.model)+'</b><span class="chip">'+esc(b.code||'')+'</span></div>'+
-   '<p class="fine" style="margin:0 0 10px">'+esc(b.frame)+'</p><dl class="kv">'+rows+'</dl>'+photo+
+  var photo=b.photo?'<img src="'+esc(b.photo)+'" alt="Foto des Rads" style="width:100%;border-radius:16px;margin-top:12px">':'<p class="fine" style="margin:10px 0 0">'+esc(t('photoNo'))+'</p>';
+  document.getElementById('out').innerHTML='<section class="card"><div class="between" style="margin-bottom:8px"><b style="font-size:19px">'+esc(b.brand+' '+b.model)+'</b><span class="chip">Demo</span></div>'+
+   '<p class="fine" style="margin:0 0 10px">Rahmennummer (gekürzt): '+esc(maskVal(b.frame))+'</p><dl class="kv">'+rows+'</dl>'+photo+
    (b.status==='gefunden'||b.status==='aktiv'?'<div style="margin-top:14px"><label for="m">'+esc(t('msg'))+'</label><textarea id="m" maxlength="400"></textarea><div class="row" style="margin-top:8px"><button class="btn" id="send" type="button" style="min-height:46px">'+esc(t('send'))+'</button></div><p class="fine" style="margin:8px 0 0">'+esc(t('info'))+'</p></div>':'')+
    '</section>';
   var sb=document.getElementById('send'); if(sb) sb.onclick=function(){ sendMsg(b); }; }
@@ -159,7 +161,7 @@
    createImageBitmap(f).then(function(img){
     var d=new window.BarcodeDetector({formats:['qr_code']});
     return d.detect(img);
-   }).then(function(r){ inp.value=''; if(!r||!r.length){ show(esc(t('none'))); return; } document.getElementById('q').value=r[0].rawValue||''; check(); })
+   }).then(function(r){ inp.value=''; if(!r||!r.length){ show(esc(t('none'))); return; } document.getElementById('q').value=codeFromText(r[0].rawValue||''); check(); })
    .catch(function(){ show(esc(t('scanNo'))); });
   };
   inp.click();

@@ -55,3 +55,7 @@ Falls der Knopf „Run workflow“ am iPhone fehlt: in Safari über das **aA**-M
 ## Stand 38 (07.12.2026) – Beiträge automatisch freigeben
 - `stand38.sql`: Tabelle `platform_settings`, Funktionen `posts_auto_approve`, `posts_auto_approve_set`, Trigger auf `market_posts`. Wartende Beiträge werden beim Einspielen freigegeben.
 - Ausschalten: Software → Händlernetzwerk → Newsfeed & Anzeigen → „Ausschalten“.
+
+## Stand 39 (11.12.2026) – Alle sieben Teamrollen
+- `stand39.sql`: Werkstattleitung wieder in Rollen-Prüfregel, Einladungen und Finanzfilter aufgenommen (Stand 33 hatte sie versehentlich herausgenommen). Werkstattleitung sieht Werkstatt/Lager/Einkauf, aber keine Rechnungen, Zahlungen und Umsätze; Schreibschutz dafür ergänzt. Buchhaltung bleibt ohne Kunden-/Körperdaten. Keine Daten werden gelöscht.
+- Einspielen: **Actions → „Datenbank aktualisieren“ → Run workflow**. Die App erwartet Stand 39.

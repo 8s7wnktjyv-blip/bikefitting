@@ -18,12 +18,15 @@ const {chromium,devices}=require('playwright'); const BASE='http://localhost:876
  // E-Mail-Text für Lieferant mit Adresse
  await E(()=>{ const b=[...document.querySelectorAll('[data-act="dzOrderMail"]')].find(b=>b.dataset.sup==='sup1'); b.click(); });
  await p.waitForTimeout(300);
- t=await E(()=>document.getElementById('drawerBody').innerText.replace(/\s+/g,' '));
+ // Titel steht im Drawer-Kopf (.drawer-h), Bestelltext in sichtbarer Textarea (value, nicht innerText)
+ t=await E(()=>{ const h=document.querySelector('.drawer-h'); return h?h.innerText.replace(/\s+/g,' '):''; });
+ const bestell=await E(()=>{ const ta=document.querySelector('#drawerBody textarea'); if(!ta) return {val:'',sichtbar:false}; const r=ta.getBoundingClientRect(); return {val:ta.value,sichtbar:r.width>0&&r.height>0&&getComputedStyle(ta).visibility!=='hidden'}; });
  const link=await E(()=>{ const a=document.querySelector('#drawerBody a[href^="mailto:"]'); return a?a.getAttribute('href').slice(0,60):''; });
- console.log('2 Bestellung:',/Bestellung an Großhandel A/.test(t),'· Mail-Link:',!!link);
+ console.log('2 Bestellung:',/Bestellung an Großhandel A/.test(t),'· Mail-Link:',!!link,'· Artikel sichtbar:',/Kette 11-fach/.test(bestell.val)&&bestell.sichtbar);
  if(!/Bestellung an Großhandel A/.test(t)) bad('Bestellung für den Lieferanten fehlt');
  if(!link) bad('E-Mail-Link zum Lieferanten fehlt');
- if(!/Kette 11-fach/.test(t)) bad('Artikel im Bestelltext fehlt');
+ if(!/Kette 11-fach/.test(bestell.val)) bad('Artikel im Bestelltext fehlt');
+ else if(!bestell.sichtbar) bad('Bestelltext ist für Nutzer unsichtbar');
 
  // Lieferant ohne E-Mail: ehrlicher Hinweis statt Knopf
  await E(()=>{ window.__fitframe.closeDrawer(); const b=[...document.querySelectorAll('[data-act="dzOrderMail"]')].find(b=>b.dataset.sup==='sup2'); b.click(); });

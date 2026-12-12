@@ -72,6 +72,10 @@ Prüfen die wichtigsten Abläufe in iPhone-Größe gegen `mock.js` (Nachbau der 
 - `t222.js` – Marktplatz: Liste ohne Bilder, Bilder je 20 Artikel nachgeladen, Marke als Chip
 - `t223.js` – FYF Ride: Demo-Telemetrie, Mission starten/abschließen und strukturierter Vorher/Nachher-Bericht in den Live-Notizen (v.249)
 - `t224.js` – FYF Ride als eigener Hauptmenüpunkt auf Desktop, Tablet und iPhone; Start aus dem Fitting übernimmt Sitzung und Zurücknavigation (v.250)
+- `t231.js` – Geometrie-Datenbank: alle Einträge valide (Plausibilität je Radtyp: Rennrad, Gravel, Triathlon, MTB, E-Bike, Trekking), neue `geo-db.js`-Einträge streng (Rennrad/Gravel, Jahr ≥ 2025, Quelle https, 15 Spalten), Suche findet Tarmac/Grizl/Revolt
+- `t233.js` – Werkstatt: „Rechnung aus Auftrag“ übernimmt Positionen (sichtbare Felder im Formular), Rechnung mit Summe, Teile-Warnung bei zu wenig Bestand
+- `t234.js` – Lager: Bestellung je Lieferant mit sichtbarem Bestelltext und E-Mail-Link, Hinweis ohne E-Mail, Veloconnect nur vorbereitet
+- `t237.js` – Verkaufsvorbereitung über echte Bedienung („Mehr“ → „Was brauche ich?“ 149/99 €, Schulung, ROI-Rechner rechnet neu, Demo-Tour Werkstatt startet)
 
 - `t262.js` – News: Reiter „News“ im Pass und öffentlich, **nur Beiträge** (Läden, Magazine, Influencer, Firmen), Influencer-Post mit Instagram-Link („Auf Instagram ansehen“), Angebot des Ladens mit Preis, „Anzeige“ gekennzeichnet, abgelaufene und ungeprüfte weg, **Artikel aus dem Marktplatz nicht in den News**, Posten ohne Konto („Meine Posts“, Status offen), Bereich „Newsfeed & Anzeigen“ in der Software (v.304)
 - `t263.js` – Termin an den Kunden: Seite `termin.html` legt den Termin in den Kalender (Kalender-Datei fürs iPhone, Google, Outlook), Datum/Uhrzeit/Ort aus dem Link, Hinweis bei unvollständigem Link (v.309)
@@ -82,3 +86,5 @@ Läuft automatisch bei jedem Push (GitHub → Actions → „Tests“). Lokal: `
 - `t273.js` – Pass v.336: News-Karten, leere Zustände, Beitrag sofort sichtbar (auch Fehlerfall), Planer mit 3 Punkten + Höhenprofil, Bedienziele 44 px, hell/dunkel, Desktop und 320 px
 - `t274.js` – Rundtour (Start = Ziel) behält ihren Verlauf; alte kaputte Rundtouren lassen sich reparieren
 - `t275.js` – eigener Standort auf Karte und Planer (automatisch, läuft mit, ohne Freigabe still)
+- `t277.js` – v.341 P0: kein persönlicher Seed, alle sieben Rollen, unvollständige Daten heilen, pruefen.html ehrliche Demo mit Maskierung.
+- `t276.js` – v.341 Vertrauen & Klarheit: Menüpunkte bleiben, „Bikey Pass“ einheitlich, „Rad prüfen“ oben in leerer Garage, sichtbare Feldränder, Karten-Fallback bei blockierten Kacheln
