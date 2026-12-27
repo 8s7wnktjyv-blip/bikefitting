@@ -28,7 +28,7 @@ const {chromium,devices}=require('playwright'); const BASE='http://localhost:876
  // 3 Autospeichern mit Status, dann durch die Schritte
  await q.fill('#nc_n','Test Person Assistent'); await q.waitForTimeout(700);
  const pill=await q.evaluate(()=>{ const p=document.querySelector('.savepill[data-drawer]'); return p?p.textContent.trim():''; });
- console.log('3 Autospeichern:',JSON.stringify(pill)); if(!/gespeichert/.test(pill)) bad('Kein Statussignal „gespeichert“ im Assistenten');
+ console.log('3 Autospeichern:',JSON.stringify(pill)); if(!/Entwurf auf diesem Gerät/.test(pill)) bad('Kein ehrliches Entwurf-Signal im Assistenten'); if(/gespeichert/.test(pill)) bad('Pille behauptet „gespeichert“, obwohl nur Entwurf auf dem Gerät');
  await tap('ncNext');
  console.log('4 nach Weiter:',await vis());
  if(await vis()!=='1') bad('„Weiter“ zeigt nicht den zweiten Schritt');

@@ -89,3 +89,5 @@ Läuft automatisch bei jedem Push (GitHub → Actions → „Tests“). Lokal: `
 - `t277.js` – v.341 P0: kein persönlicher Seed, alle sieben Rollen, unvollständige Daten heilen, pruefen.html ehrliche Demo mit Maskierung.
 - `t276.js` – v.341 Vertrauen & Klarheit: Menüpunkte bleiben, „Bikey Pass“ einheitlich, „Rad prüfen“ oben in leerer Garage, sichtbare Feldränder, Karten-Fallback bei blockierten Kacheln
 - `t278.js` – v.342 Sicherheit: `safeUrl`/`safeImgSrc` blockieren `javascript:`, Attribut-Ausbruch, SVG-Data-URL und Zugangsdaten in URLs; präpariertes Pass-Foto löst nicht aus; Creator-Beiträge nicht automatisch freigegeben; Software Version/DB-Stand 40
+- `t279.js` – v.344 Smoke: alle Händler-Bereiche + alle 5 Pass-Menüpunkte öffnen ohne Seitenfehler/Querscroll, cfg-XSS über präparierte Links blockiert
+- `t280.js` – v.345 Fitting-Regressionen (Rennrad/Gravel): Pass-Minus −20 bleibt −20, change/Maßblatt 7.500 abgelehnt, Komma 81,5, Schritt 815 Warnung statt 7.196, Drop 140 Rennrad nicht im Bereich / Gravel-Ziel getrennt, Negation löst keine Regel aus, NaN abgelehnt, XSS-Import neutralisiert, Entwurf nach Submit gelöscht, Rescue max. 3
