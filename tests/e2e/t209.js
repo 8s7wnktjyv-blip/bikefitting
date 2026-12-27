@@ -29,7 +29,7 @@ const {chromium,devices}=require('playwright'); const BASE='http://localhost:876
  if(L[0]!=='Radhaus Erlangen') bad('nach Entfernung sortiert');
  const card=await q.evaluate(()=>{ const c=[...document.querySelectorAll('#osm .osm-c')].find(x=>/Radhaus/.test(x.innerText)); return {t:c.innerText,links:[...c.querySelectorAll('a')].map(a=>a.getAttribute('href'))}; });
  if(!/Kein Bikey-Partner/i.test(card.t)) bad('Kennzeichen „Kein Bikey-Partner“'); if(!card.links.some(h=>/^https:\/\/maps\.apple\.com\/\?daddr=49\.59,11\.005/.test(h))) bad('Route');
- if(!card.links.includes('tel:+499131123456')) bad('Anrufen'); if(!card.links.includes('https://radhaus-test.de')) bad('Website');
+ if(!card.links.includes('tel:+499131123456')) bad('Anrufen'); if(!card.links.some(h=>/^https:\/\/radhaus-test\.de\/?$/.test(h))) bad('Website');
  const west=await q.evaluate(()=>[...document.querySelectorAll('#osm .osm-c')].find(x=>/Zweirad West/.test(x.innerText)).innerHTML); if(/javascript:/i.test(west)) bad('unsichere Website-Adresse nicht als Link');
  if(await q.locator('#osm form#inq, #osm textarea').count()) bad('kein Anfrage-Formular bei OSM-Läden');
  if(!/Stand 23\.11\.2026/.test(await q.locator('#osm').innerText())) bad('Stand der Daten');

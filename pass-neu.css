@@ -454,3 +454,7 @@ html body #nc .nfs-igf input{border:0!important;background:none!important}
 :root:not([data-theme="dark"]) .hero .meta .status.bad i,
 :root:not([data-theme="dark"]) .bikecard .meta .status.bad i{background:#f87171!important}
 :root:not([data-theme="dark"]) .bikecard .meta .status.warn i{background:#fbbf24!important}
+
+/* v.348 Kontrast/Touch: Orange-Text dunkel genug (hell), hell genug (dunkel); Ziele ≥44px */
+:root[data-theme="dark"] .warn,:root[data-theme="dark"] .status.warn{color:#f0a35e!important}
+@media (pointer:coarse){.linkbtn,.st,.savepill{min-height:44px}.linkbtn{display:inline-flex;align-items:center}}

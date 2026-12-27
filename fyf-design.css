@@ -226,7 +226,7 @@ input[type="checkbox"],input[type="radio"],select{accent-color:var(--d-accent)}
   --d-faint:#8a929b;
 }}
 :root[data-theme="dark"]{--d-muted:#b6bcc4;--d-faint:#8a929b}
-:root{--faint:var(--d-faint,#8b9097)}
+:root{--faint:var(--d-faint,#5c646e)}
 /* Knöpfe und Felder: gleiche Höhe, gleicher Fokus */
 .btn,.input{min-height:44px}
 .btn.sm{min-height:36px}

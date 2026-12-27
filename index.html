@@ -15,7 +15,6 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Bikey">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<link rel="preload" href="fonts/figtree.woff" as="font" type="font/woff" crossorigin>
 <link rel="stylesheet" href="ride.css">
 <link rel="stylesheet" href="fit-test.css">
 <style>
@@ -29,7 +28,7 @@
 <style>
 /* Layout: freundliche Werkbank – helle Karten auf warmem Grund, 5 Hauptbereiche, Fitting als geführter Ablauf in Schritten */
 :root{
-  --bg:#f6f5f2; --surface:#ffffff; --surface-2:#f2f0eb; --line:#e7e3dc; --fg:#1c1f22; --muted:#5c626a; --faint:#8b9097;
+  --bg:#f6f5f2; --surface:#ffffff; --surface-2:#f2f0eb; --line:#e7e3dc; --fg:#1c1f22; --muted:#5c626a; --faint:#5c646e;
   --accent:#e8620f; --accent-ink:#ffffff; --accent-strong:#b54a08; --accent-soft:#fdf0e6; --accent-line:#f5c7a4;
   --ok:#1a8754; --ok-soft:#e5f4ec; --warn:#9a6a05; --warn-soft:#fcf3dc; --bad:#c23b3b; --bad-soft:#fbe8e8; --info:#2665a8; --info-soft:#e6eef9;
   --il-bg:#f4f2ee; --il-grid:rgba(28,31,34,.045); --il-frame:#4a5058; --il-tire:#2b2f34; --il-body:#2c3136; --il-soft:#d8d3ca; --il-skin:#eedfd0; --il-cloth:#39424a; --il-cloth2:#5b6670; --il-ink:#23292e;
@@ -39,13 +38,13 @@
   --r:14px; --side:248px; --ease:cubic-bezier(.2,.8,.2,1);
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-  --bg:#111214; --surface:#1a1c1f; --surface-2:#232629; --line:#2e3236; --fg:#eeece8; --muted:#a6abb2; --faint:#757b83;
+  --bg:#111214; --surface:#1a1c1f; --surface-2:#232629; --line:#2e3236; --fg:#eeece8; --muted:#a6abb2; --faint:#9aa3ad;
   --accent:#ff7d2e; --accent-ink:#1a0c02; --accent-strong:#ff9d5c; --accent-soft:rgba(255,125,46,.13); --accent-line:rgba(255,125,46,.42);
   --ok:#4fca93; --ok-soft:rgba(79,202,147,.13); --warn:#ebc14d; --warn-soft:rgba(235,193,77,.13); --bad:#f27777; --bad-soft:rgba(242,119,119,.13); --info:#70b3f0; --info-soft:rgba(112,179,240,.13);
   --il-bg:#1d2023; --il-grid:rgba(255,255,255,.04); --il-frame:#9aa1aa; --il-tire:#cfd3d8; --il-body:#e6e4df; --il-soft:#3a3f45; --il-skin:#cdb9a5; --il-cloth:#56606a; --il-cloth2:#77828c; --il-ink:#0d0f11;
   --glass:rgba(26,28,31,.9); --shadow:0 1px 2px rgba(0,0,0,.35); --shadow-lg:0 12px 40px rgba(0,0,0,.5); color-scheme:dark}}
 :root[data-theme="dark"]{
-  --bg:#111214; --surface:#1a1c1f; --surface-2:#232629; --line:#2e3236; --fg:#eeece8; --muted:#a6abb2; --faint:#757b83;
+  --bg:#111214; --surface:#1a1c1f; --surface-2:#232629; --line:#2e3236; --fg:#eeece8; --muted:#a6abb2; --faint:#9aa3ad;
   --accent:#ff7d2e; --accent-ink:#1a0c02; --accent-strong:#ff9d5c; --accent-soft:rgba(255,125,46,.13); --accent-line:rgba(255,125,46,.42);
   --ok:#4fca93; --ok-soft:rgba(79,202,147,.13); --warn:#ebc14d; --warn-soft:rgba(235,193,77,.13); --bad:#f27777; --bad-soft:rgba(242,119,119,.13); --info:#70b3f0; --info-soft:rgba(112,179,240,.13);
   --il-bg:#1d2023; --il-grid:rgba(255,255,255,.04); --il-frame:#9aa1aa; --il-tire:#cfd3d8; --il-body:#e6e4df; --il-soft:#3a3f45; --il-skin:#cdb9a5; --il-cloth:#56606a; --il-cloth2:#77828c; --il-ink:#0d0f11;
@@ -66,7 +65,7 @@ p{margin:0}
 .muted{color:var(--muted)} .faint{color:var(--faint)}
 
 .shell{display:grid;grid-template-columns:var(--side) minmax(0,1fr);min-height:100%}
-.side{position:sticky;top:0;height:100vh;overflow:auto;background:var(--surface);border-right:1px solid var(--line);padding:20px 14px 24px max(14px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:20px}
+.side{position:sticky;top:0;height:100vh;height:100dvh;overflow:auto;background:var(--surface);border-right:1px solid var(--line);padding:20px 14px 24px max(14px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:20px}
 .brand{display:flex;align-items:center;gap:10px;padding:0 6px}
 .brand svg{flex:none}
 .brand b{font-size:21px;font-weight:800;letter-spacing:.02em}
@@ -135,7 +134,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .field{display:flex;flex-direction:column;gap:5px;min-width:0}
 .field label{font-size:13px;color:var(--muted);font-weight:500}
 .input,select.input,textarea.input{width:100%;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:9px 12px;min-width:0;font-size:16px;min-height:42px}
-.input:focus{border-color:var(--accent);outline:none;box-shadow:0 0 0 3px var(--accent-soft)}
+.input:focus{border-color:var(--accent);outline:2px solid var(--accent);outline-offset:1px;box-shadow:0 0 0 3px var(--accent-soft)}
 textarea.input{min-height:80px;resize:vertical}
 .form{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
 .form .wide{grid-column:1/-1}
@@ -472,7 +471,7 @@ canvas{max-width:100%;display:block}
 /* ===== Design „Atelier“: warmes Papier, Graphit, Kupfer – ruhig, edel, freundlich ===== */
 :root{
   --sel:#262b31; --sel-ink:#ffffff; --mat:#262b31; --mat-2:#3a4047; --laser:#d9622c;
-  --bg:#f5f3ef; --surface:#ffffff; --surface-2:#f2efea; --line:#e6e1d9; --fg:#1d2126; --muted:#585e66; --faint:#878d94;
+  --bg:#f5f3ef; --surface:#ffffff; --surface-2:#f2efea; --line:#e6e1d9; --fg:#1d2126; --muted:#585e66; --faint:#5c646e;
   --accent:#d9622c; --accent-ink:#ffffff; --accent-strong:#b24c1d; --accent-soft:#fcefe7; --accent-line:#f1c6ad;
   --ok:#2f8f63; --ok-soft:#e5f3eb; --warn:#a8780e; --warn-soft:#fbf2d9; --bad:#c8402f; --bad-soft:#fae6e2; --info:#4a6f8a; --info-soft:#e8eff4;
   --il-bg:#f2efea; --il-frame:#4a5058; --il-tire:#22272c; --il-body:#2c3238; --il-soft:#dcd6cc; --il-skin:#eedfd0; --il-cloth:#39424a; --il-cloth2:#5b6670; --il-ink:#23292e;
@@ -482,13 +481,13 @@ canvas{max-width:100%;display:block}
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
   --sel:#f1f3f4; --sel-ink:#262b31; --mat:#f1f3f4; --mat-2:#c9cfd3;
-  --bg:#3d4348; --surface:#484f55; --surface-2:#535a61; --line:#626a71; --fg:#f2f4f5; --muted:#cbd2d5; --faint:#a2abb0; --glass:rgba(72,79,85,.94);
+  --bg:#3d4348; --surface:#484f55; --surface-2:#535a61; --line:#626a71; --fg:#f2f4f5; --muted:#cbd2d5; --faint:#c3ccd1; --glass:rgba(72,79,85,.94);
   --accent:#f08a55; --laser:#f08a55; --accent-ink:#2a1206; --accent-strong:#ffa77a; --accent-soft:rgba(240,138,85,.16); --accent-line:rgba(240,138,85,.45);
   --il-bg:#535a61; --il-frame:#c2ccd0; --il-tire:#e6eaec; --il-body:#f2f4f5; --il-soft:#6a737a; --il-skin:#d8c6b3; --il-cloth:#3a4248; --il-cloth2:#5b6670; --il-ink:#15181b;
   --hero-glow:radial-gradient(120% 140% at 100% 0%,rgba(240,138,85,.18) 0%,rgba(240,138,85,0) 55%);}}
 :root[data-theme="dark"]{
   --sel:#f1f3f4; --sel-ink:#262b31; --mat:#f1f3f4; --mat-2:#c9cfd3;
-  --bg:#3d4348; --surface:#484f55; --surface-2:#535a61; --line:#626a71; --fg:#f2f4f5; --muted:#cbd2d5; --faint:#a2abb0; --glass:rgba(72,79,85,.94);
+  --bg:#3d4348; --surface:#484f55; --surface-2:#535a61; --line:#626a71; --fg:#f2f4f5; --muted:#cbd2d5; --faint:#c3ccd1; --glass:rgba(72,79,85,.94);
   --accent:#f08a55; --laser:#f08a55; --accent-ink:#2a1206; --accent-strong:#ffa77a; --accent-soft:rgba(240,138,85,.16); --accent-line:rgba(240,138,85,.45);
   --il-bg:#535a61; --il-frame:#c2ccd0; --il-tire:#e6eaec; --il-body:#f2f4f5; --il-soft:#6a737a; --il-skin:#d8c6b3; --il-cloth:#3a4248; --il-cloth2:#5b6670; --il-ink:#15181b;
   --hero-glow:radial-gradient(120% 140% at 100% 0%,rgba(240,138,85,.18) 0%,rgba(240,138,85,0) 55%);}
@@ -748,7 +747,7 @@ body{background:radial-gradient(900px 500px at 85% -10%,color-mix(in srgb,var(--
 <style id="design-praezision">
 /* ===== v.143 Design „Präzision“: kühles Grau, Graphit, ein Akzent (Orange nur für Hauptaktionen), technisches Blau für Messwerte ===== */
 :root{
-  --bg:#f3f4f6;--surface:#ffffff;--surface-2:#eef0f3;--line:#e2e5ea;--fg:#0f1419;--muted:#56606b;--faint:#8a929c;
+  --bg:#f3f4f6;--surface:#ffffff;--surface-2:#eef0f3;--line:#e2e5ea;--fg:#0f1419;--muted:#56606b;--faint:#5c646e;
   --accent:#e8620f;--accent-ink:#ffffff;--accent-strong:#b84c0a;--accent-soft:#fff1e7;--accent-line:#f6c9a8;
   --ok:#15803d;--ok-soft:#e8f5ec;--warn:#b45309;--warn-soft:#fdf3e3;--bad:#b91c1c;--bad-soft:#fdecec;--info:#1f5fae;--info-soft:#e8f0fa;
   --side-bg:#0f1419;--side-fg:#e6e9ed;--side-mute:rgba(230,233,237,.55);
@@ -758,11 +757,11 @@ body{background:radial-gradient(900px 500px at 85% -10%,color-mix(in srgb,var(--
   --shadow:0 1px 0 rgba(15,20,25,.04),0 1px 3px rgba(15,20,25,.06);--shadow-lg:0 16px 48px -12px rgba(15,20,25,.22);
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-  --bg:#0c0f13;--surface:#151a20;--surface-2:#1c232b;--line:#28313b;--fg:#eef1f4;--muted:#a3acb6;--faint:#76808b;
+  --bg:#0c0f13;--surface:#151a20;--surface-2:#1c232b;--line:#28313b;--fg:#eef1f4;--muted:#a3acb6;--faint:#9aa3ad;
   --side-bg:#080a0d;--warm-grad:linear-gradient(135deg,#151a20 0%,#1f2a36 100%);--info:#6aa5ec;--info-soft:rgba(106,165,236,.14);
   --t1:var(--surface);--t1i:var(--fg);--t2:var(--surface);--t2i:var(--fg);--t4:var(--surface);--t4i:var(--fg);--glass:rgba(21,26,32,.94)}}
 :root[data-theme="dark"]{
-  --bg:#0c0f13;--surface:#151a20;--surface-2:#1c232b;--line:#28313b;--fg:#eef1f4;--muted:#a3acb6;--faint:#76808b;
+  --bg:#0c0f13;--surface:#151a20;--surface-2:#1c232b;--line:#28313b;--fg:#eef1f4;--muted:#a3acb6;--faint:#9aa3ad;
   --side-bg:#080a0d;--warm-grad:linear-gradient(135deg,#151a20 0%,#1f2a36 100%);--info:#6aa5ec;--info-soft:rgba(106,165,236,.14);
   --t1:var(--surface);--t1i:var(--fg);--t2:var(--surface);--t2i:var(--fg);--t4:var(--surface);--t4i:var(--fg);--glass:rgba(21,26,32,.94)}
 body{background:var(--bg)!important;font-feature-settings:"tnum" 1,"cv11" 1}
@@ -811,7 +810,7 @@ h1,.pagehead h1{letter-spacing:-.025em}
 table th{font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:700}
 table td{font-variant-numeric:tabular-nums}
 /* Eingabefelder: klare Fokuslinie in Blau (Messwerte-Farbe) */
-input:focus,select:focus,textarea:focus{outline:none!important;border-color:var(--info)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--info) 18%,transparent)!important}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--info)!important;outline-offset:1px;border-color:var(--info)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--info) 18%,transparent)!important}
 /* Werkstatt-Tafel: Spaltenköpfe ruhiger, Karten mit Statusleiste */
 .tf-col{background:var(--surface-2)!important;border-radius:12px!important}
 .tf-card{border-radius:10px!important;border:1px solid var(--line)!important;box-shadow:var(--shadow)!important}
@@ -2246,6 +2245,7 @@ function seed(){
     {name:'Tom Krämer',role:'Bikefitter',loc:'Hauptladen',hours:32},{name:'Anna Sommer',role:'Bikefitterin',loc:'Hauptladen',hours:24},
     {name:'Felix Yilmaz',role:'Mechaniker',loc:'Hauptladen',hours:40},{name:'Mara König',role:'Inhaberin, Verwaltung',loc:'Beide Standorte',hours:20}
   ];
+  ['customers','bikes','sessions','workshop','services','inventory','sales','warranty','team'].forEach(k=>(S[k]||[]).forEach(x=>{ x.demo=true; }));
   return S;
 }
 
@@ -2260,7 +2260,7 @@ const KEY = 'fitframe-demo-v3';
 const STORE={kind:'lokal im Browser (localStorage)',read(){ return localStorage.getItem(KEY); },write(json){ localStorage.setItem(KEY,json); return localStorage.getItem(KEY); }};
 let S;
 let storageOk = true;
-const APP_VER='2026-12-27.347';
+const APP_VER='2026-12-27.348';
 let loadIssue = null;
 const STATE_ARRAYS=['customers','bikes','sessions','workshop','inventory','sales','warranty','geoCustom','motionMarks','team','services','audit','invoices','payments','suppliers','purchaseOrders','appts','loaners','locations','media','tasks','handovers','suspension','fitPacks','products','offers','reservations','academy','auftritte'];
 const STATE_OBJECTS=['messages','shared','settings','shop','datev','dunCfg','invSeq'];
@@ -2324,7 +2324,9 @@ function normalizeState(d){
 /* v.345: Rescue-Kopien auf die neuesten 3 begrenzen (vorher unbegrenzt – Quota-Risiko mit Fotos im JSON). */
 function pruneRescue(keep){ keep=keep||3; try{ const ks=[]; for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(/^fitframe-rescue-/.test(k)) ks.push(k); }
   ks.sort().reverse().slice(keep).forEach(k=>localStorage.removeItem(k)); return Math.min(ks.length,keep); }catch(e){ return 0; } }
-function rescueSave(v){ try{ localStorage.setItem('fitframe-rescue-'+Date.now(),typeof v==='string'?v:JSON.stringify(v)); }catch(e){} pruneRescue(3); }
+function rescueSave(v){ const txt=typeof v==='string'?v:JSON.stringify(v); pruneRescue(2);
+  try{ localStorage.setItem('fitframe-rescue-'+Date.now(),txt); pruneRescue(3); return true; }catch(e){}
+  pruneRescue(0); try{ localStorage.setItem('fitframe-rescue-'+Date.now(),txt); return true; }catch(e){ return false; } }
 function load(){
   let raw=null;
   try{ raw=STORE.read(); }catch(e){ storageOk=false; return seed(); }
@@ -2332,14 +2334,23 @@ function load(){
     try{ const d=normalizeState(JSON.parse(raw)); if(d) return d; loadIssue='Gespeicherte Daten hatten ein unbekanntes Format.'; }
     catch(e){ loadIssue='Gespeicherte Daten waren nicht lesbar.'; }
     // Nie überschreiben, ohne vorher eine Kopie zu sichern
-    rescueSave(raw);
+    if(!rescueSave(raw)) loadIssue=(loadIssue||'Gespeicherte Daten waren nicht lesbar.')+' Eine Rettungskopie konnte nicht angelegt werden (Speicher voll?).';
   }
   return seed();
 }
-function backupKeys(){ const out=[]; try{ for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(/^fitframe-(rescue|before)-/.test(k)) out.push(k); } }catch(e){} return out.sort().reverse(); }
+function backupKeys(){ const out=[]; try{ for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(/^fitframe-(rescue|before)-/.test(k)) out.push(k); } }catch(e){} return out.sort((a,b)=>backupScore(b)-backupScore(a)); }
+function backupScore(k){ const m=k.match(/^fitframe-before-(?:import|merge)-(\d{8,})/); if(m){ const d=m[1]; return d.length>=14?new Date(+d.slice(0,4),+d.slice(4,6)-1,+d.slice(6,8),+d.slice(8,10),+d.slice(10,12),+d.slice(12,14)).getTime():Number(d); }
+  const v=k.match(/^fitframe-before-(\d{4})-(\d{2})-(\d{2})\.(\d+)/); if(v) return new Date(+v[1],+v[2]-1,+v[3]).getTime()+(+v[4]);
+  const r=k.match(/^fitframe-rescue-(\d+)/); return r?Number(r[1]):0; }
+function pruneBefore(keep){ keep=keep||3; try{ backupKeys().filter(k=>k.startsWith('fitframe-before-')).slice(keep).forEach(k=>localStorage.removeItem(k)); }catch(e){} }
+function backupLabel(k){ const fmt=ts=>new Date(ts).toLocaleString('de-DE');
+  if(k.startsWith('fitframe-rescue-')) return 'Gerettete Daten vom '+fmt(Number(k.split('-').pop()));
+  const im=k.match(/^fitframe-before-import-/), mg=k.match(/^fitframe-before-merge-/);
+  if(im||mg) return 'Stand vor '+(im?'Sicherung laden':'Zusammenführen')+' vom '+fmt(backupScore(k));
+  return 'Stand vor Update v.'+k.replace('fitframe-before-','').split('.').pop()+' ('+k.replace('fitframe-before-','')+')'; }
 function snapshotBeforeUpdate(){
   if(S.appVer===APP_VER) return;
-  try{ localStorage.setItem('fitframe-before-'+APP_VER, JSON.stringify(S)); const old=backupKeys().filter(k=>k.startsWith('fitframe-before-')).slice(3); old.forEach(k=>localStorage.removeItem(k)); }catch(e){}
+  try{ pruneBefore(2); localStorage.setItem('fitframe-before-'+APP_VER, JSON.stringify(S)); pruneBefore(3); }catch(e){}
   S.appVer=APP_VER; save();
 }
 function mergeData(d){
@@ -2412,10 +2423,10 @@ async function cloudPull(){
 function cloudApply(data,ver){
   data=normalizeState(data);
   if(!data){ clStatus('err','Stand aus der Cloud hat ein unbekanntes Format. Nichts geändert.'); return; }
-  rescueSave(S);
+  const rescued=rescueSave(S);
   S=data; try{ modsMigrate(); }catch(e){} CL.ver=ver; CL.dirty=false; CL.lastSync=new Date().toISOString(); clSave();
   try{ STORE.write(JSON.stringify(S)); lastSave=new Date(); }catch(e){}
-  clStatus('ok'); render(); toast('Stand aus der Cloud geladen'); }
+  clStatus('ok'); render(); toast(rescued?'Stand aus der Cloud geladen':'Stand aus der Cloud geladen – Kopie des alten Stands konnte nicht gesichert werden (Speicher voll?)',!rescued); }
 async function cloudLoadServer(){ try{ const rows=await clStateGet(); if(rows&&rows[0]) cloudApply(rows[0].data,Number(rows[0].version)); }catch(e){ clStatus('err',e.message); } }
 async function cloudFindTenant(){ const uid=clUid(); if(!uid) throw new Error('Anmeldung unvollständig'); try{ await clApi('/rest/v1/rpc/accept_invites',{method:'POST',body:'{}'}); }catch(e){} const m=await clApi(`/rest/v1/memberships?user_id=eq.${uid}&select=tenant_id,role`,{method:'GET'}); if(m&&m[0]){ CL.tenant=m[0].tenant_id; CL.role=m[0].role; CL.ver=CL.ver||0; clSave(); return true; } return false; }
 async function cloudInit(){
@@ -2538,7 +2549,8 @@ const ROLE_INFO={admin:'alles, verwaltet Team',fitter:'alles außer Team-Verwalt
 const teamRoles=()=>dbSchema!==null&&dbSchema<26?TEAM_ROLES.slice(0,3):TEAM_ROLES;
 function clErrText(m){ m=String(m||''); const map={FYF_ALREADY_MEMBER:'Diese E-Mail ist schon im Team',FYF_BAD_EMAIL:'E-Mail prüfen',FYF_LAST_ADMIN:'Der letzte Admin kann nicht entfernt oder herabgestuft werden',FYF_DENIED:'Das darf nur ein Admin',FYF_NOT_FOUND:'Nicht mehr vorhanden',FYF_BAD_ROLE:'Diese Rolle braucht das Datenbank-Update (Stand 26)'};
   const k=Object.keys(map).find(k=>m.includes(k)); if(k) return map[k];
-  if(/Could not find the function|does not exist|PGRST202|not found \/rest/.test(m)) return 'Team ist in der Cloud noch nicht eingerichtet. Einmal team.sql im Supabase SQL-Editor ausführen.';
+  if(/Could not find the function|does not exist|PGRST202|not found \/rest/.test(m)) return (typeof role==='function'&&role()==='Admin')?'Team ist in der Cloud noch nicht eingerichtet. Einmal team.sql im Supabase SQL-Editor ausführen.':'Diese Funktion ist in der Cloud noch nicht eingerichtet. Bitte einen Admin fragen.';
+  if(/FYF_|Could not|does not exist|permission|violates|duplicate key|invalid input|JWT|expired|relation|column|syntax|PGRST/i.test(m)) return 'Hat nicht geklappt – bitte erneut versuchen. Bleibt es so, einen Admin fragen.';
   return m; }
 async function teamLoad(){ if(!(CL.session&&CL.tenant)||TEAM.busy) return; TEAM.busy=true;
   try{ TEAM.members=await clApi('/rest/v1/rpc/list_members',{method:'POST',body:JSON.stringify({p_tenant:CL.tenant})})||[];
@@ -2678,7 +2690,7 @@ function counts(){
   };
 }
 function renderNav(){
-  const c = counts(); const pill=document.querySelector('.demo-pill'); if(pill) pill.hidden=!!S.demoRemoved;
+  const c = counts(); const pill=document.querySelector('.demo-pill'); if(pill) pill.hidden=!demoPresent();
   const btn=(r,l,i,cls)=>`<button class="navbtn ${cls||''}" data-nav="${esc(r)}" ${ui.route===r?'aria-current="page"':''}>${ic(i)}<span>${l}</span>${c[r]&&r!=='kunden'?`<span class="cnt">${c[r]}</span>`:''}</button>`;
   document.getElementById('side').innerHTML = `
     <div class="brand">
@@ -2800,11 +2812,18 @@ function docWin(){ let buf='', ov=null, fr=null, t=null, file=null, busy=false; 
     fr.srcdoc=buf; }
   return w; }
 window.addEventListener('keydown',e=>{ if(e.key==='Escape'&&document.querySelector('.docv')) document.querySelector('.docv [data-dv=back]').click(); });
+let drawerReturn=null;
 function openDrawer(title,body,actions){
+  if(!document.querySelector('.drawer')) drawerReturn=document.activeElement;
   document.getElementById('overlay').innerHTML = `<div class="scrim" data-act="close"></div><aside class="drawer" role="dialog" aria-modal="true" aria-label="${esc(title)}"><div class="drawer-h"><h2>${esc(title)}</h2>${actions||''}<button class="iconbtn" data-act="close" aria-label="Schließen">${ic('x')}</button></div><div class="drawer-b" id="drawerBody">${body}</div></aside>`;
-  labelTables(document.getElementById('overlay')); kbEnhance(document.getElementById('overlay')); if(typeof mediaHydrate==='function') setTimeout(mediaHydrate,0); try{ inputEnhance(document.getElementById('overlay')); }catch(e){} const d=document.querySelector('.drawer'); d && d.querySelector('.iconbtn').focus();
+  labelTables(document.getElementById('overlay')); kbEnhance(document.getElementById('overlay')); if(typeof mediaHydrate==='function') setTimeout(mediaHydrate,0); try{ inputEnhance(document.getElementById('overlay')); }catch(e){} const d=document.querySelector('.drawer'); if(d){ d.querySelector('.iconbtn').focus();
+    d.addEventListener('keydown',e=>{ if(e.key!=='Tab') return; const f=[...d.querySelectorAll('button,[href],input,select,textarea,[tabindex]:not([tabindex="-1"])')].filter(x=>!x.disabled&&x.offsetParent!==null); if(!f.length) return;
+      const first=f[0], last=f[f.length-1];
+      if(e.shiftKey&&document.activeElement===first){ e.preventDefault(); last.focus(); }
+      else if(!e.shiftKey&&document.activeElement===last){ e.preventDefault(); first.focus(); } }); }
 }
-function closeDrawer(){ ui.custTabId=null; ui.vidDrawer=null; if(typeof liveStop==='function') liveStop(); if(typeof tiltStop==='function') tiltStop(); document.getElementById('overlay').innerHTML=''; drawerCtx=null; }
+function closeDrawer(){ ui.custTabId=null; ui.vidDrawer=null; if(typeof liveStop==='function') liveStop(); if(typeof tiltStop==='function') tiltStop(); document.getElementById('overlay').innerHTML=''; drawerCtx=null;
+  if(drawerReturn&&drawerReturn.isConnected){ try{ drawerReturn.focus({preventScroll:true}); }catch(e){} } drawerReturn=null; }
 let drawerCtx = null;
 function closeMenu(){ document.getElementById('side').classList.remove('open'); }
 
@@ -2944,14 +2963,16 @@ function geoOptions(sel){ const by={}; geoAll().forEach(g=>(by[g.brand]=by[g.bra
 function geoSizeOptions(id,sel){ const g=id?geoById(id):null; return g?g.rows.map(r=>`<option value="${esc(r[0])}" ${String(r[0])===String(sel)?'selected':''}>${esc(r[0])}</option>`).join(''):''; }
 function dataPanel(){
   const bk=backupKeys(); const own=S.customers.filter(c=>!isDemoCust(c.id)).length;
+  const med=S.media||[]; const medCloud=med.filter(m=>m.cloud).length;
   return panel('Deine Daten sichern',`<div class="stack">
   <div class="notice warn">${ic('warn')}<div><b>Wo deine Einträge liegen:</b> ${cloudOn()?'in diesem Browser auf diesem Gerät <b>und</b> in der verbundenen Bikey-Cloud':'nur in diesem Browser auf diesem Gerät'}, unter dieser Adresse (<span class="mono">${esc(location.host||'lokale Datei')}</span>). Ein anderer Link, ein anderes Gerät oder der private Modus haben eigene, leere Daten. Safari kann Daten von Webseiten löschen, die du länger als 7 Tage nicht geöffnet hast. Sichere deshalb regelmäßig.</div></div>
-  <p>${S.customers.length} Kunden gespeichert, davon ${own} selbst angelegt. <b>Letzte Sicherung:</b> ${S.lastBackup?esc(S.lastBackup):'noch nie'}.</p>
+  <p>${S.customers.length} Kunden gespeichert, davon ${own} selbst angelegt. <b>Letzte Datei-Sicherung:</b> ${S.lastBackup?esc(S.lastBackup):'noch nie'}.</p>
+  <p class="muted13" style="margin:0">Die Datei-Sicherung enthält Kunden, Räder, Fittings, Werkstatt, Rechnungen und Einstellungen als Text. <b>Fotos und Videos sind nicht darin</b> (${med.length} Datei${med.length===1?'':'en'} hier${cloudOn()?`, davon ${medCloud} in der Cloud gesichert`:' – ohne Cloud liegen sie nur auf diesem Gerät'}). Besitzer-Codes (Teil II) stehen ebenfalls nicht in der Sicherung.</p>
   <div class="row"><button class="btn primary" data-act="exportData">Sicherung herunterladen</button><button class="btn" data-act="exportCopy">${ic('copy')}Als Text kopieren</button></div>
-  <details class="more"><summary>Sicherung laden</summary><div class="stack" style="margin-top:10px"><p class="muted13">Fehlende Kunden, Fahrräder und Fittings werden ergänzt. Vorhandene Einträge bleiben unverändert.</p>
+  <details class="more"><summary>Sicherung laden</summary><div class="stack" style="margin-top:10px"><p class="muted13">Zuerst siehst du eine Vorschau mit Zählern. Fehlende Kunden, Fahrräder und Fittings werden ergänzt. Vorhandene Einträge bleiben unverändert.</p>
   <input class="input" type="file" id="importFile" accept=".json,application/json" data-change="importFile">
   <textarea class="input" id="importText" placeholder="Oder kopierten Sicherungstext hier einfügen"></textarea><div><button class="btn" data-act="importText">Text laden</button></div></div></details>
-  ${bk.length?`<details class="more"><summary>Automatische Sicherungen in diesem Browser (${bk.length})</summary><div class="list" style="margin-top:8px">${bk.map(k=>`<div class="li li-pad"><div class="grow">${k.startsWith('fitframe-rescue-')?'Gerettete Daten vom '+new Date(Number(k.split('-').pop())).toLocaleString('de-DE'):'Stand vor Update '+esc(k.replace('fitframe-before-',''))}</div><button class="btn sm" data-act="restoreKey" data-k="${esc(k)}">Ergänzen</button></div>`).join('')}</div></details>`:''}
+  ${bk.length?`<details class="more"><summary>Automatische Sicherungen in diesem Browser (${bk.length})</summary><div class="list" style="margin-top:8px">${bk.map(k=>`<div class="li li-pad"><div class="grow">${esc(backupLabel(k))}</div><button class="btn sm" data-act="restoreKey" data-k="${esc(k)}">Ergänzen</button><button class="btn sm ghost danger" data-act="delBackupKey" data-k="${esc(k)}">Löschen</button></div>`).join('')}</div><div class="row" style="margin-top:8px"><button class="btn sm ghost danger" data-act="delBackupAll">Alle automatischen Sicherungen löschen</button></div><p class="faint13" style="margin:6px 0 0">Sie enthalten Kundendaten wie die App selbst. Löschen schafft Platz, nimmt dir aber die Rückfallkopien.</p></details>`:''}
   </div>`);
 }
 VIEWS.preise = () => `${head('Preise, Produkte & Gutscheine','Fitting-Pakete, die Produkte, die du verkaufst, und Gutscheine.')}${catalogHtml()}${panel('Zufriedenheitsgarantie',`<label class="row" style="gap:10px;align-items:center"><input type="checkbox" ${guarantee()?'checked':''} data-change="guarantee" style="width:22px;height:22px;accent-color:var(--accent)"><span>30 Tage kostenlose Nachjustierung – steht im Bericht, Nachkontrolle wird automatisch nach 30 Tagen eingeplant.</span></label>`)}${vouchersHtml()}`;
@@ -3044,7 +3065,7 @@ VIEWS.kunden = () => {
   ${!cloudOn()?`<div class="notice" style="margin:0 0 10px">${ic('info')}<div><b>${S.customers.length?`Diese ${S.customers.length} Kunde${S.customers.length===1?'':'n'} liegen nur auf diesem Gerät.`:'Noch keine Kunden – und keine Cloud verbunden.'}</b> Ein Datei-Backup holt sie nicht auf ein neues Gerät. Für iPad, Handy oder PC: <b>Alle Bereiche → Cloud-Speicherung</b> verbinden und mit deiner E-Mail anmelden.<div class="row" style="margin-top:6px;flex-wrap:wrap"><button class="btn sm" data-nav="mehr">Cloud-Speicherung öffnen</button></div></div></div>`:(S.customers.length?'':`<div class="notice" style="margin:0 0 10px">${ic('info')}<div><b>Noch keine Kunden auf diesem Gerät.</b> Der Stand aus der Cloud wird beim Öffnen geladen – oder jetzt holen.<div class="row" style="margin-top:6px;flex-wrap:wrap"><button class="btn sm" data-act="cloudPullNow">Aus der Cloud laden</button></div></div></div>`)}
   ${panelFlush('',`<div class="panel-h"><input class="input search" id="custSearch" type="search" aria-label="Name, E-Mail, Disziplin" placeholder="Name, E-Mail, Disziplin" value="${esc(ui.search)}" data-input="search"><span class="muted13">${list.length} von ${S.customers.length}</span></div>
   ${list.length?`<div class="tw"><table><thead><tr><th>Name</th><th>Disziplin</th><th>Fahrräder</th><th>Sitzungen</th><th>Letztes Fitting</th><th>Einwilligung</th></tr></thead><tbody>
-  ${list.map(c=>{const ss=sessOf(c.id).filter(s=>s.status==='abgeschlossen');const last=ss[ss.length-1];return `<tr class="click" data-act="openCustomer" data-id="${esc(c.id)}"><td><div class="row nowrap" style="gap:8px"><div class="avatar">${esc(initials(c.name))}</div><div class="grow" style="min-width:0"><div>${esc(c.name)}</div><div class="faint13">${esc(c.email)}</div></div>${allowed('custDelete')&&!PERMANENT_IDS.includes(c.id)?`<button class="btn sm ghost danger" type="button" data-act="custDelete" data-id="${esc(c.id)}" aria-label="Kunde ${esc(c.name)} löschen" title="Kunde löschen">${ic('x')}</button>`:''}</div></td><td>${esc(c.discipline)}</td><td class="num">${bikesOf(c.id).length}</td><td class="num">${sessOf(c.id).length}</td><td>${last?fmtDate(last.date):'–'}</td><td>${c.consent?'<span class="chip c-ok">liegt vor</span>':'<span class="chip c-bad">fehlt</span>'}</td></tr>`;}).join('')}
+  ${list.map(c=>{const ss=sessOf(c.id).filter(s=>s.status==='abgeschlossen');const last=ss[ss.length-1];return `<tr class="click" data-act="openCustomer" data-id="${esc(c.id)}"><td><div class="row nowrap" style="gap:8px"><div class="avatar">${esc(initials(c.name))}</div><div class="grow" style="min-width:0"><div>${esc(c.name)}${isDemoCust(c.id)?' <span class="chip nodot c-warn">Demo</span>':''}</div><div class="faint13">${esc(c.email)}</div></div>${allowed('custDelete')&&!PERMANENT_IDS.includes(c.id)?`<button class="btn sm ghost danger" type="button" data-act="custDelete" data-id="${esc(c.id)}" aria-label="Kunde ${esc(c.name)} löschen" title="Kunde löschen">${ic('x')}</button>`:''}</div></td><td>${esc(c.discipline)}</td><td class="num">${bikesOf(c.id).length}</td><td class="num">${sessOf(c.id).length}</td><td>${last?fmtDate(last.date):'–'}</td><td>${c.consent?'<span class="chip c-ok">liegt vor</span>':'<span class="chip c-bad">fehlt</span>'}</td></tr>`;}).join('')}
   </tbody></table></div>`:`<div class="empty">Kein Kunde passt zur Suche „${esc(ui.search)}“.<button class="btn sm" data-act="clearSearch">Suche zurücksetzen</button></div>`}`)}`;
 };
 
@@ -3358,10 +3379,20 @@ const DENY_FORM={Admin:[],Fitter:['pdb','custDelete','cloudCfg','cloudTenant'],
 function allowed(act,form){ const r=role(); const list=(form?DENY_FORM[r]:DENY[r])||(form?DENY_FORM.Mitarbeiter:DENY.Mitarbeiter); return !list.includes(form||act); }
 function mediaGC(){ return mdb().then(db=>new Promise(res=>{ const keep=new Set((S.media||[]).map(m=>m.id)); const t=db.transaction('m','readwrite'); const st=t.objectStore('m'); const q=st.getAllKeys(); q.onsuccess=()=>{ q.result.filter(k=>!keep.has(k)).forEach(k=>st.delete(k)); }; t.oncomplete=()=>res(true); t.onerror=()=>res(false); })).catch(()=>false); }
 const PERMANENT_IDS=[]; /* v.341: keine gesperrten Kundendaten */
+/* Eine Liste aller kundenbezogenen Bereiche – Auskunft und Löschung nutzen dieselbe, damit nichts vergessen wird.
+   mode 'del': Eintrag löschen. 'anon': Rechnung bleibt (Aufbewahrung), Kundendaten darin entfernen. */
+const CUST_LINKED=[
+ ['sales',x=>x.customerId,'del'],['workshop',x=>x.customerId,'del'],['handovers',x=>x.customerId,'del'],
+ ['warranty',x=>x.customerId,'del'],['offers',x=>x.customerId,'del'],['reservations',x=>x.customerId,'del'],
+ ['appts',x=>x.customerId,'del'],['loaners',x=>x.customerId,'del'],['invoices',x=>x.customerId,'anon']];
+function custLinkedOf(cid){ const out={}; CUST_LINKED.forEach(([k,f])=>{ out[k]=(S[k]||[]).filter(x=>f(x)===cid); }); return out; }
 function custDataOf(cid){ const c=cust(cid); const bs=S.bikes.filter(b=>b.customerId===cid).map(b=>b.id); const ss=S.sessions.filter(x=>x.customerId===cid); const sids=ss.map(x=>x.id);
-  return {customer:c,bikes:S.bikes.filter(b=>b.customerId===cid),sessions:ss,sales:(S.sales||[]).filter(x=>x.customerId===cid),workshop:(S.workshop||[]).filter(w=>w.customerId===cid),services:(S.services||[]).filter(x=>bs.includes(x.bikeId)),handovers:(S.handovers||[]).filter(h=>h.customerId===cid),suspension:(S.suspension||[]).filter(r=>bs.includes(r.bikeId)),messages:(S.messages||{})[cid]||[],media:(S.media||[]).filter(m=>m.owner==='c:'+cid||bs.some(b=>m.owner==='b:'+b)||sids.some(i=>m.owner==='s:'+i)).map(({id,owner,kind,name,date,note,phase})=>({id,owner,kind,name,date,note,phase}))}; }
+  return {customer:c,bikes:S.bikes.filter(b=>b.customerId===cid),sessions:ss,...custLinkedOf(cid),services:(S.services||[]).filter(x=>bs.includes(x.bikeId)),suspension:(S.suspension||[]).filter(r=>bs.includes(r.bikeId)),messages:(S.messages||{})[cid]||[],media:(S.media||[]).filter(m=>m.owner==='c:'+cid||bs.some(b=>m.owner==='b:'+b)||sids.some(i=>m.owner==='s:'+i)).map(({id,owner,kind,name,date,note,phase})=>({id,owner,kind,name,date,note,phase}))}; }
 function deleteCustomer(cid){ const d=custDataOf(cid); const bs=d.bikes.map(b=>b.id), sids=d.sessions.map(x=>x.id), mids=new Set(d.media.map(m=>m.id));
-  S.customers=S.customers.filter(c=>c.id!==cid); S.bikes=S.bikes.filter(b=>b.customerId!==cid); S.sessions=S.sessions.filter(x=>x.customerId!==cid); S.sales=(S.sales||[]).filter(x=>x.customerId!==cid); S.workshop=(S.workshop||[]).filter(w=>w.customerId!==cid); S.services=(S.services||[]).filter(x=>!bs.includes(x.bikeId)); S.handovers=(S.handovers||[]).filter(h=>h.customerId!==cid); S.appts=(S.appts||[]).filter(a=>a.customerId!==cid); S.loaners=(S.loaners||[]).filter(l=>l.customerId!==cid&&!bs.includes(l.bikeId)); (S.invoices||[]).forEach(i=>{ if(i.customerId===cid){ i.customerId=null; i.sessionId=null; i.buyer={}; } }); S.suspension=(S.suspension||[]).filter(r=>!bs.includes(r.bikeId));
+  S.customers=S.customers.filter(c=>c.id!==cid); S.bikes=S.bikes.filter(b=>b.customerId!==cid); S.sessions=S.sessions.filter(x=>x.customerId!==cid); S.services=(S.services||[]).filter(x=>!bs.includes(x.bikeId)); S.suspension=(S.suspension||[]).filter(r=>!bs.includes(r.bikeId));
+  CUST_LINKED.forEach(([k,f,mode])=>{ if(mode==='anon'){ (S[k]||[]).forEach(i=>{ if(f(i)===cid){ i.customerId=null; i.sessionId=null; i.buyer={}; } }); }
+    else S[k]=(S[k]||[]).filter(x=>f(x)!==cid); });
+  S.loaners=(S.loaners||[]).filter(l=>!bs.includes(l.bikeId));
   if(S.messages) delete S.messages[cid]; sids.forEach(i=>{ if(S.shared) delete S.shared[i]; }); if(cloudOn()) (S.media||[]).filter(m=>mids.has(m.id)&&m.cloud).forEach(m=>clFile('DELETE',clMPath(m.id)).catch(()=>{})); S.media=(S.media||[]).filter(m=>!mids.has(m.id)); mids.forEach(id=>{ if(mediaURLs[id]){ URL.revokeObjectURL(mediaURLs[id]); delete mediaURLs[id]; } });
   const nm=String((d.customer||{}).name||'').trim(); S.audit=(S.audit||[]).map(a=>a.ref===cid||sids.includes(a.ref)||(nm&&String(a.what||'').includes(nm))?{...a,what:'[Eintrag zu gelöschtem Kunden]',ref:''}:a); audit(`Kunde gelöscht (DSGVO): ${bs.length} Räder, ${sids.length} Fittings, ${mids.size} Medien entfernt`); return {bikes:bs.length,sessions:sids.length,media:mids.size}; }
 function scrubBackups(cid){ let n=0; try{ backupKeys().filter(k=>/^fitframe-(before|rescue)-/.test(k)).forEach(k=>{ try{ const d=JSON.parse(localStorage.getItem(k)); if(!d||!Array.isArray(d.customers)||!d.customers.some(c=>c.id===cid)) return; const keep=S; S=d; try{ deleteCustomer(cid); } finally { S=keep; } localStorage.setItem(k,JSON.stringify(d)); n++; }catch(e){} }); }catch(e){} return n; }
@@ -3486,7 +3517,8 @@ function suspSheetHtml(r){ const b=bike(r.bikeId)||{}, c=cust(b.customerId)||{};
 /* --- Sicherungs-Erinnerung und Demo-Tour --- */
 const backupAge=()=>{ const d=S.lastBackup; if(!d) return null; return Math.floor((new Date(today())-new Date(d.slice(0,10)))/864e5); };
 function backupNudge(){ const own=S.customers.filter(c=>!isDemoCust(c.id)).length; if(!own) return ''; const a=backupAge(); if(a!=null&&a<7) return ''; if(S.backupSnooze&&S.backupSnooze>=today()) return '';
-  return `<div class="notice warn" style="align-items:center;flex-wrap:wrap">${ic('warn')}<div style="flex:1;min-width:200px"><b>${a==null?'Noch keine Sicherung':`Letzte Sicherung vor ${a} Tagen`}.</b> Deine Daten liegen nur auf diesem Gerät. Einmal pro Woche sichern.</div><div class="row gap6"><button class="btn sm primary" data-act="exportData">Jetzt sichern</button><button class="btn sm ghost" data-act="backupSnooze">Morgen erinnern</button></div></div>`; }
+  const cloud=cloudOn();
+  return `<div class="notice warn" style="align-items:center;flex-wrap:wrap">${ic('warn')}<div style="flex:1;min-width:200px"><b>${a==null?'Noch keine Datei-Sicherung':`Letzte Datei-Sicherung vor ${a} Tagen`}.</b> ${cloud?'Deine Einträge liegen auch in der Bikey-Cloud – eine Datei-Sicherung ist trotzdem gut als eigene Kopie (ohne Fotos/Videos).':'Deine Daten liegen nur auf diesem Gerät. Einmal pro Woche sichern.'}</div><div class="row gap6"><button class="btn sm primary" data-act="exportData">Jetzt sichern</button><button class="btn sm ghost" data-act="backupSnooze">Morgen erinnern</button></div></div>`; }
 const DEMO_SID=()=>{ const x=S.sessions.find(q=>q.customerId==='c1'&&q.status==='abgeschlossen'); return x&&x.id; };
 const TOUR=[
   {t:'Größenberatung beim Neuradkauf',x:'„Körper zuerst“: Aus Körpermaßen schlägt Bikey passende Rahmengrößen aus der Geometrie-Bibliothek vor. Weniger Fehlkäufe und Rückgaben.',go(){ if(cust('c1')&&cust('c1').id){ go('kunden'); ACT.nbOpen({dataset:{id:'c1'}}); } else go('geometrie'); }},
@@ -6272,7 +6304,8 @@ function frameFinder(s){
 const EXTRA_ROUTES=['portal','hardware','ki','qualitaet'];
 const showExtra=()=>{ const s=S.settings||{}; if(shopKind()==='studio'&&s.extra!==true) return false; return s.extra!==false; };
 const DEMO_IDS={customers:['c1','c2','c3','c4']};
-const isDemoCust=id=>DEMO_IDS.customers.includes(id)&&!S.demoRemoved;
+const isDemoCust=id=>{ const c=(S.customers||[]).find(x=>x.id===id); return !!(c&&(c.demo||DEMO_IDS.customers.includes(id)))&&!S.demoRemoved; };
+const demoPresent=()=>!S.demoRemoved&&(S.customers||[]).some(c=>c.demo||DEMO_IDS.customers.includes(c.id));
 function shopName(){ return (S.shop&&S.shop.name)||''; }
 /* ---------- Rechnungen und E-Rechnung (XRechnung 3.0, Syntax CII) ----------
    Rechnungsnummern fortlaufend je Jahr. Verkäufer- und Käuferdaten werden beim Erstellen eingefroren (Rechnungen nie nachträglich ändern; Korrektur per Storno). */
@@ -6454,8 +6487,8 @@ function statsHtml(){
   <div class="row"><button class="btn" data-act="exportCsv">Alle Fittings als Tabelle (CSV)</button></div><p class="faint13">Öffnet sich in Excel, Numbers oder Google Tabellen. Am iPhone landet die Datei in „Dateien“ → Downloads.</p></div>`);
 }
 function removeDemo(){
-  rescueSave(S);
-  const sd=seed(); const cids=new Set(sd.customers.map(c=>c.id)); const bids=new Set(sd.bikes.map(b=>b.id)); const sids=new Set(sd.sessions.map(s=>s.id));
+  ui._demoRescued=rescueSave(S);
+  const sd=seed(); const cids=new Set([...sd.customers.map(c=>c.id),...S.customers.filter(c=>c.demo).map(c=>c.id)]); const bids=new Set(sd.bikes.map(b=>b.id)); const sids=new Set(sd.sessions.map(s=>s.id));
   const n=S.customers.filter(c=>cids.has(c.id)).length;
   S.customers=S.customers.filter(c=>!cids.has(c.id)); S.bikes=S.bikes.filter(b=>!bids.has(b.id)&&!cids.has(b.customerId)); S.sessions=S.sessions.filter(s=>!sids.has(s.id)&&!cids.has(s.customerId));
   const wids=new Set((sd.workshop||[]).map(w=>w.id)); S.workshop=(S.workshop||[]).filter(w=>!wids.has(w.id)&&!cids.has(w.customerId));
@@ -6825,7 +6858,7 @@ const ACT = {
   cloudSync(){ cloudPull(); },
   cloudTakeServer(){ cloudLoadServer(); },
   cloudWipeLocal(el){ if(el.dataset.ok!=='1'){ el.dataset.ok='1'; el.textContent='Wirklich löschen? Das lässt sich nicht rückgängig machen.'; return; }
-    try{ Object.keys(localStorage).filter(k=>/^fitframe-(rescue|before)-/.test(k)||k==='fyf:wizdraft').forEach(k=>localStorage.removeItem(k)); CL={url:CL.url,key:CL.key}; }catch(e){}
+    try{ Object.keys(localStorage).filter(k=>/^fitframe-(rescue|before)-/.test(k)||k==='fyf:wizdraft'||k==='fyf:wizdraft:v2'||k==='fyf:wizdraft:v1').forEach(k=>localStorage.removeItem(k)); CL={url:CL.url,key:CL.key}; }catch(e){}
     S=seed(); S.appVer=APP_VER; ensurePermanent(); save(); mediaGC(); delete CL.removed; clSave(); render(); toast('Daten des Ladens von diesem Gerät gelöscht'); },
   teamReload(){ TEAM.at=0; TEAM.err=''; const b=document.getElementById('teamBox'); if(b) b.innerHTML=teamBody(); },
   async teamRemove(el){ if(el.dataset.ok!=='1'){ el.dataset.ok='1'; el.textContent='Wirklich entfernen?'; el.classList.add('danger'); return; }
@@ -6878,7 +6911,7 @@ const ACT = {
   bmSheet(el){ const s=sess(el.dataset.id); openDrawer('Übungsblatt',bmSheetHtml(s)); },
   bmPrint(){ if(window.self!==window.top){ toast('Drucken geht hier nicht. Öffne die App über den GitHub-Link.',true); return; } document.body.classList.add('print-handout'); const off=()=>{ document.body.classList.remove('print-handout'); window.removeEventListener('afterprint',off); }; window.addEventListener('afterprint',off); try{ window.print(); }catch(e){ off(); } setTimeout(off,60000); },
   roleSet(el){ if(cloudRole()){ toast('Deine Rolle legt ein Admin unter „Team“ fest.',true); return; } S.role=ROLES.includes(el.dataset.v)?el.dataset.v:'Admin'; audit(`Rolle gewechselt: ${S.role}`); save(); render(); toast(`Rolle: ${S.role}`); },
-  custExport(el){ const d=custDataOf(el.dataset.id); if(!d.customer) return; const txt=JSON.stringify({app:'FYF',art:'Auskunft nach Art. 15 DSGVO',exported:nowStamp(),hinweis:'Fotos/Videos sind nur als Liste enthalten; die Dateien liegen auf dem Gerät.',daten:d},null,2); ui.lastExport=txt;
+  custExport(el){ const d=custDataOf(el.dataset.id); if(!d.customer) return; const txt=JSON.stringify({app:'Bikey',art:'Auskunft nach Art. 15 DSGVO',exported:nowStamp(),hinweis:'Fotos/Videos sind nur als Liste enthalten; die Dateien liegen auf dem Gerät.',daten:d},null,2); ui.lastExport=txt;
     try{ const blob=new Blob([txt],{type:'application/json'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=`fyf-auskunft-${(d.customer.name||'kunde').replace(/[^a-z0-9äöüß]+/gi,'-').toLowerCase()}-${today()}.json`; document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href); a.remove();},1000); }catch(e){} audit('Datenauskunft exportiert',d.customer.id); save(); toast('Export erstellt'); },
   custDelete(el){ const c=cust(el.dataset.id); if(!c||!c.id) return; if(PERMANENT_IDS.includes(c.id)){ toast('Diese Daten sind dauerhaft gesperrt',true); return; } const d=custDataOf(c.id);
     openDrawer('Kunde endgültig löschen',`<form class="stack" data-form="custDelete" data-id="${esc(c.id)}"><div class="notice warn">${ic('warn')}<div>Gelöscht werden: Kunde, ${d.bikes.length} Räder, ${d.sessions.length} Fittings, ${d.sales.length} Käufe, ${d.workshop.length} Werkstattaufträge, ${d.media.length} Fotos/Videos. Rechnungen bleiben gesetzlich aufbewahrt, die Kundendaten darin werden entfernt. Das lässt sich nicht rückgängig machen. Exportiere vorher die Daten, falls der Kunde eine Kopie möchte.</div></div><div class="field"><label for="cd_n">Zur Bestätigung den Namen eingeben: <b>${esc(c.name)}</b></label><input class="input" id="cd_n" name="name" required autocomplete="off"></div><div class="row"><button class="btn danger" type="submit">Endgültig löschen</button><button class="btn" type="button" data-act="custExport" data-id="${esc(c.id)}">Erst exportieren</button><button class="btn ghost" type="button" data-act="close">Abbrechen</button></div></form>`); },
@@ -6969,15 +7002,15 @@ const ACT = {
     if(s.status==='geplant') s.status='in Arbeit'; audit(`Live-Analyse (${r.n} Umdrehungen): Knie ${r.knee}°, Knielot ${r.kops} mm (${side==='before'?'Ausgangswert':'Endwert'})`,s.id); save(); closeDrawer(); render(); toast(`Gespeichert: Knie ${fmtNum(r.knee)}°, Knielot ${r.kops>0?'+':''}${r.kops} mm und ${[r.shoulder,r.elbow,r.ankle,r.hipRock].filter(x=>x!=null).length} weitere Werte`); },
   finderPick(el){ ui.advGeo=el.dataset.id; render(); window.scrollTo({top:0,behavior:'smooth'}); },
   shopLogoDel(){ if(S.shop){ delete S.shop.logo; save(); render(); } },
-  exportCsv(){ try{ download(`fyf-fittings-${today()}.csv`,sessionsCsv(),'text/csv;charset=utf-8'); toast('Tabelle erstellt'); }catch(e){ toast('Export nicht möglich',true); } },
+  exportCsv(){ try{ download(`bikey-fittings-${today()}.csv`,sessionsCsv(),'text/csv;charset=utf-8'); toast('Tabelle erstellt'); }catch(e){ toast('Export nicht möglich',true); } },
   shareReport(el){ const s=sess(el.dataset.id); const t=reportText(s); if(navigator.share){ navigator.share({title:'Fitting-Bericht',text:t}).catch(()=>{}); } else copyText(t); },
   setExtra(el){ S.settings=S.settings||{}; S.settings.extra=el.dataset.v==='1'; save(); render(); toast(S.settings.extra?'Zusatzbereiche eingeblendet':'Zusatzbereiche ausgeblendet'); },
   removeDemo(){ openDrawer('Beispielkunden entfernen',`<div class="stack"><p>Entfernt werden die 4 erfundenen Kunden mit ihren Rädern, Fittings, Werkstattaufträgen und Beispiel-Lagerartikeln.</p><div class="notice">${ic('info')}<div>Deine eigenen Kunden, Räder und Fittings bleiben. Vorher wird automatisch eine Sicherung in diesem Browser angelegt (Alle Bereiche → Deine Daten sichern).</div></div><div class="row"><button class="btn danger" data-act="removeDemoConfirm">Beispielkunden entfernen</button><button class="btn" data-act="close">Abbrechen</button></div></div>`); },
-  removeDemoConfirm(){ const n=removeDemo(); mediaGC(); closeDrawer(); render(); toast(`${n} Beispielkunden entfernt. Deine Einträge sind geblieben.`); },
+  removeDemoConfirm(){ const n=removeDemo(); mediaGC(); closeDrawer(); render(); toast(`${n} Beispielkunden entfernt. Deine Einträge sind geblieben.${ui._demoRescued?'':' (Sicherung vorher nicht möglich – Speicher voll?)'}`,!ui._demoRescued); },
   menu(){ document.getElementById('side').classList.toggle('open'); },
   close(){ closeDrawer(); closeMenu(); },
   reset(){ const own=S.customers.filter(c=>!['c1','c2','c3','c4'].includes(c.id)).length; openDrawer('Demo zurücksetzen',`<div class="notice warn">${ic('warn')}<div>Dabei werden <b>alle deine Einträge gelöscht</b>${own?`, auch ${own} selbst angelegte Kunden`:''}. Lade vorher eine Sicherung herunter.</div></div><div class="row"><button class="btn" data-act="exportData">Erst sichern</button><button class="btn danger" data-act="resetConfirm">Trotzdem alles löschen</button><button class="btn" data-act="close">Abbrechen</button></div>`); },
-  resetConfirm(){ rescueSave(S); S=seed(); S.appVer=APP_VER; ensurePermanent(); save(); mediaGC(); closeDrawer(); ui.reportFor=null; ui.aiOut=null; render(); toast('Demo-Daten wiederhergestellt'); },
+  resetConfirm(){ const ok=rescueSave(S); S=seed(); S.appVer=APP_VER; ensurePermanent(); save(); mediaGC(); closeDrawer(); ui.reportFor=null; ui.aiOut=null; render(); toast(ok?'Demo-Daten wiederhergestellt':'Demo-Daten wiederhergestellt – Sicherung vorher nicht möglich (Speicher voll?)',!ok); },
   apptFilter(el){ ui.apptFilter=el.dataset.v; render(); },
   fuFilter(el){ ui.fuFilter=el.dataset.v; render(); },
   newSession(el){ if(!S.customers.length){ toast('Bitte zuerst einen Kunden anlegen',true); ACT.newCustomer(); return; } newSessionDrawer(el.dataset.cust||S.customers[0].id,el.dataset.bike); },
@@ -7003,10 +7036,13 @@ const ACT = {
   addComp(el){ const s=sess(el.dataset.id); const f=checkFindings(s).find(x=>x.title===el.dataset.t); s.comp.push({t:`${f.title} – ${f.text.split('.')[0]}`,status:'geplant'}); audit(`Ausgleich eingeplant: ${f.title}`,s.id); save(); render(); toast('Ausgleich eingeplant'); },
   prepChange(el){ ui.prepKey=el.dataset.key; ui.prepVal=el.dataset.v||''; ui.prepReason=el.dataset.reason||''; render(); const h=document.getElementById('changeHead'); if(h) h.scrollIntoView({behavior:'smooth',block:'start'}); const v=document.getElementById('m_val_after'); if(v) v.focus({preventScroll:true}); },
   reloadApp(){ location.reload(); },
-  exportData(){ S.lastBackup=nowStamp(); save(); setTimeout(render,0); const txt=JSON.stringify({app:'FYF',exported:nowStamp(),data:S}); try{ const blob=new Blob([txt],{type:'application/json'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=`fyf-sicherung-${today()}.json`; document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href); a.remove();},1000); toast('Sicherung erstellt. Falls kein Download startet: „Als Text kopieren“ nutzen'); }catch(e){ toast('Download nicht möglich – bitte „Als Text kopieren“ nutzen',true); } },
-  exportCopy(){ S.lastBackup=nowStamp(); save(); setTimeout(render,0); copyText(JSON.stringify({app:'FYF',exported:nowStamp(),data:S})); toast('Sicherung kopiert – füge sie z. B. in eine Notiz oder Mail an dich ein'); },
+  exportData(){ const txt=JSON.stringify({app:'Bikey',exported:nowStamp(),data:S}); try{ const blob=new Blob([txt],{type:'application/json'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=`bikey-sicherung-${today()}.json`; document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href); a.remove();},1000); S.lastBackup=nowStamp(); save(); setTimeout(render,0); const med=(S.media||[]).length; toast(`Sicherung erstellt: ${S.customers.length} Kunden, ${S.bikes.length} Räder, ${S.sessions.length} Fittings – ohne ${med} Foto/Video-Datei${med===1?'':'en'}. Falls kein Download startet: „Als Text kopieren“ nutzen`); }catch(e){ toast('Download nicht möglich – bitte „Als Text kopieren“ nutzen',true); } },
+  exportCopy(){ copyText(JSON.stringify({app:'Bikey',exported:nowStamp(),data:S}),true).then(ok=>{ if(ok){ S.lastBackup=nowStamp(); save(); setTimeout(render,0); toast('Sicherung kopiert (ohne Fotos/Videos) – füge sie z. B. in eine Notiz oder Mail an dich ein'); } else toast('Kopieren nicht möglich – bitte „Sicherung herunterladen“ nutzen',true); }); },
   importText(){ const t=document.getElementById('importText').value.trim(); if(!t){ toast('Bitte zuerst den Sicherungstext einfügen',true); return; } importJson(t); },
   restoreKey(el){ try{ importJson(localStorage.getItem(el.dataset.k)); }catch(e){ toast('Sicherung nicht lesbar',true); } },
+  delBackupKey(el){ try{ localStorage.removeItem(el.dataset.k); }catch(e){} render(); toast('Automatische Sicherung gelöscht'); },
+  delBackupAll(el){ if(el.dataset.ok!=='1'){ el.dataset.ok='1'; el.textContent='Wirklich alle löschen?'; return; } backupKeys().forEach(k=>{ try{ localStorage.removeItem(k); }catch(e){} }); render(); toast('Automatische Sicherungen gelöscht'); },
+  importConfirm(){ const t=ui._impPending; ui._impPending=null; closeDrawer(); if(t) importJson(t,true); },
   vidMode(el){ vid.mode=el.dataset.v; vid.pts=[]; vidUi(); },
   vidReset(){ vid.pts=[]; drawVid(); },
   fmLevel(){ fmLevelStart(); },
@@ -7244,16 +7280,26 @@ const ACT = {
   editItem(el){ itemDrawer(el.dataset.sku); },
   delItem(el){ S.inventory=S.inventory.filter(i=>i.sku!==el.dataset.sku); audit(`Artikel gelöscht: ${el.dataset.sku}`); save(); closeDrawer(); render(); toast('Artikel gelöscht'); }
 };
-function importJson(t){
+function importJson(t,confirmed){
   if(typeof t!=='string'||t.length>20000000){ toast('Die Sicherungsdatei ist zu groß (max. 20 MB)',true); return; }
   let d; try{ d=JSON.parse(t); }catch(e){ toast('Das ist keine gültige Bikey-Sicherung',true); return; }
   if(d&&d.data) d=d.data; d=normalizeState(d); if(!d){ toast('Das ist keine gültige Bikey-Sicherung',true); return; }
-  try{ localStorage.setItem('fitframe-before-import-'+Date.now(),JSON.stringify(S)); }catch(e){}
+  if(!confirmed){
+    const cnt=(key,idf)=>{ const have=new Set((S[key]||[]).map(idf)); return (d[key]||[]).filter(x=>!have.has(idf(x))).length; };
+    const neu={Kunden:cnt('customers',x=>x.id),Räder:cnt('bikes',x=>x.id),Fittings:cnt('sessions',x=>x.id),Werkstattaufträge:cnt('workshop',x=>x.id),Rechnungen:cnt('invoices',x=>x.id)};
+    ui._impPending=t;
+    openDrawer('Sicherung laden – Vorschau',`<div class="stack"><p style="margin:0">In der Sicherung: <b>${(d.customers||[]).length} Kunden, ${(d.bikes||[]).length} Räder, ${(d.sessions||[]).length} Fittings</b>.</p>
+    <p style="margin:0">Neu ergänzt würden: ${Object.entries(neu).map(([k,v])=>`${v} ${k}`).join(', ')}. Vorhandene Einträge bleiben unverändert, nichts wird überschrieben oder gelöscht. Fotos/Videos sind in der Datei nicht enthalten.</p>
+    <div class="row"><button class="btn primary" data-act="importConfirm">Ergänzen</button><button class="btn" data-act="close">Abbrechen</button></div></div>`);
+    return;
+  }
+  let rescued=true; try{ pruneBefore(2); localStorage.setItem('fitframe-before-import-'+Date.now(),JSON.stringify(S)); pruneBefore(3); }catch(e){ rescued=false; }
   const n=mergeData(d); S.customers.forEach(c=>{ c.est=c.est||[]; }); S.sessions.forEach(x=>{ x.check=x.check||{}; x.comp=x.comp||[]; });
   audit(`Sicherung geladen: ${n.customers} Kunden, ${n.bikes} Fahrräder, ${n.sessions} Fittings ergänzt`); save(); render();
-  toast(`Ergänzt: ${n.customers} Kunden, ${n.bikes} Fahrräder, ${n.sessions} Fittings`);
+  toast(`Ergänzt: ${n.customers} Kunden, ${n.bikes} Fahrräder, ${n.sessions} Fittings${rescued?'':' – Rückfallkopie vorher nicht möglich (Speicher voll?)'}`,!rescued);
 }
-function copyText(t){ try{ navigator.clipboard.writeText(t).then(()=>toast('Kopiert'),()=>toast('Kopieren nicht möglich – bitte Text markieren',true)); }catch(e){ toast('Kopieren nicht möglich – bitte Text markieren',true); } }
+function copyText(t,quiet){ const done=ok=>{ if(!quiet) toast(ok?'Kopiert':'Kopieren nicht möglich – bitte Text markieren',!ok); return ok; };
+  try{ return navigator.clipboard.writeText(t).then(()=>done(true),()=>done(false)); }catch(e){ return Promise.resolve(done(false)); } }
 
 const FORMS = {
   invCreate(f,data){ const miss=sellerMissing(); if(miss.length){ toast('Erst Rechnungsdaten eintragen: '+miss.join(', '),true); return; } const g=k=>String(data.get(k)||'').trim();
@@ -7514,21 +7560,21 @@ const CHG = {
   nsCust(el){ const sel=document.getElementById('ns_b'); sel.innerHTML=bikesOf(el.value).map(b=>`<option value="${esc(b.id)}">${esc(b.brand+' '+b.model)}</option>`).join('')||'<option value="">Kein Fahrrad – bitte zuerst anlegen</option>'; }
 };
 
-const CONFIRM_ACTS=new Set(['bmDel','toolDel','liveNoteDel','mediaDel','delGeo','delGeoRow','delItem','delMark','delMeasure','delPos','packDel','photoDel','prodDel','bmLinkDel','bmTestDel','bmHomeDel','laborDel','checkDel','lifeDel','dmgDel','bikePhotoDel','shopLogoDel','teamRevoke','cloudReset']);
+const CONFIRM_ACTS=new Set(['bmDel','toolDel','liveNoteDel','mediaDel','delGeo','delGeoRow','delItem','delMark','delMeasure','delPos','packDel','photoDel','prodDel','bmLinkDel','bmTestDel','bmHomeDel','laborDel','checkDel','lifeDel','dmgDel','bikePhotoDel','shopLogoDel','teamRevoke','cloudReset','delBackupKey']);
 document.addEventListener('click',e=>{
   const nav=e.target.closest('[data-nav]'); if(nav){ e.preventDefault(); closeDrawer(); go(nav.dataset.nav); return; }
   { const a0=e.target.closest('[data-act]'); if(a0&&ACT[a0.dataset.act]&&!allowed(a0.dataset.act)){ e.preventDefault(); toast(`Keine Berechtigung für diese Aktion (Rolle: ${role()})`,true); return; } }
   const a=e.target.closest('[data-act]'); if(a&&ACT[a.dataset.act]&&CONFIRM_ACTS.has(a.dataset.act)&&a.dataset.armed!=='1'){ e.preventDefault(); a.dataset.armed='1'; const old=a.innerHTML; a.classList.add('armed'); a.innerHTML='Wirklich löschen?'; a.setAttribute('aria-live','polite'); setTimeout(()=>{ if(a.isConnected&&a.dataset.armed==='1'){ a.dataset.armed=''; a.classList.remove('armed'); a.innerHTML=old; } },3500); return; }
-  if(a&&ACT[a.dataset.act]){ e.preventDefault(); try{ ACT[a.dataset.act](a); }catch(err){ console.error(err); toast(userErr(err),true); } }
+  if(a&&ACT[a.dataset.act]){ e.preventDefault(); try{ const _p=ACT[a.dataset.act](a); if(_p&&_p.catch) _p.catch(err=>{ console.error(err); toast(userErr(err),true); }); }catch(err){ console.error(err); toast(userErr(err),true); } }
 });
 window.addEventListener('pagehide',()=>{ if(kr.ctrl) krRelease(); });
 document.addEventListener('submit',e=>{
   const f=e.target.closest('[data-form]'); if(!f) return; e.preventDefault(); if(!allowed(null,f.dataset.form)){ toast(`Keine Berechtigung (Rolle: ${role()})`,true); return; }
   if(f.dataset.form==='newSession' && !new FormData(f).get('bid')){ toast('Bitte zuerst ein Fahrrad für diesen Kunden anlegen',true); return; }
-  try{ const _r=FORMS[f.dataset.form](f,new FormData(f)); if(_r!==false&&typeof wzClearForm==='function') wzClearForm(f); }catch(err){ console.error(err); toast(userErr(err),true); }
+  try{ const _r=FORMS[f.dataset.form](f,new FormData(f)); if(_r&&_r.catch) _r.catch(err=>{ console.error(err); toast(userErr(err),true); }); if(_r!==false&&typeof wzClearForm==='function') wzClearForm(f); }catch(err){ console.error(err); toast(userErr(err),true); }
 });
 ACT.trainerType=function(el){ const s=sess(el.dataset.id); if(!s.trainer) s.trainer={}; s.trainer.type=el.dataset.v; S.trainerType=el.dataset.v; lvlRecalc(s); ui.trainerOpen=true; audit(`Trainer: ${TRAINERS[el.dataset.v].n}`,s.id); save(); render(); };
-document.addEventListener('change',e=>{ if(e.target&&e.target.id==='m_key_after') changePreview(); const el=e.target.closest('[data-change]'); if(el&&CHG[el.dataset.change]){ try{ CHG[el.dataset.change](el); }catch(err){ console.error(err); toast(userErr(err),true);} } });
+document.addEventListener('change',e=>{ if(e.target&&e.target.id==='m_key_after') changePreview(); const el=e.target.closest('[data-change]'); if(el&&CHG[el.dataset.change]){ try{ const _p=CHG[el.dataset.change](el); if(_p&&_p.catch) _p.catch(err=>{ console.error(err); toast(userErr(err),true); }); }catch(err){ console.error(err); toast(userErr(err),true);} } });
 let __searchT=null; document.addEventListener('input',e=>{ if(e.target&&(e.target.id==='m_val_after')) changePreview(); if(e.target&&e.target.dataset&&e.target.dataset.lo!==undefined) liveRange(e.target); const el=e.target.closest('[data-input]'); if(!el) return; ui[el.dataset.input]=el.value; ui.focus=el.id; ui.focusSel=[el.selectionStart,el.selectionEnd]; clearTimeout(__searchT); __searchT=setTimeout(()=>render(),150); });
 document.addEventListener('keydown',e=>{ if(e.key==='Escape'){ closeDrawer(); closeMenu(); } });
 window.addEventListener('popstate',()=>{ try{ if(window.__dvSkip){ window.__dvSkip=0; return; } if(docvClose()) return; if(document.querySelector('.drawer')){ closeDrawer(); try{ history.pushState({fyf:1},'','#'+ui.route); }catch(e){} return; } navPop(); }catch(err){ console.error(err); } });
@@ -8618,7 +8664,7 @@ CHG.featSet=el=>{ S.shop=S.shop||{}; const on=new Set(featOn()); if(el.checked) 
 FEATURES.push(['Live-Status für Kunden','Link wie eine Paketverfolgung, aktualisiert sich bei jedem Statuswechsel (Datenbank Stand 10)',1],['Gebrauchtrad-Check','Checkliste, Gesamtzustand, Zertifikat zum Drucken, Abrechnung als Auftrag',1],['QR-Fahrradpass','Aufkleber am Rahmen, Sichtbarkeit wählt der Besitzer, Diebstahl-Warnung, andere geprüfte Bikey-Läden tragen nach (Datenbank Stand 10)',1],['Partnerseite','Händlersuche zeigt Bikefitting, QR-Pass, Live-Status, Gebrauchtrad-Check; Fahrradpass-Code prüfen',1]);
 
 /* ===================== v.80 Bikey Passport – Kern: unveränderliche Einträge mit Vertrauensstufe, Fahrradschein mit Übergabe-Code, Etikett, Diebstahl-Paket ===================== */
-Object.assign(errMap,{FYF_PASS_MOVED:'Dieser Pass wurde an einen neuen Besitzer bzw. eine andere Werkstatt übergeben.',FYF_WITHDRAWN:'Der Pass wurde vom Laden zurückgezogen.',FYF_BAD_TRANSFER:'Übergabe-Code stimmt nicht (12 Zeichen von der Karte „Teil II“).',FYF_BIKE_HAS_PASS:'Dieses Rad hat schon einen anderen Fahrradpass.',FYF_STOLEN:'Dieses Rad ist als gestohlen gemeldet. Eine Übergabe ist erst möglich, wenn der ausstellende Laden die Meldung aufhebt – bitte die Polizei informieren.',FYF_LOCKED:'Bestätigte Einträge können nicht geändert werden – bitte eine Korrektur eintragen.'});
+Object.assign(errMap,{FYF_PASS_MOVED:'Dieser Pass wurde an einen neuen Besitzer bzw. eine andere Werkstatt übergeben.',FYF_WITHDRAWN:'Der Pass wurde vom Laden zurückgezogen.',FYF_BAD_TRANSFER:'Besitzer-Code stimmt nicht (12 Zeichen von der Karte „Teil II“).',FYF_BIKE_HAS_PASS:'Dieses Rad hat schon einen anderen Fahrradpass.',FYF_STOLEN:'Dieses Rad ist als gestohlen gemeldet. Eine Übergabe ist erst möglich, wenn der ausstellende Laden die Meldung aufhebt – bitte die Polizei informieren.',FYF_LOCKED:'Bestätigte Einträge können nicht geändert werden – bitte eine Korrektur eintragen.'});
 const TRUST={verified:['Werkstatt-bestätigt','geprüfter Betrieb'],shop:['Werkstatt','Betrieb noch nicht geprüft'],self:['Selbstauskunft','vom Besitzer eingetragen']};
 const PASS_PUB_KINDS=['Teiletausch','Inspektion','Garantiefall','Schaden','Gebrauchtrad-Check','Umbau','Reparatur','Service'];
 const maskMid=s=>{ s=String(s||''); if(!s) return s; if(s.length<=6) return '•••'; if(s.length<=10) return s.slice(0,2)+'•••'+s.slice(-2); return s.slice(0,3)+'•••'+s.slice(-3); };
@@ -8666,12 +8712,12 @@ function passCardHtml(b,code,transfer,qr){ const I=b.ident||{}, sh=S.shop||{};
 .t{font-size:7pt;letter-spacing:.12em;font-weight:800;text-transform:uppercase;color:#d9612c}.n{font-size:12pt;font-weight:700;margin:1mm 0}.r{font-size:7.5pt;line-height:1.35}.r b{font-family:ui-monospace,monospace}.q{position:absolute;right:3mm;top:3mm;width:24mm;height:24mm}.q svg{width:100%;height:100%}
 .c{font:700 15pt ui-monospace,monospace;letter-spacing:.1em}.tr{font:700 13pt ui-monospace,monospace;letter-spacing:.06em;border:1.5px dashed #1d2a30;border-radius:2mm;padding:1.5mm 2mm;display:inline-block;margin:1.5mm 0}.m{font-size:6.5pt;color:#555;line-height:1.3}
 .bar button{font:inherit;font-weight:600;border:0;border-radius:10px;padding:10px 16px;background:#1d2a30;color:#fff;margin-bottom:10px}.hint{font-size:13px;color:#555;max-width:620px}@media print{.bar,.hint{display:none}.card{border-color:#ddd}}</style>
-<div class="bar"><button onclick="print()">Drucken</button></div><p class="hint">Beide Karten ausschneiden. <b>Teil I</b> bleibt beim Rad bzw. im Geldbeutel. <b>Teil II</b> mit dem Übergabe-Code wie einen Fahrzeugbrief sicher aufbewahren und nur beim Verkauf an den Käufer geben. Wer Teil II hat, kann den Pass auf sich übertragen lassen. Mit jedem neuen Druck wird der alte Code ungültig.</p>
+<div class="bar"><button onclick="print()">Drucken</button></div><p class="hint">Beide Karten ausschneiden. <b>Teil I</b> bleibt beim Rad bzw. im Geldbeutel. <b>Teil II</b> mit dem Besitzer-Code wie einen Fahrzeugbrief sicher aufbewahren und nur beim Verkauf an den Käufer geben. Wer Teil II hat, kann den Pass auf sich übertragen lassen. Mit jedem neuen Druck wird der alte Code ungültig.</p>
 <div class="card"><div class="t">Bikey Fahrradschein · Teil I</div><div class="n">${esc(bikeName(b))}</div><div class="q">${qr}</div>
 <div class="r">Rahmennr. <b>${esc(b.frameNo||'–')}</b><br>${esc([b.type,b.size,b.year,I.color].filter(Boolean).join(' · '))}${I.batSn?'<br>Akku <b>'+esc(I.batSn)+'</b>':''}</div>
 <div style="position:absolute;left:3.5mm;bottom:3mm"><div class="m">Fahrradpass-Code</div><div class="c">${esc(code)}</div></div><div class="m" style="position:absolute;right:3.5mm;bottom:3mm;text-align:right;max-width:38mm">Ausgestellt ${fmtDate(today())}<br>${esc(sh.name||shopName()||'')}</div></div>
 <div class="card"><div class="t">Bikey Fahrradschein · Teil II – Übergabe</div><div class="n" style="font-size:10pt">${esc(bikeName(b))} · ${esc(code)}</div>
-<div class="m">Geheimer Übergabe-Code (nur beim Verkauf weitergeben):</div><div class="tr">${esc(transfer.replace(/(.{4})(?=.)/g,'$1-'))}</div>
+<div class="m">Geheimer Besitzer-Code (Teil II, nur beim Verkauf weitergeben):</div><div class="tr">${esc(transfer.replace(/(.{4})(?=.)/g,'$1-'))}</div>
 <div class="m">Beim Kauf: Käufer bringt diese Karte in eine Bikey-Werkstatt. Die Werkstatt überträgt den Pass, die ganze Geschichte bleibt erhalten, Namen früherer Besitzer werden nie gezeigt. Danach gilt dieser Code nicht mehr.</div></div></html>`; }
 async function passCardOpen(b,transfer){ const w=docWin(); if(!w){ toast('Bitte Pop-ups erlauben',true); return; }
   let qr=''; try{ if(!window.qrcode) await loadScript(QR_JS()); qr=qrSvg(passUrl(b.qr.code)); }catch(e){}
@@ -8689,9 +8735,9 @@ function labelCanvas(code,url){ // 24-mm-Band: druckbare Höhe ca. 18 mm, 360 dp
   g.font='700 66px ui-monospace,Menlo,monospace'; g.fillText(code,x,150); g.font='500 27px system-ui,-apple-system,sans-serif'; g.fillText('Scannen: Service-Geschichte',x,205); return cv; }
 Object.assign(ACT,{
   async passCard(el){ const b=bike(el.dataset.id); if(!b||!b.qr||!b.qr.code) return; if(!cloudReady()||!needDb(11)) return;
-    if(b.qr.cardAt&&!(await fyfAsk('Es gibt schon einen Fahrradschein',`Vom ${b.qr.cardAt}. Ein neuer Druck macht dessen Übergabe-Code ungültig.`,'Weiter'))) return;
+    if(b.qr.cardAt&&!(await fyfAsk('Es gibt schon einen Fahrradschein',`Vom ${b.qr.cardAt}. Ein neuer Druck macht dessen Besitzer-Code (Teil II) ungültig.`,'Weiter'))) return;
     let t; try{ t=String(await clApi('/rest/v1/rpc/pass_transfer_new',{method:'POST',body:JSON.stringify({p_tenant:CL.tenant,p_bike:b.id})})).replace(/"/g,''); }catch(e){ toast(e.offline?'Keine Verbindung':netErr(e),true); return; }
-    b.qr.cardAt=nowStamp(); audit(`Fahrradschein mit neuem Übergabe-Code: ${bikeName(b)} (${b.qr.code})`); save(); passCardOpen(b,t); },
+    b.qr.cardAt=nowStamp(); audit(`Fahrradschein mit neuem Besitzer-Code (Teil II): ${bikeName(b)} (${b.qr.code})`); save(); passCardOpen(b,t); },
   passLabel(el){ const b=bike(el.dataset.id); if(!b||!b.qr||!b.qr.code) return;
     openDrawer('Etikett fürs Etikettiergerät',`<div class="stack"><p class="muted" style="margin:0;font-size:13.5px">Welches Band nutzt du?</p>
       <button class="btn primary" data-act="passLabelGo" data-id="${esc(b.id)}" data-f="mini">Mini – 18 mm Sicherheitsband (Brother TZe-SE4)<br><span style="font-weight:400;font-size:12.5px">QR ca. 15 × 15 mm, zeigt beim Abziehen ein Muster</span></button>
@@ -8754,7 +8800,7 @@ Object.assign(FORMS,{
   async passHandoverForeign(f,d){ const b=bike(String(d.get('bike')||'')); if(!b){ toast('Bitte das Rad in deinem Bestand wählen (vorher unter Kunden anlegen)',true); return; }
     if(b.qr&&b.qr.code){ toast(errMap.FYF_BIKE_HAS_PASS,true); return; } if(await passHandover(b,f.dataset.code,String(d.get('transfer')||''))) bikeDrawer(b.id); }
 });
-const handoverField=()=>`<div class="field"><label for="ho_t">Übergabe-Code (Teil II)</label><input class="input mono" id="ho_t" name="transfer" required minlength="12" maxlength="16" placeholder="XXXX-XXXX-XXXX" autocapitalize="characters" autocomplete="off" style="text-transform:uppercase"></div>`;
+const handoverField=()=>`<div class="field"><label for="ho_t">Besitzer-Code (Teil II)</label><input class="input mono" id="ho_t" name="transfer" required minlength="12" maxlength="16" placeholder="XXXX-XXXX-XXXX" autocapitalize="characters" autocomplete="off" style="text-transform:uppercase"></div>`;
 { const PO=passOpen; passOpen=async function(code){ await PO(code); const box=document.getElementById('drawerBody'), c=String(code||'').toUpperCase().replace(/[^A-Z0-9]/g,''); const dr=document.querySelector('.drawer'); if(!box||S.bikes.some(b=>b.qr&&b.qr.code===c)||!dr||dr.getAttribute('aria-label')!=='Fahrradpass '+c) return;
     const free=S.bikes.filter(b=>!(b.qr&&b.qr.code)); box.insertAdjacentHTML('beforeend',`<hr><form class="form" data-form="passHandoverForeign" data-code="${esc(c)}"><p class="wide" style="margin:0"><b>Rad übernehmen (Besitzerwechsel)</b> <span class="faint13">– der neue Besitzer legt die Karte „Teil II“ vor. Die Geschichte bleibt, der Pass wird in deinem Laden weitergeführt.</span></p>
       <div class="field"><label for="ho_b">Rad in deinem Bestand</label><select class="input" id="ho_b" name="bike"><option value="">– bitte wählen –</option>${free.map(b=>`<option value="${esc(b.id)}">${esc(bikeName(b))} · ${esc((cust(b.customerId)||{}).name||'')}</option>`).join('')}</select></div>${handoverField()}
@@ -8763,7 +8809,7 @@ const handoverField=()=>`<div class="field"><label for="ho_t">Übergabe-Code (Te
 // ---------- QR-Pass-Fenster: Fahrradschein, Etikett, Einträge mit Vertrauensstufe, Korrektur, Besitzerwechsel ----------
 { const QP=ACT.qrPass; ACT.qrPass=function(el){ QP.apply(this,arguments); const b=bike(el.dataset.id), box=document.getElementById('drawerBody'); if(!b||!box||!b.qr||!b.qr.code) return;
     if(b.qr.moved){ box.insertAdjacentHTML('afterbegin',`<div class="notice" style="display:block;margin-bottom:10px">${esc(errMap.FYF_PASS_MOVED)} Dein Laden kann nichts mehr eintragen.</div>`); return; }
-    box.insertAdjacentHTML('beforeend',`<hr><div class="stack gap8"><b>Fahrradschein und Etikett</b><p class="muted" style="margin:0;font-size:13.5px"><b>Teil I</b> = QR-Aufkleber/Karte (öffentlich). <b>Teil II</b> = Karte mit geheimem Übergabe-Code für den Besitzerwechsel – wie ein Fahrzeugbrief.${b.qr.cardAt?' Letzter Fahrradschein: '+esc(b.qr.cardAt)+'.':''}</p>
+    box.insertAdjacentHTML('beforeend',`<hr><div class="stack gap8"><b>Fahrradschein und Etikett</b><p class="muted" style="margin:0;font-size:13.5px"><b>Teil I</b> = QR-Aufkleber/Karte (öffentlich). <b>Teil II</b> = Karte mit geheimem Besitzer-Code für den Besitzerwechsel – wie ein Fahrzeugbrief.${b.qr.cardAt?' Letzter Fahrradschein: '+esc(b.qr.cardAt)+'.':''}</p>
       <div class="around"><button class="btn sm primary" data-act="passCard" data-id="${esc(b.id)}">Fahrradschein drucken (Teil I + II)</button><button class="btn sm" data-act="passLabel" data-id="${esc(b.id)}">Etikett fürs Etikettiergerät (24 mm)</button></div></div>
       <hr><form class="form" data-form="passHandoverOwn" data-id="${esc(b.id)}"><p class="wide" style="margin:0"><b>Besitzerwechsel eintragen</b> <span class="faint13">– Käufer legt Teil II vor. Danach gibt es einen neuen Fahrradschein.</span></p>
       <div class="field"><label for="ho_c">Neuer Besitzer (Kunde)</label><select class="input" id="ho_c" name="cust"><option value="">gleicher Kunde</option>${S.customers.filter(c=>c.id!==b.customerId).map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('')}</select></div>${handoverField()}
@@ -8789,7 +8835,7 @@ Object.assign(FORMS,{
 { const N4=ACT.woNext; ACT.woNext=function(el){ const r=N4.apply(this,arguments); const w=S.workshop.find(x=>x.id===(el&&el.dataset&&el.dataset.id)); const b=w&&bike(w.bikeId); if(b&&b.qr&&b.qr.code&&w.status==='Übergeben'&&cloudReady()) passSync(b); return r; }; }
 { const LE=FORMS.lifeEvent; if(LE) FORMS.lifeEvent=function(f,d){ const r=LE.apply(this,arguments); const b=bike(f.dataset.id); if(b&&b.qr&&b.qr.code&&cloudReady()) passSync(b); return r; }; }
 
-FEATURES.push(['Bikey Passport – Kern','Einträge unveränderlich mit Vertrauensstufe und Korrektur, Fahrradschein Teil I/II mit Übergabe-Code, Besitzerwechsel ohne Namen, Etikett 24 mm, Identität & Diebstahl-Paket, Batteriepass-Link (Datenbank Stand 11)',1]);
+FEATURES.push(['Bikey Passport – Kern','Einträge unveränderlich mit Vertrauensstufe und Korrektur, Fahrradschein Teil I/II mit Besitzer-Code, Besitzerwechsel ohne Namen, Etikett 24 mm, Identität & Diebstahl-Paket, Batteriepass-Link (Datenbank Stand 11)',1]);
 
 /* ===================== v.81 Passport: Besitzer-Einstellungen übernehmen, Fitting im Pass, Gebrauchtrad mit Pass anbieten ===================== */
 // Fremde Einträge + was der Besitzer selbst (mit Teil II) eingestellt hat, in die Fahrradakte übernehmen
@@ -8907,7 +8953,7 @@ TITLES.passport='Bikey Pass'; AREA_OF.passport='Kunden & Räder';
 
 
 /* ===================== v.95 Werkstatt-Copilot (regelbasiert), Kompatibilitäts-Prüfung, Teil II nach Eigentumsprüfung neu ausstellen ===================== */
-Object.assign(errMap,{FYF_NOT_VERIFIED:'Nur verifizierte Bikey-Werkstätten dürfen einen neuen Übergabe-Code ausstellen.',FYF_FRAME_MISMATCH:'Die Rahmennummer passt nicht zu diesem Fahrradpass.',FYF_STOLEN:'Das Rad ist als gestohlen gemeldet – kein neuer Code möglich. Polizei informieren.'});
+Object.assign(errMap,{FYF_NOT_VERIFIED:'Nur verifizierte Bikey-Werkstätten dürfen einen neuen Besitzer-Code (Teil II) ausstellen.',FYF_FRAME_MISMATCH:'Die Rahmennummer passt nicht zu diesem Fahrradpass.',FYF_STOLEN:'Das Rad ist als gestohlen gemeldet – kein neuer Code möglich. Polizei informieren.'});
 
 // ---------- Werkstatt-Copilot: interne Hinweise aus den vorhandenen Daten (keine Aktion ohne Klick, nichts wird versendet) ----------
 function copilotItems(){ const td=today(), out=[]; const W=S.workshop||[], OPEN=w=>!['Übergeben'].includes(w.status);
@@ -8972,17 +9018,17 @@ Object.assign(FORMS,{ compat(f,d){ const k=ui.cpK||'drive', v={}; COMPAT[k].f.fo
 
 // ---------- Teil II verloren: neuer Übergabe-Code nach Eigentumsprüfung (nur verifizierte Werkstätten) ----------
 function reissueHtml(){ const r=ui.reissue;
-  return panel('Teil II verloren? Neuen Übergabe-Code ausstellen',`<p class="faint" style="margin:0 0 10px">Für selbst registrierte oder fremde Pässe. Nur nach Prüfung vor Ort: Rahmennummer am Rad, Ausweis und Kaufbeleg des Besitzers. Der alte Code wird ungültig. Nur für verifizierte Bikey-Werkstätten (Datenbank Stand 14).</p>
-   ${r?`<div class="notice" style="display:block;margin-bottom:10px"><b>Neuer Übergabe-Code für ${esc(r.code)}:</b><div class="mono" style="font-size:20px;font-weight:800;letter-spacing:.06em;margin:6px 0">${esc(r.transfer.replace(/(.{4})(?=.)/g,'$1-'))}</div><span class="faint">Wird nur jetzt angezeigt. Dem Besitzer geben (Ausdruck oder Foto).</span><div class="row" style="gap:6px;margin-top:8px"><button class="btn sm" data-act="reissuePrint">Teil II drucken</button><button class="btn sm" data-act="reissueClear">Fertig</button></div></div>`:''}
+  return panel('Teil II verloren? Neuen Besitzer-Code (Teil II) ausstellen',`<p class="faint" style="margin:0 0 10px">Für selbst registrierte oder fremde Pässe. Nur nach Prüfung vor Ort: Rahmennummer am Rad, Ausweis und Kaufbeleg des Besitzers. Der alte Code wird ungültig. Nur für verifizierte Bikey-Werkstätten (Datenbank Stand 14).</p>
+   ${r?`<div class="notice" style="display:block;margin-bottom:10px"><b>Neuer Besitzer-Code (Teil II) für ${esc(r.code)}:</b><div class="mono" style="font-size:20px;font-weight:800;letter-spacing:.06em;margin:6px 0">${esc(r.transfer.replace(/(.{4})(?=.)/g,'$1-'))}</div><span class="faint">Wird nur jetzt angezeigt. Dem Besitzer geben (Ausdruck oder Foto).</span><div class="row" style="gap:6px;margin-top:8px"><button class="btn sm" data-act="reissuePrint">Teil II drucken</button><button class="btn sm" data-act="reissueClear">Fertig</button></div></div>`:''}
    <form class="form" data-form="passReissue"><div class="field"><label for="ri_c">Fahrradpass-Code (8 Zeichen)</label><input class="input mono" id="ri_c" name="code" maxlength="9" required autocapitalize="characters" autocomplete="off"></div><div class="field"><label for="ri_f">Rahmennummer – am Rad abgelesen</label><input class="input mono" id="ri_f" name="frame" maxlength="40" required autocapitalize="characters" autocomplete="off"></div><div class="field wide"><label for="ri_n">Notiz (optional, erscheint im Pass)</label><input class="input" id="ri_n" name="note" maxlength="120" placeholder="z. B. Ausweis und Kaufbeleg geprüft"></div>
    <label class="wide row" style="flex-wrap:nowrap;gap:8px;align-items:flex-start"><input type="checkbox" name="ok" required style="margin-top:4px"><span>Ich habe Ausweis und Eigentumsnachweis (z. B. Kaufbeleg) des Besitzers geprüft.</span></label><div class="wide"><button class="btn primary" type="submit">Neuen Code ausstellen</button></div></form>`); }
 Object.assign(FORMS,{ async passReissue(f,d){ if(!cloudReady()) return toast('Erst mit Bikey Cloud verbinden',true); if(!needDb(14)) return;
    const code=String(d.get('code')||'').toUpperCase().replace(/[^A-Z0-9]/g,''), fr=String(d.get('frame')||''); if(!/^[A-HJ-NP-Z2-9]{8}$/.test(code)) return toast('Pass-Code hat 8 Zeichen',true); if(frameNorm(fr).length<4) return toast('Rahmennummer eingeben',true);
    try{ const r=await clApi('/rest/v1/rpc/pass_owner_reissue',{method:'POST',body:JSON.stringify({p_tenant:CL.tenant,p_code:code,p_fh:await frameHash(fr),p_note:String(d.get('note')||'').slice(0,120)})}); if(r&&r.error) return toast(errMap[r.error]||'Nicht möglich',true);
-     ui.reissue={code:r.code,transfer:r.transfer}; audit(`Neuer Übergabe-Code für Fahrradpass ${r.code} nach Eigentumsprüfung ausgestellt`); save(); render(); toast('Neuer Übergabe-Code ausgestellt'); }
+     ui.reissue={code:r.code,transfer:r.transfer}; audit(`Neuer Besitzer-Code (Teil II) für Fahrradpass ${r.code} nach Eigentumsprüfung ausgestellt`); save(); render(); toast('Neuer Besitzer-Code (Teil II) ausgestellt'); }
    catch(e){ toast(e.offline?'Keine Verbindung':netErr(e),true); } } });
 Object.assign(ACT,{ reissueClear(){ ui.reissue=null; render(); }, reissuePrint(){ const r=ui.reissue; if(!r) return; const w=docWin(); if(!w) return toast('Pop-ups erlauben',true); const tr=r.transfer.replace(/(.{4})(?=.)/g,'$1-');
-   w.document.write(`<!doctype html><html lang="de"><meta charset="utf-8"><title>Teil II ${esc(r.code)}</title><style>body{font-family:system-ui,sans-serif;margin:16px}.card{width:85.6mm;height:54mm;border:1px solid #bbb;border-radius:3.2mm;padding:3.5mm;box-sizing:border-box}.t{font-size:7pt;letter-spacing:.12em;font-weight:800;color:#d9612c}.tr{font:700 15pt ui-monospace,monospace;letter-spacing:.06em;margin:3mm 0}.m{font-size:6.5pt;color:#555}@media print{button{display:none}}</style><button onclick="print()">Drucken</button><div class="card"><div class="t">BIKEY FAHRRADSCHEIN · TEIL II – ÜBERGABE</div><div style="font-size:10pt;font-weight:700;margin-top:1mm">Fahrradpass ${esc(r.code)}</div><div class="m">Neuer geheimer Übergabe-Code (ersetzt den alten):</div><div class="tr">${tr}</div><div class="m">Ausgestellt von ${esc(shopName()||'Bikey-Werkstatt')} am ${fmtDate(today())} nach Eigentumsprüfung. Sicher aufbewahren, nur beim Verkauf weitergeben.</div></div></html>`); w.document.close(); } });
+   w.document.write(`<!doctype html><html lang="de"><meta charset="utf-8"><title>Teil II ${esc(r.code)}</title><style>body{font-family:system-ui,sans-serif;margin:16px}.card{width:85.6mm;height:54mm;border:1px solid #bbb;border-radius:3.2mm;padding:3.5mm;box-sizing:border-box}.t{font-size:7pt;letter-spacing:.12em;font-weight:800;color:#d9612c}.tr{font:700 15pt ui-monospace,monospace;letter-spacing:.06em;margin:3mm 0}.m{font-size:6.5pt;color:#555}@media print{button{display:none}}</style><button onclick="print()">Drucken</button><div class="card"><div class="t">BIKEY FAHRRADSCHEIN · TEIL II – ÜBERGABE</div><div style="font-size:10pt;font-weight:700;margin-top:1mm">Fahrradpass ${esc(r.code)}</div><div class="m">Neuer geheimer Besitzer-Code (Teil II, ersetzt den alten):</div><div class="tr">${tr}</div><div class="m">Ausgestellt von ${esc(shopName()||'Bikey-Werkstatt')} am ${fmtDate(today())} nach Eigentumsprüfung. Sicher aufbewahren, nur beim Verkauf weitergeben.</div></div></html>`); w.document.close(); } });
 { const PV5=VIEWS.passport; VIEWS.passport=()=>PV5()+(cloudReady()?reissueHtml()+disputeHtml():''); }
 function disputeHtml(){ const list=ui.disputes;
   return panel('Besitzklärung: Das ist mein Rad',`<p class="faint" style="margin:0 0 10px">Hat jemand ein Rad registriert, das dem Kunden gehört? Als verifizierte Werkstatt kannst du mit Kaufbeleg eine Besitzklärung starten (Datenbank Stand 41). Der bisherige Besitzer hat 14 Tage Zeit für einen Einspruch; danach wird der Pass auf den geprüften Besitzer übertragen. Keine Dokumente hochladen – nur die Art der Prüfung eintragen.</p>
@@ -9000,7 +9046,7 @@ Object.assign(FORMS,{ async passDispute(f,d){ if(!cloudReady()) return toast('Er
 Object.assign(ACT,{
   async disputeList(){ if(!needDb(41)) return; try{ ui.disputes=await clApi('/rest/v1/rpc/pass_dispute_list',{method:'POST',body:JSON.stringify({p_tenant:CL.tenant})})||[]; render(); }catch(e){ toast('Laden nicht möglich',true); } },
   async disputeDecide(el){ try{ const r=await clApi('/rest/v1/rpc/pass_dispute_decide',{method:'POST',body:JSON.stringify({p_tenant:CL.tenant,p_id:Number(el.dataset.id),p_grant:true})});
-    if(r&&r.transfer){ ui.reissue={code:r.code,transfer:r.transfer}; toast('Besitz geklärt – neuer Übergabe-Code oben anzeigen und aushändigen'); } else toast('Entschieden'); ui.disputes=null; render(); }
+    if(r&&r.transfer){ ui.reissue={code:r.code,transfer:r.transfer}; toast('Besitz geklärt – neuer Besitzer-Code (Teil II) oben anzeigen und aushändigen'); } else toast('Entschieden'); ui.disputes=null; render(); }
     catch(e){ toast(/FYF_TOO_EARLY/.test(String(e.message||e))?'Noch zu früh – die 14 Tage sind nicht um':/FYF_OBJECTED/.test(String(e.message||e))?'Einspruch liegt vor – entscheidet die Plattform':/FYF_ADMIN_ONLY/.test(String(e.message||e))?'Dieser Pass war verifiziert – entscheidet die Plattform':'Nicht möglich: '+String(e.message||e).slice(0,80),true); } },
   async disputeReject(el){ try{ await clApi('/rest/v1/rpc/pass_dispute_decide',{method:'POST',body:JSON.stringify({p_tenant:CL.tenant,p_id:Number(el.dataset.id),p_grant:false})}); ui.disputes=null; render(); toast('Besitzklärung zurückgezogen'); }catch(e){ toast('Nicht möglich',true); } },
   async passUnlock(){ if(!needDb(41)) return; const code=(prompt('Fahrradpass-Code (8 Zeichen):')||'').toUpperCase().replace(/[^A-Z0-9]/g,''); if(!code) return; const fr=prompt('Rahmennummer – am Rad abgelesen:')||''; if(frameNorm(fr).length<4) return toast('Rahmennummer eingeben',true);
@@ -10086,6 +10132,7 @@ Object.assign(ACT,{
   cloudPullNow:async function(){ if(!cloudOn()) return toast('Erst die Cloud verbinden: Projekt-Adresse und mit E-Mail anmelden',true); clStatus('busy'); await cloudPull(); }
 });
 window.addEventListener('pagehide',()=>{ try{ if(cloudOn()&&CL.dirty) cloudPush(); }catch(e){} });
+window.addEventListener('online',()=>{ try{ if(cloudOn()&&CL.dirty) cloudPush(); }catch(e){} });
 document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='hidden'){ try{ if(cloudOn()&&CL.dirty) cloudPush(); }catch(e){} } });
 /* ---------- v.317: Kamera-Messung direkt erreichbar ----------
    Bisher lag sie nur aufgeklappt unter den Messwerten – jetzt als Karte oben im Schritt „Messen“
@@ -10616,7 +10663,7 @@ ACT.hbPrint=function(){ window.print(); };
 { const WTb=VIEWS.werkstatt; VIEWS.werkstatt=function(){ const h=WTb.apply(this,arguments); const n=hbStops(today()).filter(s=>!s.x.done).length; return h.replace('<button class="btn" data-nav="tafel">',`<button class="btn" data-nav="touren">Hol- & Bringservice${n?` <span class="mono">${n}</span>`:''}</button><button class="btn" data-nav="tafel">`); }; }
 if(typeof TITLES==='object') TITLES.touren='Hol- und Bringservice';
 /* ===== v.137 Datenübernahme (Punkt 13): Import aus altem System gab es schon – neu: automatische Sicherung vor jedem Import und „Import rückgängig“ ===== */
-{ const IR=ACT.impRun; ACT.impRun=function(){ let snap=null, key=null; try{ snap=JSON.stringify(S); key='fitframe-before-import-'+nowStamp().replace(/[^\d]/g,''); localStorage.setItem(key,snap); }catch(e){ key=null; }
+{ const IR=ACT.impRun; ACT.impRun=function(){ let snap=null, key=null; try{ snap=JSON.stringify(S); key='fitframe-before-import-'+nowStamp().replace(/[^\d]/g,''); pruneBefore(2); localStorage.setItem(key,snap); pruneBefore(3); }catch(e){ key=null; }
   const r=IR.apply(this,arguments); try{ if(snap&&JSON.stringify(S)!==snap){ IMP.undo={key,at:nowStamp()}; audit('Import: Sicherung vorher angelegt');
     openDrawer('Import fertig',`<div class="stack"><p style="margin:0">Der Import ist übernommen. Vorher wurde automatisch eine Sicherung angelegt.</p><p class="muted" style="margin:0;font-size:13.5px">Stimmt etwas nicht (z. B. Spalten vertauscht)? Dann jetzt rückgängig machen – solange du danach nichts anderes geändert hast.</p><div class="around"><button class="btn" data-act="impUndo">Import rückgängig machen</button><button class="btn primary" data-act="close">Passt so</button></div></div>`); }
     else if(key){ try{ localStorage.removeItem(key); }catch(e){} } }catch(e){} return r; }; }
@@ -11346,7 +11393,7 @@ ACT.dzMerge=function(el){ const g=dzDupGroups()[Number(el.dataset.i)]; if(!g||g.
   '<div class="dn-grp">'+g.map(function(x){ return '<div class="dn-row"><div><p>'+esc(x.name)+'</p><p class="s">'+esc([x.email,x.phone,'angelegt '+(x.since||'')].filter(Boolean).join(' · '))+'</p></div></div>'; }).join('')+'</div>'+
   '<div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn primary" data-act="dzMergeGo" data-i="'+esc(String(el.dataset.i))+'" style="min-height:44px">Zusammenführen</button><button class="btn ghost" data-act="close" style="min-height:44px">Abbrechen</button></div></div>'); };
 ACT.dzMergeGo=function(el){ const g=dzDupGroups()[Number(el.dataset.i)]; if(!g||g.length<2) return;
-  try{ localStorage.setItem('fitframe-before-merge-'+nowStamp().replace(/[^\d]/g,''),JSON.stringify(S)); }catch(e){}
+  let _mgOk=true; try{ pruneBefore(2); localStorage.setItem('fitframe-before-merge-'+nowStamp().replace(/[^\d]/g,''),JSON.stringify(S)); pruneBefore(3); }catch(e){ _mgOk=false; }
   const keep=g[0];
   g.slice(1).forEach(function(d){ ['email','phone','discipline','notes','bring','birth','weight','hours','kmYear'].forEach(function(k){ if((keep[k]==null||keep[k]==='')&&d[k]!=null&&d[k]!=='') keep[k]=d[k]; });
     S.bikes.forEach(function(b){ if(b.customerId===d.id) b.customerId=keep.id; });
@@ -11355,7 +11402,7 @@ ACT.dzMergeGo=function(el){ const g=dzDupGroups()[Number(el.dataset.i)]; if(!g||
     (S.sales||[]).forEach(function(x){ if(x.customerId===d.id) x.customerId=keep.id; });
     S.customers=S.customers.filter(function(x){ return x!==d; }); });
   keep.tags=Array.isArray(keep.tags)?keep.tags:[]; if(keep.tags.indexOf('zusammengeführt')<0) keep.tags.push('zusammengeführt');
-  audit('Doppelte zusammengeführt: '+keep.name+' ('+g.length+'×)'); save(); closeDrawer(); render(); toast('Zusammengeführt'); };
+  audit('Doppelte zusammengeführt: '+keep.name+' ('+g.length+'×)'); save(); closeDrawer(); render(); toast(_mgOk?'Zusammengeführt':'Zusammengeführt – Sicherung vorher nicht möglich (Speicher voll?)',!_mgOk); };
 function dzDupHtml(){ const G=dzDupGroups(); if(!G.length) return '';
   return panel('Doppelte Kunden ('+G.length+')','<div class="dn-grp">'+G.slice(0,20).map(function(g,i){
     return '<div class="dn-row" style="align-items:flex-start;flex-wrap:wrap"><div style="flex:1 1 160px"><p>'+esc(g[0].name)+' · '+g.length+'×</p><p class="s">'+esc([g[0].email,g[0].phone].filter(Boolean).join(' · '))+'</p></div>'+
@@ -11421,6 +11468,7 @@ document.addEventListener('click',function(e){
   try{ document.querySelectorAll('.scrim,.drawer').forEach(function(n){ n.remove(); }); }catch(err){}
   try{ document.body.style.overflow=''; }catch(err){}
   try{ if(typeof drawerCtx!=='undefined') drawerCtx=null; }catch(err){}
+  try{ if(typeof drawerReturn!=='undefined'&&drawerReturn&&drawerReturn.isConnected) drawerReturn.focus({preventScroll:true}); }catch(err){}
 },true);
 try{ setTimeout(function(){ Object.assign(window.__fitframe||{},{invPayState:invPayState,kasseAdapter:kasseAdapter,dzDupGroups:dzDupGroups,dzOrderGroups:dzOrderGroups,dzPayMatch:dzPayMatch,dzPayPreview:dzPayPreview,dzPayImpHtml:dzPayImpHtml,openDrawer:openDrawer,closeDrawer:closeDrawer,render:render,save:save}); },0); }catch(e){}
 /* ---------- Aufgaben: merken und abends erinnern ----------
@@ -11471,7 +11519,7 @@ try{ if(dzTasksSeed()) save(); }catch(e){}
 try{ setTimeout(function(){ Object.assign(window.__fitframe||{},{tasks:tasks,dzTasksHtml:dzTasksHtml,dzTasksSeed:dzTasksSeed}); },0); }catch(e){}
 /* Erste Ansicht nach allen Ergänzungen neu zeichnen (sonst zeigt der Start das alte Dashboard). */
 try{ render(); }catch(e){ console.error(e); }
-window.__fitframe={safeUrl,safeImgSrc,APP_VER,DB_SCHEMA,parseNum,mPlaus,bodyPlaus,bodyUnitHint,hasComplaint,normalizeState,planReasons,fitSuggestions,writeMeasure,pruneRescue,rescueSave,passHash,invXml:i=>invXml(i),invoices:()=>invoices(),reminders:()=>reminders(),copilotItems:()=>copilotItems(),recallsD:()=>recallsD(),passPayload:b=>passPayload(b),storeVideoKnee,save,kneeOf,kneeRefH,saddleModel,computePlan,targetFit,simInputs,kneeMaxAt,kneeTarget,saddleAdvice,simCalc,simApply,simState,simUnits,trainerHtml,hoodTarget,leverAdvice,coords0,coordChecks,makerValues,stockBar,bikeParts,kpis,woMsg,offerBuild,passData,passLink,passImport,unb64u,exercisesFor,painAreas,frontFrame,frontTrack,frontResult,footAdvice,tilt,tiltHandler,tiltValue,bodyType,newBikeMatches,bodyTarget,frameSetup,fitPosition,sbStart,kopsOf,kopsText,complaintHas,complaintItemsOf,frameFitHints,makeReportSnap,cleanSnap,reportHtml,reportText,createSession,BAR_R,HS_COVER,CLAMP_HALF,bodySetupForSession,goalPreview,computePlan,targetFit,liveInfo,fitProfile,liveModel,fitCircle,fitHarm,transferPlan,coords,live,liveFrame,liveTrack,liveResult,saddleAdvice,kin,simInputs,sessionsCsv,partsAdvice,removeDemo,fitSuggestions,scan,scanCalc,SCAN,GEO,IL,measureRange,rangeFor,S:()=>S,ui,go,ACT,VIEWS,quality,sizeAdvice,geoById,sess,FORMS,CHG,ride:{state:kr,panel:krPanel,session:id=>sess(id),sessions:()=>S.sessions,plan:ridePlan,avg:rideAvg,now:nowStamp}};
+window.__fitframe={safeUrl,safeImgSrc,APP_VER,DB_SCHEMA,backupKeys,pruneBefore,backupLabel,demoPresent,deleteCustomer,custDataOf,importJson,openDrawer,closeDrawer,parseNum,mPlaus,bodyPlaus,bodyUnitHint,hasComplaint,normalizeState,planReasons,fitSuggestions,writeMeasure,pruneRescue,rescueSave,passHash,invXml:i=>invXml(i),invoices:()=>invoices(),reminders:()=>reminders(),copilotItems:()=>copilotItems(),recallsD:()=>recallsD(),passPayload:b=>passPayload(b),storeVideoKnee,save,kneeOf,kneeRefH,saddleModel,computePlan,targetFit,simInputs,kneeMaxAt,kneeTarget,saddleAdvice,simCalc,simApply,simState,simUnits,trainerHtml,hoodTarget,leverAdvice,coords0,coordChecks,makerValues,stockBar,bikeParts,kpis,woMsg,offerBuild,passData,passLink,passImport,unb64u,exercisesFor,painAreas,frontFrame,frontTrack,frontResult,footAdvice,tilt,tiltHandler,tiltValue,bodyType,newBikeMatches,bodyTarget,frameSetup,fitPosition,sbStart,kopsOf,kopsText,complaintHas,complaintItemsOf,frameFitHints,makeReportSnap,cleanSnap,reportHtml,reportText,createSession,BAR_R,HS_COVER,CLAMP_HALF,bodySetupForSession,goalPreview,computePlan,targetFit,liveInfo,fitProfile,liveModel,fitCircle,fitHarm,transferPlan,coords,live,liveFrame,liveTrack,liveResult,saddleAdvice,kin,simInputs,sessionsCsv,partsAdvice,removeDemo,fitSuggestions,scan,scanCalc,SCAN,GEO,IL,measureRange,rangeFor,S:()=>S,ui,go,ACT,VIEWS,quality,sizeAdvice,geoById,sess,FORMS,CHG,ride:{state:kr,panel:krPanel,session:id=>sess(id),sessions:()=>S.sessions,plan:ridePlan,avg:rideAvg,now:nowStamp}};
 })();
 </script>
 <script type="module" src="ride.js"></script>
