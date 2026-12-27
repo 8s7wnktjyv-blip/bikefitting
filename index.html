@@ -907,7 +907,7 @@ html body .seg{max-width:100%}
       <div class="crumb" id="crumb">Bikey</div>
       <div class="spacer"></div>
       <button class="savepill" id="savePill" data-act="saveInfo" aria-label="Speicherstatus"></button>
-      <span class="demo-pill" title="Alle Daten sind fiktiv">Demo</span>
+      <span class="demo-pill" title="Alle Daten sind fiktiv">Demo<span class="demo-pill-x"> · Beispieldaten, fiktiv</span><span class="demo-pill-s"> · fiktiv</span></span>
       <button class="iconbtn" data-act="theme" id="themeBtn" aria-label="Hell oder dunkel"></button>
     </header>
     <main class="content" id="view" tabindex="-1"></main>
@@ -2276,7 +2276,7 @@ const KEY = 'fitframe-demo-v3';
 const STORE={kind:'lokal im Browser (localStorage)',read(){ return localStorage.getItem(KEY); },write(json){ localStorage.setItem(KEY,json); return localStorage.getItem(KEY); }};
 let S;
 let storageOk = true;
-const APP_VER='2026-12-27.351';
+const APP_VER='2026-12-27.352';
 let loadIssue = null;
 const STATE_ARRAYS=['customers','bikes','sessions','workshop','inventory','sales','warranty','geoCustom','motionMarks','team','services','audit','invoices','payments','suppliers','purchaseOrders','appts','loaners','locations','media','tasks','handovers','suspension','fitPacks','products','offers','reservations','academy','auftritte'];
 const STATE_OBJECTS=['messages','shared','settings','shop','datev','dunCfg','invSeq'];
@@ -2395,7 +2395,8 @@ function savePill(){ const b=document.getElementById('savePill'); const on=cloud
   else if(st==='conflict'||st==='err'||st==='denied'){ cls='bad'; txt='✓ gespeichert · Cloud-Fehler'; title=(CL.msg||'Cloud-Fehler')+' – die Daten liegen auf diesem Gerät'; }
   else if(st==='busy'||dirty){ cls='ok'; txt='… lädt in die Cloud'; title='Wird gerade in die Cloud gesichert'; }
   else { cls='ok'; txt='☁ gespeichert'+(tm?' '+tm:''); title='In der Cloud gespeichert'+(tm?' um '+tm:''); }
-  [b,...document.querySelectorAll('.savepill[data-drawer]')].forEach(x=>{ if(!x) return; x.className='savepill '+cls; x.textContent=txt; x.title=title; }); }
+  const short=txt.replace('✓ gespeichert · nur Gerät','✓ Gerät').replace('✓ gespeichert · Cloud-Fehler','⚠ Cloud-Fehler').replace('… lädt in die Cloud','… Cloud').replace('⚠ Nicht gespeichert','⚠ Nicht gesichert');
+  [b,...document.querySelectorAll('.savepill[data-drawer]')].forEach(x=>{ if(!x) return; x.className='savepill '+cls; x.textContent=(x===b&&window.innerWidth<=520)?short:txt; x.title=title; x.setAttribute('aria-label','Speicherstatus: '+txt); }); }
 /* ---------- Cloud-Speicherung (optional, Supabase) ----------
    Aus, bis der Laden unter Alle Bereiche → Deine Daten sichern eine Supabase-Adresse und den öffentlichen Schlüssel einträgt und sich anmeldet.
    Gespeichert wird der komplette Stand je Laden (docs/supabase/start.sql). Fotos/Videos liegen als Dateien im privaten Speicher „media“ unter <Laden>/<id> (docs/supabase/media.sql). */
@@ -3078,6 +3079,12 @@ VIEWS.mehr = () => `
   <hr><div class="between"><span class="muted" style="max-width:52ch">Zurücksetzen lädt die Beispielkunden neu und löscht deine Einträge.</span><button class="btn" data-act="reset">Demo zurücksetzen</button></div></div>`)}
 `;
 
+/* Handlungsbedarf-Chips direkt im Template (Demo-Chip daneben bricht nichts mehr) */
+function custFlags(c){ const td=today(); const fu=S.sessions.filter(x=>x.customerId===c.id).flatMap(x=>x.followUps||[]).filter(f=>f.status==='offen'&&(f.due||f.date)); const fd0=f=>f.due||f.date;
+  const late=fu.filter(f=>fd0(f)<td).length, soon=fu.filter(f=>fd0(f)>=td&&fd0(f)<=dayOff(7)).length;
+  const wo=(S.workshop||[]).filter(w=>w.customerId===c.id&&!woIsDone(w.status));
+  const ch=[late?`<span class="chip nodot c-bad">Nachkontrolle überfällig</span>`:soon?`<span class="chip nodot c-warn">Nachkontrolle bald</span>`:'',wo.length?`<span class="chip nodot c-info">${wo.length} Auftrag${wo.length>1?'e':''} offen</span>`:''].filter(Boolean).join(' ');
+  return ch?`<div class="cl-flags">${ch}</div>`:''; }
 VIEWS.kunden = () => {
   const q=ui.search.toLowerCase();
   const list=S.customers.filter(c=>!q||(c.name+c.email+c.discipline).toLowerCase().includes(q));
@@ -3086,7 +3093,7 @@ VIEWS.kunden = () => {
   ${!cloudOn()?`<div class="notice" style="margin:0 0 10px">${ic('info')}<div><b>${S.customers.length?`Diese ${S.customers.length} Kunde${S.customers.length===1?'':'n'} liegen nur auf diesem Gerät.`:'Noch keine Kunden – und keine Cloud verbunden.'}</b> Ein Datei-Backup holt sie nicht auf ein neues Gerät. Für iPad, Handy oder PC: <b>Alle Bereiche → Cloud-Speicherung</b> verbinden und mit deiner E-Mail anmelden.<div class="row" style="margin-top:6px;flex-wrap:wrap"><button class="btn sm" data-nav="mehr">Cloud-Speicherung öffnen</button></div></div></div>`:(S.customers.length?'':`<div class="notice" style="margin:0 0 10px">${ic('info')}<div><b>Noch keine Kunden auf diesem Gerät.</b> Der Stand aus der Cloud wird beim Öffnen geladen – oder jetzt holen.<div class="row" style="margin-top:6px;flex-wrap:wrap"><button class="btn sm" data-act="cloudPullNow">Aus der Cloud laden</button></div></div></div>`)}
   ${panelFlush('',`<div class="panel-h"><input class="input search" id="custSearch" type="search" aria-label="Name, E-Mail, Disziplin" placeholder="Name, E-Mail, Disziplin" value="${esc(ui.search)}" data-input="search"><span class="muted13">${list.length} von ${S.customers.length}</span></div>
   ${list.length?`<div class="tw"><table><thead><tr><th>Name</th><th>Disziplin</th><th>Fahrräder</th><th>Sitzungen</th><th>Letztes Fitting</th><th>Einwilligung</th></tr></thead><tbody>
-  ${list.map(c=>{const ss=sessOf(c.id).filter(s=>s.status==='abgeschlossen');const last=ss[ss.length-1];return `<tr class="click" data-act="openCustomer" data-id="${esc(c.id)}"><td><div class="row nowrap" style="gap:8px"><div class="avatar">${esc(initials(c.name))}</div><div class="grow" style="min-width:0"><div>${esc(c.name)}${isDemoCust(c.id)?' <span class="chip nodot c-warn">Demo</span>':''}</div><div class="faint13">${esc(c.email)}</div></div>${allowed('custDelete')&&!PERMANENT_IDS.includes(c.id)?`<button class="btn sm ghost danger" type="button" data-act="custDelete" data-id="${esc(c.id)}" aria-label="Kunde ${esc(c.name)} löschen" title="Kunde löschen">${ic('x')}</button>`:''}</div></td><td>${esc(c.discipline)}</td><td class="num">${bikesOf(c.id).length}</td><td class="num">${sessOf(c.id).length}</td><td>${last?fmtDate(last.date):'–'}</td><td>${c.consent?'<span class="chip c-ok">liegt vor</span>':'<span class="chip c-bad">fehlt</span>'}</td></tr>`;}).join('')}
+  ${list.map(c=>{const ss=sessOf(c.id).filter(s=>s.status==='abgeschlossen');const last=ss[ss.length-1];return `<tr class="click" data-act="openCustomer" data-id="${esc(c.id)}"><td><div class="row nowrap" style="gap:8px"><div class="avatar">${esc(initials(c.name))}</div><div class="grow" style="min-width:0"><div class="cl-name">${esc(c.name)}${isDemoCust(c.id)?' <span class="chip nodot c-warn">Demo</span>':''}</div>${custFlags(c)}<div class="faint13">${esc(c.email)}</div></div>${allowed('custDelete')&&!PERMANENT_IDS.includes(c.id)?`<button class="btn sm ghost danger" type="button" data-act="custDelete" data-id="${esc(c.id)}" aria-label="Kunde ${esc(c.name)} löschen" title="Kunde löschen">${ic('x')}</button>`:''}</div></td><td>${esc(c.discipline)}</td><td class="num">${bikesOf(c.id).length}</td><td class="num">${sessOf(c.id).length}</td><td>${last?fmtDate(last.date):'–'}</td><td>${c.consent?'<span class="chip c-ok">liegt vor</span>':'<span class="chip c-bad">fehlt</span>'}</td></tr>`;}).join('')}
   </tbody></table></div>`:`<div class="empty">Kein Kunde passt zur Suche „${esc(ui.search)}“.<button class="btn sm" data-act="clearSearch">Suche zurücksetzen</button></div>`}`)}`;
 };
 
@@ -11009,10 +11016,7 @@ document.addEventListener('drop',e=>{ const col=e.target.closest&&e.target.close
 /* v.169 Seitenfenster am Handy/Tablet: nach rechts wischen schließt (nicht in Feldern oder seitlich scrollbaren Bereichen) */
 { let sx=null, sy=0, st=0; document.addEventListener('touchstart',e=>{ const d=e.target.closest&&e.target.closest('#overlay .drawer'); if(!d||e.touches.length!==1||e.target.closest('input,textarea,select,canvas,.tw,.ctabs,.c360-f,[data-noswipe]')){ sx=null; return; } sx=e.touches[0].clientX; sy=e.touches[0].clientY; st=Date.now(); },{passive:true});
   document.addEventListener('touchend',e=>{ if(sx==null) return; const t=e.changedTouches[0], dx=t.clientX-sx, dy=Math.abs(t.clientY-sy); sx=null; if(dx>90&&dy<60&&Date.now()-st<600){ try{ closeDrawer(); }catch(x){} } },{passive:true}); }
-/* v.171 Kundenliste: Handlungsbedarf direkt am Namen (Nachkontrolle überfällig/fällig, offener Werkstattauftrag) */
-{ const VKn=VIEWS.kunden; VIEWS.kunden=function(){ let h=VKn.apply(this,arguments); try{ const td=today(); S.customers.forEach(c=>{ const fu=S.sessions.filter(x=>x.customerId===c.id).flatMap(x=>x.followUps||[]).filter(f=>f.status==='offen'&&(f.due||f.date)); const fd0=f=>f.due||f.date; const late=fu.filter(f=>fd0(f)<td).length, soon=fu.filter(f=>fd0(f)>=td&&fd0(f)<=dayOff(7)).length; const wo=(S.workshop||[]).filter(w=>w.customerId===c.id&&!woIsDone(w.status));
-  const ch=[late?`<span class="chip nodot c-bad">Nachkontrolle überfällig</span>`:soon?`<span class="chip nodot c-warn">Nachkontrolle bald</span>`:'',wo.length?`<span class="chip nodot c-info">${wo.length} Auftrag${wo.length>1?'e':''} offen</span>`:''].filter(Boolean).join(' ');
-  if(!ch) return; const key=`data-act="openCustomer" data-id="${esc(c.id)}"`; const i=h.indexOf(key); if(i<0) return; const j=h.indexOf('<div>'+esc(c.name),i); if(j<0) return; const k=h.indexOf('</div><div class="faint13">',j); if(k<0) return; h=h.slice(0,k+6)+`<div class="cl-flags">${ch}</div>`+h.slice(k+6); }); }catch(e){} return h; }; }
+/* v.171 Kundenliste: Handlungsbedarf-Chips stehen jetzt im Template (custFlags) – kein String-Anker mehr. */
 { const st=document.createElement('style'); st.textContent=`.cl-flags{display:flex;gap:4px;flex-wrap:wrap;margin:3px 0 1px}.cl-flags .chip{font-size:11.5px;padding:1px 7px}`; document.head.appendChild(st); }
 try{ if('serviceWorker' in navigator && (location.protocol==='https:'||location.hostname==='localhost') && window.self===window.top) navigator.serviceWorker.register('sw.js').catch(()=>{}); }catch(e){}
 /* v.274: Home-Bildschirm-App aktualisiert sich selbst. iOS weckt die App nur auf, statt sie neu zu laden.

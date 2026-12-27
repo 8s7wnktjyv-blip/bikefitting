@@ -458,3 +458,16 @@ html body #nc .nfs-igf input{border:0!important;background:none!important}
 /* v.348 Kontrast/Touch: Orange-Text dunkel genug (hell), hell genug (dunkel); Ziele ≥44px */
 :root[data-theme="dark"] .warn,:root[data-theme="dark"] .status.warn{color:#f0a35e!important}
 @media (pointer:coarse){.linkbtn,.st,.savepill{min-height:44px}.linkbtn{display:inline-flex;align-items:center}}
+
+/* v.352 Perfekt-Runde Handy: Toast/Umbruch, Tab-Schrift >=11px, Orange-Text Kontrast, Touch */
+html,body{overflow-x:clip}
+#fyToast,.nf-toast{width:max-content;max-width:min(92vw,480px)!important;white-space:normal!important;overflow-wrap:anywhere;text-align:center;line-height:1.35;border-radius:22px!important;box-sizing:border-box}
+.mp-load{width:max-content;max-width:calc(100% - 24px);white-space:normal!important;overflow-wrap:anywhere;text-align:center;line-height:1.3;border-radius:18px;box-sizing:border-box}
+html body .tabs a{font-size:11px!important}
+:root:not([data-theme="dark"]){--fyo:#b54a08}
+:root:not([data-theme="dark"]) body .tabs a.on{color:#b54a08!important}
+:root:not([data-theme="dark"]) .chip.f,:root:not([data-theme="dark"]) .gchip.new{color:#b54a08!important}
+:root:not([data-theme="dark"]) a{color:#b54a08}
+@media (pointer:coarse){
+  button.chip,a.chip,.chip[role="button"],.gchip[role="button"]{min-height:44px;display:inline-flex;align-items:center}
+}
