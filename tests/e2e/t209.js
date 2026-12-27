@@ -2,11 +2,12 @@
 // klar getrennt („Kein Bikey-Partner · Daten von OpenStreetMap“), ohne Anfrage-Formular; Standort oder Ort/PLZ (Nominatim, gemockt);
 // zuerst vorab geladene Kacheln (keine Live-Anfrage), Doppelte zu Bikey-Partnern ausgeblendet, Umkreis umschaltbar, Englisch, hell/dunkel ohne Querscrollen.
 const {chromium,devices}=require('playwright'); const BASE='http://localhost:8765';
+const STAND=JSON.parse(require('fs').readFileSync(__dirname+'/../../helfer/index.json','utf8')).stand; const STAND_DE=STAND.split('-').reverse().join('.');
 (async()=>{ const b=await chromium.launch(); const errs=[]; const log=(...a)=>console.log(...a); const bad=m=>{ errs.push(m); log('  FEHLT: '+m); };
  const cfg=Buffer.from(JSON.stringify({u:BASE,k:'sb_publishable_TESTKEY_1234567890abc'})).toString('base64url');
- const idx={v:1,stand:'2026-11-23',bbox:[45,5,56,18],tiles:['49_10','49_11']};
- const tiles={'49_11':{v:1,stand:'2026-11-23',p:[['shop',49.59,11.005,'Radhaus Erlangen','Hauptstr. 1, Erlangen','Mo-Fr 10:00-18:00','+49 9131 123456','radhaus-test.de','n1'],['shop',49.595,11.01,'Bikes Muster GmbH','Nürnberger Str. 5, Erlangen','','','','n2'],['air',49.59,11.0,'','',''],['shop',49.6,11.02,'Alter Eintrag','Weg 2, Erlangen',''],['shop',49.65,11.2,'Weit weg Rad','','']]},
-  '49_10':{v:1,stand:'2026-11-23',p:[['shop',49.59,10.99,'Zweirad West','Westweg 3, Erlangen','','','javascript:alert(1)','n3']]}};
+ const idx={v:1,stand:STAND,bbox:[45,5,56,18],tiles:['49_10','49_11']};
+ const tiles={'49_11':{v:1,stand:STAND,p:[['shop',49.59,11.005,'Radhaus Erlangen','Hauptstr. 1, Erlangen','Mo-Fr 10:00-18:00','+49 9131 123456','radhaus-test.de','n1'],['shop',49.595,11.01,'Bikes Muster GmbH','Nürnberger Str. 5, Erlangen','','','','n2'],['air',49.59,11.0,'','',''],['shop',49.6,11.02,'Alter Eintrag','Weg 2, Erlangen',''],['shop',49.65,11.2,'Weit weg Rad','','']]},
+  '49_10':{v:1,stand:STAND,p:[['shop',49.59,10.99,'Zweirad West','Westweg 3, Erlangen','','','javascript:alert(1)','n3']]}};
  const prof=[{slug:'muster',name:'Bike Muster',street:'Nürnberger Str. 5',zip:'91052',city:'Erlangen',services:['Werkstatt'],partner:true,certified:false,features:['pass']}];
  const run=async(opts={})=>{ const c=await b.newContext({...devices['iPhone 13'],locale:opts.en?'en-GB':'de-DE',geolocation:{latitude:49.5912,longitude:11.0034},permissions:['geolocation']});
    await c.addInitScript(([th,en])=>{ try{ localStorage.setItem('fyfpass:intro','1'); localStorage.setItem('fyfpass:finderIntro','1'); if(th) localStorage.setItem('fyfpass:theme',th); if(en) localStorage.setItem('fyfpass:lang','en'); }catch(e){} },[opts.theme||'',opts.en?1:0]);
@@ -32,7 +33,7 @@ const {chromium,devices}=require('playwright'); const BASE='http://localhost:876
  if(!card.links.includes('tel:+499131123456')) bad('Anrufen'); if(!card.links.some(h=>/^https:\/\/radhaus-test\.de\/?$/.test(h))) bad('Website');
  const west=await q.evaluate(()=>[...document.querySelectorAll('#osm .osm-c')].find(x=>/Zweirad West/.test(x.innerText)).innerHTML); if(/javascript:/i.test(west)) bad('unsichere Website-Adresse nicht als Link');
  if(await q.locator('#osm form#inq, #osm textarea').count()) bad('kein Anfrage-Formular bei OSM-Läden');
- if(!/Stand 23\.11\.2026/.test(await q.locator('#osm').innerText())) bad('Stand der Daten');
+ if(!new RegExp('Stand '+STAND_DE.replace(/\./g,'\\.')).test(await q.locator('#osm').innerText())) bad('Stand der Daten ('+STAND_DE+')');
  await q.click('[data-osmr="25000"]'); await q.waitForTimeout(900); L=await names(q); if(!L.includes('Weit weg Rad')) bad('Umkreis 25 km'); log('25 km:',L.length);
  // Partner-Suche tippen lässt Ergebnis stehen
  await q.fill('#q','Erl'); await q.waitForTimeout(400); if(!(await names(q)).length) bad('Ergebnis bleibt beim Tippen in der Partner-Suche');

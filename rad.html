@@ -3431,7 +3431,7 @@ try{ GUIDE.forEach(g=>{ if(/^Garage/.test(g[0])) g[1]+='<p><b>'+FREE350+'</b> Nu
 { const AF350=askForm; askForm=function(err){ const r=AF350.apply(this,arguments); try{ if(/pruefen/.test(location.hash)) return r;
   const h1=app.querySelector('h1'); if(h1&&!app.querySelector('[data-free350]')){ const d=document.createElement('div'); d.className='card'; d.setAttribute('data-free350','');
     d.innerHTML='<b>'+FREE350+'</b><p class="muted small" style="margin:4px 0 0">Nur ein optionaler wetterfester Aufkleber kann etwas kosten – QR-Code selbst drucken ist kostenlos und gleichwertig.</p>';
-    h1.insertAdjacentElement('afterend',d); }
+    const gar=app.querySelector('.garage'); (gar||h1).insertAdjacentElement('afterend',d); } /* v.352: Räder direkt unter der Überschrift (t186), Kostenlos-Karte danach */
   const arch=mine().filter(isArch350), g=app.querySelector('.garage');
   if(arch.length&&g&&!app.querySelector('[data-arch350]')){ const det=document.createElement('details'); det.className='more'; det.setAttribute('data-arch350','');
     det.innerHTML='<summary>Archiv ('+arch.length+') – verkauft / übergeben</summary><div class="garage" style="margin-top:10px"></div><p class="muted small" style="margin:8px 0 0">Archivierte Räder erzeugen keine Erinnerungen und keine nächsten Schritte. Historie und lokale Daten bleiben erhalten.</p>';

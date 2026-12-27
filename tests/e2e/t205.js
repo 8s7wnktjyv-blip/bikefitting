@@ -1,10 +1,11 @@
 // v.205/v.210: Helfer-Daten vorab – liegt helfer/index.json vor und der Standort im Gebiet, sucht die App nur dort (keine Overpass-Anfrage, Standort bleibt auf dem Handy);
 // Krankenhaus bis 15 km, andere im Suchkreis; Stand wird angezeigt; außerhalb des Gebiets weiter live. Leaflet kommt aus vendor/.
 const {chromium,devices}=require('playwright'); const BASE='http://localhost:8765';
+const STAND=JSON.parse(require('fs').readFileSync(__dirname+'/../../helfer/index.json','utf8')).stand; const STAND_DE=STAND.split('-').reverse().join('.');
 (async()=>{ const b=await chromium.launch(); const errs=[]; const log=(...a)=>console.log(...a); const bad=m=>{ errs.push(m); log('  FEHLT: '+m); };
  const cfg=Buffer.from(JSON.stringify({u:BASE,k:'sb_publishable_TESTKEY_1234567890abc'})).toString('base64url');
- const idx={v:1,stand:'2026-11-23',bbox:[45,5,56,18],tiles:['48_11']};
- const tile={v:1,stand:'2026-11-23',p:[['air',48.138,11.576,'','',''],['tube',48.139,11.579,'Schlauchomat','Teststr. 1, München','24/7'],['shop',48.14,11.57,'Radl Test','',''],['hospital',48.2,11.65,'Klinikum Test','',''],['shop',48.6,11.9,'Zu weit weg','','']]};
+ const idx={v:1,stand:STAND,bbox:[45,5,56,18],tiles:['48_11']};
+ const tile={v:1,stand:STAND,p:[['air',48.138,11.576,'','',''],['tube',48.139,11.579,'Schlauchomat','Teststr. 1, München','24/7'],['shop',48.14,11.57,'Radl Test','',''],['hospital',48.2,11.65,'Klinikum Test','',''],['shop',48.6,11.9,'Zu weit weg','','']]};
  const run=async(lat,lon)=>{ const c=await b.newContext({...devices['iPhone 13'],locale:'de-DE',geolocation:{latitude:lat,longitude:lon},permissions:['geolocation']}); await c.addInitScript(()=>{ try{ localStorage.setItem('fyfpass:intro','1'); localStorage.setItem('fyfpass:setupLater',String(Date.now())); }catch(e){} });
    const q=await c.newPage(); q.on('pageerror',e=>errs.push(e.message)); let live=0, leafCdn=0;
    await c.route('**/helfer/index.json',r=>r.fulfill({contentType:'application/json',body:JSON.stringify(idx)})); await c.route('**/helfer/48_11.json',r=>r.fulfill({contentType:'application/json',body:JSON.stringify(tile)}));
@@ -17,7 +18,7 @@ const {chromium,devices}=require('playwright'); const BASE='http://localhost:876
    await c.close(); return {...r,live,leafCdn,mf}; };
  let r=await run(48.137,11.575); log('im Gebiet:',JSON.stringify({names:r.names,pins:r.pins,live:r.live,cdn:r.leafCdn}));
  if(r.live) bad('keine Live-Anfrage im Gebiet'); if(!r.names.includes('Schlauchomat')||!r.names.includes('Klinikum Test')) bad('Orte aus Vorab-Daten'); if(r.names.includes('Zu weit weg')) bad('Umkreis beachtet');
- if(r.pins!==4) bad('Karte mit 4 Pins (Leaflet aus vendor)'); if(r.leafCdn) bad('Leaflet nicht mehr von cdnjs'); if(!/Stand 23\.11\.2026/.test(r.txt)) bad('Stand der Daten');
+ if(r.pins!==4) bad('Karte mit 4 Pins (Leaflet aus vendor)'); if(r.leafCdn) bad('Leaflet nicht mehr von cdnjs'); if(!new RegExp('Stand '+STAND_DE.replace(/\./g,'\\.')).test(r.txt)) bad('Stand der Daten ('+STAND_DE+')');
  log('Filter Luft+Schlauch:',JSON.stringify(r.mf)); if(!r.mf||r.mf.pins!==2||r.mf.list!==2) bad('Filter: mehrere Arten gleichzeitig (v.210)'); if(!r.mf||!/air/.test(r.mf.saved||'')||!/tube/.test(r.mf.saved||'')) bad('Filter wird gemerkt');
  // fehlendes Gebiet (offen) → live statt leer
  idx.offen=['47_11']; r=await run(48.137,11.575); log('Gebiet offen:',JSON.stringify({live:r.live})); if(!r.live) bad('offenes Gebiet → live'); delete idx.offen;
