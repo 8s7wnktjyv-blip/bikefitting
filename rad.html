@@ -163,8 +163,12 @@ table.fh{border-collapse:collapse;width:100%;font-size:13.5px}table.fh th,table.
 // Öffentliche Ansicht eines Bikey Passes (QR-Aufkleber am Rahmen). Zeigt nur, was der Besitzer freigegeben hat. Keine Daten über den Besitzer.
 const DEFAULT={u:'https://tyfilehmrnibtoalwflf.supabase.co',k:'sb_publishable_DUIWZF8H-BD-HaBUMvTg-A_pbpz1mgT'}; // öffentlicher Schlüssel, kein Geheimnis
 // Aufkleber-Bestellung. Leer = Knopf ausgeblendet. Stripe-Bezahl-Links (buy.stripe.com/…) eintragen, sobald Gewerbe, Impressum und Stripe-Konto stehen.
-const ORDER=Object.assign({one:'',two:'',price1:'4,90 €',price2:'7,90 €',mail:'',whatsapp:''},window.FYF_ORDER||{});
-const orderOn=()=>!!(ORDER.one||ORDER.two||ORDER.mail||ORDER.whatsapp);
+/* v.350: keine erfundenen Preis-Defaults. Bestellen nur mit Kanal UND ausdrücklich eingetragenem (bestätigtem) Preis;
+   Stripe-Links nur https auf buy.stripe.com (safeUrl wird erst beim Aufruf gebraucht). */
+const ORDER=Object.assign({one:'',two:'',price1:'',price2:'',mail:'',whatsapp:''},window.FYF_ORDER||{});
+const orderPriceOk=v=>/\d/.test(String(v||''))&&/(€|EUR)/i.test(String(v||''));
+const orderStripeOk=u=>{ try{ const s=safeUrl(u); return !!s&&new URL(s).hostname==='buy.stripe.com'; }catch(e){ return false; } };
+const orderOn=()=>!!((orderStripeOk(ORDER.one)&&orderPriceOk(ORDER.price1))||(orderStripeOk(ORDER.two)&&orderPriceOk(ORDER.price2))||((ORDER.mail||ORDER.whatsapp)&&orderPriceOk(ORDER.price1)));
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const safeUrl=(v,allowHttp)=>{ const s=String(v??'').trim(); if(!s||/[\s\u0000-\u001f\u007f]/.test(s)) return ''; try{ const u=new URL(s); if(u.protocol!=='https:'&&!(allowHttp&&u.protocol==='http:')) return ''; if(u.username||u.password||!u.hostname) return ''; return u.href; }catch(e){ return ''; } };
 const safeImgSrc=v=>{ const s=String(v??'').trim(); if(!s||s.length>3000000) return ''; if(/^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+/]+={0,2}$/.test(s)) return s; if(/^blob:https?:\/\/[^/\s"']+\/[0-9a-f-]{36}$/i.test(s)) return s; if(/^https:\/\//i.test(s)) return safeUrl(s); if(/^[A-Za-z0-9_./-]+$/.test(s)&&!s.startsWith('//')&&!s.includes('..')) return s; return ''; };
@@ -181,7 +185,7 @@ const app=document.getElementById('app');
 (function(){ const m=document.getElementById('app'); if(!m) return; new MutationObserver(()=>{ if(m.dataset.anim===String(m.childElementCount+(m.firstElementChild&&m.firstElementChild.textContent||'').length)) return; m.classList.remove('fy-in'); void m.offsetWidth; m.classList.add('fy-in'); m.dataset.anim=String(m.childElementCount+(m.firstElementChild&&m.firstElementChild.textContent||'').length); }).observe(m,{childList:true}); m.innerHTML='<div class="skel"></div><div class="skel" style="height:140px"></div><div class="skel"></div>'; })();
 // Erste Schritte: kurze Einführung beim ersten Öffnen
 // v.331: 6 statt 9 Seiten, stärkste Vorteile vorn, Icons ohne <g>-Animation (Safari zeigte sie sonst nicht)
-const INTRO=[["Dein Rad bekommt einen Pass", "Kostenlos, ohne Konto und ohne Namen.", ["In 1 Minute angelegt – mit Foto und Rahmennummer", "QR-Aufkleber fürs Rad, optional mit NFC", "Alle Räder in einer Garage"], "<svg viewBox=\"0 0 120 120\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"4.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"16\" y=\"28\" width=\"88\" height=\"64\" rx=\"12\"/><circle cx=\"38\" cy=\"70\" r=\"9\"/><circle cx=\"66\" cy=\"70\" r=\"9\"/><path d=\"M38 70l9-17h11l8 17M47 53l4 17H38\"/><rect x=\"78\" y=\"40\" width=\"16\" height=\"16\" rx=\"3\" fill=\"#d9612c\" stroke=\"none\"/><path d=\"M82 44h3v3h-3zM87 49h3v3h-3z\" fill=\"#fff\" stroke=\"none\"/></svg>"], ["Schutz bei Diebstahl", "Mit einem Tipp als gestohlen melden.", ["Bikey-Werkstätten werden sofort gewarnt", "Finder erreichen dich, ohne deine Daten zu sehen", "Vor dem Kauf: Rad per QR oder Rahmennummer prüfen"], "<svg viewBox=\"0 0 120 120\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"4.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M60 16l36 13v27c0 24-15 40-36 48-21-8-36-24-36-48V29z\"/><path d=\"M44 60l11 11 21-23\" stroke=\"#d9612c\" stroke-width=\"6\"/></svg>"], ["Werkstatt-Historie", "Jede Werkstatt trägt ein, was sie an deinem Rad gemacht hat.", ["Service, Reparaturen und Teile mit Datum", "Einträge als „werkstattbestätigt“ markiert", "Wartungsplan mit Erinnerungen", "Belege, Garantie und Kosten immer dabei"], "<svg viewBox=\"0 0 120 120\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"4.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"28\" y=\"22\" width=\"64\" height=\"82\" rx=\"10\"/><path d=\"M48 22v-6h24v6\"/><path d=\"M40 48l5 5 9-10M40 70l5 5 9-10\" stroke=\"#d9612c\"/><path d=\"M62 50h18M62 72h18\"/><circle cx=\"88\" cy=\"92\" r=\"13\" fill=\"#d9612c\" stroke=\"none\"/><path d=\"M83 92l4 4 7-8\" stroke=\"#fff\" stroke-width=\"3\"/></svg>"], ["Besser verkaufen", "Eine lückenlose Geschichte macht dein Rad mehr wert.", ["Verkaufsunterlage, Anzeigentext und Kaufvertrag", "Besitzerwechsel mit Besitzer-Code (Teil II)", "Käufer sehen: gepflegt und nicht gestohlen"], "<svg viewBox=\"0 0 120 120\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"4.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M18 58V22h36l46 46-36 36z\"/><circle cx=\"36\" cy=\"40\" r=\"6\"/><circle cx=\"66\" cy=\"72\" r=\"15\" fill=\"#d9612c\" stroke=\"none\"/><path d=\"M71 66a8 8 0 1 0 0 12M58 70h10M58 75h10\" stroke=\"#fff\" stroke-width=\"3\"/></svg>"], ["Touren, Karte, Werkstätten", "Alles rund ums Rad in einer App.", ["Touren planen, teilen und aufs Navi schicken", "Bikeparks, Luftpumpen und Notaufnahmen auf der Karte", "Werkstätten und Marktplatz in deiner Nähe"], "<svg viewBox=\"0 0 120 120\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"4.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M16 30l28-10 32 10 28-10v70l-28 10-32-10-28 10z\"/><path d=\"M44 20v70M76 30v70\"/><path d=\"M26 78c10-4 14-16 26-18s18 8 30-6\" stroke=\"#d9612c\" stroke-dasharray=\"4 7\"/><path d=\"M90 30c-7 0-12 5-12 11 0 9 12 19 12 19s12-10 12-19c0-6-5-11-12-11z\" fill=\"#d9612c\" stroke=\"none\"/><circle cx=\"90\" cy=\"41\" r=\"4\" fill=\"#fff\" stroke=\"none\"/></svg>"], ["Deine Daten gehören dir", "Du entscheidest, was andere sehen.", ["Öffentlich, nur für Werkstätten oder nur für dich", "Sichern und Wiederherstellen als Datei"], "<svg viewBox=\"0 0 120 120\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"4.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"26\" y=\"52\" width=\"68\" height=\"50\" rx=\"10\"/><path d=\"M40 52V38a20 20 0 0 1 40 0v14\"/><circle cx=\"60\" cy=\"74\" r=\"7\" fill=\"#d9612c\" stroke=\"none\"/><path d=\"M60 80v9\" stroke=\"#d9612c\" stroke-width=\"5\"/></svg>"]];
+const INTRO=[["Dein Rad bekommt einen Pass", "Alle Funktionen kostenlos – kein Abo, ohne Konto und ohne Namen.", ["In 1 Minute angelegt – mit Foto und Rahmennummer", "Unbegrenzt viele Räder in einer Garage", "QR-Code kostenlos selbst drucken – wetterfester Aufkleber nur optional"], "<svg viewBox=\"0 0 120 120\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"4.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"16\" y=\"28\" width=\"88\" height=\"64\" rx=\"12\"/><circle cx=\"38\" cy=\"70\" r=\"9\"/><circle cx=\"66\" cy=\"70\" r=\"9\"/><path d=\"M38 70l9-17h11l8 17M47 53l4 17H38\"/><rect x=\"78\" y=\"40\" width=\"16\" height=\"16\" rx=\"3\" fill=\"#d9612c\" stroke=\"none\"/><path d=\"M82 44h3v3h-3zM87 49h3v3h-3z\" fill=\"#fff\" stroke=\"none\"/></svg>"], ["Schutz bei Diebstahl", "Mit einem Tipp als gestohlen melden.", ["Bikey-Werkstätten werden sofort gewarnt", "Finder erreichen dich, ohne deine Daten zu sehen", "Vor dem Kauf: Rad per QR oder Rahmennummer prüfen"], "<svg viewBox=\"0 0 120 120\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"4.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M60 16l36 13v27c0 24-15 40-36 48-21-8-36-24-36-48V29z\"/><path d=\"M44 60l11 11 21-23\" stroke=\"#d9612c\" stroke-width=\"6\"/></svg>"], ["Werkstatt-Historie", "Jede Werkstatt trägt ein, was sie an deinem Rad gemacht hat.", ["Service, Reparaturen und Teile mit Datum", "Einträge als „werkstattbestätigt“ markiert", "Wartungsplan mit Erinnerungen", "Belege, Garantie und Kosten immer dabei"], "<svg viewBox=\"0 0 120 120\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"4.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"28\" y=\"22\" width=\"64\" height=\"82\" rx=\"10\"/><path d=\"M48 22v-6h24v6\"/><path d=\"M40 48l5 5 9-10M40 70l5 5 9-10\" stroke=\"#d9612c\"/><path d=\"M62 50h18M62 72h18\"/><circle cx=\"88\" cy=\"92\" r=\"13\" fill=\"#d9612c\" stroke=\"none\"/><path d=\"M83 92l4 4 7-8\" stroke=\"#fff\" stroke-width=\"3\"/></svg>"], ["Besser verkaufen", "Eine lückenlose Geschichte macht dein Rad mehr wert.", ["Verkaufsunterlage, Anzeigentext und Kaufvertrag", "Besitzerwechsel mit Besitzer-Code (Teil II)", "Käufer sehen: gepflegt und nicht gestohlen"], "<svg viewBox=\"0 0 120 120\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"4.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M18 58V22h36l46 46-36 36z\"/><circle cx=\"36\" cy=\"40\" r=\"6\"/><circle cx=\"66\" cy=\"72\" r=\"15\" fill=\"#d9612c\" stroke=\"none\"/><path d=\"M71 66a8 8 0 1 0 0 12M58 70h10M58 75h10\" stroke=\"#fff\" stroke-width=\"3\"/></svg>"], ["Touren, Karte, Werkstätten", "Alles rund ums Rad in einer App.", ["Touren planen, teilen und aufs Navi schicken", "Bikeparks, Luftpumpen und Notaufnahmen auf der Karte", "Werkstätten und Marktplatz in deiner Nähe"], "<svg viewBox=\"0 0 120 120\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"4.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M16 30l28-10 32 10 28-10v70l-28 10-32-10-28 10z\"/><path d=\"M44 20v70M76 30v70\"/><path d=\"M26 78c10-4 14-16 26-18s18 8 30-6\" stroke=\"#d9612c\" stroke-dasharray=\"4 7\"/><path d=\"M90 30c-7 0-12 5-12 11 0 9 12 19 12 19s12-10 12-19c0-6-5-11-12-11z\" fill=\"#d9612c\" stroke=\"none\"/><circle cx=\"90\" cy=\"41\" r=\"4\" fill=\"#fff\" stroke=\"none\"/></svg>"], ["Deine Daten gehören dir", "Du entscheidest, was andere sehen.", ["Öffentlich, nur für Werkstätten oder nur für dich", "Sichern und Wiederherstellen als Datei"], "<svg viewBox=\"0 0 120 120\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"4.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"26\" y=\"52\" width=\"68\" height=\"50\" rx=\"10\"/><path d=\"M40 52V38a20 20 0 0 1 40 0v14\"/><circle cx=\"60\" cy=\"74\" r=\"7\" fill=\"#d9612c\" stroke=\"none\"/><path d=\"M60 80v9\" stroke=\"#d9612c\" stroke-width=\"5\"/></svg>"]];
 function intro(force){ let seen=false; try{ seen=localStorage.getItem('fyfpass:intro')==='1'; }catch(e){} if(seen&&!force) return; let i=0;
   const el=document.createElement('div'); el.className='intro'; el.setAttribute('role','dialog'); el.setAttribute('aria-label','Einführung Bikey Pass'); document.body.appendChild(el);
   const done=()=>{ try{ localStorage.setItem('fyfpass:intro','1'); }catch(e){} el.style.transition='opacity .25s'; el.style.opacity='0'; setTimeout(()=>el.remove(),260); };
@@ -445,7 +449,7 @@ async function show(code){ document.title='Bikey Pass'; await show0(code); const
 // ---------- App „Bikey Pass“: Meine Räder (nur auf diesem Gerät), digitaler Pass mit QR, offline lesbar ----------
 const LS=k=>{ try{ return JSON.parse(localStorage.getItem(k)||'null'); }catch(e){ return null; } }, LSset=(k,v)=>{ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} };
 const mine=()=>LS('fyfpass:mine')||[];
-const mineAdd=(code,name,type)=>{ const old=mine().find(m=>m.code===code)||{}; const l=mine().filter(m=>m.code!==code); l.unshift({code,name:String(name||'Fahrrad').slice(0,80),type:String(type||old.type||'').slice(0,60),at:old.at||new Date().toISOString().slice(0,10)}); LSset('fyfpass:mine',l.slice(0,20)); };
+const mineAdd=(code,name,type)=>{ const old=mine().find(m=>m.code===code)||{}; const l=mine().filter(m=>m.code!==code); l.unshift({...old,code,name:String(name||old.name||'Fahrrad').slice(0,80),type:String(type||old.type||'').slice(0,60),at:old.at||new Date().toISOString().slice(0,10)}); LSset('fyfpass:mine',l); }; /* v.350: Zusatzfelder (arch/soldAt) bleiben, keine 20er-Kappung */
 const mineType=code=>(mine().find(m=>m.code===code)||{}).type||'';
 const mineDel=code=>{ let x={}; try{ x=X(code)||{}; }catch(e){}
   LSset('fyfpass:mine',mine().filter(m=>m.code!==code));
@@ -1308,7 +1312,7 @@ function backupImport(){ const i=document.createElement('input'); i.type='file';
       if(typeof v!=='string'||v.length>8000000){ skipped++; continue; }
       if(/fyfpass:img[ot]?:/.test(k)&&!phOk(String(v))) continue; if(k.startsWith('fyfpass:imgs:')){ try{ const L=JSON.parse(v); if(!Array.isArray(L)||!L.every(phOk)) continue; }catch(e){ continue; } }
       try{ localStorage.setItem(k,String(v)); }catch(e){ toast('Speicher voll – nicht alles konnte wiederhergestellt werden.'); break; } }
-    LSset('fyfpass:mine',[...cur,...imp.filter(m=>m&&m.code&&/^[A-HJ-NP-Z2-9]{8}$/.test(m.code)&&!cur.some(c=>c.code===m.code))].slice(0,20));
+    LSset('fyfpass:mine',[...cur,...imp.filter(m=>m&&m.code&&/^[A-HJ-NP-Z2-9]{8}$/.test(m.code)&&!cur.some(c=>c.code===m.code))]);
     for(const [k,v] of Object.entries(d.files||{})){ try{
       if(/^imgs:[A-HJ-NP-Z2-9]{8}$/.test(k)){ const L=JSON.parse(v); if(Array.isArray(L)&&L.every(phOk)) photosSet(k.slice(5),L); continue; }
       if(!/^doc:[A-Za-z0-9_-]{1,40}$/.test(k)){ skipped++; continue; }
@@ -1320,7 +1324,7 @@ function backupImport(){ const i=document.createElement('input'); i.type='file';
 function garageShare(){ const l=mine(); if(!l.length) return; const url=location.origin+location.pathname+'#import='+l.map(m=>m.code).join('.')+(CF?'&cfg='+CF:'');
   const el=document.createElement('div'); el.className='sheet'; el.innerHTML=`<div><div style="font-size:21px;font-weight:800">Garage teilen</div><p class="muted small" style="margin:6px 0 14px">Z. B. mit der Familie. Der Link fügt deine ${l.length} Rad/Räder auf dem anderen Handy hinzu – mit Pass und Geschichte. Notizen, Belege und Einstellungen bleiben auf deinem Handy (dafür „Sichern“ nutzen).</p><div style="display:grid;gap:10px"><button class="btn block" data-a="share" type="button">Link senden</button><button class="btn ghost block" data-a="copy" type="button">Link kopieren</button><button class="btn ghost block" data-a="x" type="button">Abbrechen</button></div></div>`;
   document.body.appendChild(el); el.onclick=async e=>{ if(e.target===el) return el.remove(); const a=e.target.closest('[data-a]'); if(!a) return; if(a.dataset.a==='x') return el.remove(); if(a.dataset.a==='copy'){ copyText(url); return el.remove(); } try{ if(navigator.share) await navigator.share({title:'Meine Räder im Bikey Pass',url}); else copyText(url); }catch(x){} el.remove(); }; }
-async function importSheet(codes){ codes=[...new Set(codes.map(norm).filter(c=>/^[A-HJ-NP-Z2-9]{8}$/.test(c)))].slice(0,20); if(!codes.length) return; const el=document.createElement('div'); el.className='sheet'; el.innerHTML=`<div><div style="font-size:21px;font-weight:800">Räder hinzufügen?</div><div id="iml" style="text-align:left;margin:12px 0"><p class="muted small">Lädt …</p></div><div style="display:flex;gap:10px"><button class="btn ghost" data-a="x" type="button" style="flex:1">Abbrechen</button><button class="btn" data-a="ok" type="button" style="flex:1">Hinzufügen</button></div></div>`; document.body.appendChild(el);
+async function importSheet(codes){ codes=[...new Set(codes.map(norm).filter(c=>/^[A-HJ-NP-Z2-9]{8}$/.test(c)))]; if(!codes.length) return; const el=document.createElement('div'); el.className='sheet'; el.innerHTML=`<div><div style="font-size:21px;font-weight:800">Räder hinzufügen?</div><div id="iml" style="text-align:left;margin:12px 0"><p class="muted small">Lädt …</p></div><div style="display:flex;gap:10px"><button class="btn ghost" data-a="x" type="button" style="flex:1">Abbrechen</button><button class="btn" data-a="ok" type="button" style="flex:1">Hinzufügen</button></div></div>`; document.body.appendChild(el);
   const found=[]; for(const c of codes){ try{ const p=await rpc('pass_get',{p_code:c}); if(p) found.push({code:c,name:(p.bike&&p.bike.name)||'Fahrrad',type:p.bike&&p.bike.type,p}); }catch(e){} }
   el.querySelector('#iml').innerHTML=found.length?found.map(f=>`<div class="kv"><span>${esc(f.name)}</span><b>${mine().some(m=>m.code===f.code)?'schon da':f.code}</b></div>`).join(''):'<p class="muted">Keine Räder gefunden.</p>';
   const done=()=>{ el.remove(); history.replaceState(null,'',location.pathname+hashLink('meine')); route(); };
@@ -1539,9 +1543,9 @@ ${phL.length?`<h2>Fotos (${phL.length})</h2>${phL.map((u,i)=>`<img src="${esc(sa
 <h2>Eckdaten</h2><table>${row('Art',bikeType(code)||b.type)}${row('Rahmengröße',b.size)}${row('Baujahr',b.year)}${row('Farbe',p.color||b.color)}${row('Rahmennummer',frame)}${row('Kilometerstand ca.',km?num(km)+' km':'')}${row('Besonderheiten',p.marks)}${x.nfc||P.nfc?row('NFC-Plakette','ja – Handy an den Chip halten öffnet den Pass'+(x.nfcAt?' ('+x.nfcAt+')':'')):''}${o.extra?row('Dabei / Hinweise',o.extra):''}</table>
 <h2>Ausstattung</h2><table>${Object.keys(p).filter(k=>!['frameFull','marks','color','extra'].includes(k)&&p[k]).map(k=>{ const kmx=partKm(code,k,p[k]); return row(L[k]||k,p[k]+(kmx!=null?` (seit Einbau ${num(kmx)} km)`:''),src[k]==='shop'?'Werkstatt':src[k]==='stock'?'Serie':''); }).join('')||'<tr><td class="m">Keine Angaben</td></tr>'}</table>
 ${e.m||e.bm?`<h2>E-Antrieb & Akku</h2><table>${row('Motor',[e.m,e.mm].filter(Boolean).join(' '))}${row('Akku',[e.bm,e.wh&&e.wh+' Wh'].filter(Boolean).join(' · '))}${row('Akku gekauft',e.bd?fd(e.bd):'')}${(e.log||[]).length?row('Akku-Zustand',(()=>{ const l=e.log[e.log.length-1]; return [l.h&&l.h+' %',l.c&&l.c+' Ladezyklen',fd(l.d)].filter(Boolean).join(' · '); })()):''}${row('Software',e.sw)}</table>`:''}
-<h2>Service & Wartung</h2>${svcE.length?`<table>${svcE.slice(0,25).map(z=>`<tr><th>${fd(z.d)}${z.km?' · '+num(z.km)+' km':''}</th><td>${esc(z.t)} <span class="t ${z.v==='werkstattbestätigt'?'v':''}">${esc(z.v)}</span></td></tr>`).join('')}</table>`:'<p class="m">Keine Einträge.</p>'}
+<h2>Service & Wartung</h2>${svcE.length?`<table>${svcE.map(z=>`<tr><th>${fd(z.d)}${z.km?' · '+num(z.km)+' km':''}</th><td>${esc(z.t)} <span class="t ${z.v==='werkstattbestätigt'?'v':''}">${esc(z.v)}</span></td></tr>`).join('')}</table>`:'<p class="m">Keine Einträge.</p>'}
 ${wear.length?`<h2>Verschleiß – gemessen</h2><table>${wear.map(z=>row(z.p,`${z.v}${z.r?' – '+z.r:''} (${fd(z.d)}, ${z.t})`)).join('')}</table>`:''}
-${H.length?`<h2>Umbauten</h2><table>${H.slice(0,20).map(h=>`<tr><th>${fd(h.d)}${h.km!=null?' · '+num(h.km)+' km':''}</th><td>${esc(L[h.k]||h.k)}: ${h.from?esc(h.from)+' → ':''}${h.to?esc(h.to):'ausgebaut'}</td></tr>`).join('')}</table>`:''}
+${H.length?`<h2>Umbauten</h2><table>${H.map(h=>`<tr><th>${fd(h.d)}${h.km!=null?' · '+num(h.km)+' km':''}</th><td>${esc(L[h.k]||h.k)}: ${h.from?esc(h.from)+' → ':''}${h.to?esc(h.to):'ausgebaut'}</td></tr>`).join('')}</table>`:''}
 ${docs.length?`<h2>Belege & Garantie</h2><table>${docs.map(d=>`<tr><th>${esc(d.name)}</th><td>${fd(d.date)}${opt.amounts&&d.amount?' · '+esc(d.amount)+' €':''}${d.end&&d.left>0?' · Garantie bis '+fd(d.end):''}</td></tr>`).join('')}</table>`:''}
 ${HR?`<h2>Zustandsbericht</h2><p>${HR.known} von ${HR.total} Punkten dokumentiert${HR.score!=null?` · Wert ${HR.score} / 100`:''}. Nur aus eingetragenen Daten – Unbekanntes bleibt unbekannt.</p>`:''}
 ${imgs.map(([t,u])=>`<h2>${esc(t)}</h2><img src="${esc(safeImgSrc(u))}" alt="${esc(t)}">`).join('')}
@@ -1873,7 +1877,7 @@ async function vaApply(d,st){ const base=(st&&st.kh)||{}; let changed=0; const c
       if(L&&Sv&&typeof L==='object'&&typeof Sv==='object'&&!Array.isArray(L)){ const out={...L}; let n=0; Object.entries(Sv).forEach(([f,val])=>{ const lj=JSON.stringify(L[f]); if(lj===JSON.stringify(val)) return; if(!(f in L)&&!(f in bf)){ out[f]=val; n++; } else if(bf[f]&&vaH(lj===undefined?'':lj)===bf[f]){ out[f]=val; n++; } }); if(n){ try{ localStorage.setItem(k,JSON.stringify(out)); changed++; }catch(e){} } }
       continue; }
     try{ localStorage.setItem(k,String(v)); changed++; }catch(e){} }
-  const merged=[...cur,...imp.filter(m=>m&&m.code&&!cur.some(c=>c.code===m.code))].slice(0,20); if(merged.length!==cur.length){ LSset('fyfpass:mine',merged); changed++; }
+  const merged=[...cur,...imp.filter(m=>m&&m.code&&!cur.some(c=>c.code===m.code))]; if(merged.length!==cur.length){ LSset('fyfpass:mine',merged); changed++; }
   for(const [k,v] of Object.entries(d.files||{})){ try{ if(k.startsWith('imgs:')){ const c=k.slice(5), cur=photosGet(c); let L=JSON.parse(v); if(Array.isArray(L)&&L.length>cur.length){ photosSet(c,L); changed++; } continue; } if(await IDB.get(k)) continue; if(!/^data:(image\/(jpeg|png|webp|gif)|application\/pdf);base64,/.test(String(v))) continue; const bl=await (await fetch(v)).blob(); await IDB.put(k,bl); changed++; }catch(e){} }
   return changed; }
 let vaBusy=false, vaTimer=null;
@@ -3409,6 +3413,433 @@ function condCheck(code,name){ const key='fyfpass:cq:'+(code||'frei'); const A=L
 .cq-todo{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:10px}.cq-todo li{display:flex;gap:10px;align-items:flex-start}.cq-todo li>div{display:flex;flex-direction:column}.cq-todo small{color:var(--muted,#8d99a8);font-size:13px}
 .cq-todo li>span{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;padding:3px 8px;border-radius:999px;flex-shrink:0;margin-top:1px;min-width:56px;text-align:center}
 .cq-todo .lv1>span{background:color-mix(in srgb,#f59e0b 20%,transparent);color:#f59e0b}.cq-todo .lv2>span{background:color-mix(in srgb,#f97316 22%,transparent);color:#fb923c}.cq-todo .lv3>span{background:color-mix(in srgb,#ef4444 22%,transparent);color:#f87171}`; document.head.appendChild(st); }
+
+/* ===== v.350 Teil A: Pass für Endkunden kostenlos, QR ehrlich, Archiv statt Löschen =====
+   Monkey-Patching wie bisher: Originale bleiben, Wrapper ergänzen/korrigieren.
+   Keine Fitting-Berechnungslogik angefasst (Parser/Grenzen/Kurbel unverändert). */
+const isArch350=m=>!!(m&&m.arch);
+const archOf350=code=>isArch350(mine().find(m=>m.code===code));
+const activeMine350=()=>mine().filter(m=>!isArch350(m));
+function archiveBike350(code,soldAt){ const l=mine().map(m=>m.code===code?{...m,arch:true,soldAt:soldAt||m.soldAt||today()}:m); LSset('fyfpass:mine',l); }
+function unarchiveBike350(code){ const l=mine().map(m=>{ if(m.code!==code) return m; const n={...m}; delete n.arch; delete n.soldAt; return n; }); LSset('fyfpass:mine',l); }
+const FREE350='Alle Funktionen kostenlos – kein Abo, unbegrenzt viele Räder.';
+/* Hilfe-Texte: kostenlos / Selbstdruck / Archiv / keine Gebühren */
+try{ GUIDE.forEach(g=>{ if(/^Garage/.test(g[0])) g[1]+='<p><b>'+FREE350+'</b> Nur ein optionaler wetterfester Aufkleber kann etwas kosten – den QR-Code kannst du kostenlos selbst drucken.</p>';
+  if(/^QR-Aufkleber/.test(g[0])) g[1]+='<p><b>Selbstdruck ist kostenlos und gleichwertig.</b> Ein wetterfester Aufkleber ist nur optional; dein Pass bleibt in jedem Fall kostenlos.</p>';
+  if(/^Verkaufen/.test(g[0])) g[1]+='<p>Verkauf und Übergabe sind <b>kostenlos, ohne Gebühren</b>. Danach das Rad <b>archivieren statt löschen</b> – Historie und lokale Daten bleiben erhalten, Erinnerungen hören auf.</p>'; }); }catch(e){}
+/* Garage: Kostenlos-Banner + Archiv eingeklappt */
+{ const AF350=askForm; askForm=function(err){ const r=AF350.apply(this,arguments); try{ if(/pruefen/.test(location.hash)) return r;
+  const h1=app.querySelector('h1'); if(h1&&!app.querySelector('[data-free350]')){ const d=document.createElement('div'); d.className='card'; d.setAttribute('data-free350','');
+    d.innerHTML='<b>'+FREE350+'</b><p class="muted small" style="margin:4px 0 0">Nur ein optionaler wetterfester Aufkleber kann etwas kosten – QR-Code selbst drucken ist kostenlos und gleichwertig.</p>';
+    h1.insertAdjacentElement('afterend',d); }
+  const arch=mine().filter(isArch350), g=app.querySelector('.garage');
+  if(arch.length&&g&&!app.querySelector('[data-arch350]')){ const det=document.createElement('details'); det.className='more'; det.setAttribute('data-arch350','');
+    det.innerHTML='<summary>Archiv ('+arch.length+') – verkauft / übergeben</summary><div class="garage" style="margin-top:10px"></div><p class="muted small" style="margin:8px 0 0">Archivierte Räder erzeugen keine Erinnerungen und keine nächsten Schritte. Historie und lokale Daten bleiben erhalten.</p>';
+    const box=det.querySelector('.garage');
+    arch.forEach(m=>{ const card=g.querySelector('.bikecard[href^="#c='+m.code+'"]'); if(card){ const st=card.querySelector('.status'); if(st) st.innerHTML='<i></i>Archiviert'+(m.soldAt?' · '+fd(m.soldAt):''); box.appendChild(card); } });
+    g.insertAdjacentElement('afterend',det); if(!g.children.length) g.remove(); }
+ }catch(e){} return r; }; }
+/* Erinnerungen / nächste Schritte: Archiv ausnehmen */
+{ const CE350=calEvents; calEvents=function(code){ return archOf350(code)?[]:CE350.apply(this,arguments); }; }
+{ const NS350=nextSteps; nextSteps=function(code){ if(archOf350(code)) return []; const L=NS350.apply(this,arguments);
+  try{ const it=L.find(x=>x.a==='pass'); if(it){ const s=passScore(code), miss=s.L.filter(l=>!l[2]).sort((a,b)=>(b[4]||0)-(a[4]||0))[0];
+    if(miss) it.s='Nächster bester Schritt: '+miss[1]; } }catch(e){} return L; }; }
+{ const DU350=dataUi; dataUi=function(){ const r=DU350.apply(this,arguments); try{ const c=document.querySelector('[data-calg]');
+  if(c){ const act=activeMine350(); if(!act.length) c.remove(); else { const p=c.querySelector('p'); if(p) p.innerHTML=p.innerHTML.replace(/für \d+ Rad\/Räder/,'für '+act.length+' Rad/Räder'); } } }catch(e){} return r; }; }
+/* passScore: Gewichtung nach Wirkung, guardState bleibt kompatibel (gleiche Keys) */
+const SCORE_W350={frame:20,photo:15,receipt:15,own:15,look:10,parts:10,ebat:10,km:5,fit:5,backup:5,ebh:5};
+{ const PS350=passScore; passScore=function(code){ const s=PS350(code); let done=0,total=0;
+  s.L.forEach(l=>{ l[4]=SCORE_W350[l[0]]||5; total+=l[4]; if(l[2]) done+=l[4]; });
+  s.pct=total?Math.round(done/total*100):0; s.next=s.L.filter(l=>!l[2]).sort((a,b)=>b[4]-a[4])[0]||null; return s; }; }
+{ const SH350=scoreHtml; scoreHtml=function(code){ let h=SH350(code); try{ const s=passScore(code);
+  const miss=s.L.filter(l=>!l[2]).sort((a,b)=>b[4]-a[4]);
+  h=h.replace(/<div class="miss">[\s\S]*?<\/div>/, miss.length?'<div class="miss">'+miss.map(l=>'<button class="chip" data-fix="'+l[3]+'" type="button">+ '+l[1]+' (+'+l[4]+' %)</button>').join('')+'</div>':'');
+  if(s.next) h=h.replace('<div class="miss">','<p class="small" style="margin:10px 0 0"><b>Nächster bester Schritt:</b> '+s.next[1]+' (+'+s.next[4]+' %)</p><div class="miss">');
+ }catch(e){} return h; }; }
+/* Registrierung: Schritt 1 von 2, volle Rahmennummer/Farbe/km lokal in X */
+let REG350=null;
+{ const RF350=regForm; regForm=function(err){ const r=RF350.apply(this,arguments); try{ const f=document.getElementById('rg'); if(!f) return r;
+  const h1=app.querySelector('h1'); if(h1&&!app.querySelector('[data-regstep350]')){ const d=document.createElement('p'); d.className='muted small'; d.setAttribute('data-regstep350','');
+    d.innerHTML='<b>Schritt 1 von 2</b> · '+FREE350+' Volle Rahmennummer, Farbe und Kilometerstand bleiben nur auf diesem Gerät.'; h1.insertAdjacentElement('afterend',d); }
+  f.addEventListener('submit',()=>{ const g=id=>{ const e=document.getElementById(id); return e?String(e.value||'').trim():''; };
+    REG350={frame:frameNorm(g('rf')),color:g('rc'),km:g('rk')?Number(g('rk')):null}; },true);
+ }catch(e){} return r; }; }
+{ const RD350=regDone; regDone=async function(code,transfer,bike){ const r=await RD350.apply(this,arguments); try{
+  const cap=REG350||{}; REG350=null; const o=X(code); o.parts=o.parts||{}; o.partsAt=o.partsAt||{};
+  const frame=cap.frame||'', color=cap.color||(bike&&bike.color)||'', km=cap.km!=null?cap.km:(bike&&bike.km!=null?bike.km:null);
+  if(frame){ o.parts.frameFull=frame; o.partsAt.frameFull=today(); }
+  if(color){ o.parts.color=color; o.partsAt.color=today(); }
+  if(km!=null&&isFinite(km)&&km>=0){ o.km=Math.round(km); o.kmAt=today(); o.kmLog=(o.kmLog||[]).concat([{d:today(),km:o.km,src:'Registrierung'}]); }
+  Xset(code,o);
+  const h1=app.querySelector('h1'); if(h1&&!app.querySelector('[data-regstep2-350]')){ const d=document.createElement('p'); d.className='muted small'; d.setAttribute('data-regstep2-350','');
+    d.style.textAlign='center'; d.innerHTML='<b>Schritt 2 von 2</b> · Besitzer-Code sichern – danach ist dein kostenloser Pass fertig.'; h1.insertAdjacentElement('afterend',d); }
+  if(!document.getElementById('score350')){ const box=document.createElement('div'); box.id='score350'; box.innerHTML=scoreHtml(code);
+    const tb=document.getElementById('toBike'); if(tb&&tb.parentNode) tb.parentNode.insertAdjacentElement('beforebegin',box); else app.appendChild(box); bindScore(code); }
+  /* Bestellen erst nach Besitzer-Code-Checkbox; Selbstdruck kostenlos gleichwertig */
+  const orr=document.getElementById('orderReg'), sv=document.getElementById('svTr');
+  if(orr){ orr.textContent='Optional: wetterfesten Aufkleber bestellen';
+    const gate=()=>{ const on=!!(sv&&sv.checked); orr.disabled=!on; orr.style.opacity=on?'1':'.45'; orr.setAttribute('aria-disabled',String(!on));
+      orr.title=on?'':'Erst den Besitzer-Code speichern (Häkchen oben)'; };
+    if(sv) sv.addEventListener('change',gate); gate();
+    if(!document.querySelector('[data-selfprint350]')){ const p=document.createElement('p'); p.className='muted small'; p.setAttribute('data-selfprint350',''); p.style.textAlign='center';
+      p.textContent='Selbstdruck ist kostenlos und gleichwertig – Aufkleber nur optional, dein Pass bleibt kostenlos.';
+      orr.parentNode.insertAdjacentElement('afterend',p); } }
+ }catch(e){} return r; }; }
+/* QR-Aufkleber-Sheet: optional, Selbstdruck gleichwertig, Rechtsinfos im Sheet, Stripe validiert */
+orderSheet=function(code,name){ const ref=encodeURIComponent(code);
+  const msg=encodeURIComponent('Hallo, ich möchte einen Bikey-Aufkleber für mein Rad „'+name+'“ bestellen. Pass-Code: '+code);
+  const one=orderStripeOk(ORDER.one)&&orderPriceOk(ORDER.price1)?safeUrl(ORDER.one):'';
+  const two=orderStripeOk(ORDER.two)&&orderPriceOk(ORDER.price2)?safeUrl(ORDER.two):'';
+  const mail=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(ORDER.mail||''))&&orderPriceOk(ORDER.price1)?ORDER.mail:'';
+  const wa=String(ORDER.whatsapp||'').replace(/\D/g,''); const waOk=wa.length>=7&&wa.length<=15&&orderPriceOk(ORDER.price1);
+  const link=u=>u+(u.includes('?')?'&':'?')+'client_reference_id='+ref;
+  const el=document.createElement('div'); el.className='sheet';
+  el.innerHTML='<div style="text-align:left"><div class="muted small" style="font-weight:700;letter-spacing:.14em;text-align:center">Optional – dein Pass bleibt kostenlos</div>'
+   +'<div style="font-size:22px;font-weight:800;margin:4px 0 2px;text-align:center">QR-Aufkleber für deinen Rahmen</div>'
+   +'<p class="muted small" style="text-align:center;margin:0 0 16px">Mit deinem QR-Code '+esc(code)+'. '+FREE350+'</p>'
+   +'<div style="display:grid;gap:10px"><button class="btn block" data-selfprint type="button">QR kostenlos selbst drucken</button>'
+   +(one?'<a class="btn block ghost" href="'+esc(link(one))+'" target="_blank" rel="noopener">Wetterfest bestellen: 1 Aufkleber · '+esc(ORDER.price1)+'</a>':'')
+   +(two?'<a class="btn block ghost" href="'+esc(link(two))+'" target="_blank" rel="noopener">Wetterfest bestellen: 2er-Set · '+esc(ORDER.price2)+'</a>':'')
+   +(!one&&!two&&waOk?'<a class="btn block ghost" href="https://wa.me/'+esc(wa)+'?text='+msg+'" target="_blank" rel="noopener">Per WhatsApp anfragen · '+esc(ORDER.price1)+'</a>':'')
+   +(!one&&!two&&mail?'<a class="btn block ghost" href="mailto:'+esc(mail)+'?subject='+encodeURIComponent('Bikey-Aufkleber '+code)+'&body='+msg+'">Per E-Mail anfragen · '+esc(ORDER.price1)+'</a>':'')
+   +'</div><p class="muted small" style="margin:10px 0 0;text-align:center">Selbstdruck und wetterfester Aufkleber zeigen denselben QR-Code – Selbstdruck ist gleichwertig, nur weniger wetterfest.</p>'
+   +'<details class="more" style="margin-top:14px"><summary>Bestell- & Rechtsinfos</summary><div class="small">'
+   +'<p>Der digitale Fahrradpass ist kostenlos und ohne Abo nutzbar. Kosten entstehen nur, wenn du den optionalen Aufkleber bestellst. Der angezeigte Preis ist der zu bestätigende Gesamtpreis; falls Versand oder Steuern hinzukommen, muss das vor der Zahlung im Bestellschritt stehen – sonst nicht bestellen.</p>'
+   +(one||two?'<p>Bezahlung über Stripe (Karte, Apple Pay). Bikey speichert keine Zahlungsdaten. Bitte im Bestellformular den Code <b>'+esc(code)+'</b> angeben, falls danach gefragt wird.</p>':'')
+   +'<p>Jeder Aufkleber wird mit deinem persönlichen Pass-Code angefertigt. Ist ein Aufkleber fehlerhaft, wird er ersetzt. Anbieter, Lieferzeit und Widerrufsdetails stehen in den <a href="kauf.html" target="_blank" rel="noopener">Bestellinfos</a> sowie im <a href="impressum.html" target="_blank" rel="noopener">Impressum</a>; zum Datenschutz siehe <a href="datenschutz.html" target="_blank" rel="noopener">Datenschutz</a>.</p>'
+   +'</div></details><button class="btn block ghost" type="button" data-close style="margin-top:14px">Schließen</button></div>';
+  document.body.appendChild(el);
+  el.onclick=e=>{ if(e.target===el||e.target.closest('[data-close]')) el.remove();
+    else if(e.target.closest('[data-selfprint]')){ el.remove(); selfPrint350(code,name); } }; };
+async function selfPrint350(code,name){ const url=location.origin+location.pathname+'#c='+code+(CF?'&cfg='+CF:''); let qr=''; try{ await loadQR(); const q=window.qrcode(0,'M'); q.addData(url); q.make(); qr=q.createSvgTag({cellSize:4,margin:1,scalable:true}); }catch(e){}
+  const w=docWin(); if(!w) return toast('Bitte Pop-ups erlauben');
+  const one='<div class="st"><div class="q">'+qr+'</div><div><b>Bikey Pass</b><div class="c">'+esc(code)+'</div><div class="m">'+esc(name)+' · Scannen: Geschichte des Rads</div></div></div>';
+  w.document.write('<!doctype html><html lang="de"><meta charset="utf-8"><title>QR-Aufkleber '+esc(code)+'</title><style>body{font-family:system-ui,sans-serif;color:#1d2a30;margin:16px}.g{display:grid;grid-template-columns:repeat(auto-fill,60mm);gap:6mm}.st{width:60mm;height:25mm;border:1px dashed #999;border-radius:3mm;display:flex;gap:2.5mm;align-items:center;padding:2mm;box-sizing:border-box}.q{width:21mm;height:21mm;flex:none}.q svg{width:100%;height:100%}.c{font:700 15px ui-monospace,monospace;letter-spacing:.08em}.m{font-size:8px;color:#555}button{font:inherit;font-weight:600;border:0;border-radius:10px;padding:10px 16px;background:#1d2a30;color:#fff;margin-bottom:12px}@media print{button{display:none}}</style><button onclick="print()">Drucken (kostenlos)</button><p>Ausschneiden und mit klarem Klebeband überkleben – gleicher QR-Code wie der wetterfeste Aufkleber.</p><div class="g">'+one.repeat(4)+'</div></html>'); w.document.close(); }
+/* Fitting: FITX + Herkunft bei Übernahme speichern/anzeigen, Werte unverändert */
+{ const TF350=toolFit; toolFit=function(code){ const r=TF350.apply(this,arguments); try{ const pg=[...document.querySelectorAll('.tpage')].pop(); if(!pg) return r;
+  const showSrc=()=>{ const x=X(code); if(!x.fitx&&!x.fitSrc) return; if(pg.querySelector('[data-fitx350]')) return;
+    const d=document.createElement('div'); d.className='card'; d.setAttribute('data-fitx350','');
+    d.innerHTML='<b>Übernommene Fitting-Angaben</b>'+(x.fitSrc?'<p class="muted small" style="margin:4px 0 8px">Herkunft: Bikefitting'+(x.fitSrc.shop?' · '+esc(x.fitSrc.shop):'')+(x.fitSrc.date?' · '+fd(x.fitSrc.date):'')+'</p>':'')
+      +FITX.filter(([k])=>x.fitx&&x.fitx[k]).map(([k,l])=>'<div class="kv"><span>'+l+'</span><b>'+esc(x.fitx[k])+'</b></div>').join('');
+    const body=pg.querySelector('.tp-body'); if(body) body.appendChild(d); };
+  showSrc();
+  const u=pg.querySelector('#fpUse'); const pf=fitFromPass(code);
+  if(u&&pf) u.onclick=()=>{ const o=X(code); o.fit={...(o.fit||{}),...pf.vals,src:'fitting'}; o.fitx={...(pf.ex||{})};
+    o.fitSrc={date:pf.date||'',shop:pf.shop||'',at:today()}; Xset(code,o);
+    FITK.forEach(([k])=>{ const inpEl=pg.querySelector('#fk_'+k); if(inpEl&&pf.vals[k]!=null) inpEl.value=String(pf.vals[k]).replace('.',','); });
+    showSrc(); toast('Übernommen – inkl. Sattel, Pedale, Einlage und Füße'); };
+  const g=pg.querySelector('#ftGo'); if(g) g.addEventListener('click',()=>{ try{ const to=val(pg,'ftTo'); if(!to||to===code) return;
+    const src=X(code), tx=X(to); if(!tx.fit) return; if(src.fitx) tx.fitx={...src.fitx}; if(src.fitSrc) tx.fitSrc={...src.fitSrc}; Xset(to,tx); }catch(e){} });
+ }catch(e){} return r; }; TOOLFN.fit=toolFit; }
+/* Historie-Export: alles, lokale Daten, ohne Besitzer-Code */
+function histExport350(code){ const P=Pof(code), strip=v=>{ if(Array.isArray(v)) return v.map(strip);
+    if(v&&typeof v==='object'){ const o={}; Object.entries(v).forEach(([k,val])=>{ if(!/own|transfer|token|password|besitzer/i.test(k)) o[k]=strip(val); }); return o; } return v; };
+  const data={format:'Bikey-Pass-Historie',version:1,exported:new Date().toISOString(),code,
+    bike:P.bike||{},owner_no:P.owner_no||1,entries:P.entries||[],checks:P.checks||[],svc:P.svc||[],ev:P.ev||[],
+    garage:(mine().find(m=>m.code===code)||{}),local:strip(X(code)),parts:effParts(code).v};
+  const u=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
+  const a=document.createElement('a'); a.href=u; a.download='Bikey-Historie-'+code+'.json'; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(u),4000); toast('Historie exportiert – ohne Besitzer-Code'); }
+/* Verkaufen: Kaufvertrag sichtbar, Archiv statt Löschen, keine Gebühren */
+{ const TS350=toolSell; toolSell=function(code){ const r=TS350.apply(this,arguments); try{ const pg=[...document.querySelectorAll('.tpage')].pop(); const body=pg&&pg.querySelector('.tp-body'); if(!body) return r;
+  body.querySelectorAll('li').forEach(li=>{ if(/aus der Garage entfernen/.test(li.textContent)) li.textContent='Rad hier archivieren statt löschen – Historie bleibt erhalten, Erinnerungen hören auf.'; });
+  if(body.querySelector('[data-arch350sell]')) return r;
+  const m=mine().find(x=>x.code===code)||{};
+  const d=document.createElement('div'); d.className='card'; d.setAttribute('data-arch350sell','');
+  d.innerHTML='<b>Übergabe & Archiv</b><p class="muted small" style="margin:4px 0 10px">Verkauf und Übergabe sind kostenlos – keine Gebühren, kein Abo. '
+    +(m.arch?'Dieses Rad ist archiviert'+(m.soldAt?' (seit '+fd(m.soldAt)+')':'')+' und erzeugt keine Erinnerungen.':'Nach der Übergabe archivieren statt löschen: Historie und lokale Daten bleiben, Erinnerungen und nächste Schritte hören auf.')+'</p>'
+    +'<div style="display:grid;gap:10px"><button class="btn block" data-kv350 type="button">Kaufvertrag erstellen · PDF</button>'
+    +'<button class="btn block ghost" data-hist350 type="button">Komplette Historie exportieren</button>'
+    +(m.arch?'<button class="btn block ghost" data-unarch350 type="button">Aus dem Archiv holen</button>'
+      :'<label class="small" style="display:block">Verkaufs-/Übergabedatum<input type="date" data-soldat350 value="'+today()+'" style="width:100%;margin-top:4px"></label>'
+       +'<button class="btn block ghost" data-arch350btn type="button">Rad archivieren (statt löschen)</button>')+'</div>';
+  body.insertBefore(d,body.firstChild);
+  d.querySelector('[data-kv350]').onclick=()=>contract(code);
+  d.querySelector('[data-hist350]').onclick=()=>histExport350(code);
+  const ab=d.querySelector('[data-arch350btn]'); if(ab) ab.onclick=async()=>{ if(!(await askYes('Rad archivieren?','Es verschwindet aus Garage, Erinnerungen und nächsten Schritten – Historie und lokale Daten bleiben erhalten und du kannst es jederzeit zurückholen.','Archivieren'))) return;
+    archiveBike350(code,(d.querySelector('[data-soldat350]')||{}).value||today()); toast('Archiviert – nichts gelöscht');
+    document.querySelectorAll('.tpage').forEach(x=>x.remove()); document.body.style.overflow=''; location.hash=hashLink('meine'); route(); };
+  const ub=d.querySelector('[data-unarch350]'); if(ub) ub.onclick=()=>{ unarchiveBike350(code); toast('Wieder in der Garage'); document.querySelectorAll('.tpage').forEach(x=>x.remove()); document.body.style.overflow=''; toolSell(code); };
+ }catch(e){} return r; }; TOOLFN.sell=toolSell; }
+/* Besitzer-Code gilt nicht mehr: Archiv statt Löschen anbieten */
+function patchRemove350(code){ const b=document.getElementById('orm'); if(!b||b.dataset.arch350) return; b.dataset.arch350='1';
+  b.textContent='Ins Archiv (statt löschen)';
+  b.onclick=async()=>{ if(!(await askYes('Ins Archiv legen?','Fotos, Einträge und Historie auf diesem Handy bleiben erhalten. Das Rad erzeugt keine Erinnerungen mehr. Der Bikey Pass selbst bleibt bestehen.','Archivieren'))) return;
+    archiveBike350(code,today()); tabs('meine'); location.hash=hashLink('meine'); route(); }; }
+{ const SH350b=show; show=async function(code){ const r=await SH350b.apply(this,arguments);
+  try{ patchRemove350(code); [400,1200,2500].forEach(ms=>setTimeout(()=>patchRemove350(code),ms));
+    if(archOf350(code)&&mine().some(m=>m.code===code)&&!app.querySelector('[data-archnote350]')){ const hero=app.querySelector('.hero');
+      if(hero){ const d=document.createElement('div'); d.className='card'; d.setAttribute('data-archnote350','');
+        d.innerHTML='<b>Archiviert</b><p class="muted small" style="margin:4px 0 8px">Verkauft/übergeben – keine Erinnerungen, keine nächsten Schritte. Historie bleibt erhalten.</p><button class="btn ghost block" type="button" data-unarch350show>Aus dem Archiv holen</button>';
+        hero.insertAdjacentElement('afterend',d);
+        d.querySelector('[data-unarch350show]').onclick=()=>{ unarchiveBike350(code); toast('Wieder in der Garage'); show(code); }; } }
+  }catch(e){} return r; }; }
+/* ===== v.350 Teil B: Diebstahl-Notfallpaket (1 Klick) + Wartungs-Logbuch =====
+   Alles lokal auf diesem Gerät (X.theft / X.svcLog in fyfpass:x:CODE), kostenlos für Endkunden.
+   Keine Fitting-Logik, keine Menüpunkte geändert. Fahndungsbild ohne Halter, Kaufbeleg
+   und ohne volle Rahmennummer (nur maskiert). PDF nutzt die vorhandene docWin-Ansicht;
+   die PDF-Erzeugung braucht die lokale html2canvas-Datei – offline nur, wenn sie schon
+   einmal geladen/gecacht wurde, sonst ehrliche Fehlermeldung in der Dokumentansicht. */
+const eurFmt350=v=>Number(v||0).toLocaleString('de-DE',{style:'currency',currency:'EUR'});
+const maskFrame350=s=>{ const t=String(s||'').replace(/\s+/g,''); if(!t) return ''; if(t.length<=6) return t.slice(0,2)+'…'; return t.slice(0,3)+'…'+t.slice(-3); };
+const theftState350=code=>{ const t=X(code).theft||{}; return {at:t.at||'',ort:t.ort||'',schloss:t.schloss||'',aktenzeichen:t.aktenzeichen||'',checks:(t.checks&&typeof t.checks==='object')?t.checks:{}}; };
+function theftSave350(code,patch){ const o=X(code); o.theft={...theftState350(code),...patch}; Xset(code,o); return o.theft; }
+const THEFT_CHECKS350=[
+ ['pass','Im Pass als gestohlen melden','Jeder Scan zeigt eine Warnung, Übergabe gesperrt (Besitzer-Einstellungen, Code Teil II).'],
+ ['polizei','Anzeige bei der Polizei erstatten','Online-Wache des Bundeslands oder Dienststelle – Anzeige-Blatt (PDF) mitnehmen.'],
+ ['versicherung','Versicherung informieren','Hausrat/Fahrradversicherung, meist innerhalb weniger Tage, mit Aktenzeichen + Kaufbeleg.'],
+ ['fahndung','Fahndungsbild teilen','Bild unten teilen (WhatsApp, Social Media, Aushang) – ohne volle Rahmennummer.'],
+ ['maerkte','Kleinanzeigen & Co. beobachten','Fund nicht selbst abholen – Polizei informieren.'],
+ ['werkstatt','Werkstatt / Händler informieren','Rahmennummer und Aktenzeichen weitergeben, falls das Rad dort auftaucht.']];
+function theftPosterData350(code){ const P=Pof(code), b=P.bike||{}, p=effParts(code).v, t=theftState350(code);
+  const frame=p.frameFull||b.frame||'';
+  return {name:b.name||bikeName(code),type:b.type||bikeType(code)||'',size:b.size||'',year:b.year||'',
+    color:p.color||b.color||'',marks:p.marks||'',frameMasked:maskFrame350(frame),
+    at:t.at||'',ort:t.ort||'',aktenzeichen:t.aktenzeichen||'',link:passLink(code),code}; }
+async function theftPoster350(code){ const d=theftPosterData350(code), W=1080, H=1350;
+  const cv=document.createElement('canvas'); cv.width=W; cv.height=H; const g=cv.getContext('2d');
+  const font=(w,s)=>`${w} ${s}px -apple-system, "Segoe UI", Roboto, sans-serif`;
+  g.fillStyle='#ffffff'; g.fillRect(0,0,W,H);
+  g.fillStyle='#c81e1e'; g.fillRect(0,0,W,168);
+  g.fillStyle='#ffffff'; g.textBaseline='alphabetic'; g.font=font(850,84); g.fillText('GESTOHLEN',56,102);
+  g.font=font(650,36); g.fillText('Bitte helfen – Fahrrad gesucht',58,148);
+  let y=168; const ph=photoGet(code);
+  if(ph){ try{ const im=await loadImg(ph), bh=300, r=Math.max(W/im.width,bh/im.height), w=im.width*r, h=im.height*r;
+    g.save(); g.beginPath(); g.rect(0,y,W,bh); g.clip(); g.drawImage(im,(W-w)/2,y+(bh-h)/2,w,h); g.restore(); y+=bh; }catch(e){} }
+  else { g.fillStyle='#eef0f3'; g.fillRect(0,y,W,300); g.strokeStyle='#9aa3ad'; g.lineWidth=10; g.lineCap='round'; g.lineJoin='round';
+    g.beginPath(); g.arc(330,y+205,82,0,7); g.arc(750,y+205,82,0,7); g.stroke();
+    g.beginPath(); g.moveTo(330,y+205); g.lineTo(540,y+205); g.lineTo(470,y+95); g.lineTo(330,y+205); g.moveTo(470,y+95); g.lineTo(690,y+110); g.lineTo(540,y+205); g.moveTo(690,y+110); g.lineTo(750,y+205); g.moveTo(430,y+72); g.lineTo(510,y+72); g.moveTo(690,y+110); g.lineTo(700,y+72); g.lineTo(760,y+72); g.stroke(); y+=300; }
+  const wrap=(text,x,yy,maxW,lh,maxLines)=>{ const words=String(text||'').split(/\s+/).filter(Boolean); let line='',n=0;
+    for(const wd of words){ const t2=line?line+' '+wd:wd; if(g.measureText(t2).width>maxW&&line){ g.fillText(line,x,yy); yy+=lh; n++; line=wd; if(n>=maxLines-1) break; } else line=t2; }
+    if(line&&n<maxLines){ let t2=line; while(g.measureText(t2).width>maxW&&t2.length>4) t2=t2.slice(0,-2); g.fillText(t2+(t2!==line?'…':''),x,yy); yy+=lh; } return yy; };
+  y+=58; g.fillStyle='#111418'; g.font=font(800,56); y=wrap(d.name,56,y,W-112,64,2);
+  const sub=[d.type,d.size?'Gr. '+d.size:'',d.year].filter(Boolean).join(' · ');
+  if(sub){ g.font=font(600,34); g.fillStyle='#4b5563'; y=wrap(sub,56,y+4,W-112,42,1); }
+  const rows=[['Farbe',d.color],['Merkmale',d.marks],['Rahmennummer (gekürzt)',d.frameMasked],
+    ['Gestohlen',[d.at?fd(d.at.slice(0,10))+(d.at.length>10?' · '+d.at.slice(11,16)+' Uhr':''):'',d.ort].filter(Boolean).join(' · ')],
+    ['Aktenzeichen Polizei',d.aktenzeichen]].filter(r=>r[1]);
+  y+=14; rows.forEach(([k,v])=>{ if(y>H-280) return; g.font=font(700,29); g.fillStyle='#c81e1e'; g.fillText(k.toUpperCase(),56,y);
+    g.font=font(650,37); g.fillStyle='#111418'; y=wrap(v,56,y+40,W-112,44,k==='Merkmale'?2:1)+6; });
+  /* Fuß: QR zum Pass + Link, ohne persönliche Daten */
+  const fy=H-238; g.fillStyle='#111418'; g.fillRect(0,fy,W,238);
+  try{ await loadQR(); const q=window.qrcode(0,'M'); q.addData(d.link); q.make(); const n=q.getModuleCount(), qs=176, cell=qs/n;
+    g.fillStyle='#ffffff'; g.fillRect(48,fy+31,qs+16,qs+16); g.fillStyle='#111418';
+    for(let r2=0;r2<n;r2++) for(let c2=0;c2<n;c2++) if(q.isDark(r2,c2)) g.fillRect(56+c2*cell,fy+39+r2*cell,Math.ceil(cell),Math.ceil(cell)); }catch(e){}
+  g.fillStyle='#ffffff'; g.font=font(750,40); g.fillText('Gesehen? Bitte Polizei informieren',268,fy+92);
+  g.font=font(550,33); g.fillStyle='rgba(255,255,255,.82)';
+  wrap('Nicht selbst eingreifen. Pass prüfen / Hinweis geben:',268,fy+140,W-268-48,42,1);
+  g.font=font(650,31); wrap(d.link,268,fy+186,W-268-48,40,1);
+  return cv; }
+async function theftSheet350(code){ const w=docWin(); if(!w) return toast('Bitte Pop-ups erlauben');
+  const P=Pof(code), b=P.bike||{}, x=X(code), p=effParts(code).v, e=x.eb||{}, t=theftState350(code);
+  const kb=(x.docs||[]).find(d=>/Kaufbeleg Rad/.test(d.name)); let kbImg='';
+  if(kb&&kb.img){ try{ const bl=await IDB.get('doc:'+kb.id); if(bl) kbImg=await new Promise(ok=>{ const fr=new FileReader(); fr.onload=()=>ok(fr.result); fr.readAsDataURL(bl); }); }catch(z){} }
+  const phL=photosGet(code); const row=(k,v)=>v?`<tr><th>${esc(k)}</th><td>${esc(v)}</td></tr>`:'';
+  const f=x.idf||{};
+  w.document.write(`<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Diebstahl-Anzeige ${esc(b.name||'')}</title><style>body{font-family:-apple-system,system-ui,sans-serif;color:#111;margin:18px;max-width:720px}h1{font-size:22px;margin:0 0 4px}h2{font-size:16px;margin:18px 0 6px}table{border-collapse:collapse;width:100%;margin:12px 0}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid #ddd;font-size:14px;vertical-align:top}th{width:40%;color:#555;font-weight:600}img{max-width:100%;border-radius:8px;margin:6px 0}.m{color:#666;font-size:12px}button{font:inherit;padding:10px 16px;border-radius:999px;border:0;background:#111;color:#fff;margin-bottom:12px}li{font-size:14px;margin:4px 0}@media print{button{display:none}}</style>
+<button onclick="print()">Drucken / als PDF sichern</button><h1>Fahrrad-Diebstahl: Anzeige-Blatt</h1><p class="m">Erstellt am ${fd(today())} mit dem Bikey Pass · kostenlos</p>
+<h2>Vorfall</h2><table>${row('Zeitpunkt',t.at?fd(t.at.slice(0,10))+(t.at.length>10?' · '+t.at.slice(11,16)+' Uhr':''):'')}${row('Ort',t.ort)}${row('Schloss',t.schloss||p.lock)}${row('Aktenzeichen Polizei',t.aktenzeichen)}</table>
+<h2>Rad</h2><table>${row('Marke / Modell',b.name||bikeName(code))}${row('Art',b.type||bikeType(code))}${row('Rahmengröße',b.size)}${row('Baujahr',b.year)}${row('Farbe',p.color||b.color)}${row('Rahmennummer',p.frameFull||(b.frame?b.frame+' (gekürzt)':''))}${row('Besondere Merkmale',p.marks)}${row('Schaltung',[p.groupset,p.rd].filter(Boolean).join(' · '))}${row('Kurbel',p.crankset)}${row('Laufräder / Reifen',[p.wheels,p.tires].filter(Boolean).join(' · '))}${row('Sattel / Stütze',[p.saddle,p.post].filter(Boolean).join(' · '))}${row('Gabel / Dämpfer',[p.fork,p.shock].filter(Boolean).join(' · '))}${row('E-Antrieb',[e.m,e.mm].filter(Boolean).join(' '))}${row('Motor-Seriennr.',e.ms)}${row('Akku',[e.bm,e.wh&&e.wh+' Wh'].filter(Boolean).join(' · '))}${row('Akku-Seriennr.',e.bs)}${row('Kaufdatum / Preis',kb?fd(kb.date)+(kb.amount?' · '+kb.amount+' €':''):'')}${row('Kilometerstand ca.',curKm(code)?num(curKm(code))+' km':'')}${row('Position der Rahmennummer',f.loc)}${row('Codierung / Registrierung',f.cod)}${row('2. Schloss',f.lock2)}${row('Weitere Seriennummern',f.sns)}${row('Halter/in (falls abweichend)',f.holder)}${row('Bikey Pass',code+' · '+passLink(code))}</table>
+${phL.length?`<h2>Fotos (${phL.length})</h2>${phL.map((u,i)=>`<img src="${esc(safeImgSrc(u))}" alt="Foto ${i+1}">`).join('')}`:''}
+${kbImg?`<h2>Kaufbeleg</h2><img src="${esc(safeImgSrc(kbImg))}" alt="Kaufbeleg">`:''}
+<h2>Checkliste</h2><ul>${THEFT_CHECKS350.map(([k,l])=>`<li>${t.checks[k]?'☑':'☐'} ${esc(l)}</li>`).join('')}</ul>
+<p class="m">Hinweis: Im Bikey Pass kann das Rad als gestohlen markiert werden; Bikey-Werkstätten werden dann bei der Annahme gewarnt. Dieses Blatt wurde lokal auf dem Gerät erstellt.</p></html>`);
+  w.document.close(); }
+{ const TT350=toolTheft; toolTheft=function(code){ TT350.apply(this,arguments); try{
+  const pg=[...document.querySelectorAll('.tpage')].pop(), r=pg&&pg.querySelector('.tp-body');
+  if(!r||r.querySelector('[data-theft350]')) return;
+  const p=effParts(code).v, t=theftState350(code);
+  if(!t.schloss&&p.lock) t.schloss=p.lock;
+  const doneN=THEFT_CHECKS350.filter(([k])=>t.checks[k]).length;
+  const d=document.createElement('div'); d.className='card'; d.setAttribute('data-theft350','');
+  d.innerHTML=`<b>Diebstahl-Notfallpaket</b>
+   <p class="muted small" style="margin:4px 0 10px">Ein Klick: Vorfall festhalten, Checkliste abhaken, Fahndungsbild teilen und Anzeige-Blatt als PDF erstellen. Alles bleibt lokal auf diesem Gerät und ist kostenlos.</p>
+   <button class="btn block" type="button" data-th-start style="background:var(--bad,#c81e1e)">Notfallpaket starten</button>
+   ${inp('thAt','Zeitpunkt des Diebstahls',t.at,'type="datetime-local"')}
+   ${inp('thOrt','Ort (Straße / Platz / Stadt)',t.ort,'maxlength="120" placeholder="z. B. Bahnhofsvorplatz, Erlangen"')}
+   ${inp('thLock','Schloss (Marke / Art)',t.schloss,'maxlength="80" placeholder="z. B. Bügelschloss, am Geländer"')}
+   ${inp('thAz','Aktenzeichen der Polizei',t.aktenzeichen,'maxlength="60" placeholder="nach der Anzeige eintragen"')}
+   <p class="small" style="margin:14px 0 2px"><b>Checkliste</b> <span class="muted" data-th-prog>${doneN} von ${THEFT_CHECKS350.length} erledigt</span></p>
+   <div>${THEFT_CHECKS350.map(([k,l,h])=>`<label class="chk"><input type="checkbox" data-th-check="${k}" ${t.checks[k]?'checked':''}><span><b>${esc(l)}</b><br><span class="muted small">${esc(h)}</span></span></label>`).join('')}</div>
+   <div style="display:grid;gap:10px;margin-top:14px">
+    <button class="btn block" type="button" data-th-poster>Fahndungsbild erstellen</button>
+    <div data-th-preview></div>
+    <button class="btn block ghost" type="button" data-th-share disabled>Fahndungsbild teilen / speichern</button>
+    <button class="btn block ghost" type="button" data-th-pdf>Anzeige-Blatt (PDF) öffnen</button>
+    <button class="linkbtn" type="button" data-th-reset style="justify-self:center">Vorfall zurücksetzen</button>
+   </div>
+   <p class="muted small" style="margin:10px 0 0">Fahndungsbild ohne Halter, Kaufbeleg und ohne volle Rahmennummer (nur gekürzt). Das PDF wird auf dem Gerät erstellt; offline klappt das nur, wenn die PDF-Datei schon einmal geladen wurde – sonst Blatt offen lassen und Screenshot oder Drucken nutzen.</p>`;
+  const call=r.querySelector('a[href="tel:110"]');
+  if(call) call.insertAdjacentElement('afterend',d); else r.prepend(d);
+  const saveForm=()=>theftSave350(code,{at:val(d,'thAt'),ort:val(d,'thOrt').slice(0,120),
+    schloss:val(d,'thLock').slice(0,80),aktenzeichen:val(d,'thAz').slice(0,60)});
+  d.querySelectorAll('#thAt,#thOrt,#thLock,#thAz').forEach(el=>{ el.addEventListener('input',saveForm); el.addEventListener('change',saveForm); });
+  const prog=()=>{ const c=theftState350(code).checks;
+    d.querySelector('[data-th-prog]').textContent=THEFT_CHECKS350.filter(([k])=>c[k]).length+' von '+THEFT_CHECKS350.length+' erledigt'; };
+  d.querySelectorAll('[data-th-check]').forEach(cb=>cb.onchange=()=>{ const c={...theftState350(code).checks};
+    if(cb.checked) c[cb.dataset.thCheck]=true; else delete c[cb.dataset.thCheck];
+    theftSave350(code,{checks:c}); prog(); });
+  let posterCv=null;
+  const makePoster=async()=>{ saveForm(); const btn=d.querySelector('[data-th-poster]'); btn.disabled=true; btn.textContent='Fahndungsbild wird erstellt …';
+    try{ posterCv=await theftPoster350(code); const url=posterCv.toDataURL('image/jpeg',.9);
+      d.querySelector('[data-th-preview]').innerHTML=`<img src="${esc(safeImgSrc(url))}" alt="Fahndungsbild" style="width:100%;border-radius:16px;display:block">`;
+      d.querySelector('[data-th-share]').disabled=false; btn.textContent='Fahndungsbild neu erstellen'; }
+    catch(e){ btn.textContent='Fahndungsbild erstellen'; toast('Fahndungsbild konnte nicht erstellt werden'); }
+    btn.disabled=false; return posterCv; };
+  d.querySelector('[data-th-poster]').onclick=makePoster;
+  d.querySelector('[data-th-start]').onclick=async()=>{ const cur=theftState350(code);
+    if(!cur.at){ const now=new Date(); now.setMinutes(now.getMinutes()-now.getTimezoneOffset());
+      const at=now.toISOString().slice(0,16); d.querySelector('#thAt').value=at; theftSave350(code,{at}); }
+    saveForm(); await makePoster(); d.scrollIntoView({behavior:'smooth',block:'start'});
+    toast('Notfallpaket bereit – Checkliste abhaken'); try{ hit('diebstahl_paket'); }catch(e){} };
+  d.querySelector('[data-th-share]').onclick=()=>{ if(!posterCv) return;
+    posterCv.toBlob(async bl=>{ if(!bl) return toast('Teilen nicht möglich');
+      try{ const res=await dvDeliver(new File([bl],'Fahndung-'+fnameSafe(bikeName(code))+'.jpg',{type:'image/jpeg'}));
+        if(res==='download') toast('Fahndungsbild gespeichert');
+        const c={...theftState350(code).checks,fahndung:true}; theftSave350(code,{checks:c});
+        const cb=d.querySelector('[data-th-check="fahndung"]'); if(cb) cb.checked=true; prog(); }
+      catch(e){ toast('Teilen nicht möglich – Bild oben lange drücken und sichern'); } },'image/jpeg',.9); };
+  d.querySelector('[data-th-pdf]').onclick=()=>{ saveForm(); theftSheet350(code); };
+  d.querySelector('[data-th-reset]').onclick=async()=>{ if(!(await askYes('Vorfall zurücksetzen?','Zeit, Ort, Aktenzeichen und Checkliste werden auf diesem Gerät gelöscht. Rad-Daten und Fotos bleiben.','Zurücksetzen'))) return;
+    const o=X(code); delete o.theft; Xset(code,o); reTool(TOOLFN.theft,code); };
+  /* Vorhandenen Anzeige-Blatt-Knopf auf das neue Blatt (alle Fotos + Checkliste) legen */
+  const oldSheet=r.querySelector('#thSheet'); if(oldSheet) oldSheet.onclick=()=>{ saveForm(); theftSheet350(code); };
+ }catch(e){} }; TOOLFN.theft=toolTheft; }
+
+/* ---- Wartungs-Logbuch: X.svcLog[] (aus X.svc gesät), Kosten, Verkauf, Lebenslauf ---- */
+function svcLog350(code){ const o=X(code); let log=Array.isArray(o.svcLog)?o.svcLog.slice():null; let changed=false;
+  if(!log){ log=[]; changed=true; }
+  const plan=(()=>{ try{ return svcPlan(bikeType(code),code); }catch(e){ return []; } })();
+  Object.entries(o.svc||{}).forEach(([k,v])=>{ if(!v||!v.d) return;
+    if(!log.some(e=>e.k===k&&e.d===v.d)){ log.push({id:'seed-'+k+'-'+v.d,k,t:(plan.find(i=>i.k===k)||{}).t||k,
+      d:v.d,km:v.km??null,cost:null,note:'',shop:'',seed:true}); changed=true; } });
+  log.sort((a,b)=>String(b.d).localeCompare(String(a.d))||String(b.id).localeCompare(String(a.id)));
+  if(changed){ o.svcLog=log; Xset(code,o); }
+  return log; }
+const svcLogTitle350=(code,e)=>e.t||((()=>{ try{ return svcPlan(bikeType(code),code); }catch(x){ return []; } })().find(i=>i.k===e.k)||{}).t||e.k;
+/* Intervall je Punkt (optional): X.svcIntK[k]={m,km} überschreibt den Richtwert */
+{ const SP350=svcPlan; svcPlan=function(type,code){ const L=SP350.apply(this,arguments);
+  try{ const ov=(X(code).svcIntK)||{}; return L.map(i=>{ const o=ov[i.k]; if(!o) return i;
+    return {...i,m:(o.m>0?o.m:i.m),km:(o.km!=null&&o.km>=0?o.km:i.km),ownInt:true}; }); }catch(e){ return L; } }; }
+/* Kosten: Logbuch-Kosten zählen mit (Kategorie Werkstatt & Wartung) */
+{ const CS350=costState; costState=function(code){ const C=CS350(code);
+  const extra=svcLog350(code).filter(e=>eurNum(e.cost)>0).map(e=>({name:'Wartung: '+svcLogTitle350(code,e),
+    date:e.d,amount:e.cost,note:[e.shop,e.note].filter(Boolean).join(' · '),a:eurNum(e.cost),c:'Werkstatt & Wartung',svcLog:true}));
+  if(!extra.length) return {...C,svcLogTotal:0};
+  const D=[...C.D,...extra], total=D.reduce((s,d)=>s+d.a,0), byC={}, byY={};
+  D.forEach(d=>{ byC[d.c]=(byC[d.c]||0)+d.a; const y=String(d.date||'').slice(0,4); if(y) byY[y]=(byY[y]||0)+d.a; });
+  const buy=D.filter(d=>d.c==='Kaufpreis').sort((a,c)=>String(a.date).localeCompare(String(c.date)))[0];
+  const since=buy?buy.date:(D.map(d=>d.date).sort()[0]||'');
+  const months=since?Math.max(1,Math.round((Date.now()-new Date(since))/(864e5*30.44))):null;
+  const km=curKm(code);
+  return {D,total,byC,byY,months,perMonth:months?total/months:null,perKm:km?total/km:null,
+    run:km?(total-(byC['Kaufpreis']||0))/km:null,since,svcLogTotal:extra.reduce((s,d)=>s+d.a,0)}; }; }
+/* Anzeigentext: Logbuch-Einträge statt nur letztem Stand je Punkt */
+{ const ST350=sellText; sellText=function(code,o){ let txt=ST350.apply(this,arguments);
+  try{ const log=svcLog350(code).slice(0,8); if(!log.length) return txt;
+    const lines=log.map(e=>'– '+fd(e.d)+' '+svcLogTitle350(code,e)+(e.km!=null?' bei '+num(e.km)+' km':'')+(e.shop?' ('+e.shop+')':''));
+    const titles=new Set(log.map(e=>svcLogTitle350(code,e)));
+    txt=txt.split('\n').filter(l=>{ const m=/^– \d{2}\.\d{2}\.\d{4} (.+)$/.exec(l); return !(m&&titles.has(m[1])); }).join('\n');
+    if(/^Wartung:$/m.test(txt)) txt=txt.replace(/^Wartung:$/m,'Wartung:\n'+lines.join('\n'));
+    else txt=txt.replace(/\n*Geprüfte Geschichte/,'\n\nWartung:\n'+lines.join('\n')+'\n\nGeprüfte Geschichte');
+    return txt.replace(/\n{3,}/g,'\n\n'); }catch(e){ return txt; } }; }
+/* Verkaufsunterlage: komplettes Logbuch als eigene Sektion */
+{ const SS350=saleSheetHtml; saleSheetHtml=async function(code,opt){ let h=await SS350.apply(this,arguments);
+  try{ const log=svcLog350(code); if(!log.length) return h;
+    const sec='<h2>Wartungs-Logbuch</h2><table>'+log.map(e=>'<tr><th>'+fd(e.d)+(e.km!=null?' · '+num(e.km)+' km':'')+'</th><td>'
+      +esc(svcLogTitle350(code,e))+(e.shop?' · '+esc(e.shop):'')+(e.note?' · '+esc(e.note):'')
+      +((opt&&opt.amounts&&eurNum(e.cost)>0)?' · '+esc(eurFmt350(eurNum(e.cost))):'')
+      +' <span class="t">selbst eingetragen</span></td></tr>').join('')+'</table>';
+    if(h.includes('<h2>Belege')) h=h.replace('<h2>Belege',sec+'<h2>Belege');
+    else if(h.includes('<h2>Prüfen')) h=h.replace('<h2>Prüfen',sec+'<h2>Prüfen');
+    else h=h.replace('</html>',sec+'</html>'); }catch(e){}
+  return h; }; }
+/* Lebenslauf: Logbuch-Einträge (statt nur letztem Stand) */
+{ const LE350=lifeEvents; lifeEvents=function(code){ let E=LE350.apply(this,arguments);
+  try{ const log=svcLog350(code); if(!log.length) return E;
+    const keys=new Set(log.map(e=>e.d+'|Erledigt: '+svcLogTitle350(code,e)));
+    E=E.filter(e=>!keys.has(String(e.d).slice(0,10)+'|'+e.t));
+    log.forEach(e=>E.push({d:e.d,k:'self',t:'Erledigt: '+svcLogTitle350(code,e),
+      s:['selbst eingetragen',e.km!=null?num(e.km)+' km':'',e.shop||'',eurNum(e.cost)>0?eurFmt350(eurNum(e.cost)):'',e.note||''].filter(Boolean).join(' · ')}));
+    E.sort((a,b)=>String(b.d).localeCompare(String(a.d))); }catch(e){}
+  return E; }; }
+function svcDoneSheet350(code,item){ const el=document.createElement('div'); el.className='sheet';
+  const km=curKm(code);
+  el.innerHTML=`<div><div style="font-size:20px;font-weight:800">Erledigt eintragen</div>
+   <p class="muted small" style="margin:4px 0 6px;text-align:left"><b>${esc(item.t)}</b> – landet im Wartungs-Logbuch, in den Kosten und im Lebenslauf. Kosten hier eintragen, nicht zusätzlich als Beleg (sonst doppelt).</p>
+   ${inp('sdD','Datum',today(),'type="date"')}
+   ${inp('sdKm','Kilometerstand (optional)',km??'','type="number" inputmode="numeric" min="0" placeholder="z. B. 2450"')}
+   ${inp('sdCost','Kosten in € (optional)','','inputmode="decimal" placeholder="z. B. 49,90"')}
+   ${inp('sdShop','Werkstatt (optional, leer = selbst gemacht)','','maxlength="60" placeholder="z. B. Radhaus Erlangen"')}
+   <label class="small" for="sdNote" style="display:block;margin:10px 0 4px;font-weight:600;text-align:left">Notiz (optional)</label>
+   <textarea id="sdNote" rows="2" maxlength="200" style="width:100%" placeholder="z. B. neue Kette montiert"></textarea>
+   <details class="more" style="text-align:left;margin-top:10px"><summary>Intervall für diesen Punkt anpassen</summary>
+    <div style="display:flex;gap:8px">${''}<div style="flex:1">${inp('sdM','Alle … Monate',item.m,'type="number" inputmode="numeric" min="1" max="60"')}</div>
+    <div style="flex:1">${inp('sdIKm','oder alle … km',item.km||'','type="number" inputmode="numeric" min="0" placeholder="kein km-Intervall"')}</div></div>
+    <p class="muted small" style="margin:6px 0 0">Standard: alle ${item.m} Monate${item.km?' oder '+num(item.km)+' km':''}. Herstellerangaben gehen vor.</p></details>
+   <div style="display:grid;gap:10px;margin-top:14px"><button class="btn block" type="button" data-sd-save>Ins Logbuch eintragen</button>
+   <button class="btn ghost block" type="button" data-sd-x>Abbrechen</button></div></div>`;
+  document.body.appendChild(el);
+  const close=()=>el.remove();
+  el.onclick=e=>{ if(e.target===el) close(); };
+  el.querySelector('[data-sd-x]').onclick=close;
+  el.querySelector('[data-sd-save]').onclick=()=>{ const d=val(el,'sdD')||today();
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(d)) return toast('Bitte Datum prüfen');
+    const kmV=val(el,'sdKm')?dnum(val(el,'sdKm')):null;
+    if(kmV!=null&&(kmV<0||kmV>999999)) return toast('Kilometerstand bitte prüfen');
+    const costV=val(el,'sdCost')?eurNum(val(el,'sdCost')):null;
+    if(val(el,'sdCost')&&(costV==null||costV<0)) return toast('Kosten bitte als Betrag eingeben, z. B. 49,90');
+    const o=X(code); o.svcLog=svcLog350(code);
+    o.svcLog.unshift({id:'s'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),k:item.k,t:item.t,d,
+      km:kmV!=null?Math.round(kmV):null,cost:costV,note:val(el,'sdNote').slice(0,200),shop:val(el,'sdShop').slice(0,60)});
+    o.svcLog.sort((a,b)=>String(b.d).localeCompare(String(a.d)));
+    o.svc=o.svc||{}; if(!o.svc[item.k]||d>=String(o.svc[item.k].d||'')) o.svc[item.k]={d,km:kmV!=null?Math.round(kmV):(o.svc[item.k]||{}).km??null};
+    if(kmV!=null&&kmV>(dnum(o.km)||0)){ o.km=Math.round(kmV); o.kmAt=d;
+      o.kmLog=(o.kmLog||[]).concat([{d,km:o.km,src:'wartung'}]).slice(-300); }
+    const mV=dnum(val(el,'sdM')), ikV=val(el,'sdIKm')?dnum(val(el,'sdIKm')):0;
+    o.svcIntK=o.svcIntK||{};
+    if(mV&&mV>=1&&mV<=60&&(mV!==item.m||(ikV||0)!==(item.km||0))) o.svcIntK[item.k]={m:Math.round(mV),km:Math.max(0,Math.round(ikV||0))};
+    else if(mV===item.m&&(ikV||0)===(item.km||0)) delete o.svcIntK[item.k];
+    Xset(code,o); close(); toast('Ins Wartungs-Logbuch eingetragen'); try{ hit('wartung_logbuch'); }catch(e){}
+    reTool(TOOLFN.svc,code); };
+  return el; }
+{ const TS350=toolService; toolService=function(code){ TS350.apply(this,arguments); try{
+  svcLog350(code);
+  const pg=[...document.querySelectorAll('.tpage')].pop(), body=pg&&pg.querySelector('.tp-body');
+  if(!body) return;
+  const add=()=>{ if(body.querySelector('[data-svclog350]')) return;
+    const log=svcLog350(code), total=log.reduce((s,e)=>s+(eurNum(e.cost)||0),0);
+    const d=document.createElement('div'); d.className='card'; d.setAttribute('data-svclog350','');
+    d.innerHTML=`<b>Wartungs-Logbuch</b>
+     <p class="muted small" style="margin:4px 0 8px">${log.length?log.length+' Einträge'+(total?' · Kosten gesamt '+eurFmt350(total):''):'Noch keine Einträge – oben bei einem Punkt „Erledigt“ tippen.'} Bleibt lokal auf diesem Gerät, kostenlos.</p>
+     ${log.slice(0,20).map(e=>`<div class="kv"><span><b>${esc(svcLogTitle350(code,e))}</b><br><span class="muted small">${fd(e.d)}${e.km!=null?' · '+num(e.km)+' km':''}${e.shop?' · '+esc(e.shop):''}${e.note?' · '+esc(e.note):''}${e.seed?' · übernommen':''}</span></span><span style="display:flex;gap:6px;align-items:center">${eurNum(e.cost)>0?'<b style="white-space:nowrap">'+esc(eurFmt350(eurNum(e.cost)))+'</b>':''}<button class="linkbtn" type="button" data-svclog-del="${esc(e.id)}" aria-label="Eintrag löschen">✕</button></span></div>`).join('')}
+     ${log.length>20?'<p class="muted small" style="margin:6px 0 0">Ältere Einträge stehen in Verkauf und Lebenslauf.</p>':''}
+     <button class="btn ghost block" type="button" data-svclog-ics style="margin-top:10px">Erinnerungen als Kalenderdatei (.ics)</button>
+     <p class="muted small" style="margin:6px 0 0">Die .ics-Datei wird offline auf dem Gerät erstellt und kann in jede Kalender-App importiert werden.</p>`;
+    body.appendChild(d);
+    d.querySelector('[data-svclog-ics]').onclick=()=>icsFile(calEvents(code),'Bikey-Erinnerungen');
+    d.querySelectorAll('[data-svclog-del]').forEach(b=>b.onclick=async()=>{
+      if(!(await askYes('Logbuch-Eintrag löschen?','Der Eintrag verschwindet aus Logbuch, Kosten und Lebenslauf.','Löschen'))) return;
+      const o=X(code), gone=(o.svcLog||[]).find(e=>e.id===b.dataset.svclogDel);
+      o.svcLog=(o.svcLog||[]).filter(e=>e.id!==b.dataset.svclogDel);
+      if(gone&&o.svc&&o.svc[gone.k]&&o.svc[gone.k].d===gone.d){ const prev=o.svcLog.find(e=>e.k===gone.k);
+        if(prev) o.svc[gone.k]={d:prev.d,km:prev.km??null}; else delete o.svc[gone.k]; }
+      Xset(code,o); toast('Eintrag gelöscht'); reTool(TOOLFN.svc,code); }); };
+  add(); new MutationObserver(add).observe(body,{childList:true});
+  if(!body.dataset.svc350){ body.dataset.svc350='1';
+    body.addEventListener('click',e=>{ const done=e.target.closest&&e.target.closest('[data-done]');
+      const undo=e.target.closest&&e.target.closest('[data-undo]');
+      if(done){ e.preventDefault(); e.stopPropagation();
+        const item=svcState(code).find(i=>i.k===done.dataset.done)||{k:done.dataset.done,t:done.dataset.done,m:12,km:0};
+        svcDoneSheet350(code,item); return; }
+      if(undo){ e.preventDefault(); e.stopPropagation(); const k=undo.dataset.undo, o=X(code);
+        o.svcLog=(o.svcLog||[]).filter((en,i,arr)=>!(en.k===k&&i===arr.findIndex(z=>z.k===k)));
+        const prev=(o.svcLog||[]).find(en=>en.k===k); o.svc=o.svc||{};
+        if(prev) o.svc[k]={d:prev.d,km:prev.km??null}; else delete o.svc[k];
+        Xset(code,o); toast('Zurückgenommen'); reTool(TOOLFN.svc,code); } },true); }
+ }catch(e){} }; TOOLFN.svc=toolService; }
+try{ GUIDE.push(['Diebstahl-Notfallpaket','<p>Im <b>Diebstahl-Notfall</b> hältst du Zeit, Ort, Schloss und Aktenzeichen fest, hakst die Checkliste ab und erstellst mit einem Klick ein <b>Fahndungsbild</b> zum Teilen (ohne volle Rahmennummer) plus das <b>Anzeige-Blatt als PDF</b> mit allen Fotos. Alles lokal und kostenlos.</p>'],
+ ['Wartungs-Logbuch','<p>Bei <b>Service</b> trägt „Erledigt“ Datum, Kilometer, Kosten, Werkstatt und Notiz ins <b>Wartungs-Logbuch</b> ein. Die Kosten zählen in der Kosten-Ansicht, der Verlauf steht in Verkaufsunterlage und Lebenslauf. Erinnerungen gibt es als <b>.ics-Kalenderdatei</b>, auch offline.</p>']); }catch(e){}
 
 window.addEventListener('hashchange',route);
 /* v.247 erst die Galerie aus IndexedDB laden (höchstens 1,5 s warten), dann anzeigen */
