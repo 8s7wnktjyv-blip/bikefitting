@@ -1,6 +1,6 @@
 // Bikey Offline-Speicher. Immer zuerst das Netz (damit Updates sofort ankommen), ohne Netz die letzte gespeicherte Version.
 // Nur Dateien dieser Seite – Anfragen an Supabase und andere Server werden nie zwischengespeichert.
-const CACHE = 'fyf-app-v1-p240';
+const CACHE = 'fyf-app-v1-p241';
 const RUNTIME = 'fyf-runtime-v1';
 // Kern: App-Hüllen, Stile, Schriften, Rechtsseiten. Schwere, selten gebrauchte Bibliotheken
 // (3D, QR-Scan, PDF-Bild) werden erst beim ersten Online-Gebrauch in den Runtime-Cache gelegt.
