@@ -59,3 +59,9 @@ Falls der Knopf „Run workflow“ am iPhone fehlt: in Safari über das **aA**-M
 ## Stand 39 (11.12.2026) – Alle sieben Teamrollen
 - `stand39.sql`: Werkstattleitung wieder in Rollen-Prüfregel, Einladungen und Finanzfilter aufgenommen (Stand 33 hatte sie versehentlich herausgenommen). Werkstattleitung sieht Werkstatt/Lager/Einkauf, aber keine Rechnungen, Zahlungen und Umsätze; Schreibschutz dafür ergänzt. Buchhaltung bleibt ohne Kunden-/Körperdaten. Keine Daten werden gelöscht.
 - Einspielen: **Actions → „Datenbank aktualisieren“ → Run workflow**. Die App erwartet Stand 39.
+
+## Stand 40 (12.12.2026) – Serverseitige Sicherheit
+- `stand40.sql`: Direkte REST-Zugriffe auf Kunden-, Spiegel-, Token- und Beitragstabellen werden entzogen; die App nutzt dafür RPCs. Rechnungsarchiv nur für Rollen mit Rechnungseinsicht, Buchhaltung ohne Kundenmedien und ohne Portal-/KVA-/Status-/Kalender-Links, Storage-Bucket nur Bilder/Videos.
+- Anonyme Creator-Beiträge werden nicht mehr automatisch freigegeben, sondern bleiben zur Prüfung offen. Laden-Beiträge können bei eingeschalteter Einstellung weiter sofort erscheinen. Bild- und Linkwerte werden serverseitig validiert, globale Creator-Obergrenzen bremsen Fluten.
+- Rahmennummern-Prüfung je Pass: nach 20 Fehlversuchen am Tag greift ein Rate-Limit. Geschlossene Läden liefern über Portal-/KVA-/Status-Links und Newsfeed nichts mehr.
+- Einspielen wie oben: **Actions → „Datenbank aktualisieren“ → Run workflow**. Die App erwartet Stand 40. Keine Daten werden gelöscht.

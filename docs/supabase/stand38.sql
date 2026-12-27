@@ -32,17 +32,17 @@ end $$;
 create or replace function market_posts_auto_ok() returns trigger
 language plpgsql security definer set search_path = public as $$
 begin
-  if new.status = 'offen' and posts_auto_approve() then
-    new.status := 'freigegeben'; new.checked_at := now();
+  if new.status = 'offen' and new.tenant_id is not null and posts_auto_approve() then
+    new.status := 'freigegeben';
   end if;
   return new;
 end $$;
 drop trigger if exists market_posts_auto_ok_t on market_posts;
 create trigger market_posts_auto_ok_t before insert on market_posts for each row execute function market_posts_auto_ok();
 
--- Was jetzt noch wartet, einmalig freigeben (nur wenn die Einstellung an ist)
-update market_posts set status = 'freigegeben', checked_at = now(), updated_at = now()
- where status = 'offen' and posts_auto_approve();
+-- Stand 40: Kein Bulk-Update mehr bei jedem Datenbank-Lauf. Wartende Beiträge
+-- bleiben offen, bis die Plattform sie prüft; anonyme Creator-Beiträge werden
+-- nie automatisch freigegeben.
 
 revoke all on function posts_auto_approve() from public;
 revoke all on function posts_auto_approve_set(boolean) from public, anon;
