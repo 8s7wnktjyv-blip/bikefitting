@@ -1,7 +1,7 @@
 // Bikey Offline-Speicher. HTML immer zuerst aus dem Netz (Updates kommen sofort an), ohne Netz die letzte gespeicherte Version.
 // Assets (CSS/JS/Fonts/Bilder) kommen aus dem Versions-Cache und werden im Hintergrund aufgefrischt (SWR) bzw. cache-first bedient.
 // Nur Dateien dieser Seite – Anfragen an Supabase und andere Server werden nie zwischengespeichert.
-const CACHE = 'fyf-app-v1-p248';
+const CACHE = 'fyf-app-v1-p249';
 const RUNTIME = 'fyf-runtime-v1';
 // Kern: App-Hüllen, Stile, Schriften, Rechtsseiten. Schwere, selten gebrauchte Bibliotheken
 // (3D, QR-Scan, PDF-Bild) werden erst beim ersten Online-Gebrauch gecacht (Assets in CACHE, Rest in RUNTIME).

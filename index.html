@@ -2276,7 +2276,7 @@ const KEY = 'fitframe-demo-v3';
 const STORE={kind:'lokal im Browser (localStorage)',read(){ return localStorage.getItem(KEY); },write(json){ localStorage.setItem(KEY,json); return localStorage.getItem(KEY); }};
 let S;
 let storageOk = true;
-const APP_VER='2026-12-27.353';
+const APP_VER='2026-12-27.354';
 let loadIssue = null;
 const STATE_ARRAYS=['customers','bikes','sessions','workshop','inventory','sales','warranty','geoCustom','motionMarks','team','services','audit','invoices','payments','suppliers','purchaseOrders','appts','loaners','locations','media','tasks','handovers','suspension','fitPacks','products','offers','reservations','academy','auftritte'];
 const STATE_OBJECTS=['messages','shared','settings','shop','datev','dunCfg','invSeq'];
@@ -2337,7 +2337,7 @@ function normalizeState(d){
     if(!x.complaintItems.length) delete x.complaintItems;
     if(x.pain&&typeof x.pain==='object'&&!Array.isArray(x.pain)){ const pp={}; Object.entries(x.pain).slice(0,30).forEach(([k,v])=>{ if(v&&typeof v==='object') pp[String(k).slice(0,60)]={pre:sev(v.pre),post:sev(v.post)}; }); x.pain=pp; }
     else delete x.pain;
-    { const ex=cleanSessionExtras(x); x.comp=ex.comp; x.ckNote=ex.ckNote; x.liveNotes=ex.liveNotes; if(ex.bodyMap) x.bodyMap=ex.bodyMap; else delete x.bodyMap; if(ex.scan) x.scan=ex.scan; else delete x.scan; }
+    { const ex=cleanSessionExtras(x); x.comp=ex.comp; x.ckNote=ex.ckNote; x.liveNotes=ex.liveNotes; if(ex.bodyMap) x.bodyMap=ex.bodyMap; else delete x.bodyMap; if(ex.scan) x.scan=ex.scan; else delete x.scan; if(ex.vproto) x.vproto=ex.vproto; else delete x.vproto; }
     if(x.reportSnap) x.reportSnap=cleanSnap(x.reportSnap,cleanMeas); if(!x.reportSnap) delete x.reportSnap; });
   (d.workshop||[]).forEach(w=>{ if(w.kva) delete w.kva.token; if(w.st) delete w.st.token; });
   return d;
@@ -4094,6 +4094,7 @@ ${short}</form>`); }
   return `<div class="stack">
   <p class="onlyline">Miss das Rad so, wie die Person es mitgebracht hat. ${MEASURE_NOW.length} Punkte, je mit Skizze und Anleitung.</p>
   <div class="camcard"><span class="ico">${ic('camera')}</span><div style="flex:1;min-width:0"><b>1 · Video-Fitting – Fahrer von der Seite filmen</b><span class="muted13">Du filmst, Bikey zählt saubere Umdrehungen und rechnet Knie-, Hüft-, Oberkörperwinkel und Knielot Kamera (Median je Umdrehung, Ziel ${LIVE_N}). Danach Radmaße ergänzen.</span></div><button class="btn primary" type="button" data-act="liveCam" data-id="${esc(s.id)}" data-side="before">${ic('camera')}Live filmen</button><button class="btn sm ghost" type="button" data-act="vidOpen" data-id="${esc(s.id)}" data-side="before">Foto/Video antippen</button></div>
+  ${protoPanel(s,'before')}
   ${legacyKopsHtml(s)}
   ${trainerHtml(s)}
   ${krPanel(s)}
@@ -4858,6 +4859,7 @@ SESSTAB.anpassung = s => { if(s.plan&&ui.adjIdx!=null) return guidedHtml(s); con
   return `<div class="stack">
   ${guidedHtml(s)}
   <div class="camcard"><span class="ico">${ic('camera')}</span><div style="flex:1;min-width:0"><b>2 · Nach der Änderung erneut filmen – gleiche Seite, gleiche Handposition</b><span class="muted13">Als Endwert speichern. Nur so ist Vorher/Nachher vergleichbar: gleiche gefilmte Seite, Hände wieder an den Schalthebeln, gleiches Stativ.</span></div><button class="btn primary" type="button" data-act="liveCam" data-id="${esc(s.id)}" data-side="after">${ic('camera')}Erneut live filmen</button></div>
+  ${protoPanel(s,'after')}
   ${krPanel(s)}
   ${stPanel(s)}
   ${checksHtml(s,true)}
@@ -5264,7 +5266,19 @@ function cleanSessionExtras(ses){ ses=ses&&typeof ses==='object'?ses:{};
   if(sc&&typeof sc==='object'&&!Array.isArray(sc)){ scan={date:str(sc.date,20)};
     ['shDiff','pelDiff','legL','legR','torso','arm','leg'].forEach(k=>{ const n=num(sc[k]); if(n!=null) scan[k]=n; });
     ['kneeL','kneeR'].forEach(k=>{ if(sc[k]&&typeof sc[k]==='object') scan[k]={dev:num(sc[k].dev),dir:String(sc[k].dir||'').slice(0,60)}; }); }
-  return {comp,ckNote,liveNotes,bodyMap,scan}; }
+  let vproto=null; const vp=ses.vproto;
+  if(vp&&typeof vp==='object'&&!Array.isArray(vp)){
+    const run=r=>{ if(!r||typeof r!=='object') return null; const o={at:str(r.at,30),hand:['hoods','drops'].includes(r.hand)?r.hand:'hoods',grade:['gut','mittel','schlecht'].includes(r.grade)?r.grade:'mittel',scale:str(r.scale,80)};
+      ['n','total','det','cad','yaw','knee','kneeTop','hip','torso','shoulder','elbow','kops','hipRock','swayL','swayR','rock','uncKnee','uncKops'].forEach(k=>{ const n=num(r[k]); if(n!=null) o[k]=n; });
+      o.curve=Array.isArray(r.curve)?r.curve.map(num).filter(n=>n!=null&&n>60&&n<200).slice(0,60):[];
+      return o; };
+    const runs={}; ['before','after'].forEach(ph=>{ runs[ph]={}; ['R','L','F'].forEach(v=>{ const r=run(vp.runs&&vp.runs[ph]&&vp.runs[ph][v]); if(r) runs[ph][v]=r; }); });
+    const cb=vp.calib&&typeof vp.calib==='object'?vp.calib:{};
+    vproto={hand:['hoods','drops'].includes(vp.hand)?vp.hand:'hoods',runs,
+      calib:{refMm:num(cb.refMm),refLabel:str(cb.refLabel,60),tilt:num(cb.tilt),laserKops:num(cb.laserKops),at:str(cb.at,30)},
+      valid:Array.isArray(vp.valid)?vp.valid.filter(x=>x&&typeof x==='object').slice(0,100).map(x=>({date:str(x.date,20),metric:String(x.metric||'').slice(0,60),video:num(x.video),manual:num(x.manual),note:String(x.note||'').slice(0,200)})):[]};
+  }
+  return {comp,ckNote,liveNotes,bodyMap,scan,vproto}; }
 function frozenExercisesHtml(list){ if(!list||!list.length) return '';
   return `<div class="sec"><h3>Übungen für zu Hause</h3>${list.map((e,i)=>`<div><b>${i+1}. ${esc(e.t)}</b><div class="fine" style="font-size:13.5px">${esc(e.why)}</div><ol style="margin:4px 0 0;padding-left:18px;font-size:14px">${(e.how||[]).map(h=>`<li>${esc(h)}</li>`).join('')}</ol></div>`).join('')}<p class="fine" style="font-size:12px">Ohne Schmerz üben. Bei Beschwerden Physiotherapie fragen. Kein medizinischer Rat.</p></div>`; }
 function cleanSnap(sn,cleanMeas){ if(!sn||typeof sn!=='object'||Array.isArray(sn)||sn.v!==1) return null;
@@ -5324,7 +5338,7 @@ function makeReportSnap(s){ const c=cust(s.customerId)||{}, b=bike(s.bikeId)||{}
     tools:(s.tools||[]).map(id=>(S.tools||[]).find(t=>t.id===id)).filter(Boolean).map(t=>({name:t.name,acc:t.acc||''})),
     followUps:deep(s.followUps||[]),
     media:mediaOf('s:'+s.id).filter(m=>m.kind==='image').map(m=>({id:m.id,phase:m.phase||'',note:m.note||''})),
-    session:deep({date:s.date,type:s.type,fitter:s.fitter,version:s.version,anamnesis:s.anamnesis,complaintItems:complaintItemsOf(s),pain:s.pain||{},check:s.check,comp:s.comp,ckNote:s.ckNote,sitBone:s.sitBone,before:s.before,after:s.after,changes:s.changes,recs:s.recs,offer:s.offer,notes:s.notes,liveNotes:s.liveNotes,bodyMap:s.bodyMap,scan:s.scan,photos})}; }
+    session:deep({date:s.date,type:s.type,fitter:s.fitter,version:s.version,anamnesis:s.anamnesis,complaintItems:complaintItemsOf(s),pain:s.pain||{},check:s.check,comp:s.comp,ckNote:s.ckNote,sitBone:s.sitBone,before:s.before,after:s.after,changes:s.changes,recs:s.recs,offer:s.offer,notes:s.notes,liveNotes:s.liveNotes,bodyMap:s.bodyMap,scan:s.scan,vproto:s.vproto,photos})}; }
 function reportHtml(s0){
   const snap=s0.reportSnap&&s0.reportSnap.session?s0.reportSnap:null;
   const s=snap?{...s0,...snap.session,reportSnap:snap}:s0;
@@ -6302,6 +6316,8 @@ function frontDraw(ctx,f){
 function frontLevel(v,a,b){ return v==null?'':v<=a?'ruhig':v<=b?'leicht':'deutlich'; }
 function frontInfo(){
   const box=document.getElementById('liveInfo'); if(!box) return; const r=frontResult();
+  if(r&&live.proto&&!live.autoStopped&&r.n>=LIVE_N&&!r.insufficient){ live.autoStopped=true; liveStop(); toast(`Ziel erreicht: ${r.n} saubere Umdrehungen – Aufnahme gestoppt, jetzt speichern oder neu filmen.`); }
+  if(r&&live.proto&&!live.autoStopped&&r.n>=30&&!r.insufficient){ live.autoStopped=true; liveStop(); toast(`Ziel erreicht: ${r.n} saubere Umdrehungen von vorn – Aufnahme gestoppt, jetzt speichern oder neu filmen.`); }
   if(!r){ box.innerHTML=`<div class="statusbox"><div><b>${live.status||'Warte auf Bewegung …'}</b><span class="muted13">Kamera genau von vorn auf Kniehöhe, 2–3 m vor dem Rad. Beide Beine ganz im Bild.</span></div></div>`; return; }
   live.last=r; phoneStatus();
   if(r.insufficient){ box.innerHTML=`<div class="statusbox warn"><div style="flex:1;min-width:0"><b>${r.n} saubere von ${r.total} Umdrehungen von vorn · erkannt ${r.det} %</b><span class="muted13">${esc(r.reason)}</span><ul style="margin:6px 0 0;padding-left:18px;font-size:13.5px">${r.issues.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div></div>`; return; }
@@ -6391,7 +6407,92 @@ async function liveLoop(){
   live.raf=requestAnimationFrame(liveLoop);
 }
 function liveStop(){ live.on=false; cancelAnimationFrame(live.raf); try{ live.wake&&live.wake.release(); }catch(e){} live.wake=null; try{ live.levelStop&&live.levelStop(); }catch(e){} live.levelStop=null; try{ live.call&&live.call.close(); live.conn&&live.conn.close(); live.peer&&live.peer.destroy(); }catch(e){} live.call=live.conn=live.peer=null; if(live.stream){ live.stream.getTracks().forEach(t=>t.stop()); live.stream=null; } const el=document.getElementById('liveVideo'); if(el){ try{ el.pause(); }catch(e){} } }
-function liveReset(){ live.lastCycleT=null; live.frames=[]; live.all=[]; live.cur=[]; live.cycles=[]; live.prevY=null; live.prevLeg=null; live.last=null; live.lastTs=-1; live.tried=0; live.okN=0; liveInfo(true); }
+function liveReset(){ live.autoStopped=false; live.lastCycleT=null; live.frames=[]; live.all=[]; live.cur=[]; live.cycles=[]; live.prevY=null; live.prevLeg=null; live.last=null; live.lastTs=-1; live.tried=0; live.okN=0; liveInfo(true); }
+
+/* ===== v.354 Video-Protokoll: rechts -> links -> vorn, Kalibrierung, Deltas, Validierung =====
+   Reine Workflow-/Qualitaetsschicht: Die Fitting-Berechnung (v.347) bleibt unveraendert. */
+const PROTO_VIEWS=[['R','Rechts von der Seite','side'],['L','Links von der Seite','side'],['F','Von vorn','front']];
+function protoOf(s){ if(!s.vproto||typeof s.vproto!=='object') s.vproto={hand:'hoods',runs:{before:{},after:{}},calib:{},valid:[]};
+  s.vproto.runs=s.vproto.runs||{before:{},after:{}}; s.vproto.runs.before=s.vproto.runs.before||{}; s.vproto.runs.after=s.vproto.runs.after||{};
+  s.vproto.calib=s.vproto.calib||{}; s.vproto.valid=Array.isArray(s.vproto.valid)?s.vproto.valid:[]; return s.vproto; }
+function protoUnc(r){ if(!r) return {knee:null,kops:null};
+  const yawPen=r.yaw!=null?Math.max(0,(r.yaw-5))*0.08:0.5, detPen=r.det!=null&&r.det<95?(95-r.det)*0.03:0;
+  const base=(r.spread&&r.spread.knee!=null)?r.spread.knee:2;
+  return {knee:Math.round((base+yawPen+detPen)*10)/10,
+          kops:r.spread&&r.spread.kops!=null?Math.max(5,Math.round(r.spread.kops+yawPen*4+detPen*4)):null}; }
+function protoStore(s,phase,view,r,hand){ const P=protoOf(s); const u=protoUnc(r);
+  const run={at:nowStamp(),hand:hand||P.hand||'hoods',grade:r.grade,scale:r.scaleSrc||null,n:r.n,total:r.total,det:r.det,cad:r.cad,yaw:r.yaw!=null?r.yaw:null,
+    knee:r.knee!=null?r.knee:null,kneeTop:r.kneeTop!=null?r.kneeTop:null,hip:r.hip!=null?r.hip:null,torso:r.torso!=null?r.torso:null,
+    shoulder:r.shoulder!=null?r.shoulder:null,elbow:r.elbow!=null?r.elbow:null,kops:r.kops!=null?r.kops:null,hipRock:r.hipRock!=null?r.hipRock:null,
+    swayL:r.L?r.L.sway:null,swayR:r.R?r.R.sway:null,rock:r.rock!=null?r.rock:null,uncKnee:u.knee,uncKops:u.kops,
+    curve:Array.isArray(r.kneeCurve)?r.kneeCurve.slice(0,60):[]};
+  P.runs[phase][view]=run; return run; }
+function protoNext(s,phase){ const P=protoOf(s); const nx=PROTO_VIEWS.find(([v])=>!P.runs[phase][v]); return nx?nx[0]:null; }
+function protoDelta(s,view){ const P=protoOf(s), a=P.runs.before[view], b=P.runs.after[view];
+  if(!a||!b) return {ok:false,reason:'Für den Vergleich braucht es Vorher- und Nachher-Aufnahme dieser Ansicht.'};
+  if(a.hand!==b.hand) return {ok:false,reason:`Handposition verschieden (vorher ${a.hand==='drops'?'Unterlenker':'Schalthebel'}, nachher ${b.hand==='drops'?'Unterlenker':'Schalthebel'}) – kein ehrlicher Vergleich. Gleiche Handposition erneut filmen.`};
+  const weak=r=>r.grade==='schlecht'||(r.det!=null&&r.det<80)||(r.yaw!=null&&r.yaw>=15);
+  if(weak(a)||weak(b)) return {ok:false,reason:'Eine der Aufnahmen ist qualitativ zu schwach (Note/Erkennung/Kamera-Winkel) – statt eines Schein-Deltas bitte die schwächere Ansicht erneut filmen.'};
+  const d=(k,uk)=>a[k]==null||b[k]==null?null:{d:Math.round((b[k]-a[k])*10)/10,unc:Math.round(Math.hypot(a[uk]||2,b[uk]||2)*10)/10};
+  return {ok:true,knee:d('knee','uncKnee'),kops:d('kops','uncKops'),hip:d('hip','uncKnee'),
+    swayL:a.swayL==null||b.swayL==null?null:{d:b.swayL-a.swayL,unc:6},swayR:a.swayR==null||b.swayR==null?null:{d:b.swayR-a.swayR,unc:6},
+    curveA:a.curve||[],curveB:b.curve||[]}; }
+function protoCurveSvg(a,b){ if(!a.length||!b.length) return '';
+  const all=[...a,...b], lo=Math.min(...all)-2, hi=Math.max(...all)+2, W=300,H=64;
+  const pts=c=>c.map((v,i)=>`${(i/Math.max(1,c.length-1)*W).toFixed(1)},${(H-(v-lo)/(hi-lo)*H).toFixed(1)}`).join(' ');
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:64px" role="img" aria-label="Kniewinkel je Umdrehung vorher und nachher"><polyline points="${pts(a)}" fill="none" stroke="#999" stroke-width="2"/><polyline points="${pts(b)}" fill="none" stroke="#e8641c" stroke-width="2"/></svg><p class="faint13" style="margin:0">Kniewinkel je sauberer Umdrehung: grau = vorher, orange = nachher. Median zählt, nicht der Mittelwert.</p>`; }
+function validStats(s){ const V=protoOf(s).valid.filter(x=>x.video!=null&&x.manual!=null);
+  if(!V.length) return {n:0};
+  const diffs=V.map(x=>Math.round((x.video-x.manual)*10)/10);
+  return {n:V.length,diffs,mean:Math.round(diffs.reduce((a,b)=>a+b,0)/diffs.length*10)/10,
+    mad:madSpread(diffs),max:Math.max(...diffs.map(Math.abs))}; }
+function validCsv(s){ const c=cust(s.customerId)||{}; const rows=[['Datum','Kunde','Messgroesse','Video','Manuell/Laser','Differenz Video-Manuel','Notiz']];
+  protoOf(s).valid.forEach(x=>rows.push([x.date||'',c.name||'',x.metric||'',x.video??'',x.manual??'',(x.video!=null&&x.manual!=null)?Math.round((x.video-x.manual)*10)/10:'',x.note||'']));
+  return rows.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(';')).join('\n'); }
+function protoPanel(s,phase){ const P=protoOf(s); const runs=P.runs[phase]; const nx=protoNext(s,phase);
+  const done=PROTO_VIEWS.filter(([v])=>runs[v]).length;
+  const step=([v,label])=>{ const r=runs[v];
+    return `<div style="padding:10px 0;border-bottom:1px solid var(--line)"><div class="t" style="font-weight:700">${r?'✓ ':''}${label}${nx===v?' · als Nächstes':''}</div>
+    <div class="sub muted13" style="white-space:normal;margin:2px 0 8px">${r?`${r.n} saubere Umdrehungen · Note ${esc(r.grade)} · erkannt ${r.det} %${r.knee!=null?` · Knie ${fmtNum(r.knee)}° ±${fmtNum(r.uncKnee)}°`:''}${r.swayL!=null?` · Knie pendelt L ${r.swayL} / R ${r.swayR} mm`:''} · Hände ${r.hand==='drops'?'Unterlenker':'Schalthebel'} · Maßstab ${esc(r.scale||'offen')}`:(v==='F'?'Kamera genau von vorn auf Kniehöhe, mind. 15 saubere Umdrehungen.':`Du filmst den Fahrer von der ${v==='R'?'rechten':'linken'} Seite, mind. 10 saubere Umdrehungen.`)}</div>
+    <span class="row gap6"><button class="btn sm ${nx===v?'primary':''}" type="button" data-act="protoStart" data-id="${esc(s.id)}" data-phase="${phase}" data-view="${v}">${r?'Erneut filmen':'Filmen'}</button>${r?`<button class="btn sm ghost" type="button" data-act="protoClear" data-id="${esc(s.id)}" data-phase="${phase}" data-view="${v}">Verwerfen</button>`:''}</span></div>`; };
+  const delta=PROTO_VIEWS.map(([v,label])=>{ const d=protoDelta(s,v); if(!P.runs.before[v]&&!P.runs.after[v]) return '';
+    if(!d.ok) return `<div class="li"><div class="grow"><div class="t">Vergleich ${label}</div><div class="sub" style="white-space:normal">${esc(d.reason)}</div></div></div>`;
+    const f=(t,x,u)=>x?`<div class="li"><div class="grow"><div class="t">${t}</div><div class="sub">Änderung ± Unsicherheit (Streuung, Kamera-Winkel, Erkennung)</div></div><span class="v"><b>${x.d>0?'+':''}${fmtNum(x.d)} ${u} ±${fmtNum(x.unc)}</b></span></div>`:'';
+    return `<div class="stack" style="gap:0"><div class="li"><div class="grow"><div class="t">Vergleich ${label} (Vorher → Nachher)</div></div></div>${f('Kniewinkel unten',d.knee,'°')}${f('Knielot Kamera',d.kops,'mm')}${f('Knie pendelt links',d.swayL,'mm')}${f('Knie pendelt rechts',d.swayR,'mm')}${protoCurveSvg(d.curveA,d.curveB)}</div>`; }).join('');
+  const cb=P.calib||{}; const camKops=(s.after.kopsCamera||s.before.kopsCamera||{}).value;
+  const pair=(camKops!=null&&cb.laserKops!=null)?`<p class="muted13" style="margin:0">Paar-Kalibrierung Knielot: Kamera <b>${camKops>0?'+':''}${camKops} mm</b> (Gelenkmitte–Fußballen) vs. Laser/Lot <b>${cb.laserKops>0?'+':''}${cb.laserKops} mm</b> (Kniescheibe–Pedalachse) · Differenz <b>${Math.round((camKops-cb.laserKops)*10)/10} mm</b>. Beide Werte bleiben nebeneinander stehen – keine stille Umrechnung, 2D bleibt 2D.</p>`:'<p class="muted13" style="margin:0">Paar-Kalibrierung: Laser-/Lot-Wert eintragen, dann stehen Kamera- und Laser-Knielot mit Differenz nebeneinander – ohne stille Umrechnung.</p>';
+  const vs=validStats(s);
+  return `<section class="panel" style="box-shadow:none"><div class="panel-b stack">
+  <h3 style="margin:0">Video-Protokoll ${phase==='before'?'Ausgang':'nach der Änderung'} · ${done}/3 Ansichten</h3>
+  <p class="muted13" style="margin:0">Ein Durchlauf: <b>rechts → links → vorn</b>. Du filmst den Fahrer, Bikey zählt saubere Umdrehungen und nimmt den Median. Unter 4 sauberen Umdrehungen gibt es kein Ergebnis. Abbruch ist ok – fertige Ansichten bleiben, du machst später weiter.</p>
+  <div class="row gap6" role="group" aria-label="Handposition">
+    <button class="chipbtn" type="button" data-act="protoHand" data-id="${esc(s.id)}" data-v="hoods" aria-pressed="${P.hand!=='drops'}">Hände an Schalthebeln</button>
+    <button class="chipbtn" type="button" data-act="protoHand" data-id="${esc(s.id)}" data-v="drops" aria-pressed="${P.hand==='drops'}">Unterlenker (Drops)</button></div>
+  <div>${PROTO_VIEWS.map(step).join('')}</div>
+  ${delta?`<div class="cmp">${delta}</div>`:''}
+  <details class="more"><summary>Kalibrierung: Referenzmaß, Kamera-Neigung, Laser-Abgleich</summary>
+    <div class="stack" style="margin-top:8px">
+    <div class="row gap6" style="flex-wrap:wrap">
+      <input class="input num" id="protoRefMm" type="number" step="1" inputmode="decimal" placeholder="Referenzmaß mm, z. B. Radstand" value="${cb.refMm??''}" style="width:190px" aria-label="Referenzmaß in Millimeter">
+      <input class="input" id="protoRefLabel" type="text" placeholder="Was gemessen? z. B. Radstand" value="${esc(cb.refLabel||'')}" style="width:190px" aria-label="Referenzmaß Bezeichnung">
+      <input class="input num" id="protoTilt" type="number" step="0.1" inputmode="decimal" placeholder="Kamera-Neigung °" value="${cb.tilt??''}" style="width:150px" aria-label="Kamera-Neigung in Grad">
+      <input class="input num" id="protoLaser" type="number" step="1" inputmode="decimal" placeholder="Knielot Laser/Lot mm" value="${cb.laserKops??''}" style="width:170px" aria-label="Knielot Laser in Millimeter">
+      <button class="btn sm primary" type="button" data-act="protoCalib" data-id="${esc(s.id)}">Kalibrierung speichern</button></div>
+    ${cb.refMm?`<p class="muted13" style="margin:0">Maßstab-Quelle: Referenzmaß ${esc(cb.refLabel||'')} ${cb.refMm} mm${cb.tilt!=null?` · Kamera-Neigung ${fmtNum(cb.tilt)}°`:''} · Stand ${esc(cb.at||'')}.</p>`:'<p class="muted13" style="margin:0">Ohne Referenzmaß kommt der Maßstab aus Kurbellänge/Körpergröße und wird bei jedem Wert ausgewiesen.</p>'}
+    ${pair}</div></details>
+  <details class="more"><summary>Validierung: Video gegen manuell/Laser (${vs.n} Vergleiche)</summary>
+    <div class="stack" style="margin-top:8px">
+    ${vs.n?`<p class="muted13" style="margin:0">Abweichung Video − manuell: im Mittel <b>${vs.mean>0?'+':''}${fmtNum(vs.mean)}</b>${vs.mad!=null?` · Streuung ±${fmtNum(vs.mad)}`:''} · größte Abweichung ${fmtNum(vs.max)}. Ehrliche Statistik aus deinen echten Aufnahmen – keine Genauigkeitsversprechen ohne diese Daten.</p>`:'<p class="muted13" style="margin:0">Trage je Kunde Video-Wert und manuellen/Laser-Wert ein. Erst mit echten Vergleichen lässt sich die Genauigkeit belegen.</p>'}
+    <div class="row gap6" style="flex-wrap:wrap">
+      <input class="input" id="validMetric" type="text" placeholder="Messgröße, z. B. Kniewinkel" style="width:170px" aria-label="Messgröße">
+      <input class="input num" id="validVideo" type="number" step="0.1" inputmode="decimal" placeholder="Video-Wert" style="width:120px" aria-label="Video-Wert">
+      <input class="input num" id="validManual" type="number" step="0.1" inputmode="decimal" placeholder="Manuell/Laser" style="width:130px" aria-label="Manueller Wert">
+      <button class="btn sm primary" type="button" data-act="protoValidAdd" data-id="${esc(s.id)}">Vergleich speichern</button>
+      <button class="btn sm" type="button" data-act="protoValidExport" data-id="${esc(s.id)}">CSV exportieren</button></div>
+    </div></details>
+  </div></section>`;
+}
+
 function livePrecheck(s,view){ const c=s?cust(s.customerId):null; const block=[], warn=[];
   if(!mediaOk(c)) block.push('Medien-Einwilligung fehlt: Für Kamera-Aufnahmen braucht es die Einwilligung für Fotos/Videos. Bitte zuerst erfassen – die Kamera startet erst danach.');
   const H=Number(c&&c.body&&c.body.height)||null;
@@ -6410,7 +6511,7 @@ async function liveOpen(sid,src,side){
   openDrawer(live.view==='front'?'Video-Fitting von vorn (Beta)':'Video-Fitting von der Seite (Beta)',`<div class="stack">
     <p class="muted13" id="liveIntro">${esc(liveIntroHtml(src,live.view))}</p>
     <div class="seg" role="group" aria-label="Ansicht"><button data-act="liveView" data-v="side" aria-pressed="${live.view!=='front'}">Seite (Winkel)</button><button data-act="liveView" data-v="front" aria-pressed="${live.view==='front'}">Vorn (Kniespur)</button></div>
-    ${pre.block.map(x=>`<div class="statusbox warn"><div style="flex:1;min-width:0"><b>Vor dem Start klären</b><span class="muted13">${esc(x)}</span></div>${/Einwilligung/.test(x)&&pre.c?`<button class="btn sm primary" data-act="consent" data-id="${esc(pre.c.id)}">Einwilligung erfassen</button>`:''}</div>`).join('')}
+    ${pre.block.map(x=>`<div class="statusbox warn" style="flex-wrap:wrap"><div style="flex:1 1 230px;min-width:0"><b>Vor dem Start klären</b><span class="muted13">${esc(x)}</span></div>${/Einwilligung/.test(x)&&pre.c?`<button class="btn sm primary" data-act="consent" data-id="${esc(pre.c.id)}">Einwilligung erfassen</button>`:''}</div>`).join('')}
     ${pre.warn.map(x=>`<div class="statusbox"><div style="flex:1;min-width:0"><span class="muted13">${esc(x)}</span></div></div>`).join('')}
     ${src==='phone'?'<div id="phoneQR" class="phoneqr" hidden></div>':''}<div class="livewrap"><video id="liveVideo" playsinline muted autoplay></video><canvas id="liveCanvas" aria-hidden="true"></canvas></div>
     ${src==='cam'?`<div class="row" style="gap:6px;flex-wrap:wrap;align-items:center"><span id="camLens" class="row" style="gap:6px"></span><button class="btn sm" type="button" data-act="liveLevel">Wasserwaage</button><span id="liveLevel" class="muted13"></span></div>`:''}
@@ -7158,7 +7259,40 @@ const ACT = {
     s.changes.push({key:c.key,from:c.to,to:r.prev[c.key]?Number(r.prev[c.key].value):c.from,reason:'Zurückgestellt: Kunde fühlte sich schlechter',time:nowStamp()}); r.status='undone'; save(); render(); toast('Zurückgestellt'); },
   planSkip(){ const s=sess(ui.sess); s.plan.res[ui.adjIdx]={status:'skip'}; ACT.planNext(); },
   planBody(el){ const s=sess(ui.sess); const c=s.plan.cards[ui.adjIdx]; s.plan.res[ui.adjIdx]={status:el.dataset.v}; if(el.dataset.v==='done') c.items.forEach(x=>{ if(!(s.comp||[]).some(cp=>cp.t.startsWith(x.title))) (s.comp=s.comp||[]).push({t:x.title,status:x.arzt?'abgeklärt':'erledigt'}); }); save(); ACT.planNext(); },
-  liveCam(el){ live.view='side'; liveOpen(el.dataset.id,'cam',el.dataset.side); },
+  protoHand(el){ const s=sess(el.dataset.id); if(!s) return; protoOf(s).hand=el.dataset.v==='drops'?'drops':'hoods'; save(); render(); },
+  protoClear(el){ const s=sess(el.dataset.id); if(!s) return; delete protoOf(s).runs[el.dataset.phase][el.dataset.view]; save(); render(); toast('Aufnahme verworfen – Ansicht kann neu gefilmt werden'); },
+  protoCalib(el){ const s=sess(el.dataset.id); if(!s) return; const g=id=>document.getElementById(id);
+    const ref=parseNum(g('protoRefMm')&&g('protoRefMm').value), tilt=parseNum(g('protoTilt')&&g('protoTilt').value), laser=parseNum(g('protoLaser')&&g('protoLaser').value);
+    if(ref!=null&&!(ref>50&&ref<3000)){ toast('Referenzmaß bitte in Millimeter prüfen (50–3000)',true); return; }
+    if(tilt!=null&&Math.abs(tilt)>20){ toast('Kamera-Neigung über 20° ist kein Setup mehr – Stativ gerader stellen',true); return; }
+    protoOf(s).calib={refMm:ref,refLabel:String(g('protoRefLabel')&&g('protoRefLabel').value||'').slice(0,60),tilt,laserKops:laser,at:today()};
+    audit('Video-Kalibrierung gespeichert',s.id); save(); render(); toast('Kalibrierung gespeichert'); },
+  protoValidAdd(el){ const s=sess(el.dataset.id); if(!s) return; const g=id=>document.getElementById(id);
+    const metric=String(g('validMetric')&&g('validMetric').value||'').trim().slice(0,60);
+    const video=parseNum(g('validVideo')&&g('validVideo').value), manual=parseNum(g('validManual')&&g('validManual').value);
+    if(!metric||video==null||manual==null){ toast('Bitte Messgröße, Video-Wert und manuellen Wert eintragen',true); return; }
+    protoOf(s).valid.push({date:today(),metric,video,manual,note:''}); save(); render(); toast('Validierungs-Vergleich gespeichert'); },
+  protoValidExport(el){ const s=sess(el.dataset.id); if(!s) return; try{ download(`bikey-validierung-${today()}.csv`,validCsv(s),'text/csv;charset=utf-8'); toast('Validierungs-CSV erstellt'); }catch(e){ toast('Export nicht möglich',true); } },
+  protoStart(el){ const s=sess(el.dataset.id); if(!s) return; const phase=el.dataset.phase, view=el.dataset.view;
+    const pv=PROTO_VIEWS.find(x=>x[0]===view); const pre=livePrecheck(s,pv[2]); const P=protoOf(s);
+    ui.protoCtx={sid:s.id,phase,view,hand:P.hand||'hoods'};
+    const checks=['Licht von der Seite (vorn: von vorn), keine Gegenlicht-Fenster hinter dem Fahrer.',
+      'Handy/Stativ ruhig: nicht verwackeln, Wasserwaage im nächsten Schritt prüfen, Neigung klein halten.',
+      view==='F'?'Abstand 2–3 m genau vor dem Rad, Kamera auf Kniehöhe, beide Beine ganz im Bild.':`Abstand 2–3 m genau seitlich (${view==='R'?'rechte':'linke'} Seite zur Kamera), Kamera auf Hüfthöhe, ganze Person mit Pedal und Rand im Bild.`,
+      `Hände ${P.hand==='drops'?'im Unterlenker (Drops)':'an den Schalthebeln'} – Vorher und Nachher gleich.`,
+      'Fahrer warmgefahren, gleichmäßig 85–95 U/min, enge Kleidung oder Klebepunkte.'];
+    openDrawer(`Video-Protokoll: ${pv[1]}`,`<div class="stack">
+      <p class="muted13" style="margin:0">Setup-Check vor dem Start. Danach Countdown 3–2–1, dann filmst du den Fahrer. Auto-Stopp bei ${pv[2]==='front'?'30':'30'} sauberen Umdrehungen; Speichern geht ${pv[2]==='front'?'ab 15':'ab 10'}, unter 4 gibt es kein Ergebnis.</p>
+      ${pre.block.map(x=>`<div class="statusbox warn" style="flex-wrap:wrap"><div style="flex:1 1 230px;min-width:0"><b>Vor dem Start klären</b><span class="muted13">${esc(x)}</span></div>${/Einwilligung/.test(x)&&pre.c?`<button class="btn sm primary" data-act="consent" data-id="${esc(pre.c.id)}">Einwilligung erfassen</button>`:''}</div>`).join('')}
+      ${pre.warn.map(x=>`<div class="statusbox"><div style="flex:1;min-width:0"><span class="muted13">${esc(x)}</span></div></div>`).join('')}
+      <div class="statusbox"><div style="flex:1;min-width:0"><b>Setup-Check</b><ol style="margin:6px 0 0;padding-left:18px;font-size:13.5px;display:flex;flex-direction:column;gap:2px">${checks.map(x=>`<li>${esc(x)}</li>`).join('')}</ol></div></div>
+      <div id="protoCount" style="text-align:center;font-size:44px;font-weight:800;min-height:56px" aria-live="polite"></div>
+      <div class="row"><button class="btn primary big" type="button" data-act="protoGo" ${pre.block.length?'disabled':''}>Countdown und filmen</button><button class="btn ghost" type="button" data-act="close">Abbrechen – Fortschritt bleibt</button></div>
+      </div>`); },
+  protoGo(){ const ctx=ui.protoCtx; if(!ctx) return; let n=3; const box=document.getElementById('protoCount');
+    const tick=()=>{ if(box) box.textContent=n>0?String(n):'Los – filmen!'; if(n--<=0){ live.proto={phase:ctx.phase,view:ctx.view,hand:ctx.hand};
+      live.view=ctx.view==='F'?'front':'side'; liveOpen(ctx.sid,'cam',ctx.phase); return; } setTimeout(tick,700); }; tick(); },
+  liveCam(el){ live.proto=null; live.view='side'; liveOpen(el.dataset.id,'cam',el.dataset.side); },
   kopsAssign(el){ const s=sess(el.dataset.id); if(!s) return; const sd=el.dataset.side, key=el.dataset.v, old=s[sd]&&s[sd].kneeOverPedal; if(!old) return;
     if(s[sd][key]){ toast(`${MK[key].label} ist dort schon eingetragen – Legacy-Wert bleibt stehen, bitte von Hand klären.`,true); return; }
     s[sd][key]={...old,key,variantSrc:'classified',note:((old.note||'')+' Methode nachträglich zugeordnet.').trim()}; delete s[sd].kneeOverPedal;
@@ -7172,9 +7306,10 @@ const ACT = {
       if(gate.block){ toast(gate.block,true); return; }
       if(gate.confirm&&!confirm(gate.confirm)) return;
       const meth='2D-Video von vorn (automatisch)';
-      const meta={view:'front',clean:r.n,total:r.total,cadence:r.cad,detect:r.det,scale:r.scaleSrc,grade:r.grade,spread:r.spread.swayL};
+      const meta={view:'front',clean:r.n,total:r.total,cadence:r.cad,detect:r.det,scale:r.scaleSrc,grade:r.grade,spread:r.spread.swayL,handPos:live.proto?live.proto.hand:undefined};
       [['kneeSwayL',r.L.sway,r.spread.swayL],['kneeSwayR',r.R.sway,r.spread.swayR],['kneeInL',r.L.mean,null],['kneeInR',r.R.mean,null],['pelvisRock',r.rock,r.spread.rock]].forEach(([k,v,sp])=>{
         writeMeasure(s,side,k,v,{method:meth,source:'gemessen',unc:k==='pelvisRock'?Math.max(0.5,sp||1):Math.max(3,Math.round(sp||5)),meta:{...meta,spread:sp},note:`Median aus ${r.n} sauberen Umdrehungen von vorn · erkannt ${r.det} % · Aufnahme ${r.grade}`}); });
+      if(live.proto&&live.proto.view==='F') protoStore(s,side,'F',r,live.proto.hand);
       if(s.status==='geplant') s.status='in Arbeit'; audit(`Video von vorn: Knie L ${r.L.sway} mm, R ${r.R.sway} mm, Becken ${r.rock}° (${r.n} saubere Umdrehungen)`,s.id); save(); closeDrawer(); render(); toast(`Gespeichert: Knie pendelt L ${r.L.sway} / R ${r.R.sway} mm, Becken ${fmtNum(r.rock)}°`); return; }
     const r=live.last&&!live.last.insufficient?live.last:liveResult(); const gate=liveGate(r,'side');
     if(gate.block){ toast(gate.block,true); return; }
@@ -7182,12 +7317,13 @@ const ACT = {
     const other=side==='before'?'after':'before', prev=s[other]&&s[other].kneeBDC;
     if(r.side&&prev&&prev.meta&&prev.meta.side&&prev.meta.side!==r.side&&!confirm(`Seitenwechsel: Vorher wurde ${prev.meta.side==='L'?'links':'rechts'} gefilmt, jetzt ${r.side==='L'?'links':'rechts'}. Vorher/Nachher ist dann nur eingeschränkt vergleichbar. Trotzdem speichern?`)) return;
     const meth=`2D-Video live (automatisch)${r.calib?' · mit Winkelmesser abgeglichen':''}`;
-    const meta={view:'side',side:r.side,clean:r.n,total:r.total,cadence:r.cad,detect:r.detect??r.det,yaw:r.yaw,scale:r.scaleSrc,grade:r.grade};
+    const meta={view:'side',side:r.side,clean:r.n,total:r.total,cadence:r.cad,detect:r.detect??r.det,yaw:r.yaw,scale:r.scaleSrc,grade:r.grade,handPos:live.proto?live.proto.hand:undefined};
     [['kneeBDC',r.knee,r.spread.knee],['kneeTDC',r.kneeTop,null],['hipAngle',r.hip,r.spread.hip],['torsoAngle',r.torso,null],['shoulderAngle',r.shoulder,null],['elbowAngle',r.elbow,null],['ankleRange',r.ankle,null],['hipRock',r.hipRock,r.spread.hipRock],['kopsCamera',r.kops,r.spread.kops]].filter(([k,v])=>v!=null&&mPlaus(k,v)).forEach(([k,v,sp])=>{
       const tol=k==='kopsCamera'?Math.max(5,Math.round(sp||10)):k==='hipRock'?Math.max(2,Math.round((sp||3)*10)/10):Math.max(1,Math.round((sp||3)*10)/10);
       const ent={...mv(k,Math.round(v*10)/10,meth,'gemessen',tol),time:nowStamp(),meta:{...meta,spread:sp},leg:r.side||undefined,
         note:`Median aus ${r.n} sauberen Umdrehungen${r.side?` · gefilmte Seite ${r.side==='L'?'links':'rechts'}`:''} · ${r.cad} U/min · erkannt ${r.det} % · Yaw ${r.yaw}° · Maßstab ${r.scaleSrc} · Aufnahme ${r.grade}`};
       lvlFix(s,k,ent); if(k==='kneeBDC') storeVideoKnee(s[side],ent); else s[side][k]=ent; });
+    if(live.proto&&(live.proto.view==='R'||live.proto.view==='L')){ if(r.side&&((live.proto.view==='R')!==(r.side==='R'))&&!confirm(`Achtung: Protokoll-Schritt ist ${live.proto.view==='R'?'rechts':'links'}, erkannt wurde ${r.side==='L'?'links':'rechts'}. Trotzdem diesem Schritt zuordnen?`)) return; protoStore(s,side,live.proto.view,r,live.proto.hand); }
     if(s.status==='geplant') s.status='in Arbeit'; audit(`Live-Analyse (${r.n} saubere Umdrehungen, Seite ${r.side||'offen'}): Knie ${r.knee}°, Knielot Kamera ${r.kops} mm (${side==='before'?'Ausgangswert':'Endwert'})`,s.id); save(); closeDrawer(); render(); toast(`Gespeichert: Knie ${fmtNum(r.knee)}°, Knielot Kamera ${r.kops>0?'+':''}${r.kops} mm und ${[r.shoulder,r.elbow,r.ankle,r.hipRock].filter(x=>x!=null).length} weitere Werte`); },
   finderPick(el){ ui.advGeo=el.dataset.id; render(); window.scrollTo({top:0,behavior:'smooth'}); },
   shopLogoDel(){ if(S.shop){ delete S.shop.logo; save(); render(); } },
@@ -11707,7 +11843,7 @@ try{ if(dzTasksSeed()) save(); }catch(e){}
 try{ setTimeout(function(){ Object.assign(window.__fitframe||{},{tasks:tasks,dzTasksHtml:dzTasksHtml,dzTasksSeed:dzTasksSeed}); },0); }catch(e){}
 /* Erste Ansicht nach allen Ergänzungen neu zeichnen (sonst zeigt der Start das alte Dashboard). */
 try{ render(); }catch(e){ console.error(e); }
-window.__fitframe={safeUrl,safeImgSrc,APP_VER,DB_SCHEMA,backupKeys,pruneBefore,backupLabel,demoPresent,deleteCustomer,custDataOf,importJson,openDrawer,closeDrawer,parseNum,mPlaus,bodyPlaus,bodyUnitHint,hasComplaint,normalizeState,planReasons,fitSuggestions,writeMeasure,pruneRescue,rescueSave,passHash,invXml:i=>invXml(i),invoices:()=>invoices(),reminders:()=>reminders(),copilotItems:()=>copilotItems(),recallsD:()=>recallsD(),passPayload:b=>passPayload(b),storeVideoKnee,save,kneeOf,kneeRefH,saddleModel,computePlan,targetFit,simInputs,kneeMaxAt,kneeTarget,saddleAdvice,simCalc,simApply,simState,simUnits,trainerHtml,hoodTarget,leverAdvice,coords0,coordChecks,makerValues,stockBar,bikeParts,kpis,woMsg,offerBuild,passData,passLink,passImport,unb64u,exercisesFor,painAreas,frontFrame,frontTrack,frontResult,footAdvice,tilt,tiltHandler,tiltValue,bodyType,newBikeMatches,bodyTarget,frameSetup,fitPosition,sbStart,kopsOf,kopsText,complaintHas,complaintItemsOf,frameFitHints,makeReportSnap,cleanSnap,reportHtml,reportText,createSession,BAR_R,HS_COVER,CLAMP_HALF,bodySetupForSession,goalPreview,computePlan,targetFit,liveInfo,fitProfile,liveModel,liveGate,liveChecklistHtml,livePrecheck,vidPanel,legacyKopsHtml,complaintSummary,cleanSessionExtras,crankOfInfo,fitCircle,fitHarm,transferPlan,coords,live,liveFrame,liveTrack,liveResult,saddleAdvice,kin,simInputs,sessionsCsv,partsAdvice,removeDemo,fitSuggestions,scan,scanCalc,SCAN,GEO,IL,measureRange,rangeFor,S:()=>S,ui,go,ACT,VIEWS,quality,sizeAdvice,geoById,sess,FORMS,CHG,ride:{state:kr,panel:krPanel,session:id=>sess(id),sessions:()=>S.sessions,plan:ridePlan,avg:rideAvg,now:nowStamp}};
+window.__fitframe={safeUrl,safeImgSrc,APP_VER,DB_SCHEMA,backupKeys,pruneBefore,backupLabel,demoPresent,deleteCustomer,custDataOf,importJson,openDrawer,closeDrawer,parseNum,mPlaus,bodyPlaus,bodyUnitHint,hasComplaint,normalizeState,planReasons,fitSuggestions,writeMeasure,pruneRescue,rescueSave,passHash,invXml:i=>invXml(i),invoices:()=>invoices(),reminders:()=>reminders(),copilotItems:()=>copilotItems(),recallsD:()=>recallsD(),passPayload:b=>passPayload(b),storeVideoKnee,save,kneeOf,kneeRefH,saddleModel,computePlan,targetFit,simInputs,kneeMaxAt,kneeTarget,saddleAdvice,simCalc,simApply,simState,simUnits,trainerHtml,hoodTarget,leverAdvice,coords0,coordChecks,makerValues,stockBar,bikeParts,kpis,woMsg,offerBuild,passData,passLink,passImport,unb64u,exercisesFor,painAreas,frontFrame,frontTrack,frontResult,footAdvice,tilt,tiltHandler,tiltValue,bodyType,newBikeMatches,bodyTarget,frameSetup,fitPosition,sbStart,kopsOf,kopsText,complaintHas,complaintItemsOf,frameFitHints,makeReportSnap,cleanSnap,reportHtml,reportText,createSession,BAR_R,HS_COVER,CLAMP_HALF,bodySetupForSession,goalPreview,computePlan,targetFit,liveInfo,fitProfile,liveModel,liveGate,protoOf,protoStore,protoDelta,protoUnc,protoPanel,validStats,validCsv,PROTO_VIEWS,liveChecklistHtml,livePrecheck,vidPanel,legacyKopsHtml,complaintSummary,cleanSessionExtras,crankOfInfo,fitCircle,fitHarm,transferPlan,coords,live,liveFrame,liveTrack,liveResult,saddleAdvice,kin,simInputs,sessionsCsv,partsAdvice,removeDemo,fitSuggestions,scan,scanCalc,SCAN,GEO,IL,measureRange,rangeFor,S:()=>S,ui,go,ACT,VIEWS,quality,sizeAdvice,geoById,sess,FORMS,CHG,ride:{state:kr,panel:krPanel,session:id=>sess(id),sessions:()=>S.sessions,plan:ridePlan,avg:rideAvg,now:nowStamp}};
 })();
 </script>
 <script type="module" src="ride.js"></script>
