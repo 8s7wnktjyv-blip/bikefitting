@@ -1,6 +1,6 @@
 // v.336: News-Feed als Karten (Kopf, Bild 1:1, Text max. 3 Zeilen + „mehr“, Herz/Kommentar/Teilen), leerer Zustand, Beitrag-Blatt mit sofort sichtbarer Karte,
 // Planer mit 3 Punkten (Strecke, ↑/↓, Zeit, Höhenprofil, Farbe je Profil, Löschen per langem Druck, Undo), große Karte, Ziele ab 44 px, kein Querscroll, Hell/Dunkel, Desktop-Spalte.
-const {chromium,devices}=require('playwright'); const BASE='http://localhost:8765'; const LCSS=require('fs').readFileSync(__dirname+'/../../vendor/leaflet/leaflet.css','utf8');
+const {chromium,devices}=require('playwright'); const BASE=process.env.FYF_BASE||'http://localhost:8765'; const LCSS=require('fs').readFileSync(__dirname+'/../../vendor/leaflet/leaflet.css','utf8');
 (async()=>{ const b=await chromium.launch(); const errs=[]; const log=(...a)=>console.log(...a); const bad=m=>{ errs.push(m); log('  FEHLT: '+m); };
  const cfg=Buffer.from(JSON.stringify({u:BASE,k:'sb_publishable_TESTKEY_1234567890abc'})).toString('base64url');
  const PNG=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==','base64'), CORS={'access-control-allow-origin':'*'};

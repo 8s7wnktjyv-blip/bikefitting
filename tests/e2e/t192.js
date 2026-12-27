@@ -1,5 +1,5 @@
 // v.192: Leere Garage mit Nutzen-Chips und 1-Minuten-Knopf; Ringe-Animation registriert; Vibration beim Speichern.
-const {chromium,devices}=require('playwright'); const BASE='http://localhost:8765';
+const {chromium,devices}=require('playwright'); const BASE=process.env.FYF_BASE||'http://localhost:8765';
 (async()=>{ const b=await chromium.launch(); const errs=[]; const log=(...a)=>console.log(...a); const bad=m=>{ errs.push(m); log('  FEHLT: '+m); };
  const cfg=Buffer.from(JSON.stringify({u:BASE,k:'sb_publishable_TESTKEY_1234567890abc'})).toString('base64url');
  const c=await b.newContext({...devices['iPhone 13'],locale:'de-DE'}); await c.addInitScript(()=>{ try{ localStorage.setItem('fyfpass:intro','1'); window.__vib=[]; navigator.vibrate=ms=>{ window.__vib.push(ms); return true; }; }catch(e){} });

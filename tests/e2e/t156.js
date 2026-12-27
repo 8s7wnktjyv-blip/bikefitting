@@ -1,5 +1,5 @@
 // v.156: Fitting-Schritt „Anpassen“ zeigt Live-Skizze; nach Änderung eines Werts aktualisiert sich die Differenz.
-const {chromium}=require('playwright'); const BASE='http://localhost:8765';
+const {chromium}=require('playwright'); const BASE=process.env.FYF_BASE||'http://localhost:8765';
 (async()=>{ const b=await chromium.launch(); const errs=[]; const log=(...a)=>console.log(...a); const bad=m=>{ errs.push(m); log('  FEHLT: '+m); };
  const p=await (await b.newContext({viewport:{width:1300,height:1000},locale:'de-DE'})).newPage(); p.on('pageerror',e=>errs.push(e.message)); await p.goto(BASE+'/index.html'); await p.waitForTimeout(1500);
  const r1=await p.evaluate(()=>{ const F=window.__fitframe.T118; const u=F.ui(); u.route='sitzung'; u.sess='s1'; u.sessTab='anpassung'; u.wIdx=null; F.render(); const f=document.querySelector('.fit-live .fov-t'); return f?f.innerText:''; }); log('1 Live-Skizze:',r1.replace(/\s+/g,' ')); if(!/Sattelhöhe\s*\+8 mm/.test(r1)) bad('Live-Skizze fehlt');

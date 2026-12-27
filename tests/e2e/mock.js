@@ -1,6 +1,6 @@
 // Minimaler Nachbau der benutzten Supabase-Endpunkte (Auth + PostgREST + 2 RPCs) für Tests
 const http=require('http'), fs=require('fs'), path=require('path'); const ROOT=process.env.FYF_ROOT||path.resolve(__dirname,'../..');
-const PORT=8765; const HID=r=>({mitarbeiter:['invoices','invSeq','payments','sales','purchaseOrders','suppliers','datev','dunCfg'],werkstattleitung:['invoices','invSeq','payments','sales','datev','dunCfg'],verkauf:['datev','dunCfg']})[r]||[]; const files={}; let noBucket=false; const db={users:{}, codes:{}, tokens:{}, members:[], tenants:{}, state:{}, log:[]};
+const PORT=Number(process.env.FYF_PORT||8765); const HID=r=>({mitarbeiter:['invoices','invSeq','payments','sales','purchaseOrders','suppliers','datev','dunCfg'],werkstattleitung:['invoices','invSeq','payments','sales','datev','dunCfg'],verkauf:['datev','dunCfg']})[r]||[]; const files={}; let noBucket=false; const db={users:{}, codes:{}, tokens:{}, members:[], tenants:{}, state:{}, log:[]};
 const b64=o=>Buffer.from(JSON.stringify(o)).toString('base64url');
 const jwt=sub=>`${b64({alg:'HS256'})}.${b64({sub,role:'authenticated'})}.sig${Math.random().toString(36).slice(2)}`;
 function session(uid){ const at=jwt(uid), rt='rt'+Math.random().toString(36).slice(2); db.tokens[at]=uid; db.tokens[rt]=uid; return {access_token:at,refresh_token:rt,expires_in:3600,expires_at:Math.floor(Date.now()/1000)+3600,user:{id:uid,email:Object.keys(db.users).find(e=>db.users[e]===uid)}}; }

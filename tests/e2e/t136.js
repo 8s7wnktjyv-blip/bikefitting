@@ -1,5 +1,5 @@
 // v.136: Hol- und Bringservice – im Auftrag eintragen, Tagesliste mit Adresse/Karte/Anruf, Erledigt, Tag wechseln, Zurück, ohne Querscroll.
-const {chromium,devices}=require('playwright'); const BASE='http://localhost:8765';
+const {chromium,devices}=require('playwright'); const BASE=process.env.FYF_BASE||'http://localhost:8765';
 (async()=>{ const b=await chromium.launch(); const errs=[]; const log=(...a)=>console.log(...a); const bad=m=>{ errs.push(m); log('  FEHLT: '+m); };
  const p=await (await b.newContext({...devices['iPhone 13'],locale:'de-DE'})).newPage(); p.on('pageerror',e=>errs.push(e.message)); await p.goto(BASE+'/index.html'); await p.waitForTimeout(1500);
  const E=f=>p.evaluate(f);

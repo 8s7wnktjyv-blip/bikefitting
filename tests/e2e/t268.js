@@ -1,5 +1,5 @@
 // v.326 Routenplaner: Profile (brouter.de-Namen), Ortssuche, Linie antippen = Punkt einfügen, Rückgängig/Vor, Untergrund/Wegart/Steigung, Rundtour, Unterwegs, Link teilen, Bearbeiten
-const {chromium,devices}=require('playwright'); const LCSS=require('fs').readFileSync(__dirname+'/../../vendor/leaflet/leaflet.css','utf8'); /* Test-Server liefert CSS als octet-stream – hier wie live einbinden */ const BASE='http://localhost:8765';
+const {chromium,devices}=require('playwright'); const LCSS=require('fs').readFileSync(__dirname+'/../../vendor/leaflet/leaflet.css','utf8'); /* Test-Server liefert CSS als octet-stream – hier wie live einbinden */ const BASE=process.env.FYF_BASE||'http://localhost:8765';
 (async()=>{ const b=await chromium.launch(); const errs=[]; const log=(...a)=>console.log(...a); const bad=m=>{ errs.push(m); log('  FEHLT: '+m); };
   const cfg=Buffer.from(JSON.stringify({u:BASE,k:'sb_publishable_TESTKEY_1234567890abc'})).toString('base64url');
   const c=await b.newContext({...devices['iPhone 13'],locale:'de-DE'}); await c.addInitScript(()=>{ try{ localStorage.setItem('fyfpass:intro','1'); }catch(e){} window.__shared=null; Object.defineProperty(navigator,'share',{value:o=>{ window.__shared=o.url; return Promise.resolve(); },configurable:true}); });

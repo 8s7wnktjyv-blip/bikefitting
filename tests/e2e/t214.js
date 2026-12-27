@@ -1,6 +1,6 @@
 // v.214 (Punkt 18): „Wünsch dir was“ – eigener Wunsch (Prüfung auf persönliche Daten, Senden an wish_submit, max. 3/Tag),
 // freigegebene Wünsche mit Abstimmen (keine Doppelstimme); ohne Stand 31 kein Feld. Hell + dunkel per Screenshot.
-const {chromium,devices}=require('playwright'); const BASE='http://localhost:8765';
+const {chromium,devices}=require('playwright'); const BASE=process.env.FYF_BASE||'http://localhost:8765';
 (async()=>{ const b=await chromium.launch(); const errs=[]; const log=(...a)=>console.log(...a); const bad=m=>{ errs.push(m); log('  FEHLT: '+m); };
  const cfg=Buffer.from(JSON.stringify({u:BASE,k:'sb_publishable_TESTKEY_1234567890abc'})).toString('base64url');
  await fetch(BASE+'/rest/v1/rpc/test_wish_seed',{method:'POST',headers:{apikey:'x','Content-Type':'application/json'},body:JSON.stringify({list:[{body:'Dunkle Karte für Nachtfahrten',votes:4},{body:'Reifendruck-Erinnerung',votes:9,status:'uebernommen'},{body:'Abgelehnt',status:'abgelehnt'},{body:'Nicht frei',public:false}]})});

@@ -1,5 +1,5 @@
 // v.164: Pass – Foto je Bauteil in „Was ist verbaut?“, wird als Beleg (Teilfoto) gespeichert und als Vorschau gezeigt.
-const {chromium,devices}=require('playwright'); const BASE='http://localhost:8765'; const fs=require('fs');
+const {chromium,devices}=require('playwright'); const BASE=process.env.FYF_BASE||'http://localhost:8765'; const fs=require('fs');
 (async()=>{ const b=await chromium.launch(); const errs=[]; const log=(...a)=>console.log(...a); const bad=m=>{ errs.push(m); log('  FEHLT: '+m); };
  const cfg=Buffer.from(JSON.stringify({u:BASE,k:'sb_publishable_TESTKEY_1234567890abc'})).toString('base64url');
  const c=await b.newContext({...devices['iPhone 13'],locale:'de-DE'}); await c.addInitScript(()=>{ try{ localStorage.setItem('fyfpass:intro','1'); localStorage.setItem('fyfpass:setupLater',String(Date.now())); }catch(e){} });

@@ -1,7 +1,7 @@
 // v.304 News: Reiter „News“ im Pass und öffentlich – NUR Beiträge (Läden, Magazine, Content Creator, Firmen),
 // keine Artikel aus dem Marktplatz. Geprüft: nur freigegebene Posts, „Anzeige“ und „Angebot“ gekennzeichnet,
 // Posten ohne Konto („Meine Posts“ mit Status), Karte und Reiter im Pass, Bereich in der Software.
-const {chromium,devices}=require('playwright'); const BASE='http://localhost:8765';
+const {chromium,devices}=require('playwright'); const BASE=process.env.FYF_BASE||'http://localhost:8765';
 (async()=>{ const b=await chromium.launch(); const errs=[]; const log=(...a)=>console.log(...a); const bad=m=>{ errs.push(m); log('  FEHLT: '+m); };
  const E=encodeURIComponent, cfg=Buffer.from(JSON.stringify({u:BASE,k:'sb_publishable_TESTKEY_1234567890abc'})).toString('base64url');
  const seed=async(qs,p)=>{ try{ const r=await fetch(BASE+(p||'/__post?')+qs); if(!r.ok) bad('Testdaten fehlen ('+(p||'/__post')+' '+r.status+')'); }catch(e){ bad('Testdaten fehlen: '+e.message); } };

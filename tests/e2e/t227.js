@@ -1,6 +1,6 @@
 // v.1 Fit-Test: Messung (1 Wert je Sekunde), Speichern, Vergleichsrechnung,
 // Auswertung ohne die erste Minute, Demo-Modus, Export-Knöpfe.
-const {chromium}=require('playwright'); const BASE='http://localhost:8765';
+const {chromium}=require('playwright'); const BASE=process.env.FYF_BASE||'http://localhost:8765';
 (async()=>{ const b=await chromium.launch(); const errs=[]; const bad=m=>{ errs.push(m); console.log('  FEHLT: '+m); };
  const c=await b.newContext({viewport:{width:390,height:844},hasTouch:true,locale:'de-DE'});
  const q=await c.newPage(); q.on('pageerror',e=>errs.push(e.message));

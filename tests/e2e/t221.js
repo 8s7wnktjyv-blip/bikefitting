@@ -1,7 +1,7 @@
 // v.247 Pass: Galerie-Bilder liegen in IndexedDB statt im kleinen localStorage.
 // Prüft: alte Bilder aus localStorage werden übernommen, 8 große Bilder passen (früher „Speicher voll“),
 // nach Neuladen sind alle Bilder da, Sicherung nimmt die Galerie mit und bleibt unter der Größengrenze.
-const {chromium,devices}=require('playwright'); const BASE='http://localhost:8765';
+const {chromium,devices}=require('playwright'); const BASE=process.env.FYF_BASE||'http://localhost:8765';
 (async()=>{ const b=await chromium.launch(); const errs=[]; const log=(...a)=>console.log(...a); const bad=m=>{ errs.push(m); log('  FEHLT: '+m); };
  const cfg=Buffer.from(JSON.stringify({u:BASE,k:'sb_publishable_TESTKEY_1234567890abc'})).toString('base64url');
  const c=await b.newContext({...devices['iPhone 13'],locale:'de-DE'}); await c.addInitScript(()=>{ try{ localStorage.setItem('fyfpass:intro','1'); localStorage.setItem('fyfpass:setupLater',String(Date.now())); }catch(e){} });

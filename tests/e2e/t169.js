@@ -1,5 +1,5 @@
 // v.169: Seitenfenster am Handy per Wischen nach rechts schließen; Wischen in einem Eingabefeld schließt nicht.
-const {chromium,devices}=require('playwright'); const BASE='http://localhost:8765';
+const {chromium,devices}=require('playwright'); const BASE=process.env.FYF_BASE||'http://localhost:8765';
 (async()=>{ const b=await chromium.launch(); const errs=[]; const log=(...a)=>console.log(...a); const bad=m=>{ errs.push(m); log('  FEHLT: '+m); };
  const p=await (await b.newContext({...devices['iPhone 13'],locale:'de-DE'})).newPage(); p.on('pageerror',e=>errs.push(e.message)); await p.goto(BASE+'/index.html'); await p.waitForTimeout(1500);
  const swipe=sel=>p.evaluate(sel=>{ const el=document.querySelector(sel); const r=el.getBoundingClientRect(); const mk=(x,y)=>new Touch({identifier:1,target:el,clientX:x,clientY:y}); el.dispatchEvent(new TouchEvent('touchstart',{touches:[mk(r.left+40,r.top+40)],changedTouches:[mk(r.left+40,r.top+40)],bubbles:true})); el.dispatchEvent(new TouchEvent('touchend',{touches:[],changedTouches:[mk(r.left+220,r.top+50)],bubbles:true})); },sel);

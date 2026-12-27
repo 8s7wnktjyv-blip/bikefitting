@@ -1,5 +1,5 @@
 // v.140: Kalender mit Zeitraster (Desktop) – Termin als Block, freie Fläche antippen öffnet Formular mit Tag/Uhrzeit; Schnellauswahl setzt Werte; Speichern legt Termin an. Handy: Tageskarten.
-const {chromium,devices}=require('playwright'); const BASE='http://localhost:8765';
+const {chromium,devices}=require('playwright'); const BASE=process.env.FYF_BASE||'http://localhost:8765';
 (async()=>{ const b=await chromium.launch(); const errs=[]; const log=(...a)=>console.log(...a); const bad=m=>{ errs.push(m); log('  FEHLT: '+m); };
  const c=await b.newContext({viewport:{width:1440,height:900},locale:'de-DE'}); const p=await c.newPage(); p.on('pageerror',e=>errs.push(e.message)); await p.goto(BASE+'/index.html'); await p.waitForTimeout(1500);
  const mon=await p.evaluate(()=>{ const F=window.__fitframe.T118, S=F.S(); const d=new Date(); const wd=d.getDay()||7; d.setDate(d.getDate()-wd+1); const m=F.iso(d); S.appts=(S.appts||[]).filter(a=>a.id!=='z1'); S.appts.push({id:'z1',kind:'Fitting',date:m,start:'10:00',dur:90,name:'Zeitraster Test'}); F.ui().route='termine'; F.ui().calMode='woche'; F.render(); return m; });

@@ -4,7 +4,7 @@
 // eingefrorene Findings/Übungen), Beschwerden vollständig strukturiert (Freitext-Ableitung,
 // Negations-Guard überall, Seite unbekannt nie still rechts), Knielot Kamera ehrlich,
 // Legacy-Zuordnung, Video-first Einstiege + Checkliste.
-const {chromium,devices}=require('playwright'); const BASE='http://localhost:8765';
+const {chromium,devices}=require('playwright'); const BASE=process.env.FYF_BASE||'http://localhost:8765';
 (async()=>{ const b=await chromium.launch(); const errs=[]; const log=(...a)=>console.log(...a); const bad=m=>{ errs.push(m); log('  FEHLT: '+m); };
   const c=await b.newContext({...devices['iPhone 13'],locale:'de-DE'});
   const q=await c.newPage(); q.on('pageerror',e=>errs.push('software: '+e.message)); q.on('dialog',d=>d.accept());

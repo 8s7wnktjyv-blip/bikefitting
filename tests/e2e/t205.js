@@ -1,6 +1,6 @@
 // v.205/v.210: Helfer-Daten vorab – liegt helfer/index.json vor und der Standort im Gebiet, sucht die App nur dort (keine Overpass-Anfrage, Standort bleibt auf dem Handy);
 // Krankenhaus bis 15 km, andere im Suchkreis; Stand wird angezeigt; außerhalb des Gebiets weiter live. Leaflet kommt aus vendor/.
-const {chromium,devices}=require('playwright'); const BASE='http://localhost:8765';
+const {chromium,devices}=require('playwright'); const BASE=process.env.FYF_BASE||'http://localhost:8765';
 const STAND=JSON.parse(require('fs').readFileSync(__dirname+'/../../helfer/index.json','utf8')).stand; const STAND_DE=STAND.split('-').reverse().join('.');
 (async()=>{ const b=await chromium.launch(); const errs=[]; const log=(...a)=>console.log(...a); const bad=m=>{ errs.push(m); log('  FEHLT: '+m); };
  const cfg=Buffer.from(JSON.stringify({u:BASE,k:'sb_publishable_TESTKEY_1234567890abc'})).toString('base64url');

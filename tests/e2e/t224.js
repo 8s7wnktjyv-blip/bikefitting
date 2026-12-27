@@ -1,6 +1,6 @@
 // v.254 Bikey Ride ist ein Modul: standardmäßig aus und kein Hauptmenüpunkt.
 // Erreichbar über Mehr → Ladentyp & Module; die Fahrt selbst läuft unverändert.
-const {chromium,devices}=require('playwright'); const BASE='http://localhost:8765';
+const {chromium,devices}=require('playwright'); const BASE=process.env.FYF_BASE||'http://localhost:8765';
 (async()=>{ const b=await chromium.launch(); const errs=[]; const bad=m=>{ errs.push(m); console.log('  FEHLT: '+m); };
  const desktop=await b.newContext({viewport:{width:1280,height:900},locale:'de-DE'}); const q=await desktop.newPage(); q.on('pageerror',e=>errs.push('Desktop: '+e.message));
  await q.goto(BASE+'/index.html'); await q.waitForFunction(()=>window.__fitframe&&window.__fitframe.VIEWS.fyfRide,null,{timeout:10000});

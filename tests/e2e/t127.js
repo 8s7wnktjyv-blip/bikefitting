@@ -1,6 +1,6 @@
 // v.341: Keine persönlichen Kundendaten mehr fest in der App (früher fester Demo-Kunde).
 // Vorhandene eigene Einträge bleiben erhalten und sind nicht gesperrt.
-const {chromium,devices}=require('playwright'); const BASE='http://localhost:8765'; const KEY='fitframe-demo-v3';
+const {chromium,devices}=require('playwright'); const BASE=process.env.FYF_BASE||'http://localhost:8765'; const KEY='fitframe-demo-v3';
 (async()=>{ const b=await chromium.launch(); const errs=[]; const log=(...a)=>console.log(...a);
  const c=await b.newContext({...devices['iPhone 13'],locale:'de-DE'}); const p=await c.newPage(); p.on('pageerror',e=>errs.push(e.message)); p.on('dialog',d=>d.accept());
  await p.goto(BASE+'/index.html'); await p.waitForTimeout(1500);

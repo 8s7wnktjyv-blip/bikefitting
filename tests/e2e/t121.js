@@ -1,4 +1,4 @@
-const {chromium,devices}=require('playwright'); const BASE='http://localhost:8765'; const fs=require('fs');
+const {chromium,devices}=require('playwright'); const BASE=process.env.FYF_BASE||'http://localhost:8765'; const fs=require('fs');
 (async()=>{ const b=await chromium.launch(); const c=await b.newContext({...devices['iPhone 13'],acceptDownloads:true,locale:'de-DE'}); const p=await c.newPage(); const errs=[]; p.on('pageerror',e=>errs.push(e.message)); p.on('dialog',d=>d.accept()); const log=(...a)=>console.log(...a);
  await p.goto(BASE+'/index.html'); await p.waitForTimeout(1500);
  const E=(src,arg)=>p.evaluate(([src,arg])=>{ const F=window.__fitframe.T118,S=F.S(),ui=F.ui(); return eval(src); },[src,arg]);

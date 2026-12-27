@@ -1,6 +1,6 @@
 // v.345 Fitting-Regressionen (Fokus Rennrad/Gravel): Minus im Pass, harte Grenzen überall,
 // Komma/Tausender, cm/mm-Verwechslung, Drop-Ziel nicht um Ist zentriert, Negation, NaN, XSS-Import.
-const {chromium,devices}=require('playwright'); const BASE='http://localhost:8765';
+const {chromium,devices}=require('playwright'); const BASE=process.env.FYF_BASE||'http://localhost:8765';
 (async()=>{ const b=await chromium.launch(); const errs=[]; const log=(...a)=>console.log(...a); const bad=m=>{ errs.push(m); log('  FEHLT: '+m); };
   const c=await b.newContext({...devices['iPhone 13'],locale:'de-DE'});
 

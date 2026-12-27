@@ -1,6 +1,6 @@
 // v.213 (Punkt 17, Stufe 2, Oberfläche): „Ist das Ihr Laden? Eintrag übernehmen“ auf OSM-Läden – nur wenn der Server Stand 31 hat;
 // bestätigte Entfernungen ausgeblendet; Formular übernehmen/entfernen sendet an shop_claim_submit; ohne Stand 31 kein Link.
-const {chromium,devices}=require('playwright'); const BASE='http://localhost:8765';
+const {chromium,devices}=require('playwright'); const BASE=process.env.FYF_BASE||'http://localhost:8765';
 (async()=>{ const b=await chromium.launch(); const errs=[]; const log=(...a)=>console.log(...a); const bad=m=>{ errs.push(m); log('  FEHLT: '+m); };
  const cfg=Buffer.from(JSON.stringify({u:BASE,k:'sb_publishable_TESTKEY_1234567890abc'})).toString('base64url');
  const idx={v:1,stand:'2026-11-23',bbox:[45,5,56,18],tiles:['49_11']};
