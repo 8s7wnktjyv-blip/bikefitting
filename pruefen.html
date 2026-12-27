@@ -112,6 +112,9 @@
  function statusText(s){ return t(s==='gestohlen'?'gestohlen':s==='gefunden'?'gefunden':s==='verkauft'?'verkauft':'aktiv'); }
  function statusCls(s){ return s==='gestohlen'?'g':s==='gefunden'?'f':''; }
  function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]; }); }
+const safeUrl=(v,allowHttp)=>{ const s=String(v??'').trim(); if(!s||/[\s\u0000-\u001f\u007f]/.test(s)) return ''; try{ const u=new URL(s); if(u.protocol!=='https:'&&!(allowHttp&&u.protocol==='http:')) return ''; if(u.username||u.password||!u.hostname) return ''; return u.href; }catch(e){ return ''; } };
+const safeImgSrc=v=>{ const s=String(v??'').trim(); if(!s||s.length>3000000) return ''; if(/^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+/]+={0,2}$/.test(s)) return s; if(/^blob:https?:\/\/[^/\s"']+\/[0-9a-f-]{36}$/i.test(s)) return s; if(/^https:\/\//i.test(s)) return safeUrl(s); if(/^[A-Za-z0-9_./-]+$/.test(s)&&!s.startsWith('//')&&!s.includes('..')) return s; return ''; };
+
  var found=null;
  function render(){ document.getElementById('lang').textContent=t('lang');
   document.getElementById('h1').textContent=t('h1'); document.getElementById('lead').textContent=t('lead');
@@ -132,7 +135,7 @@
   if(b.status==='gestohlen'&&b.publicShow!==false){ rows+='<dt>'+esc(t('rep'))+'</dt><dd>'+esc(b.reported||'–')+'</dd>'+
     '<dt>'+esc(t('place'))+'</dt><dd>'+esc(b.place||'–')+'</dd>'+
     (b.caseNo?'<dt>'+esc(t('caseNo'))+'</dt><dd>'+esc(b.caseNo)+'</dd>':''); }
-  var photo=b.photo?'<img src="'+esc(b.photo)+'" alt="Foto des Rads" style="width:100%;border-radius:16px;margin-top:12px">':'<p class="fine" style="margin:10px 0 0">'+esc(t('photoNo'))+'</p>';
+  var photo=safeImgSrc(b.photo)?'<img src="'+esc(safeImgSrc(b.photo))+'" alt="Foto des Rads" style="width:100%;border-radius:16px;margin-top:12px">':'<p class="fine" style="margin:10px 0 0">'+esc(t('photoNo'))+'</p>';
   document.getElementById('out').innerHTML='<section class="card"><div class="between" style="margin-bottom:8px"><b style="font-size:19px">'+esc(b.brand+' '+b.model)+'</b><span class="chip">Demo</span></div>'+
    '<p class="fine" style="margin:0 0 10px">Rahmennummer (gekürzt): '+esc(maskVal(b.frame))+'</p><dl class="kv">'+rows+'</dl>'+photo+
    (b.status==='gefunden'||b.status==='aktiv'?'<div style="margin-top:14px"><label for="m">'+esc(t('msg'))+'</label><textarea id="m" maxlength="400"></textarea><div class="row" style="margin-top:8px"><button class="btn" id="send" type="button" style="min-height:46px">'+esc(t('send'))+'</button></div><p class="fine" style="margin:8px 0 0">'+esc(t('info'))+'</p></div>':'')+

@@ -88,3 +88,4 @@ Läuft automatisch bei jedem Push (GitHub → Actions → „Tests“). Lokal: `
 - `t275.js` – eigener Standort auf Karte und Planer (automatisch, läuft mit, ohne Freigabe still)
 - `t277.js` – v.341 P0: kein persönlicher Seed, alle sieben Rollen, unvollständige Daten heilen, pruefen.html ehrliche Demo mit Maskierung.
 - `t276.js` – v.341 Vertrauen & Klarheit: Menüpunkte bleiben, „Bikey Pass“ einheitlich, „Rad prüfen“ oben in leerer Garage, sichtbare Feldränder, Karten-Fallback bei blockierten Kacheln
+- `t278.js` – v.342 Sicherheit: `safeUrl`/`safeImgSrc` blockieren `javascript:`, Attribut-Ausbruch, SVG-Data-URL und Zugangsdaten in URLs; präpariertes Pass-Foto löst nicht aus; Creator-Beiträge nicht automatisch freigegeben; Software Version/DB-Stand 40

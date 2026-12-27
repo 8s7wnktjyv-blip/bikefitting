@@ -147,6 +147,10 @@ main h2{font-size:20px!important}
 const DEFAULT={u:'https://tyfilehmrnibtoalwflf.supabase.co',k:'sb_publishable_DUIWZF8H-BD-HaBUMvTg-A_pbpz1mgT'}; // öffentlicher Schlüssel, kein Geheimnis
 const LEGAL={impressum:'impressum.html',datenschutz:'datenschutz.html'};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safeUrl=(v,allowHttp)=>{ const s=String(v??'').trim(); if(!s||/[\s\u0000-\u001f\u007f]/.test(s)) return ''; try{ const u=new URL(s); if(u.protocol!=='https:'&&!(allowHttp&&u.protocol==='http:')) return ''; if(u.username||u.password||!u.hostname) return ''; return u.href; }catch(e){ return ''; } };
+const safeImgSrc=v=>{ const s=String(v??'').trim(); if(!s||s.length>3000000) return ''; if(/^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+/]+={0,2}$/.test(s)) return s; if(/^blob:https?:\/\/[^/\s"']+\/[0-9a-f-]{36}$/i.test(s)) return s; if(/^https:\/\//i.test(s)) return safeUrl(s); if(/^[A-Za-z0-9_./-]+$/.test(s)&&!s.startsWith('//')&&!s.includes('..')) return s; return ''; };
+const safeVideoSrc=v=>{ const s=String(v??'').trim(); if(!s||s.length>8000000) return ''; if(/^data:video\/(mp4|webm);base64,[A-Za-z0-9+/]+={0,2}$/.test(s)) return s; if(/^blob:https?:\/\/[^/\s"']+\/[0-9a-f-]{36}$/i.test(s)) return s; if(/^https:\/\//i.test(s)) return safeUrl(s); return ''; };
+
 const eur=v=>Number(v||0).toLocaleString('de-DE',{style:'currency',currency:'EUR'});
 const unb64u=s=>decodeURIComponent(escape(atob(s.replace(/-/g,'+').replace(/_/g,'/')+'='.repeat((4-s.length%4)%4))));
 const hp=new URLSearchParams((location.hash||'').slice(1));
@@ -267,7 +271,7 @@ async function osmGeocode(q){ q=String(q||'').trim().slice(0,80); if(q.length<2)
   const j=await r.json(); if(!Array.isArray(j)||!j.length) return {p:null};
   const res={p:[+(+j[0].lat).toFixed(3),+(+j[0].lon).toFixed(3)],n:String(j[0].display_name||q).split(',').slice(0,2).join(',').trim()}; try{ localStorage.setItem(key,JSON.stringify(res)); }catch(e){} return res; }
 const osmKm=d=>d<950?Math.round(d/10)*10+' m':(d/1000).toFixed(1).replace('.',',')+' km';
-const osmWeb=w=>{ w=String(w||'').trim(); if(!w) return ''; if(!/^https?:\/\//i.test(w)){ if(/^[a-z][a-z0-9+.-]*:(?!\d)/i.test(w)) return ''; w='https://'+w; } return /^https?:\/\/[^\s"'<>]+$/i.test(w)?w:''; };
+const osmWeb=w=>{ w=String(w||'').trim(); if(!w) return ''; if(!/^https?:\/\//i.test(w)){ if(/^[a-z][a-z0-9+.-]*:(?!\d)/i.test(w)) return ''; w='https://'+w; } return safeUrl(w,true); };
 function osmCards(){ const PIN='<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>';
   if(!OSM.L.length) return `<div class="osm-empty"><b>Keine weiteren Läden im Umkreis von ${OSM.R/1000} km</b><p class="muted small" style="margin:4px 0 0">${OSM.R<25000?'Größeren Umkreis versuchen.':'OpenStreetMap kennt hier keine weiteren Fahrradläden.'}</p></div>`;
   return OSM.L.map(x=>{ const ph=String(x.ph||'').split(/[;,]/)[0].replace(/[^\d+]/g,''), web=osmWeb(x.web);
@@ -315,7 +319,7 @@ let MKT=null, MQ={q:'',c:''};
 /* v.247 Bilder getrennt nachladen: die Liste kommt ohne Bilder (schnell, wenig Daten), danach je 20 Artikel die Bilder.
    MIMG[slug|id] = Daten-URL, '' = kein Bild. Hat der Server noch kein Bildfeld (Stand < 32), wird nichts nachgeladen. */
 const MIMG={}; let MIMG_OFF=false;
-const mImgTag=src=>`<img src="${esc(src)}" alt="" loading="lazy" decoding="async" style="width:74px;height:74px;object-fit:cover;border-radius:10px;float:right;margin:0 0 6px 10px">`;
+const mImgTag=src=>`<img src="${esc(safeImgSrc(src))}" alt="" loading="lazy" decoding="async" style="width:74px;height:74px;object-fit:cover;border-radius:10px;float:right;margin:0 0 6px 10px">`;
 async function mImgsLoad(L){ if(MIMG_OFF) return; const todo=L.filter(p=>!((p.slug+'|'+p.id) in MIMG));
   for(let i=0;i<todo.length;i+=20){ const part=todo.slice(i,i+20); part.forEach(p=>{ MIMG[p.slug+'|'+p.id]=''; });
     let rows=null; try{ rows=await api(`/rest/v1/public_products?select=slug,id,img&img=not.is.null&id=in.(${part.map(p=>'"'+encodeURIComponent(String(p.id).replace(/"/g,''))+'"').join(',')})`); }catch(e){ MIMG_OFF=true; return; }
@@ -352,7 +356,7 @@ async function dealer(slug){ const x=ALL.find(d=>d.slug===slug); if(!x){ list();
      <p style="margin:0">${esc([x.street,[x.zip,x.city].filter(Boolean).join(' ')].filter(Boolean).join(', '))}</p>
      ${x.hours?`<p class="muted" style="margin:6px 0 0">${esc(x.hours)}</p>`:''}
      ${leaseOf(x).length?`<p class="small" style="margin:6px 0 0"><b>Dienstrad-Inspektion</b> mit ${esc(leaseOf(x).join(', '))}</p>`:''}
-     <div class="row" style="margin-top:10px">${x.phone?`<a class="btn ghost" href="tel:${esc(String(x.phone).replace(/[^\d+]/g,''))}">Anrufen</a>`:''}${x.email?`<a class="btn ghost" href="mailto:${esc(x.email)}">E-Mail</a>`:''}${x.web?`<a class="btn ghost" href="${esc(/^https?:/.test(x.web)?x.web:'https://'+x.web)}" rel="noopener nofollow" target="_blank">Website</a>`:''}</div></div>
+     <div class="row" style="margin-top:10px">${x.phone?`<a class="btn ghost" href="tel:${esc(String(x.phone).replace(/[^\d+]/g,''))}">Anrufen</a>`:''}${x.email?`<a class="btn ghost" href="mailto:${esc(String(x.email).replace(/[^\w@.+-]/g,''))}">E-Mail</a>`:''}${x.web?`<a class="btn ghost" href="${esc(safeUrl(/^https?:/.test(x.web)?x.web:'https://'+x.web,true))}" rel="noopener nofollow" target="_blank">Website</a>`:''}</div></div>
    ${P.length?`<div class="card"><h2>Produkte</h2>${P.map(p=>`<div class="prod"><span>${esc(p.name)}<br><span class="muted small">${esc(p.cat||'')}${p.note?' · '+esc(p.note):''}${passOf(p.note)?` · <a href="rad.html#c=${passOf(p.note)}${cfgQ()}">Fahrradpass ansehen</a>`:''}</span></span><span style="text-align:right;white-space:nowrap"><b>${eur(p.price)}</b><br><a href="#" class="small" data-p="${esc(p.id)}">Anfragen</a></span></div>`).join('')}<p class="muted small" style="margin-bottom:0">Preise inkl. MwSt. Verfügbarkeit bitte anfragen.</p></div>`:''}
    <div class="card" id="form"><h2>Anfrage an den Laden</h2>
      <form id="inq"><label for="t">Worum geht es?</label><select id="t" name="topic">${['Bikefitting','Werkstatt','Terminwunsch','Produkt','Allgemein'].map(t=>`<option ${pre&&t==='Produkt'?'selected':''}>${t}</option>`).join('')}</select>

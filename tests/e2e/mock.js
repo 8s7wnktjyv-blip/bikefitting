@@ -11,7 +11,9 @@ http.createServer((req,res)=>{
     if(u.pathname==='/portal.html'){ res.writeHead(200,{'Content-Type':'text/html'}); return res.end(fs.readFileSync(ROOT+'/portal.html')); }
     if(u.pathname==='/freigabe.html'){ res.writeHead(200,{'Content-Type':'text/html'}); return res.end(fs.readFileSync(ROOT+'/freigabe.html')); }
     if(/^\/[A-Za-z0-9]{8}$/.test(u.pathname)){ res.writeHead(404,{'Content-Type':'text/html'}); return res.end(fs.readFileSync(ROOT+'/404.html')); }
-    if(u.pathname==='/status.html'||u.pathname==='/rad.html'||u.pathname==='/kauf.html'||u.pathname==='/impressum.html'||u.pathname==='/pruefen.html'||u.pathname==='/polizei.html'||u.pathname==='/termin.html'){ res.writeHead(200,{'Content-Type':'text/html'}); return res.end(fs.readFileSync(ROOT+''+u.pathname)); }
+    if(u.pathname==='/status.html'||u.pathname==='/rad.html'||u.pathname==='/kauf.html'||u.pathname==='/datenschutz.html'||u.pathname==='/impressum.html'||u.pathname==='/pruefen.html'||u.pathname==='/polizei.html'||u.pathname==='/termin.html'){ res.writeHead(200,{'Content-Type':'text/html'}); return res.end(fs.readFileSync(ROOT+''+u.pathname)); }
+    if(u.pathname==='/__reset'){ for(const k of Object.keys(db)) delete db[k]; Object.assign(db,{users:{},codes:{},tokens:{},members:[],tenants:{},state:{},log:[]}); for(const k of Object.keys(files)) delete files[k]; noBucket=false; return send(res,200,{ok:1}); }
+    if(u.pathname==='/__health') return send(res,200,{ok:1});
     if(u.pathname==='/__setfeat'){ const t=u.searchParams.get('t'); if(db.prof[t]&&u.searchParams.has('f')) db.prof[t].features=(u.searchParams.get('f')||'').split(',').filter(Boolean); return send(res,200,{ok:1,f:db.prof[t]&&db.prof[t].features}); }
     if(u.pathname==='/__setth'){ const c=u.searchParams.get('c'), t=u.searchParams.get('t'); if(db.pass[c]) db.pass[c].th=require('crypto').createHash('sha256').update(t).digest('hex'); return send(res,200,{ok:!!db.pass[c]}); }
     if(u.pathname==='/__shop'){ db.prof=db.prof||{}; db.state=db.state||{}; const q=u.searchParams, t=q.get('tenant')||'t-shop';
@@ -191,6 +193,7 @@ http.createServer((req,res)=>{
       if(nm==='route_del'){ const r=db.routes.find(x=>x.id===j.p_id); if(!r||r.device!==dv) return perr('FYF_DENIED'); db.routes=db.routes.filter(x=>x!==r); return send(res,200,null); }
       if(nm==='route_report'){ const r=db.routes.find(x=>x.id===j.p_id); if(!r) return perr('FYF_NOT_FOUND'); if(!r.rep.includes(dv)){ r.rep.push(dv); r.reports++; if(r.reports>=3) r.hidden=true; } return send(res,200,null); } }
     if(u.pathname==='/rest/v1/rpc/posts_auto_approve') return send(res,200,db.autoPost===true);
+    if(u.pathname==='/rest/v1/rpc/posts_auto_approve_creator') return send(res,200,false);
     if(u.pathname==='/rest/v1/rpc/creator_post_save'){ const p=j.p||{}, dvc=String(p.device||'').trim(), cr=String(p.creator||'').trim(), ti=String(p.title||'').trim(), l=String(p.link||'').trim();
       if(!/^[A-Za-z0-9_-]{8,64}$/.test(dvc)) return perr('FYF_BAD_DEVICE');
       if(cr.length<2||cr.length>80||ti.length<3||ti.length>120) return perr('FYF_BAD_DATA');
