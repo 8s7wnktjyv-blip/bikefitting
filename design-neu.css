@@ -4,7 +4,7 @@
    Liegt nach fyf-design.css, damit die Tokens die Oberfläche tragen. */
 
 :root{
-  --bg:#F5F5F7; --tx:#1D1D1F; --mu:#6E6E73; --faint:#6B7280; --ln:rgba(0,0,0,.08);
+  --bg:#F5F5F7; --tx:#1D1D1F; --mu:#6E6E73; --faint:#5C646E; --ln:rgba(0,0,0,.08);
   --grp:rgba(255,255,255,.72); --fill:#1D1D1F; --onfill:#F5F5F7;
   --red:#FF3B30; --orange:#FF9500; --green:#248A3D; --blue:#007AFF;
   --g-bg:rgba(255,255,255,.5); --g-line:rgba(255,255,255,.75); --g-in:rgba(255,255,255,.9);
@@ -21,13 +21,13 @@
   --r:22px; --rg-card:26px; --rg-field:22px; --fs-13:13px; --fs-16:17px; --fs-20:22px; --fs-28:28px;
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-  --bg:#0B0B0C; --tx:#F5F5F7; --mu:#8E8E93; --ln:rgba(255,255,255,.1);
+  --bg:#0B0B0C; --tx:#F5F5F7; --mu:#8E8E93; --faint:#A7A7AD; --ln:rgba(255,255,255,.1);
   --grp:rgba(28,28,30,.72); --fill:#F5F5F7; --onfill:#1D1D1F;
   --g-bg:rgba(44,44,46,.5); --g-line:rgba(255,255,255,.12); --g-in:rgba(255,255,255,.1);
   --g-shadow:0 4px 24px rgba(0,0,0,.4);
 }}
 :root[data-theme="dark"]{
-  --bg:#0B0B0C; --tx:#F5F5F7; --mu:#8E8E93; --ln:rgba(255,255,255,.1);
+  --bg:#0B0B0C; --tx:#F5F5F7; --mu:#8E8E93; --faint:#A7A7AD; --ln:rgba(255,255,255,.1);
   --grp:rgba(28,28,30,.72); --fill:#F5F5F7; --onfill:#1D1D1F;
   --g-bg:rgba(44,44,46,.5); --g-line:rgba(255,255,255,.12); --g-in:rgba(255,255,255,.1);
   --g-shadow:0 4px 24px rgba(0,0,0,.4);
@@ -180,7 +180,7 @@ input,select,textarea,.input{font-family:var(--f-body);font-size:17px}
 .report td,.report th{border-bottom:0.5px solid var(--ln)}
 
 /* PC ab 1024 px: Glas-Seitenleiste links, Inhalt mittig 1100, Assistenten 560 */
-.shell{display:block;min-height:100vh}
+.shell{display:block;min-height:100vh;min-height:100dvh}
 .side{position:fixed;left:16px;top:16px;bottom:16px;width:236px;height:auto;background:var(--g-bg);border:0.5px solid var(--g-line);border-radius:26px;box-shadow:inset 0 1px 0 var(--g-in),var(--g-shadow);backdrop-filter:blur(30px) saturate(180%);-webkit-backdrop-filter:blur(30px) saturate(180%);padding:16px 12px;overflow:auto;z-index:20}
 .side .brand small{color:var(--mu)}
 .side .navbtn{border-radius:999px;font-size:13px;color:var(--mu);padding:9px 12px}
@@ -196,7 +196,7 @@ input,select,textarea,.input{font-family:var(--f-body);font-size:17px}
   .shell{display:grid;grid-template-columns:268px minmax(0,1fr)}
   .main{margin-left:0}
   .topbar{margin-left:0}
-  .side{position:sticky;top:16px;left:0;bottom:auto;height:calc(100vh - 32px);width:auto;margin:16px}
+  .side{position:sticky;top:16px;left:0;bottom:auto;height:calc(100vh - 32px);height:calc(100dvh - 32px);width:auto;margin:16px}
   .bottomnav,.tabbar{display:none!important}
   .content{max-width:1100px;padding:20px 28px 60px}
 }
@@ -336,7 +336,7 @@ input,select,textarea,.input{font-family:var(--f-body);font-size:17px}
 @media (min-width:1024px){.dn-sheet{left:auto;right:24px;bottom:24px;width:380px}}
 /* Speicherstatus nicht mehr in der Kopfzeile */
 .topbar .savepill{display:inline-flex;align-items:center;min-height:32px}
-@media (pointer:coarse){.btn.sm,.chipbtn,.seg button,.tabsbar button{min-height:44px}.iconbtn,.icn{min-width:44px;min-height:44px}}
+@media (pointer:coarse){.btn.sm,.chipbtn,.seg button,.tabsbar button{min-height:44px}.iconbtn,.icn{min-width:44px;min-height:44px}.savepill,.st,.linkbtn{min-height:44px}.dn-round{width:44px;height:44px}}
 /* Untere Leiste (v.267): vier Punkte in EINER Glaspille links, rundes Glas-Plus rechts daneben */
 [hidden]{display:none!important}
 @media (max-width:1023px){
@@ -452,7 +452,7 @@ body::before{background:
 :root[data-theme="dark"] .drawer:has(.dnwiz)::after{opacity:.22}
 .drawer:has(.dnwiz) .drawer-h{display:none!important}
 .drawer:has(.dnwiz) .drawer-b{position:relative;z-index:1;padding:calc(env(safe-area-inset-top,0px) + 14px) 20px calc(env(safe-area-inset-bottom,0px) + 20px)!important;min-height:100%;display:flex;background:transparent!important}
-.dnwiz{display:flex;flex-direction:column;width:100%;max-width:520px;margin:0 auto;min-height:calc(100vh - 40px);gap:0!important;padding:0!important}
+.dnwiz{display:flex;flex-direction:column;width:100%;max-width:520px;margin:0 auto;min-height:calc(100vh - 40px);min-height:calc(100dvh - 40px);gap:0!important;padding:0!important}
 .dnwiz::after{content:none!important}
 .dn-wtop{display:flex;align-items:center;gap:12px}
 .dn-round{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;border:0.5px solid var(--g-line);background:var(--g-bg);box-shadow:inset 0 1px 0 var(--g-in),var(--g-shadow);backdrop-filter:blur(30px) saturate(180%);-webkit-backdrop-filter:blur(30px) saturate(180%);color:var(--tx);cursor:pointer;flex:none;padding:0}
