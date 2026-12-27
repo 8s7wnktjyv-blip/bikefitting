@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self'">
 <title>Bikey-Partner finden</title>
 <link rel="manifest" href="pass.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -153,9 +155,9 @@ const safeVideoSrc=v=>{ const s=String(v??'').trim(); if(!s||s.length>8000000) r
 
 const eur=v=>Number(v||0).toLocaleString('de-DE',{style:'currency',currency:'EUR'});
 const unb64u=s=>decodeURIComponent(escape(atob(s.replace(/-/g,'+').replace(/_/g,'/')+'='.repeat((4-s.length%4)%4))));
-const hp=new URLSearchParams((location.hash||'').slice(1));
+const hp=new URLSearchParams((location.hash||'').slice(1)); const CF=(()=>{ const x=hp.get('cfg'); return x&&/^[A-Za-z0-9_-]+$/.test(x)?x:null; })();
 // Nur der offizielle Bikey-Server (und localhost zum Testen) – gefälschte QR-Links können keine fremden Daten unter dieser Adresse anzeigen
-let CFG=DEFAULT; try{ if(hp.get('cfg')){ const c=JSON.parse(unb64u(hp.get('cfg'))); if(/^https:\/\/tyfilehmrnibtoalwflf\.supabase\.co$|^http:\/\/localhost(:\d+)?$/.test(c.u)&&c.k&&!/^sb_secret_/.test(c.k)) CFG=c; } }catch(e){}
+let CFG=DEFAULT; try{ if(CF){ const c=JSON.parse(unb64u(CF)); if(/^https:\/\/tyfilehmrnibtoalwflf\.supabase\.co$|^http:\/\/localhost(:\d+)?$/.test(c.u)&&c.k&&!/^sb_secret_/.test(c.k)) CFG=c; } }catch(e){}
 const api=async(path,opt={})=>{ const r=await fetch(CFG.u+path,{...opt,headers:{apikey:CFG.k,'Content-Type':'application/json',...(opt.headers||{})}}); const t=await r.text(); let j=null; try{ j=t?JSON.parse(t):null; }catch(e){} if(!r.ok) throw new Error((j&&(j.message||j.msg))||('Fehler '+r.status)); return j; };
 const app=document.getElementById('app');
 // Einblenden nach jedem Seitenwechsel (Karten nacheinander)
@@ -176,14 +178,14 @@ function intro(force){ let seen=false; try{ seen=localStorage.getItem('fyfpass:i
 const helpBox=(t,body)=>`<details class="help"><summary>${t}</summary><div style="margin-top:6px">${body}</div></details>`;
 
 // Untere Leiste der App „Bikey Pass“ (gleich in rad.html und finder.html)
-function tabs(on){ const c=(()=>{ const x=new URLSearchParams((location.hash||'').slice(1)).get('cfg'); return x?'&cfg='+x:''; })();
+function tabs(on){ const c=CF?'&cfg='+CF:'';
   const I={bike:'<circle cx="6" cy="16" r="3.5"/><circle cx="18" cy="16" r="3.5"/><path d="M6 16l4-8h5l3 8M10 8l2 8h-6M14 5h3"/>',scan:'<path d="M4 8V5a1 1 0 011-1h3M16 4h3a1 1 0 011 1v3M20 16v3a1 1 0 01-1 1h-3M8 20H5a1 1 0 01-1-1v-3M7 12h10"/>',shop:'<path d="M4 10l1.5-5h13L20 10M5 10v9h14v-9M9 19v-5h6v5M4 10h16"/>',tag:'<path d="M3 12V4h8l9 9-8 8-9-9z"/><circle cx="7.5" cy="7.5" r="1.3"/>',news:'<path d="M4 11v3a1 1 0 001 1h2l4 4h2V5H9l-4 4H5a1 1 0 00-1 1z"/><path d="M17 9a4 4 0 010 7M19.5 6.5a7 7 0 010 12"/>',map:'<path d="M9 4L3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5L9 4z"/><path d="M9 4v13.5M15 6.5V20"/>'};
-  const T=(k,href,icon,label)=>`<a href="${href}" class="${on===k?'on':''}"${on===k?' aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${I[icon]}</svg><span>${label}</span></a>`;
+  const T=(k,href,icon,label)=>`<a href="${esc(href)}" class="${on===k?'on':''}"${on===k?' aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${I[icon]}</svg><span>${label}</span></a>`;
   let el=document.getElementById('tabs'); if(!el){ el=document.createElement('nav'); el.id='tabs'; el.className='tabs'; el.setAttribute('aria-label','Bikey Pass'); document.body.appendChild(el); }
   el.innerHTML=T('meine','rad.html#meine'+c,'bike','Garage')+T('werk','finder.html#w=1'+c,'shop','Werkstätten')+T('karte','rad.html#karte'+c,'map','Karte')+T('markt','finder.html#markt=1'+c,'tag','Marktplatz')+T('news','rad.html#news'+c,'news','News');
   el.querySelectorAll('a').forEach(x=>x.onclick=e=>{ if(x.href===location.href){ e.preventDefault(); const h=new URLSearchParams((location.hash||'').slice(1)); if(h.has('news')) feed(); else if(h.get('markt')) market(); else list(); } }); }
 
-const foot=`<footer class="muted"><a href="${LEGAL.impressum}">Impressum</a> · <a href="${LEGAL.datenschutz}">Datenschutz</a> · Angaben der Händler ohne Gewähr. Preise inkl. MwSt.; Kauf und Bezahlung direkt beim Händler.</footer>`;
+const foot=`<footer class="muted"><a href="${esc(LEGAL.impressum)}">Impressum</a> · <a href="${esc(LEGAL.datenschutz)}">Datenschutz</a> · Angaben der Händler ohne Gewähr. Preise inkl. MwSt.; Kauf und Bezahlung direkt beim Händler.</footer>`;
 let ALL=[], USED=[], Q={q:'',svc:'',feat:/(^|[#&])want=fitting/.test(location.hash)?'fitting':'',want:(/(^|[#&])want=service/.test(location.hash)?'service':'')};
 const WANT=String(new URLSearchParams((location.hash||'').slice(1)).get('want')||'');
 const TODO=String(new URLSearchParams((location.hash||'').slice(1)).get('todo')||'').replace(/[\u0000-\u001f<>]/g,' ').slice(0,200).trim();
@@ -199,7 +201,7 @@ const PASS=(()=>{ const c=String(new URLSearchParams((location.hash||'').slice(1
 const passOf=n=>{ const m=String(n||'').match(/Fahrradpass ([A-HJ-NP-Z2-9]{8})/); return m?m[1]:''; };
 const FEAT={fitting:'Bikefitting mit Bikey',pass:'QR-Fahrradpass',status:'Werkstatt-Status live',usedcheck:'Gebrauchtrad-Check'};
 const featChips=x=>(x.features||[]).filter(k=>FEAT[k]).map(k=>`<span class="chip f">${esc(FEAT[k])}</span>`).join('');
-const cfgQ=()=>{ const c=new URLSearchParams((location.hash||'').slice(1)).get('cfg'); return c?'&cfg='+c:''; };
+const cfgQ=()=>CF?'&cfg='+CF:'';
 const slotsOf=x=>{ const t=new Date().toISOString().slice(0,10); return (Array.isArray(x.slots)?x.slots:[]).filter(d=>d&&d.d>t&&Array.isArray(d.t)&&d.t.length).slice(0,10); };
 function setHash(d,m,n){ const h=new URLSearchParams((location.hash||'').slice(1)); if(d) h.set('d',d); else h.delete('d'); if(m) h.set('markt','1'); else h.delete('markt'); if(n) h.set('news','1'); else h.delete('news'); h.delete('w'); history.replaceState(null,'','#'+h.toString()); }
 async function start(){
@@ -232,7 +234,7 @@ function list(){ setHash(''); tabs('werk'); document.title='Bikey-Partner finden
      <div class="row" style="margin-top:6px">${WANT?'':featChips(x)}${leaseChip(x)}${svcShown(x).map(s=>`<span class="chip">${esc(s)}</span>`).join('')}${x.certified?'<span class="chip ok">Bikey Certified Fitter</span>':''}</div></div>`).join('')||(Q.feat||WANT==='service'?`<div class="card"><b>Kein Partner mit „${esc(Q.feat?(FEAT[Q.feat]||Q.feat):'Werkstatt-Service')}“ gefunden.</b><p class="muted small" style="margin:4px 0 10px">Andere Bikey-Partner können trotzdem helfen.</p><button class="btn ghost" data-f="" type="button">Alle Partner zeigen</button><p style="margin:10px 0 0"><a class="mk-map" href="rad.html#hilfe=1${cfgQ()}">Alle Werkstätten in der Nähe auf der Karte ›</a></p></div>`:`<div class="card es mk-empty"><div class="es-i"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg></div><b class="es-t">Kein passender Laden gefunden.</b><p>Auf der Karte siehst du alle Werkstätten in deiner Nähe.</p><div class="es-a"><a class="btn" href="rad.html#hilfe=1${cfgQ()}">Werkstätten auf der Karte</a></div></div>`)}${osmBlock()}${foot}`;
   { const fewBox=document.createElement('div'); if(ALL.length<=3&&!q&&!Q.feat&&!Q.svc){ fewBox.innerHTML=`<div class="card es"><div class="es-i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10l1.5-5h13L20 10M5 10v9h14v-9M9 19v-5h6v5M4 10h16"/></svg></div><b class="es-t">Bikey wächst – weitere Partner kommen dazu</b><p>Kennst du eine gute Werkstatt? Empfiehl sie uns. Unten findest du außerdem weitere Fahrradläden in deiner Nähe.</p><div class="es-a"><button class="btn" type="button" data-es="rec">Werkstatt empfehlen</button></div></div>`; const anchor=[...app.querySelectorAll('.card')].filter(c=>c.querySelector('[data-d]')).pop(); if(anchor) anchor.after(fewBox.firstElementChild);
     const rb=app.querySelector('[data-es="rec"]'); if(rb) rb.onclick=()=>{ const u=location.origin+location.pathname.replace(/[^/]*$/,'')+'index.html'; const t='Kennst du schon Bikey? Werkstätten tragen ihre Arbeiten in den digitalen Fahrradpass ein – kostenlos für Radfahrer. Infos für Werkstätten:'; if(navigator.share) navigator.share({title:'Bikey für Werkstätten',text:t,url:u}).catch(()=>{}); else if(navigator.clipboard) navigator.clipboard.writeText(t+' '+u).then(()=>{ rb.textContent='Link kopiert'; }); }; } }
-  const qi=document.getElementById('q'); qi.oninput=()=>{ Q.q=qi.value; list(); const n=document.getElementById('q'); n.focus(); n.setSelectionRange(n.value.length,n.value.length); };
+  const qi=document.getElementById('q'); qi.oninput=()=>{ Q.q=qi.value; const sel=[qi.selectionStart,qi.selectionEnd]; clearTimeout(window.__qt); window.__qt=setTimeout(()=>{ list(); const n=document.getElementById('q'); n.focus(); try{n.setSelectionRange(sel[0],sel[1]);}catch(e){} },180); };
   document.getElementById('s').onchange=e=>{ Q.svc=e.target.value; list(); };
   app.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{ Q.feat=b.dataset.f; if(!b.dataset.f) Q.want=''; list(); });
   app.querySelectorAll('[data-u]').forEach(a=>a.onclick=async e=>{ e.preventDefault(); await dealer(a.dataset.u); const pp=document.getElementById('pp'); if(pp){ document.getElementById('t').value='Produkt'; pp.value=a.dataset.up; document.getElementById('form').scrollIntoView(); } });
@@ -305,7 +307,7 @@ function osmClaimSheet(id,name){ const sh=document.createElement('div'); sh.clas
    <label for="cfn">Ihr Name</label><input id="cfn" required minlength="2" maxlength="100" autocomplete="name">
    <label for="cfc">E-Mail oder Telefon</label><input id="cfc" required minlength="5" maxlength="120" autocomplete="email">
    <label for="cfm">Hinweis (optional)</label><textarea id="cfm" rows="2" maxlength="500"></textarea>
-   <label style="display:flex;gap:8px;align-items:flex-start;font-size:14px;margin-top:10px"><input type="checkbox" required style="width:auto;margin-top:4px"><span>Ich bin berechtigt, für diesen Laden zu sprechen. Meine Angaben werden nur zur Prüfung genutzt (<a href="${LEGAL.datenschutz}">Datenschutz</a>).</span></label>
+   <label style="display:flex;gap:8px;align-items:flex-start;font-size:14px;margin-top:10px"><input type="checkbox" required style="width:auto;margin-top:4px"><span>Ich bin berechtigt, für diesen Laden zu sprechen. Meine Angaben werden nur zur Prüfung genutzt (<a href="${esc(LEGAL.datenschutz)}">Datenschutz</a>).</span></label>
    <p style="margin:12px 0 0"><button type="submit" style="width:100%">Anfrage senden</button></p><p class="small" data-cmsg style="margin:8px 0 0"></p></form></div>`;
   document.body.appendChild(sh); const close=()=>sh.remove(); sh.querySelector('[data-x]').onclick=close; sh.onclick=e=>{ if(e.target===sh) close(); };
   sh.querySelector('[data-cf]').onsubmit=async e=>{ e.preventDefault(); const f=e.target, msg=sh.querySelector('[data-cmsg]'), btn=f.querySelector('button[type=submit]'); btn.disabled=true; msg.textContent='Wird gesendet …';
@@ -344,7 +346,7 @@ async function market(){ setHash('',1); tabs('markt'); document.title='Bikey Mar
    <p class="muted small">Angebote stammen von den Läden selbst. Bei Fragen zu Zustand, Preis und Abholung bitte direkt den Laden fragen.</p>${foot}`;
   mImgsLoad(L);
   const mr=document.querySelector('[data-mkreset]'); if(mr) mr.onclick=()=>{ MQ.q=''; MQ.c=''; market(); };
-  const mq=document.getElementById('mq'); mq.oninput=()=>{ MQ.q=mq.value; clearTimeout(window.__mt); window.__mt=setTimeout(()=>{ market(); const n=document.getElementById('mq'); n.focus(); n.setSelectionRange(n.value.length,n.value.length); },250); };
+  const mq=document.getElementById('mq'); mq.oninput=()=>{ MQ.q=mq.value; const sel=[mq.selectionStart,mq.selectionEnd]; clearTimeout(window.__mt); window.__mt=setTimeout(()=>{ market(); const n=document.getElementById('mq'); n.focus(); try{n.setSelectionRange(sel[0],sel[1]);}catch(e){} },250); };
   app.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{ MQ.c=b.dataset.c; market(); });
   app.querySelectorAll('[data-u]').forEach(a=>a.onclick=async e=>{ e.preventDefault(); await dealer(a.dataset.u); const pp=document.getElementById('pp'); if(pp){ document.getElementById('t').value='Produkt'; pp.value=a.dataset.up; document.getElementById('form').scrollIntoView(); } }); }
 async function dealer(slug){ const x=ALL.find(d=>d.slug===slug); if(!x){ list(); return; } setHash(slug); tabs('werk'); document.title=x.name+' – '+(x.city||''); scrollTo(0,0);
@@ -368,7 +370,7 @@ async function dealer(slug){ const x=ALL.find(d=>d.slug===slug); if(!x){ list();
      <label for="c">E-Mail oder Telefon</label><input id="c" name="contact" required minlength="5" maxlength="120" autocomplete="email">
      <label for="m">Nachricht</label><textarea id="m" name="message" rows="4" required minlength="5" maxlength="2000"></textarea>
      <div class="hp" aria-hidden="true"><label for="w">Website</label><input id="w" name="website" tabindex="-1" autocomplete="off"></div>
-     <label style="display:flex;gap:8px;align-items:flex-start;font-size:14px"><input type="checkbox" required style="width:auto;margin-top:4px"><span>Meine Angaben werden an ${esc(x.name)} übermittelt, damit der Laden mir antworten kann. Mehr in der <a href="${LEGAL.datenschutz}">Datenschutzerklärung</a>.</span></label>
+     <label style="display:flex;gap:8px;align-items:flex-start;font-size:14px"><input type="checkbox" required style="width:auto;margin-top:4px"><span>Meine Angaben werden an ${esc(x.name)} übermittelt, damit der Laden mir antworten kann. Mehr in der <a href="${esc(LEGAL.datenschutz)}">Datenschutzerklärung</a>.</span></label>
      <p><button type="submit">Anfrage senden</button></p><p id="msg" class="small"></p></form></div>${foot}`;
   document.getElementById('back').onclick=e=>{ e.preventDefault(); list(); };
   if(PASS){ const t=document.getElementById('t'), m=document.getElementById('m'); if(t) t.value=WANT==='fitting'?'Bikefitting':'Werkstatt'; if(m&&!m.value) m.value=WANT==='loaner'?`Mein Rad ist bei euch in der Werkstatt. Ich brauche für die Zeit ein Ersatzrad (Leihrad) – habt ihr eins frei?\nMein Bikey Pass: ${PASS}\n`:WANT==='fitting'?`Ich möchte ein Bikefitting für mein Rad.\nMein Bikey Pass: ${PASS}\n`:LEASE?`Ich möchte einen Termin für die jährliche Dienstrad-Inspektion.\nLeasinganbieter: ${LEASE}\nMein Bikey Pass: ${PASS}\n`:`${TODO?'Fällig laut Fahrradpass: '+TODO+'\n':''}Mein Bikey Pass: ${PASS}\n`;  const lv=document.getElementById('lv'); if(LEASE&&lv){ const o=[...lv.options].find(o=>/inspektion|jahresservice|leasing|dienstrad/i.test(o.text)); if(o) lv.value=o.value; } }
