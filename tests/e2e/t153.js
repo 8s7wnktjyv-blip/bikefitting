@@ -1,5 +1,5 @@
 // v.153: Werkstatt-Tafel – Ziehen „Angenommen“→„In Arbeit“ nur wenn erlaubt, „In Arbeit“→„Wartet auf Teile“, zurück; verbotener Sprung bleibt.
-const {chromium}=require('playwright'); const BASE='http://localhost:8765';
+const {chromium}=require('playwright'); const BASE=process.env.FYF_BASE||'http://localhost:8765';
 (async()=>{ const b=await chromium.launch(); const errs=[]; const log=(...a)=>console.log(...a); const bad=m=>{ errs.push(m); log('  FEHLT: '+m); };
  const p=await (await b.newContext({viewport:{width:1600,height:900},locale:'de-DE'})).newPage(); p.on('pageerror',e=>errs.push(e.message)); p.on('dialog',d=>d.accept('Kette'));
  await p.goto(BASE+'/index.html'); await p.waitForTimeout(1500);

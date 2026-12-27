@@ -2,7 +2,7 @@
 // Demo-Chip UND Handlungsbedarf-Chips gleichzeitig in der Kundenliste (t171-Regression),
 // Demo-Pille erklärt sich sichtbar, Pass-Toast bricht um statt zu überlaufen,
 // Tab-Schrift >=11px, .mp-load bricht um.
-const {chromium}=require('playwright'); const BASE='http://localhost:8765';
+const {chromium}=require('playwright'); const BASE=process.env.FYF_BASE||'http://localhost:8765';
 (async()=>{ const b=await chromium.launch(); const errs=[]; const bad=m=>{ errs.push(m); console.log('  FEHLT: '+m); };
   const cfg=Buffer.from(JSON.stringify({u:BASE,k:'sb_publishable_TESTKEY_1234567890abc'})).toString('base64url');
   const c=await b.newContext({viewport:{width:390,height:844},locale:'de-DE',hasTouch:true,isMobile:true});

@@ -1,5 +1,5 @@
 // v.346 Vertrauen: Tastatur-Zeilen, Anfrage-Transparenz, Maskierung, DB-Stand 41
-const {chromium,devices}=require('playwright'); const BASE='http://localhost:8765';
+const {chromium,devices}=require('playwright'); const BASE=process.env.FYF_BASE||'http://localhost:8765';
 (async()=>{ const b=await chromium.launch(); const errs=[]; const bad=m=>{ errs.push(m); console.log('  FEHLT: '+m); };
   const c=await b.newContext({...devices['iPhone 13'],locale:'de-DE'});
   await c.addInitScript(()=>{ try{ localStorage.setItem('fyfpass:intro','1'); }catch(e){} });

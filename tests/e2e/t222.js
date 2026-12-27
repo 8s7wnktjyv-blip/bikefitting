@@ -1,7 +1,7 @@
 // v.247 Marktplatz: Liste kommt ohne Bilder (schnell), Bilder werden danach in Gruppen nachgeladen.
 // Prüft: erste Abfrage enthält kein img, Bild erscheint beim richtigen Artikel, Artikel ohne Bild bleibt ohne,
 // Marke (Auftritt) steht als Chip.
-const {chromium,devices}=require('playwright'); const BASE='http://localhost:8765';
+const {chromium,devices}=require('playwright'); const BASE=process.env.FYF_BASE||'http://localhost:8765';
 const H=(o,t)=>({method:'POST',headers:{apikey:'k','Content-Type':'application/json',...(t?{Authorization:'Bearer '+t}:{})},body:JSON.stringify(o)});
 const login=async email=>{ await fetch(BASE+'/auth/v1/otp',H({email,create_user:true})); const codes=await (await fetch(BASE+'/__codes')).json(); return (await fetch(BASE+'/auth/v1/verify',H({type:'email',email,token:codes[email]}))).json(); };
 (async()=>{ const b=await chromium.launch(); const errs=[]; const log=(...a)=>console.log(...a); const bad=m=>{ errs.push(m); log('  FEHLT: '+m); };

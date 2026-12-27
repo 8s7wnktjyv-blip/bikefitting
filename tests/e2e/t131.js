@@ -1,6 +1,6 @@
 // v.131: Saison-Check – Software: Liste nur mit Einwilligung, Nachricht, Erledigt, CSV (ohne Formel-Einschleusung);
 // Pass: „Bei <Laden> anfragen“ führt direkt zum eigenen Laden; Finder übernimmt die fälligen Punkte in die Anfrage.
-const {chromium,devices}=require('playwright'); const BASE='http://localhost:8765'; const fs=require('fs');
+const {chromium,devices}=require('playwright'); const BASE=process.env.FYF_BASE||'http://localhost:8765'; const fs=require('fs');
 const H=(o,t)=>({method:'POST',headers:{apikey:'k','Content-Type':'application/json',...(t?{Authorization:'Bearer '+t}:{})},body:JSON.stringify(o)});
 const login=async email=>{ await fetch(BASE+'/auth/v1/otp',H({email,create_user:true})); const codes=await (await fetch(BASE+'/__codes')).json(); return (await fetch(BASE+'/auth/v1/verify',H({type:'email',email,token:codes[email]}))).json(); };
 (async()=>{ const b=await chromium.launch(); const errs=[]; const log=(...a)=>console.log(...a); const bad=m=>{ errs.push(m); log('  FEHLT: '+m); };

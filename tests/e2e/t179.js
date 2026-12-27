@@ -1,6 +1,6 @@
 // v.179/v.199: Pass beim ersten Öffnen HELL (v.199, Wunsch Dominik); Umschalter Dunkel/Hell/Automatisch in der Garage, Wahl bleibt nach Neuladen; Händlerfinder folgt.
 // Umschalter Dunkel/Hell/Automatisch in der Garage, Wahl bleibt nach Neuladen; Händlerfinder folgt.
-const {chromium,devices}=require('playwright'); const BASE='http://localhost:8765';
+const {chromium,devices}=require('playwright'); const BASE=process.env.FYF_BASE||'http://localhost:8765';
 (async()=>{ const b=await chromium.launch(); const errs=[]; const log=(...a)=>console.log(...a); const bad=m=>{ errs.push(m); log('  FEHLT: '+m); };
  const cfg=Buffer.from(JSON.stringify({u:BASE,k:'sb_publishable_TESTKEY_1234567890abc'})).toString('base64url');
  const c=await b.newContext({...devices['iPhone 13'],locale:'de-DE',colorScheme:'light'}); await c.addInitScript(()=>{ try{ localStorage.setItem('fyfpass:intro','1'); localStorage.setItem('fyfpass:setupLater',String(Date.now())); }catch(e){} });

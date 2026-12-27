@@ -1,5 +1,5 @@
 // v.249 Bikey Ride: Demo-Werte, Missionen und strukturierte Live-Notizen.
-const {chromium}=require('playwright'); const BASE='http://localhost:8765';
+const {chromium}=require('playwright'); const BASE=process.env.FYF_BASE||'http://localhost:8765';
 (async()=>{ const b=await chromium.launch(); const errs=[]; const bad=m=>{ errs.push(m); console.log('  FEHLT: '+m); };
  const c=await b.newContext({viewport:{width:1280,height:900},locale:'de-DE'}); const q=await c.newPage(); q.on('pageerror',e=>errs.push(e.message));
  await q.goto(BASE+'/index.html'); await q.waitForFunction(()=>window.__fitframe&&window.__fitframe.VIEWS.fyfRide, null, {timeout:10000});

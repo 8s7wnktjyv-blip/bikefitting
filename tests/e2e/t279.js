@@ -1,5 +1,5 @@
 // v.344 Smoke: alle Händler-Bereiche über go() öffnen + alle 5 Pass-Menüpunkte, keine Seitenfehler, kein Querscroll
-const {chromium,devices}=require('playwright'); const BASE='http://localhost:8765';
+const {chromium,devices}=require('playwright'); const BASE=process.env.FYF_BASE||'http://localhost:8765';
 (async()=>{ const b=await chromium.launch(); const errs=[]; const bad=m=>{ errs.push(m); console.log('  FEHLT: '+m); };
   const cfg=Buffer.from(JSON.stringify({u:BASE,k:'sb_publishable_TESTKEY_1234567890abc'})).toString('base64url');
   const c=await b.newContext({...devices['iPhone 13'],locale:'de-DE'});

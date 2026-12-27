@@ -1,6 +1,6 @@
 // v.319: Messablauf neu – Körpercheck nach Position sortiert, Messen am Rad in fester Reihenfolge,
 // Knie- und Knielot-Messung per Foto im Fenster (Punkte antippen), Faustregel Sattelversatz einheitlich.
-const {chromium,devices}=require('playwright'); const BASE='http://localhost:8765';
+const {chromium,devices}=require('playwright'); const BASE=process.env.FYF_BASE||'http://localhost:8765';
 (async()=>{ const b=await chromium.launch(); const errs=[]; const log=(...a)=>console.log(...a); const bad=m=>{ errs.push(m); log('  FEHLT: '+m); };
  const c=await b.newContext({...devices['iPhone 13'],locale:'de-DE'}); const q=await c.newPage(); q.on('pageerror',e=>errs.push('Seite: '+e.message));
  await q.goto(BASE+'/index.html'); await q.waitForTimeout(1500);
@@ -42,15 +42,16 @@ const {chromium,devices}=require('playwright'); const BASE='http://localhost:876
  await q.waitForTimeout(300);
  // Testbild erzeugen
  const png=await q.evaluate(()=>{ const c=document.createElement('canvas'); c.width=800; c.height=600; const x=c.getContext('2d'); x.fillStyle='#ccc'; x.fillRect(0,0,800,600); return c.toDataURL('image/png').split(',')[1]; });
- await q.setInputFiles('#vidPhoto',{name:'knie.png',mimeType:'image/png',buffer:Buffer.from(png,'base64')}); await q.waitForTimeout(600);
+ await q.setInputFiles('#vidPhoto',{name:'knie.png',mimeType:'image/png',buffer:Buffer.from(png,'base64')});
+ await q.waitForFunction(()=>{ const cv=document.getElementById('vidCanvas'); return cv&&cv.getBoundingClientRect().width>0&&/Tippe/.test(document.getElementById('vidResult')?.textContent||''); },null,{timeout:10000}).catch(()=>{});
  const vis=await q.evaluate(()=>{ const cv=document.getElementById('vidCanvas'); return cv?{w:cv.width,shown:cv.getBoundingClientRect().width>0,n:document.querySelectorAll('#vidCanvas').length}:null; });
  log('7 Foto im Fenster:',JSON.stringify(vis)); if(!vis||!vis.shown) bad('Foto erscheint nicht im Fenster'); if(vis&&vis.n!==1) bad('Zeichenfläche doppelt vorhanden');
  await q.evaluate(()=>document.getElementById('vidCanvas').scrollIntoView({block:'center'})); await q.waitForTimeout(300);
- const box=await q.$eval('#vidCanvas',e=>{ const r=e.getBoundingClientRect(); return {x:r.x,y:r.y,w:r.width,h:r.height}; });
- // Hüfte, Knie, Knöchel: 145° erwartet
- const P=(fx,fy)=>q.mouse.click(box.x+box.w*fx,box.y+box.h*fy);
+ // Hüfte, Knie, Knöchel: 145° erwartet. Box je Klick frisch holen (Layout kann sich noch setzen).
+ const P=async(fx,fy)=>{ const box=await q.$eval('#vidCanvas',e=>{ const r=e.getBoundingClientRect(); return {x:r.x,y:r.y,w:r.width,h:r.height}; }); await q.mouse.click(box.x+box.w*fx,box.y+box.h*fy); await q.waitForTimeout(150); };
  const kx=0.5, ky=0.5, L=0.3; const a1=-110*Math.PI/180, a2=(-110+145)*Math.PI/180;
- await P(kx+Math.cos(a1)*L*0.75,ky+Math.sin(a1)*L); await P(kx,ky); await P(kx+Math.cos(a2)*L*0.75,ky+Math.sin(a2)*L); await q.waitForTimeout(200);
+ await P(kx+Math.cos(a1)*L*0.75,ky+Math.sin(a1)*L); await P(kx,ky); await P(kx+Math.cos(a2)*L*0.75,ky+Math.sin(a2)*L);
+ await q.waitForFunction(()=>/Kniewinkel: \d+°/.test(document.getElementById('vidResult')?.textContent||''),null,{timeout:5000}).catch(()=>{});
  const res=await q.$eval('#vidResult',e=>e.textContent); log('8 Ergebnis:',res); if(!/Kniewinkel: \d+°/.test(res)) bad('Kein Winkel nach 3 Punkten');
  await q.evaluate(()=>document.querySelector('[data-act="vidSave"]').click()); await q.waitForTimeout(300);
  const saved=await q.evaluate(()=>{ const s=window.__fitframe.T118.S().sessions.find(x=>x.id==='s1'); return {v:s.before.kneeBDC&&(s.before.kneeBDC.video?s.before.kneeBDC.video.value:s.before.kneeBDC.value),drawer:!!document.querySelector('.drawer')}; });
@@ -59,11 +60,12 @@ const {chromium,devices}=require('playwright'); const BASE='http://localhost:876
  // Knielot per Foto: Kurbellänge als Maßstab
  const kopsIdx=kneeIdx+1; await go('ausgang',kopsIdx); await q.waitForTimeout(200);
  await q.evaluate(()=>document.querySelector('[data-act="vidQuick"]').click()); await q.waitForTimeout(300);
- await q.setInputFiles('#vidPhoto',{name:'kops.png',mimeType:'image/png',buffer:Buffer.from(png,'base64')}); await q.waitForTimeout(500);
+ await q.setInputFiles('#vidPhoto',{name:'kops.png',mimeType:'image/png',buffer:Buffer.from(png,'base64')});
+ await q.waitForFunction(()=>{ const cv=document.getElementById('vidCanvas'); return cv&&cv.getBoundingClientRect().width>0&&/Tippe/.test(document.getElementById('vidResult')?.textContent||''); },null,{timeout:10000}).catch(()=>{});
  await q.evaluate(()=>document.getElementById('vidCanvas').scrollIntoView({block:'center'})); await q.waitForTimeout(300);
- const b2=await q.$eval('#vidCanvas',e=>{ const r=e.getBoundingClientRect(); return {x:r.x,y:r.y,w:r.width,h:r.height}; });
- const T=(fx,fy)=>q.mouse.click(b2.x+b2.w*fx,b2.y+b2.h*fy);
- await T(0.3,0.5); await T(0.5,0.5); await T(0.55,0.2); await q.waitForTimeout(200);
+ const T=async(fx,fy)=>{ const b2=await q.$eval('#vidCanvas',e=>{ const r=e.getBoundingClientRect(); return {x:r.x,y:r.y,w:r.width,h:r.height}; }); await q.mouse.click(b2.x+b2.w*fx,b2.y+b2.h*fy); await q.waitForTimeout(150); };
+ await T(0.3,0.5); await T(0.5,0.5); await T(0.55,0.2);
+ await q.waitForFunction(()=>/[+-]?\d+ mm/.test(document.getElementById('vidResult')?.textContent||''),null,{timeout:5000}).catch(()=>{});
  const kr=await q.$eval('#vidResult',e=>e.textContent); log('10a Knielot:',kr); const kv=Number((kr.match(/([+-]?\d+) mm/)||[])[1]); if(!(kv>=38&&kv<=48)) bad('Knielot aus Foto falsch berechnet (erwartet ca. +43 mm)');
  await q.evaluate(()=>document.querySelector('[data-act="vidSave"]').click()); await q.waitForTimeout(300);
 

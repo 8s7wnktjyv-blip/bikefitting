@@ -1,5 +1,5 @@
 // v.339: Karte zeigt automatisch den eigenen Standort (Punkt läuft mit, Karte zentriert einmal), Planer ebenso; ohne Freigabe kein Fehler.
-const {chromium,devices}=require('playwright'); const BASE='http://localhost:8765'; const LCSS=require('fs').readFileSync(__dirname+'/../../vendor/leaflet/leaflet.css','utf8');
+const {chromium,devices}=require('playwright'); const BASE=process.env.FYF_BASE||'http://localhost:8765'; const LCSS=require('fs').readFileSync(__dirname+'/../../vendor/leaflet/leaflet.css','utf8');
 (async()=>{ const b=await chromium.launch(); const errs=[]; const log=console.log, bad=m=>{ errs.push(m); log('  FEHLT: '+m); };
  const cfg=Buffer.from(JSON.stringify({u:BASE,k:'sb_publishable_TESTKEY_1234567890abc'})).toString('base64url');
  const start=async o=>{ const c=await b.newContext({...devices['iPhone 13'],locale:'de-DE',serviceWorkers:'block',...o}); await c.addInitScript(()=>{ try{ localStorage.setItem('fyfpass:intro','1'); }catch(e){} }); await c.route(/^https:/,r=>/overpass|mail\.ru/.test(r.request().url())?r.fulfill({json:{elements:[]},headers:{'access-control-allow-origin':'*'}}):r.abort()); const q=await c.newPage(); q.on('pageerror',e=>errs.push(e.message)); await q.goto(BASE+'/rad.html#karte&cfg='+cfg); await q.addStyleTag({content:LCSS}); await q.waitForTimeout(2500); return {c,q}; };

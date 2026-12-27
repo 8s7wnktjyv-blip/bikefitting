@@ -1,5 +1,5 @@
 // Prüfseite: Demo-Lookup zeigt Status, nie Kontaktdaten; Sprache umschaltbar; 20 Abfragen je Stunde
-const {chromium,devices}=require('playwright'); const BASE='http://localhost:8765';
+const {chromium,devices}=require('playwright'); const BASE=process.env.FYF_BASE||'http://localhost:8765';
 (async()=>{ const b=await chromium.launch(); const errs=[]; const bad=m=>{ errs.push(m); console.log('  FEHLT: '+m); };
  const p=await (await b.newContext({...devices['iPhone 13'],locale:'de-DE'})).newPage(); p.on('pageerror',e=>errs.push(e.message));
  await p.goto(BASE+'/pruefen.html'); await p.waitForTimeout(400);

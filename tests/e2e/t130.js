@@ -1,5 +1,5 @@
 // v.130: Werkstatt-Tafel – Spalten stimmen, Weiter-Knopf, „Teile sind da“, Karte öffnet Auftrag, Zurück; Handy und großer Bildschirm.
-const {chromium,devices}=require('playwright'); const BASE='http://localhost:8765';
+const {chromium,devices}=require('playwright'); const BASE=process.env.FYF_BASE||'http://localhost:8765';
 (async()=>{ const b=await chromium.launch(); const errs=[]; const log=(...a)=>console.log(...a); const bad=m=>{ errs.push(m); log('  FEHLT: '+m); };
  const run=async(name,opt)=>{ const c=await b.newContext(opt); const p=await c.newPage(); p.on('pageerror',e=>errs.push(name+': '+e.message)); p.on('dialog',d=>d.accept('Bremsbeläge'));
   await p.goto(BASE+'/index.html#werkstatt'); await p.waitForTimeout(1500);

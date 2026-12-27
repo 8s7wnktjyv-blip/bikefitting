@@ -1,7 +1,7 @@
 // v.347 Fitting-Paket 2 (Fokus Rennrad/Gravel): eine Geometrie-Konvention (Lenker-Oberkante/Mitte,
 // Spacer ohne Steuersatzdeckel, Sitzwinkel des Rahmens), Knielot-Methodentrennung,
 // strukturierte Beschwerden inkl. Negation, Bericht-Snapshot + Herkunft, Rahmengrößen-Hinweise.
-const {chromium,devices}=require('playwright'); const BASE='http://localhost:8765';
+const {chromium,devices}=require('playwright'); const BASE=process.env.FYF_BASE||'http://localhost:8765';
 (async()=>{ const b=await chromium.launch(); const errs=[]; const log=(...a)=>console.log(...a); const bad=m=>{ errs.push(m); log('  FEHLT: '+m); };
   const near=(v,t,tol)=>v!=null&&Math.abs(v-t)<=(tol||2);
   const c=await b.newContext({...devices['iPhone 13'],locale:'de-DE'});

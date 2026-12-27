@@ -1,4 +1,4 @@
-const {chromium,devices}=require('playwright'); const BASE='http://localhost:8765'; const fs=require('fs');
+const {chromium,devices}=require('playwright'); const BASE=process.env.FYF_BASE||'http://localhost:8765'; const fs=require('fs');
 const H=(o,t)=>({method:'POST',headers:{apikey:'k','Content-Type':'application/json',...(t?{Authorization:'Bearer '+t}:{})},body:JSON.stringify(o)});
 (async()=>{ const b=await chromium.launch(); const errs=[]; const log=(...a)=>console.log(...a);
  const email='kal'+Date.now()+'@test.de'; await fetch(BASE+'/auth/v1/otp',H({email,create_user:true})); const codes=await (await fetch(BASE+'/__codes')).json(); const s=await (await fetch(BASE+'/auth/v1/verify',H({type:'email',email,token:codes[email]}))).json();

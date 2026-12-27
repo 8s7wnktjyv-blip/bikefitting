@@ -2,7 +2,7 @@
 // Geprüft: vor dem Tippen kein Aufruf an instagram.com; nach „Instagram-Posts anzeigen“ wird embed.js geladen
 // und der Post als Einbettung gezeigt; Zustimmung bleibt gespeichert; „Ausschalten“ nimmt sie zurück;
 // Posten mit Instagram-Link geht ohne Titel; Profil-Links werden nicht eingebettet. Pass und öffentliche Seite.
-const {chromium,devices}=require('playwright'); const BASE='http://localhost:8765';
+const {chromium,devices}=require('playwright'); const BASE=process.env.FYF_BASE||'http://localhost:8765';
 (async()=>{ const b=await chromium.launch(); const errs=[]; const log=(...a)=>console.log(...a); const bad=m=>{ errs.push(m); log('  FEHLT: '+m); };
  const E=encodeURIComponent, cfg=Buffer.from(JSON.stringify({u:BASE,k:'sb_publishable_TESTKEY_1234567890abc'})).toString('base64url');
  const seed=async qs=>{ try{ const r=await fetch(BASE+'/__post?'+qs); if(!r.ok) bad('Testdaten fehlen ('+r.status+')'); }catch(e){ bad('Testdaten fehlen: '+e.message); } };

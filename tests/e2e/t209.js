@@ -1,7 +1,7 @@
 // v.209 (Punkt 17, Stufe 1): Händlerfinder zeigt unter den Bikey-Partnern „Weitere Fahrradläden in der Nähe“ aus OpenStreetMap –
 // klar getrennt („Kein Bikey-Partner · Daten von OpenStreetMap“), ohne Anfrage-Formular; Standort oder Ort/PLZ (Nominatim, gemockt);
 // zuerst vorab geladene Kacheln (keine Live-Anfrage), Doppelte zu Bikey-Partnern ausgeblendet, Umkreis umschaltbar, Englisch, hell/dunkel ohne Querscrollen.
-const {chromium,devices}=require('playwright'); const BASE='http://localhost:8765';
+const {chromium,devices}=require('playwright'); const BASE=process.env.FYF_BASE||'http://localhost:8765';
 const STAND=JSON.parse(require('fs').readFileSync(__dirname+'/../../helfer/index.json','utf8')).stand; const STAND_DE=STAND.split('-').reverse().join('.');
 (async()=>{ const b=await chromium.launch(); const errs=[]; const log=(...a)=>console.log(...a); const bad=m=>{ errs.push(m); log('  FEHLT: '+m); };
  const cfg=Buffer.from(JSON.stringify({u:BASE,k:'sb_publishable_TESTKEY_1234567890abc'})).toString('base64url');

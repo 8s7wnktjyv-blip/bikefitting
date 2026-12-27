@@ -1,5 +1,5 @@
 // v.338: Rundtour mit Start = Ziel behält beim Import ihren Verlauf (Karte, Profil); alte kaputte Rundtouren werden erkannt und repariert.
-const {chromium,devices}=require('playwright'); const BASE='http://localhost:8765'; const LCSS=require('fs').readFileSync(__dirname+'/../../vendor/leaflet/leaflet.css','utf8');
+const {chromium,devices}=require('playwright'); const BASE=process.env.FYF_BASE||'http://localhost:8765'; const LCSS=require('fs').readFileSync(__dirname+'/../../vendor/leaflet/leaflet.css','utf8');
 (async()=>{ const b=await chromium.launch(); const errs=[]; const log=console.log, bad=m=>{ errs.push(m); log('  FEHLT: '+m); };
  const cfg=Buffer.from(JSON.stringify({u:BASE,k:'sb_publishable_TESTKEY_1234567890abc'})).toString('base64url'), CORS={'access-control-allow-origin':'*'};
  const c=await b.newContext({...devices['iPhone 13'],locale:'de-DE',serviceWorkers:'block'}); await c.addInitScript(()=>{ try{ localStorage.setItem('fyfpass:intro','1'); }catch(e){} });

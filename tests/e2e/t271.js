@@ -1,5 +1,5 @@
 // v.330: Rad im Rollentrainer – Wahoo KICKR ROLLR wählbar, Achshöhen → Neigung, Lot-/Winkelmaße werden auf waagerecht umgerechnet
-const {chromium,devices}=require('playwright'); const BASE='http://localhost:8765';
+const {chromium,devices}=require('playwright'); const BASE=process.env.FYF_BASE||'http://localhost:8765';
 (async()=>{ const b=await chromium.launch(); const errs=[]; const log=(...a)=>console.log(...a); const bad=m=>{ errs.push(m); log('  FEHLT: '+m); };
  const c=await b.newContext({...devices['iPhone 13'],locale:'de-DE'}); const q=await c.newPage(); q.on('pageerror',e=>errs.push('Seite: '+e.message));
  await q.goto(BASE+'/index.html'); await q.waitForTimeout(1500);

@@ -1,5 +1,5 @@
 // v.309: Termin an den Kunden senden – Seite termin.html legt den Termin in den Kalender (iPhone, Google, Outlook).
-const {chromium,devices}=require('playwright'); const BASE='http://localhost:8765';
+const {chromium,devices}=require('playwright'); const BASE=process.env.FYF_BASE||'http://localhost:8765';
 (async()=>{ const b=await chromium.launch(); const errs=[]; const log=(...a)=>console.log(...a); const bad=m=>{ errs.push(m); log('  FEHLT: '+m); };
  const c=await b.newContext({...devices['iPhone 13'],locale:'de-DE'}); const q=await c.newPage(); q.on('pageerror',e=>errs.push('Seite: '+e.message));
  await q.goto(BASE+'/termin.html#d=2030-06-09&s=10%3A00&m=90&k=Fitting&o=Bikey%20Testladen&a=Musterstra%C3%9Fe%201'); await q.waitForTimeout(500);

@@ -1,5 +1,5 @@
 // v.341 P0: keine persönlichen Seed-Daten, alle Rollen klickbar, kaputte Daten heilen, pruefen.html ehrliche Demo
-const {chromium,devices}=require('playwright'); const BASE='http://localhost:8765';
+const {chromium,devices}=require('playwright'); const BASE=process.env.FYF_BASE||'http://localhost:8765';
 (async()=>{ const b=await chromium.launch(); const errs=[]; const log=(...a)=>console.log(...a); const bad=m=>{ errs.push(m); log('  FEHLT: '+m); };
   const c=await b.newContext({...devices['iPhone 13'],locale:'de-DE'});
   const p=await c.newPage(); p.on('pageerror',e=>errs.push('software: '+e.message)); p.on('dialog',d=>d.accept());
