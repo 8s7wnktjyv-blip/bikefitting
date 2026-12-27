@@ -4,7 +4,7 @@
    Liegt nach fyf-design.css, damit die Tokens die Oberfläche tragen. */
 
 :root{
-  --bg:#F5F5F7; --tx:#1D1D1F; --mu:#86868B; --ln:rgba(0,0,0,.08);
+  --bg:#F5F5F7; --tx:#1D1D1F; --mu:#6E6E73; --faint:#6B7280; --ln:rgba(0,0,0,.08);
   --grp:rgba(255,255,255,.72); --fill:#1D1D1F; --onfill:#F5F5F7;
   --red:#FF3B30; --orange:#FF9500; --green:#248A3D; --blue:#007AFF;
   --g-bg:rgba(255,255,255,.5); --g-line:rgba(255,255,255,.75); --g-in:rgba(255,255,255,.9);
@@ -507,7 +507,7 @@ html[data-route="sitzung"] .bottomnav{display:none!important}
 /* Nur Zahlenfelder groß – Auswahllisten (z. B. Messmittel) normal */
 .wiz select.input,.wiz select.input.num{font-size:17px!important;font-weight:400!important;letter-spacing:0!important;min-height:52px!important;text-align:left!important;border-radius:22px!important}
 .wiz input.input.num{font-size:56px;font-weight:600;letter-spacing:-1.5px;text-align:center;min-height:96px;border-radius:28px}
-.wiz input.input.num::placeholder{color:var(--mu);opacity:.5}
+.wiz input.input.num::placeholder{color:var(--mu);opacity:1}
 input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 input[type=number]{-moz-appearance:textfield;appearance:textfield}
 /* −/+ als runde Glasknöpfe überall */

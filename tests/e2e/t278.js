@@ -28,5 +28,5 @@ const {chromium,devices}=require('playwright'); const BASE='http://localhost:876
   await q.goto(BASE+'/index.html'); await q.waitForFunction(()=>window.__fitframe&&window.__fitframe.S,null,{timeout:20000});
   r=await q.evaluate(()=>{ const F=window.__fitframe; return {js:F.safeUrl('javascript:alert(1)'),ok:F.safeUrl('https://example.org'),img:F.safeImgSrc('data:image/png;base64," onerror="x'),ver:F.APP_VER,db:F.DB_SCHEMA}; });
   log('4 Helfer Software:',JSON.stringify(r));
-  if(r.js||!r.ok||r.img||r.db!==40||!/^\d{4}-\d{2}-\d{2}\.\d+$/.test(r.ver)) bad('Helfer/Version/DB-Stand in Software falsch');
+  if(r.js||!r.ok||r.img||r.db!==41||!/^\d{4}-\d{2}-\d{2}\.\d+$/.test(r.ver)) bad('Helfer/Version/DB-Stand in Software falsch');
   log('Fehler:',errs.length?errs:'keine'); await b.close(); process.exit(errs.length?1:0); })();

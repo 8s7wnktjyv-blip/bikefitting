@@ -65,3 +65,58 @@ Falls der Knopf „Run workflow“ am iPhone fehlt: in Safari über das **aA**-M
 - Anonyme Creator-Beiträge werden nicht mehr automatisch freigegeben, sondern bleiben zur Prüfung offen. Laden-Beiträge können bei eingeschalteter Einstellung weiter sofort erscheinen. Bild- und Linkwerte werden serverseitig validiert, globale Creator-Obergrenzen bremsen Fluten.
 - Rahmennummern-Prüfung je Pass: nach 20 Fehlversuchen am Tag greift ein Rate-Limit. Geschlossene Läden liefern über Portal-/KVA-/Status-Links und Newsfeed nichts mehr.
 - Einspielen wie oben: **Actions → „Datenbank aktualisieren“ → Run workflow**. Die App erwartet Stand 40. Keine Daten werden gelöscht.
+
+## Stand 41 – Token-Hashing, Eigentums-Streit, Rahmen-HMAC, Kundenlöschung, Besitzer-Sperre
+- `stand41.sql`: Alle Link-Token (Kundenportal, KVA, Werkstatt-Status, Kalender-Abo,
+  Portal-Feedback, Geräte-Kopplung) werden nur noch als SHA-256-Hash gespeichert.
+  Alte Links bleiben gültig (Klartext wird beim Einspielen gehasht und genullt).
+  Token gibt es nur noch einmal bei der Erzeugung: Status-Link erneuern über
+  `wo_status_rotate`, Kalender-Token bei Erstanlage/`renew` (Status über
+  `cal_feed_status`), KVA-Antworten liest der Laden über `kva_status` statt direkt
+  aus der Tabelle. Abgelaufene KVA-Links liefern keinen Inhalt mehr.
+- Eigentums-Streit: Ein verifizierter Laden kann mit Kaufbeleg/Ausweis/Polizei eine
+  Eigentumsprüfung einleiten (`pass_dispute_start`). Nach 14 Tagen ohne Einspruch
+  des bisherigen Besitzers (`pass_dispute_object`) darf der Laden einem selbst
+  registrierten, nie verifizierten Pass stattgeben (`pass_dispute_decide`);
+  sonst entscheidet nur der Plattform-Admin. Während eines offenen Streits sind
+  Diebstahl-Meldung, Übergaben und Code-Neuausstellung blockiert (`FYF_DISPUTE`).
+- Besitzer-Sperre: Ab 5 falschen Teil-II-Codes sperrt der Pass progressiv
+  (1, 2, 4, … max. 60 Minuten, Fehler `FYF_RATE` mit `retry_after`).
+  Ein verifizierter Laden kann vor Ort entsperren (`pass_owner_unlock`).
+- Kundenlöschung: `customer_delete` (nur Admin) löscht serverseitig Kunde, Räder,
+  Fittings, Aufträge, Termine, Nachrichten, Medien-Einträge, Links und Feedback,
+  zieht die Fahrradpässe zurück und scrubbt auch den Verlauf
+  (`tenant_state_history`). Rechnungen bleiben mit Nummer und Betrag erhalten,
+  Käufer wird anonymisiert. Das Rechnungsarchiv (`invoice_archive`, GoBD/Hash-Kette)
+  wird **nicht** verändert – dort gilt die gesetzliche Aufbewahrung.
+  Storage-Dateien löscht der Client nach `media_delete_pending`/`media_delete_done`.
+- **Reihenfolge beim Ausrollen: erst der neue Client, dann die Datenbank.**
+  Der neue Client kommt mit alter Datenbank zurecht (er speichert Link-Token
+  selbst und fragt Status/Kalender defensiv ab); die neue Datenbank gibt
+  bestehende Token dagegen nicht mehr heraus, ein alter Client würde seine
+  Status-/Kalender-Links verlieren. Also: App-Update veröffentlichen, kurz
+  warten, dann **Actions → „Datenbank aktualisieren“ → Run workflow**.
+  Die App erwartet danach Stand 41.
+
+### Optional, empfohlen: Rahmen-Pepper im Vault (Betreiber, einmalig)
+Rahmennummern liegen bisher als einfacher SHA-256-Hash in der Datenbank
+(`frame_hash_v = 1`). Mit einem geheimen „Pepper“ im Supabase Vault werden sie
+zu HMAC-Werten (`frame_hash_v = 2`), die man bei einem Datenbank-Leak nicht
+offline durchprobieren kann. Ohne Pepper läuft alles wie bisher weiter.
+
+1. Supabase → Projekt → **SQL Editor** → neuen Query:
+   ```sql
+   select vault.create_secret('<HIER-EIN-LANGES-ZUFALLSGEHEIMNIS>', 'frame_pepper_v2');
+   ```
+   Das Geheimnis: mindestens 32, besser 48+ zufällige Zeichen (Passwort-Generator),
+   nur Buchstaben/Ziffern. Kürzer als 16 Zeichen wird ignoriert.
+2. Das Geheimnis zusätzlich im eigenen Passwort-Manager sichern. **Nie ändern
+   oder löschen:** Alle v2-Pässe hängen daran; ohne Pepper passen
+   Rahmennummern-Prüfungen nicht mehr und neue Pässe fallen auf v1 zurück.
+3. Danach **Actions → „Datenbank aktualisieren“ → Run workflow** erneut ausführen.
+   Dabei werden alle v1-Rahmen-Hashes einmalig auf v2 migriert
+   (Prüfung im SQL Editor: `select frame_hash_v, count(*) from bike_passes group by 1;`
+   – danach sollte nur noch `2` auftauchen, Pässe ohne Rahmennummer ausgenommen).
+4. Der Pepper steht danach nur im Vault, nicht im Code und nicht in der App.
+   Die Datenbank-Funktion `fyf_frame_hmac` ist für `anon`/`authenticated`
+   gesperrt und wird nur intern benutzt.
