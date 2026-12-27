@@ -1,7 +1,7 @@
 /* FYF Pass – neutraler Glas-Stil wie die Werkstatt-Software (v.272).
    Grau/Weiß/Schwarz, iPhone-Glas, blauer Schleier im Hintergrund, keine bunten Flächen.
    Wird nach pass-theme.css geladen und überschreibt nur das Aussehen. */
-:root,:root[data-theme="light"]{--bg:#F5F5F7;--card:rgba(255,255,255,.62);--card2:rgba(118,118,128,.10);--ink:#1D1D1F;--muted:#86868B;--line:rgba(0,0,0,.08);--acc:#1D1D1F;--acc2:#3A3A3C;--onacc:#F5F5F7;--ok:#34C759;--bad:#FF3B30;--r:22px;
+:root,:root[data-theme="light"]{--bg:#F5F5F7;--card:rgba(255,255,255,.62);--card2:rgba(118,118,128,.10);--ink:#1D1D1F;--muted:#6E6E73;--line:rgba(0,0,0,.08);--acc:#1D1D1F;--acc2:#3A3A3C;--onacc:#F5F5F7;--ok:#34C759;--bad:#FF3B30;--r:22px;
   --gl:rgba(255,255,255,.55);--glb:rgba(255,255,255,.78);--glh:inset 0 1px 0 rgba(255,255,255,.9),0 6px 26px rgba(0,0,0,.06);--sh:var(--glh);color-scheme:light}
 :root[data-theme="dark"]{--bg:#0B0B0C;--card:rgba(28,28,30,.66);--card2:rgba(118,118,128,.2);--ink:#F5F5F7;--muted:#8E8E93;--line:rgba(255,255,255,.1);--acc:#F5F5F7;--acc2:#D1D1D6;--onacc:#1D1D1F;--ok:#30D158;--bad:#FF453A;
   --gl:rgba(44,44,46,.55);--glb:rgba(255,255,255,.12);--glh:inset 0 1px 0 rgba(255,255,255,.08),0 6px 26px rgba(0,0,0,.4);--sh:var(--glh);color-scheme:dark}
@@ -432,3 +432,25 @@ html:root body #nc .nfs-igf #ncLink#ncLink{border:0!important;background:none!im
 /* v.341 Formulare: sichtbare Feldränder auch draußen und im Hellmodus */
 html body :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]),select,textarea){border:1px solid color-mix(in srgb,var(--ink) 30%,transparent)!important;background:var(--solid)!important}
 html body #nc .nfs-igf input{border:0!important;background:none!important}
+
+/* Kontrast hell: --ok/--bad als Text dunkler (ca. 5:1 statt 2:1/3,3:1 auf #F5F5F7).
+   Nur Textklassen – Füllungen (Alarm-Fläche, Knöpfe) und Punkte bleiben hell.
+   Dunkel unverändert. Hinweis: --muted wird weiter unten (v.331/v.333) bereits
+   auf #6E6E73 bzw. #5E5E63 gesetzt; der Basiswert oben ist jetzt ebenfalls #6E6E73. */
+:root:not([data-theme="dark"]) .ok,
+:root:not([data-theme="dark"]) .status:not(.bad):not(.warn),
+:root:not([data-theme="dark"]) .tb.v{color:#1B7A43!important}
+:root:not([data-theme="dark"]) .bad,
+:root:not([data-theme="dark"]) .status.bad{color:#C81E1E!important}
+:root:not([data-theme="dark"]) .status i{background:#34C759!important}
+:root:not([data-theme="dark"]) .status.bad i{background:#FF3B30!important}
+:root:not([data-theme="dark"]) .status.warn i{background:#FF9500!important}
+/* Status auf Foto-Karten bleibt weiß (dort steht er auf Bild, nicht auf hellem Grund) */
+:root:not([data-theme="dark"]) .bikecard .meta .status{color:#fff!important}
+:root:not([data-theme="dark"]) .bikecard:has(.studio) .meta .status,
+:root:not([data-theme="dark"]) .bikecard:has(.bikepic>svg) .meta .status{color:inherit!important}
+:root:not([data-theme="dark"]) .hero .meta .status i,
+:root:not([data-theme="dark"]) .bikecard .meta .status i{background:#4ade80!important}
+:root:not([data-theme="dark"]) .hero .meta .status.bad i,
+:root:not([data-theme="dark"]) .bikecard .meta .status.bad i{background:#f87171!important}
+:root:not([data-theme="dark"]) .bikecard .meta .status.warn i{background:#fbbf24!important}
