@@ -859,3 +859,105 @@ html,body{overflow-x:clip}
   .topbar .savepill,.topbar .demo-pill{font-size:11.5px;padding:4px 8px;flex:none}
   .topbar .crumb{display:none}
 }
+
+/* ===== v.355 App-Icons exakt wie in der Bikey-Pass-App =====
+   Korrektur Dominik 27.12.: „Icons sehen nicht so aus wie in Bikey App“.
+   Echte Pass-Werte aus rad.html (spätere Overrides, nicht die alten
+   satten Regeln): .tool .ti ist 42×42 px, Radius 14 px, Hintergrund
+   color-mix(in srgb, Farbe 16%, transparent), Symbol in voller
+   TC-Farbe (NICHT weiß), kein Verlauf, kein Schatten, SVG 22 px,
+   Strich 1.8. TC-Palette: Blau #3b82f6, Orange #f97316, Grün #22c55e,
+   Cyan #06b6d4, Violett #8b5cf6, Teal #14b8a6, Pink #ec4899, Gelb
+   #eab308, Sky #0ea5e9, Indigo #6366f1, Lila #a855f7, Smaragd
+   #10b981, Rot #ef4444, Schiefer #94a3b8, Karten-Orange #ff6a1a.
+   Dieselbe Form gilt jetzt je Bereich in der Händlersoftware:
+   --w = Bereichsfarbe. Nur die Icons werden farbig – Karten,
+   Kennzahlen und Hero bleiben ruhig. Nur Aussehen, keine Funktion,
+   kein Menüpunkt entfällt. */
+/* Bereichsfarben: Alle Bereiche, Kacheln, Schnellzugriffe, Seitenmenü,
+   untere Leiste und Plus-Menü teilen sich dieselbe Farbe je Bereich. */
+html[data-route="dashboard"],[data-nav="dashboard"]{--w:#ff6a1a;--wi:#9a3412}
+html[data-route="kunden"],[data-nav="kunden"]{--w:#3b82f6;--wi:#1d4ed8}
+html[data-route="fahrraeder"],[data-nav="fahrraeder"]{--w:#06b6d4;--wi:#0e7490}
+html[data-route="passport"],[data-nav="passport"]{--w:#f97316;--wi:#c2410c}
+html[data-route="werkstatt"],[data-nav="werkstatt"]{--w:#f97316;--wi:#c2410c}
+html[data-route="termine"],[data-nav="termine"]{--w:#0ea5e9;--wi:#0369a1}
+html[data-route="erinnerung"],[data-nav="erinnerung"]{--w:#14b8a6;--wi:#0f766e}
+html[data-route="fahrwerk"],[data-nav="fahrwerk"]{--w:#6366f1;--wi:#4338ca}
+html[data-route="rechnungen"],[data-nav="rechnungen"]{--w:#22c55e;--wi:#15803d}
+html[data-route="lager"],[data-nav="lager"]{--w:#eab308;--wi:#a16207}
+html[data-route="preise"],[data-nav="preise"]{--w:#ec4899;--wi:#be185d}
+html[data-route="marktartikel"],[data-nav="marktartikel"]{--w:#ec4899;--wi:#be185d}
+html[data-route="sitzung"],[data-nav="sitzung"],html[data-route="fitting"],[data-nav="fitting"]{--w:#8b5cf6;--wi:#6d28d9}
+html[data-route="koerper"],[data-nav="koerper"]{--w:#a855f7;--wi:#7e22ce}
+html[data-route="vermessung"],[data-nav="vermessung"]{--w:#2563eb;--wi:#1e40af}
+html[data-route="quickfit"],[data-nav="quickfit"]{--w:#10b981;--wi:#047857}
+html[data-route="motion"],[data-nav="motion"]{--w:#0ea5e9;--wi:#0369a1}
+html[data-route="verlauf"],[data-nav="verlauf"]{--w:#6366f1;--wi:#4338ca}
+html[data-route="followup"],[data-nav="followup"]{--w:#f59e0b;--wi:#b45309}
+html[data-route="berichte"],[data-nav="berichte"]{--w:#22c55e;--wi:#15803d}
+html[data-route="ki"],[data-nav="ki"]{--w:#a855f7;--wi:#7e22ce}
+html[data-route="portal"],[data-nav="portal"]{--w:#06b6d4;--wi:#0e7490}
+html[data-route="fyfRide"],[data-nav="fyfRide"],html[data-route="touren"],[data-nav="touren"]{--w:#10b981;--wi:#047857}
+html[data-route="geometrie"],[data-nav="geometrie"]{--w:#3b82f6;--wi:#1d4ed8}
+html[data-route="messmittel"],[data-nav="messmittel"]{--w:#94a3b8;--wi:#475569}
+html[data-route="produktdb"],[data-nav="produktdb"]{--w:#ec4899;--wi:#be185d}
+html[data-route="wissen"],[data-nav="wissen"]{--w:#14b8a6;--wi:#0f766e}
+html[data-route="netz"],[data-nav="netz"]{--w:#3b82f6;--wi:#1d4ed8}
+html[data-route="auftritte"],[data-nav="auftritte"]{--w:#6366f1;--wi:#4338ca}
+html[data-route="newsfeed"],[data-nav="newsfeed"]{--w:#f97316;--wi:#c2410c}
+html[data-route="boerse"],[data-nav="boerse"]{--w:#eab308;--wi:#a16207}
+html[data-route="academy"],[data-nav="academy"]{--w:#8b5cf6;--wi:#6d28d9}
+html[data-route="betrieb"],[data-nav="betrieb"]{--w:#22c55e;--wi:#15803d}
+html[data-route="qualitaet"],[data-nav="qualitaet"],html[data-route="fitquality"],[data-nav="fitquality"]{--w:#14b8a6;--wi:#0f766e}
+html[data-route="hardware"],[data-nav="hardware"]{--w:#94a3b8;--wi:#475569}
+html[data-route="module"],[data-nav="module"]{--w:#6366f1;--wi:#4338ca}
+html[data-route="fitTest"],[data-nav="fitTest"]{--w:#8b5cf6;--wi:#6d28d9}
+html[data-route="mehr"],[data-nav="mehr"]{--w:#64748b;--wi:#334155}
+html[data-route="tafel"],[data-nav="tafel"]{--w:#f97316;--wi:#c2410c}
+/* Aktionen (Schnellzugriffe, Plus-Menü) in denselben Farben */
+[data-act="newSession"],[data-a="newSession"]{--w:#8b5cf6;--wi:#6d28d9}
+[data-act="newCustomer"],[data-a="newCustomer"],[data-act="findCustomer"]{--w:#3b82f6;--wi:#1d4ed8}
+[data-act="intakeNew"],[data-act="newWO"],[data-a="newWO"]{--w:#f97316;--wi:#c2410c}
+[data-act="apptNew"],[data-a="apptNew"]{--w:#0ea5e9;--wi:#0369a1}
+[data-act="lastReport"]{--w:#22c55e;--wi:#15803d}
+[data-act="tourStart"]{--w:#10b981;--wi:#047857}
+[data-act="nrSell"]{--w:#ec4899;--wi:#be185d}
+
+/* App-Icon-Fläche exakt wie .tool .ti in der Pass-App (rad.html):
+   42×42 px, Radius 14 px, hell getönte Fläche (Farbe 16 %),
+   Symbol in voller Bereichsfarbe, kein Verlauf, kein Schatten,
+   SVG 22 px mit Strich 1.8. Gilt für Kacheln aller Bereiche,
+   „Alle Bereiche“, Schnellzugriffe und Plus-Menü. Ältere Regeln in
+   index.html/design-neu.css sind teils spezifischer – html/body +
+   !important stellt sicher, dass der Pass-Stil überall ankommt. */
+html body .tile .ti,html body .tiles .tile .ti,html body .moregrid .tile .ti,html body .moregrid .tiles .tile .ti,
+html body .dn-q1>span,html body .dn-sh>span{
+  width:42px!important;height:42px!important;border-radius:14px!important;
+  background:color-mix(in srgb,var(--w,#64748b) 16%,transparent)!important;
+  color:var(--w,#64748b)!important;border:0!important;box-shadow:none!important;
+  display:grid!important;place-items:center!important;flex:none!important}
+html body .moregrid .tile{grid-template-columns:42px minmax(0,1fr) 12px!important}
+html body .tile .ti svg,html body .moregrid .tile .ti svg,html body .dn-q1>span svg,html body .dn-sh>span svg{
+  width:22px!important;height:22px!important;color:inherit!important;stroke:currentColor;stroke-width:1.8}
+
+/* Seitenmenü (Desktop): Symbol in der vollen Bereichsfarbe wie das
+   Pass-Symbol, aktiver Punkt bleibt gefüllt mit hellem Symbol. */
+.dn-side svg{color:var(--w,#64748b)}
+.dn-side[aria-current="page"] svg{color:inherit}
+
+/* Untere Leiste (Handy) exakt wie die Pass-Tabs (pass-neu.css .tabs):
+   inaktiv dunkel (opacity .82), SVG 23 px Strich 1.8, aktiv orange
+   getönt (rgba(217,97,44,.12), Schrift #b54a08 hell / #ff7a3d dunkel). */
+#bottomnav button:not(.plus){color:var(--tx);opacity:.82}
+#bottomnav button:not(.plus) svg{width:23px;height:23px;color:inherit!important;stroke-width:1.8}
+#bottomnav button[aria-current="page"]{background:rgba(217,97,44,.12);color:#b54a08;opacity:1}
+#bottomnav button[aria-current="page"] svg{color:inherit!important}
+/* Plus-Knopf: sattes Pass-Orange (#d9612c) statt Verlauf */
+.bottomnav .plus{background:#d9612c;color:#fff;border-color:transparent;box-shadow:0 4px 14px rgba(0,0,0,.18)}
+.bottomnav .plus svg{color:#fff!important}
+
+/* Dunkel: Wie in der Pass-App bleiben Tönung (16 %) und Symbolfarbe
+   gleich; nur die aktive Leiste wird heller orange. */
+:root[data-theme="dark"] #bottomnav button[aria-current="page"]{background:rgba(255,122,61,.18);color:#ff7a3d}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #bottomnav button[aria-current="page"]{background:rgba(255,122,61,.18);color:#ff7a3d}}
