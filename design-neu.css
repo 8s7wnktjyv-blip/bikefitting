@@ -961,3 +961,54 @@ html body .tile .ti svg,html body .moregrid .tile .ti svg,html body .dn-q1>span 
    gleich; nur die aktive Leiste wird heller orange. */
 :root[data-theme="dark"] #bottomnav button[aria-current="page"]{background:rgba(255,122,61,.18);color:#ff7a3d}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #bottomnav button[aria-current="page"]{background:rgba(255,122,61,.18);color:#ff7a3d}}
+
+/* ===== v.356 Handy-Fixes (Dominik) =====
+   Werkstatt: nur „Rad annehmen“ oben, die anderen drei Knöpfe unter
+   „Mehr“, damit „Heute zu erledigen“ ohne Scrollen sichtbar ist.
+   Kundenliste: kein rotes X mehr, Löschen im „Mehr“-Menü mit
+   Rückfrage. Start: Kennzahlen bündig zur schwarzen Karte, dritte
+   Kachel ganz sichtbar. Alle Bereiche: Beschreibungen zweizeilig
+   statt „…“. Kunden/Werkstatt/Rechnungen: 16 px Abstand zwischen
+   Einleitung und Knopf. */
+@media (max-width:1023px){
+  html[data-route="kunden"] .pagehead>.row,
+  html[data-route="werkstatt"] .pagehead>.row,
+  html[data-route="rechnungen"] .pagehead>.row{margin-top:16px!important}
+  /* Kennzahlen: linker Rand wie schwarze Karte, 3 Kacheln nebeneinander */
+  .dn-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;
+    margin:18px 0 0;padding:0;overflow:visible;
+    mask-image:none;-webkit-mask-image:none}
+  .dn-kpi{min-width:0;padding:12px 9px}
+  .dn-kpi b{font-size:24px}
+  .dn-kpi span{font-size:11.5px;letter-spacing:-.2px;line-height:1.25;overflow-wrap:anywhere}
+  .dn-kpi i{font-size:11px;line-height:1.25;overflow-wrap:anywhere}
+  .wo-intake-x{display:none}
+}
+/* Werkstatt-Werkzeuge: eine Zeile, Rest im Mehr-Menü */
+html body .pagehead .row.wo-tools{display:flex;flex-wrap:nowrap!important;gap:8px;width:100%}
+html body .pagehead .row.wo-tools>.btn.wo-intake{width:auto!important;flex:1 1 auto!important;min-width:0;justify-content:center;margin:0}
+.wo-more{position:relative;flex:none!important}
+html body .pagehead .wo-more>summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;
+  min-height:44px;min-width:72px;margin:0}
+.wo-more>summary::-webkit-details-marker{display:none}
+.wo-more:not([open]) .wo-more-menu{display:none}
+.wo-more-menu{position:absolute;right:0;top:calc(100% + 8px);z-index:60;min-width:248px;
+  display:flex;flex-direction:column;gap:6px;padding:8px;border-radius:18px;
+  background:rgba(255,255,255,.92);backdrop-filter:blur(24px) saturate(180%);
+  -webkit-backdrop-filter:blur(24px) saturate(180%);
+  border:0.5px solid var(--ln);box-shadow:0 18px 44px rgba(0,0,0,.18)}
+html body .pagehead .wo-more-menu>.btn{width:100%!important;justify-content:flex-start;margin:0}
+:root[data-theme="dark"] .wo-more-menu{background:rgba(36,36,38,.94)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .wo-more-menu{background:rgba(36,36,38,.94)}}
+/* Desktop: „Mehr“ bleibt sichtbar und öffnet dasselbe Menü
+   (geschlossenes <details> malt Kinder sonst nicht). */
+/* Kundenliste: Mehr-Knopf statt rotem X, 44 px Touch-Ziel */
+html body .cust-more{min-height:44px!important;min-width:64px;flex:none;margin-left:auto;color:var(--tx);
+  background:rgba(127,127,127,.14)!important;border-radius:999px!important}
+html[data-route="kunden"] td .row.nowrap{flex-wrap:nowrap!important}
+html[data-route="kunden"] td .row.nowrap>.grow{min-width:0!important}
+html[data-route="kunden"] td .row.nowrap>.avatar{flex:none}
+/* Alle Bereiche: Beschreibung zweizeilig, kein „…“ */
+.moregrid .tile>span:not(.ti){white-space:normal;overflow:hidden;text-overflow:clip;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;
+  line-height:1.35;margin-top:2px!important}
