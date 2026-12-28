@@ -18,7 +18,7 @@ const login=async email=>{ await fetch(BASE+'/auth/v1/otp',H({email,create_user:
  // Werkstattleitung: kein Geld, Lager sichtbar, Rechnungen-Ansicht gesperrt mit Rollenname
  const W=await join('werkstattleitung'); const sw=await st(W.access_token); log('3 Werkstattleitung hidden:',JSON.stringify(sw&&sw.hidden),'Lieferanten:',!!(sw&&sw.data&&sw.data.suppliers));
  if(!sw||sw.role!=='werkstattleitung'||'invoices' in sw.data||!sw.data.suppliers) bad('Werkstattleitung: Filter falsch');
- const pw=await ctx(W,'werkstattleitung'); await pw.goto(BASE+'/index.html'); await pw.waitForTimeout(4000); await pw.evaluate(()=>window.__fitframe.ACT.cloudTakeServer()); await pw.waitForTimeout(1500);
+ const pw=await ctx(W,'werkstattleitung'); await pw.goto(BASE+'/index.html'); await pw.waitForTimeout(4000); await pw.evaluate(()=>{ window.__fitframe.ACT.cloudTakeServer(); }); await pw.waitForTimeout(400); await pw.click('[role="dialog"] [data-ok]'); await pw.waitForTimeout(1500); // v.358: Rückfrage bestätigen
  await pw.evaluate(()=>{ const F=window.__fitframe.T118; F.ui().route='rechnungen'; F.render(); }); await pw.waitForTimeout(300);
  const tw=await pw.evaluate(()=>document.body.innerText); log('4 Werkstattleitung Rechnungen:', /Für deine Rolle gesperrt/.test(tw)&&/Rolle Werkstattleitung/.test(tw)?'gesperrt-Hinweis':'NICHT markiert');
  await pw.evaluate(()=>{ const S=window.__fitframe.S(); S.workshop[0].title='Inspektion [WL]'; window.__fitframe.save(); }); await pw.waitForTimeout(4500);
