@@ -4,7 +4,7 @@ const {chromium,devices}=require('playwright'); const BASE=process.env.FYF_BASE|
  const cfg=Buffer.from(JSON.stringify({u:BASE,k:'sb_publishable_TESTKEY_1234567890abc'})).toString('base64url');
  const c=await b.newContext({...devices['iPhone 13'],locale:'de-DE'}); await c.addInitScript(()=>{ try{ localStorage.setItem('fyfpass:intro','1'); localStorage.setItem('fyfpass:setupLater',String(Date.now())); }catch(e){} });
  const q=await c.newPage(); q.on('pageerror',e=>errs.push(e.message)); await q.goto(BASE+'/rad.html#meine&cfg='+cfg); await q.waitForTimeout(700);
- await q.click('#regb'); await q.fill('#rb','Canyon'); await q.fill('#rm','Grail'); await q.fill('#rf','S'+Math.floor(Math.random()*1e6)); await q.check('#rx'); await q.click('#rg button.btn:not(#rfscan)'); await q.waitForTimeout(1300);
+ await q.click('#regb'); await q.click('#rgall'); await q.fill('#rb','Canyon'); await q.fill('#rm','Grail'); await q.fill('#rf','S'+Math.floor(Math.random()*1e6)); await q.check('#rx'); await q.click('#rg button.btn:not(#rfscan)'); await q.waitForTimeout(1300);
  const code=await q.evaluate(()=>mine()[0].code); await q.evaluate(c=>{ const o=X(c); o.rider='Dominik'; Xset(c,o); location.hash='#c='+c; },code); await q.waitForTimeout(1800);
  let r=await q.evaluate(()=>({rider:!!document.querySelector('.hero .ck-rider.hero-rider'),foto:(()=>{ const f=document.querySelector('.hero .photo-btn'); if(!f) return false; const a=f.getBoundingClientRect(), h=document.querySelector('.hero').getBoundingClientRect(); return a.top-h.top<40; })(),verdict:!!document.querySelector('[data-verdict]')})); log('eigenes Rad:',JSON.stringify(r));
  if(!r.rider) bad('Fahrer-Etikett im Foto'); if(!r.foto) bad('Foto-Knopf oben'); if(r.verdict) bad('keine Urteilskarte beim eigenen Rad');

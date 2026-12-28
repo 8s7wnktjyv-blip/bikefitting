@@ -4,7 +4,7 @@ const {chromium,devices}=require('playwright'); const BASE=process.env.FYF_BASE|
  const cfg=Buffer.from(JSON.stringify({u:BASE,k:'sb_publishable_TESTKEY_1234567890abc'})).toString('base64url');
  const c=await b.newContext({...devices['iPhone 13'],locale:'de-DE'}); await c.addInitScript(()=>{ try{ localStorage.setItem('fyfpass:intro','1'); localStorage.setItem('fyfpass:setupLater',String(Date.now())); }catch(e){} });
  const q=await c.newPage(); q.on('pageerror',e=>errs.push(e.message)); await q.goto(BASE+'/rad.html#meine&cfg='+cfg); await q.waitForTimeout(700);
- await q.click('#regb'); await q.fill('#rb','Canyon'); await q.fill('#rm','Grail CF 7'); await q.fill('#rf','S'+Math.floor(Math.random()*1e6)); await q.check('#rx'); await q.click('#rg button.btn:not(#rfscan)'); await q.waitForTimeout(1300);
+ await q.click('#regb'); await q.click('#rgall'); await q.fill('#rb','Canyon'); await q.fill('#rm','Grail CF 7'); await q.fill('#rf','S'+Math.floor(Math.random()*1e6)); await q.check('#rx'); await q.click('#rg button.btn:not(#rfscan)'); await q.waitForTimeout(1300);
  const code=await q.evaluate(()=>mine()[0].code);
  await q.evaluate(c=>{ const cv=document.createElement('canvas'); cv.width=400; cv.height=240; const g=cv.getContext('2d'); g.fillStyle='#345'; g.fillRect(20,20,360,200); localStorage.setItem('fyfpass:imgt:'+c,cv.toDataURL('image/png')); localStorage.setItem('fyfpass:imgtrim:'+c,'1'); localStorage.setItem('fyfpass:theme','light'); },code);
  await q.reload(); await q.evaluate(c=>{ location.hash='#c='+c; },code); await q.waitForTimeout(2000);

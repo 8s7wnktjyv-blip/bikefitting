@@ -14,7 +14,7 @@ const {chromium,devices}=require('playwright'); const BASE=process.env.FYF_BASE|
   if(r.checks!==1) bad('Rad prüfen nicht genau einmal in leerer Garage');
   if(!(r.y<1100)) bad('Rad prüfen steht in leerer Garage zu weit unten ('+r.y+')');
   if(!/kein Konto und kein Name nötig/.test(r.text)) bad('Konto-Erklärung in leerer Garage fehlt');
-  await q.click('#regb'); await q.waitForTimeout(500);
+  await q.click('#regb'); await q.click('#rgall'); await q.waitForTimeout(500);
   r=await q.evaluate(()=>{ const f=document.querySelector('#rb'); const s=f&&getComputedStyle(f);
     return {border:s&&s.borderTopWidth+' '+s.borderTopColor,frameHelp:/Rahmennummer/.test(document.body.innerText)}; });
   log('2 Formular:',JSON.stringify(r));

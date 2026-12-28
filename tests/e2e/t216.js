@@ -4,7 +4,7 @@ const {chromium,devices}=require('playwright'); const BASE=process.env.FYF_BASE|
   const cfg=Buffer.from(JSON.stringify({u:BASE,k:'sb_publishable_TESTKEY_1234567890abc'})).toString('base64url');
   const c=await b.newContext({...devices['iPhone 13'],locale:'de-DE'}); await c.addInitScript(()=>{ try{ localStorage.setItem('fyfpass:intro','1'); localStorage.setItem('fyfpass:setupLater',String(Date.now())); }catch(e){} });
   const q=await c.newPage(); q.on('pageerror',e=>errs.push('pass: '+e.message)); await q.goto(BASE+'/rad.html#meine&cfg='+cfg); await q.waitForTimeout(700);
-  await q.click('#regb'); await q.fill('#rb','Rose'); await q.fill('#rm','Backroad'); await q.fill('#rf','S'+Date.now()%100000); await q.check('#rx'); await q.click('#rg button.btn:not(#rfscan)'); await q.waitForTimeout(1300);
+  await q.click('#regb'); await q.click('#rgall'); await q.fill('#rb','Rose'); await q.fill('#rm','Backroad'); await q.fill('#rf','S'+Date.now()%100000); await q.check('#rx'); await q.click('#rg button.btn:not(#rfscan)'); await q.waitForTimeout(1300);
   const code=await q.evaluate(()=>mine()[0].code), jahr=new Date().getFullYear()-1;
   const vorMonaten=n=>{ const d=new Date(); d.setDate(1); d.setMonth(d.getMonth()-n); return d.toISOString().slice(0,10); };
   // Fahrleistung: 1.400 km im letzten vollen Jahr → Schätzung möglich; Kette vor 1 Monat bei 2.400 km erledigt, Inspektion vor 15 Monaten

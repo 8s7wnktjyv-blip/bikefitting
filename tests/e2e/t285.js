@@ -6,7 +6,7 @@ const {chromium,devices}=require('playwright'); const BASE=process.env.FYF_BASE|
  const c=await b.newContext({...devices['iPhone 13'],locale:'de-DE'}); await c.addInitScript(()=>{ try{ localStorage.setItem('fyfpass:intro','1'); localStorage.setItem('fyfpass:setupLater',String(Date.now())); }catch(e){} });
  const q=await c.newPage(); q.on('pageerror',e=>errs.push(e.message)); await q.goto(BASE+'/rad.html#meine&cfg='+cfg); await q.waitForTimeout(700);
  const free=await q.evaluate(()=>document.querySelector('[data-free350]')?.textContent||''); log('1 Kostenlos-Banner:',free.slice(0,60)); if(!/kein Abo, unbegrenzt/.test(free)) bad('Kostenlos-Banner');
- await q.click('#regb'); await q.waitForTimeout(300);
+ await q.click('#regb'); await q.click('#rgall'); await q.waitForTimeout(300);
  const step1=await q.evaluate(()=>document.querySelector('[data-regstep350]')?.textContent||''); if(!/Schritt 1 von 2/.test(step1)) bad('Schritt 1 von 2');
  await q.fill('#rb','Canyon'); await q.fill('#rm','Grail'); await q.fill('#rf','W350TEST99'); await q.evaluate(()=>{ document.getElementById('rc').value='Grün'; document.getElementById('rk').value='1234'; }); await q.check('#rx');
  await q.click('#rg button.btn:not(#rfscan)'); await q.waitForTimeout(1300);

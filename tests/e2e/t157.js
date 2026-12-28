@@ -4,7 +4,7 @@ const {chromium,devices}=require('playwright'); const BASE=process.env.FYF_BASE|
  const cfg=Buffer.from(JSON.stringify({u:BASE,k:'sb_publishable_TESTKEY_1234567890abc'})).toString('base64url');
  const c=await b.newContext({...devices['iPhone 13'],locale:'de-DE'}); await c.addInitScript(()=>{ try{ localStorage.setItem('fyfpass:intro','1'); localStorage.setItem('fyfpass:setupLater',String(Date.now())); }catch(e){} });
  const q=await c.newPage(); q.on('pageerror',e=>errs.push('pass: '+e.message)); await q.goto(BASE+'/rad.html#meine&cfg='+cfg); await q.waitForTimeout(700);
- await q.click('#regb'); await q.fill('#rb','Canyon'); await q.fill('#rm','Grail CF 7'); await q.fill('#rf','I'+Date.now()%100000); await q.check('#rx'); await q.click('#rg button.btn:not(#rfscan)'); await q.waitForTimeout(1300);
+ await q.click('#regb'); await q.click('#rgall'); await q.fill('#rb','Canyon'); await q.fill('#rm','Grail CF 7'); await q.fill('#rf','I'+Date.now()%100000); await q.check('#rx'); await q.click('#rg button.btn:not(#rfscan)'); await q.waitForTimeout(1300);
  const code=await q.evaluate(()=>mine()[0].code);
  const plan=async parts=>q.evaluate(([c,p])=>{ const o=X(c); o.parts=p; Xset(c,o); const L=svcPlan(bikeType(c),c); const g=k=>L.find(z=>z.k===k)||{}; return {chain:g('chain').km,bleed:g('bleed').m,carbon:!!L.find(z=>z.k==='carbon'),base:svcPlan.toString().length>0}; },[code,parts]);
  const p0=await plan({}); const p1=await plan({groupset:'SRAM Rival AXS',brakes:'SRAM Rival',material:'Carbon'}); const p2=await plan({groupset:'Shimano GRX RX400',brakes:'Shimano GRX'});

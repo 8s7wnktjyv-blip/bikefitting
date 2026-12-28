@@ -4,7 +4,7 @@ const {chromium,devices}=require('playwright'); const BASE=process.env.FYF_BASE|
  const cfg=Buffer.from(JSON.stringify({u:BASE,k:'sb_publishable_TESTKEY_1234567890abc'})).toString('base64url');
  const c=await b.newContext({...devices['iPhone 13'],locale:'de-DE'}); await c.addInitScript(()=>{ try{ localStorage.setItem('fyfpass:intro','1'); localStorage.setItem('fyfpass:setupLater',String(Date.now())); }catch(e){} });
  const q=await c.newPage(); q.on('pageerror',e=>errs.push(e.message)); await q.goto(BASE+'/rad.html#meine&cfg='+cfg); await q.waitForTimeout(700);
- await q.click('#regb'); await q.fill('#rb','Canyon'); await q.fill('#rm','Test'); await q.fill('#rf','S'+Math.floor(Math.random()*1e6)); await q.check('#rx'); await q.click('#rg button.btn:not(#rfscan)'); await q.waitForTimeout(1300);
+ await q.click('#regb'); await q.click('#rgall'); await q.fill('#rb','Canyon'); await q.fill('#rm','Test'); await q.fill('#rf','S'+Math.floor(Math.random()*1e6)); await q.check('#rx'); await q.click('#rg button.btn:not(#rfscan)'); await q.waitForTimeout(1300);
  await q.evaluate(()=>{ location.hash='#meine'; }); await q.waitForTimeout(1500);
  const r=await q.evaluate(()=>{ const kids=[...document.querySelector('.garage').parentElement.children].filter(x=>getComputedStyle(x).display!=='none'&&x.tagName!=='STYLE'); const ig=kids.indexOf(document.querySelector('.garage')), ih=kids.findIndex(x=>x.tagName==='H1'), ins=kids.indexOf(document.querySelector('[data-ns-gar]'));
    const ns=[...document.querySelectorAll('[data-ns-gar] .ns b')].map(x=>x.textContent); const sb=document.querySelector('[data-setupb]');

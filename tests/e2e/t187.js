@@ -14,7 +14,7 @@ const {chromium,devices}=require('playwright'); const BASE=process.env.FYF_BASE|
  const saved=await q.evaluate(()=>Object.keys(JSON.parse(localStorage.getItem('fyfpass:cq:frei'))).length); log('gespeichert:',saved); if(saved!==12) bad('Antworten gespeichert');
  // mit Pass: Kauf-Check
  await q.evaluate(()=>{ document.querySelectorAll('.tpage').forEach(x=>x.remove()); document.body.style.overflow=''; location.hash='#meine'; }); await q.waitForTimeout(800);
- await q.click('#regb'); await q.fill('#rb','Canyon'); await q.fill('#rm','Grail'); await q.fill('#rf','S'+Math.floor(Math.random()*1e6)); await q.check('#rx'); await q.click('#rg button.btn:not(#rfscan)'); await q.waitForTimeout(1300);
+ await q.click('#regb'); await q.click('#rgall'); await q.fill('#rb','Canyon'); await q.fill('#rm','Grail'); await q.fill('#rf','S'+Math.floor(Math.random()*1e6)); await q.check('#rx'); await q.click('#rg button.btn:not(#rfscan)'); await q.waitForTimeout(1300);
  const code=await q.evaluate(()=>mine()[0].code); await q.evaluate(c=>{ const o=X(c); o.rider='Dominik'; Xset(c,o); location.hash='#pruefen'; },code); await q.waitForTimeout(400); await q.evaluate(()=>{ location.hash='#meine'; }); await q.waitForTimeout(1400);
  const rd=await q.evaluate(()=>{ const x=document.querySelector('a.bikecard .gc-rider'); return x&&x.textContent; }); log('Fahrer-Etikett:',rd); if(rd!=='Dominik') bad('Fahrer-Etikett');
  await q.evaluate(c=>buyCheck(c),code); await q.waitForTimeout(500); const e=await q.evaluate(()=>!!document.querySelector('.tpage [data-cqgo]')); log('Kauf-Check Einstieg:',e); if(!e) bad('Einstieg im Kauf-Check');
