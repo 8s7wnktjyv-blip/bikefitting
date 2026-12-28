@@ -200,7 +200,7 @@ const emptyState=(ic,t,x,acts,feats)=>`<div class="card es"><div class="es-i">${
 const helpBox=(t,body)=>`<details class="help"><summary>${t}</summary><div style="margin-top:6px">${body}</div></details>`;
 
 // Untere Leiste der App „Bikey Pass“ (gleich in rad.html und finder.html)
-function tabs(on){ if(on==='pruefen') on='meine'; /* v.325: „Rad prüfen“ ist jetzt Unterpunkt der Garage */ const c=CF?'&cfg='+CF:'';
+function tabs(on){ app.classList.remove('wz','wz-full','v-set'); /* v.357: Seitenwechsel beendet Schritt-Ansicht und Einstellungen */ if(on==='pruefen') on='meine'; /* v.325: „Rad prüfen“ ist jetzt Unterpunkt der Garage */ const c=CF?'&cfg='+CF:'';
   const I={bike:'<circle cx="6" cy="16" r="3.5"/><circle cx="18" cy="16" r="3.5"/><path d="M6 16l4-8h5l3 8M10 8l2 8h-6M14 5h3"/>',scan:'<path d="M4 8V5a1 1 0 011-1h3M16 4h3a1 1 0 011 1v3M20 16v3a1 1 0 01-1 1h-3M8 20H5a1 1 0 01-1-1v-3M7 12h10"/>',shop:'<path d="M4 10l1.5-5h13L20 10M5 10v9h14v-9M9 19v-5h6v5M4 10h16"/>',tag:'<path d="M3 12V4h8l9 9-8 8-9-9z"/><circle cx="7.5" cy="7.5" r="1.3"/>',news:'<path d="M4 11v3a1 1 0 001 1h2l4 4h2V5H9l-4 4H5a1 1 0 00-1 1z"/><path d="M17 9a4 4 0 010 7M19.5 6.5a7 7 0 010 12"/>',map:'<path d="M9 4L3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5L9 4z"/><path d="M9 4v13.5M15 6.5V20"/>'};
   const T=(k,href,icon,label)=>`<a href="${esc(href)}" class="${on===k?'on':''}"${on===k?' aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${I[icon]}</svg><span>${label}</span></a>`;
   let el=document.getElementById('tabs'); if(!el){ el=document.createElement('nav'); el.id='tabs'; el.className='tabs'; el.setAttribute('aria-label','Bikey Pass'); document.body.appendChild(el); }
@@ -4355,8 +4355,6 @@ try{ const h=document.getElementById('toolsHost'); if(h&&window.__PC){ h.innerHT
 { const b=document.createElement('a'); b.className='set-btn'; b.href='#einstellungen'+(CF?'&cfg='+CF:''); b.setAttribute('aria-label','Einstellungen'); b.innerHTML=esSvg('<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>'); document.body.appendChild(b); }
 { const AF357=askForm; askForm=function(){ const r=AF357.apply(this,arguments); try{ const on=setOpen(); app.classList.toggle('v-set',on); if(on){ document.title='Einstellungen · Bikey Pass'; const h=app.querySelector('h1'); if(h) h.textContent='Einstellungen'; if(!app.querySelector('.set-back')){ const a=document.createElement('a'); a.className='set-back'; a.href='#meine'+(CF?'&cfg='+CF:''); a.innerHTML=esSvg('<path d="M15 5l-7 7 7 7"/>')+'Garage'; h.before(a); } }
    else { const g=app.querySelector('.g-add'), k=app.querySelector('[data-gpruefen]'); if(g&&k&&!g.parentElement.classList.contains('g-two')){ const w=document.createElement('div'); w.className='g-two'; g.before(w); w.append(g,k); } const fr=app.querySelector('[data-free350]'); if(fr){ if(mine().length) fr.hidden=true; else if(k) k.after(fr); } } }catch(e){} return r; }; }
-/* Nach dem Verlassen der Einstellungen: Ansicht zurücksetzen */
-addEventListener('hashchange',()=>{ if(!setOpen()) app.classList.remove('v-set'); });
 
 /* Rad anlegen: eine Frage pro Bildschirm. Das Formular (#rg) bleibt dasselbe, es wird nur in Schritte geteilt. */
 { const RF357=regForm; regForm=function(err){ RF357.apply(this,arguments); try{ regWizard(); }catch(e){} }; }

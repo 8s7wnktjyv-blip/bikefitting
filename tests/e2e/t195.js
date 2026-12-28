@@ -10,7 +10,7 @@ const {chromium,devices}=require('playwright'); const BASE=process.env.FYF_BASE|
  await q.click('.thm-tg'); if(await t()!=='dark') bad('Knopf schaltet auf Dunkel');
  await q.screenshot({path:'/tmp/t195-hell.png'});
  await q.reload(); await q.waitForTimeout(700); if(await t()!=='dark') bad('Dunkel bleibt nach Neuladen');
- const fw=await q.evaluate(()=>getComputedStyle(document.querySelector('p [data-themeset="dark"]')).fontWeight); if(+fw<700) bad('Fußzeile zeigt Dunkel');
+ const fw=await q.evaluate(()=>document.querySelector('.set-seg [data-themeset="dark"]').getAttribute('aria-pressed')); if(fw!=='true') bad('Einstellungen zeigen Dunkel');
  await q.click('.thm-tg'); if(await t()!=='light') bad('zurück auf Hell');
  await q.goto(BASE+'/rad.html#pruefen&cfg='+cfg); await q.waitForTimeout(600); if(!(await q.locator('.thm-tg').isVisible())) bad('Knopf auch auf Prüfen-Seite');
  log('Fehler:',errs.length?errs:'keine'); await b.close(); process.exit(errs.length?1:0); })();

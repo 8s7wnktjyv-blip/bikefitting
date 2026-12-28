@@ -6,7 +6,7 @@ const {chromium,devices}=require('playwright'); const BASE=process.env.FYF_BASE|
  await fetch(BASE+'/rest/v1/rpc/test_wish_seed',{method:'POST',headers:{apikey:'x','Content-Type':'application/json'},body:JSON.stringify({list:[{body:'Dunkle Karte für Nachtfahrten',votes:4},{body:'Reifendruck-Erinnerung',votes:9,status:'uebernommen'},{body:'Abgelehnt',status:'abgelehnt'},{body:'Nicht frei',public:false}]})});
  const open=async(theme,block)=>{ const c=await b.newContext({...devices['iPhone 13'],locale:'de-DE',colorScheme:theme}); await c.addInitScript(t=>{ try{ localStorage.setItem('fyfpass:intro','1'); localStorage.setItem('fyfpass:setupLater',String(Date.now())); localStorage.setItem('fyfpass:theme',t); }catch(e){} },theme);
    if(block) await c.route(/rpc\/wish_list_public/,r=>r.fulfill({status:404,contentType:'application/json',body:'{"code":"PGRST202"}'}));
-   const q=await c.newPage(); q.on('pageerror',e=>errs.push(e.message)); await q.goto(BASE+'/rad.html#meine&cfg='+cfg); await q.waitForTimeout(1000); await q.click('[data-wish] summary'); await q.waitForTimeout(700); return {c,q}; };
+   const q=await c.newPage(); q.on('pageerror',e=>errs.push(e.message)); await q.goto(BASE+'/rad.html#einstellungen&cfg='+cfg); await q.waitForTimeout(1000); await q.click('[data-wish] summary'); await q.waitForTimeout(700); return {c,q}; };
  let {c,q}=await open('light');
  let r=await q.evaluate(()=>({own:!!document.querySelector('[data-wishown]'),list:[...document.querySelectorAll('[data-wv]')].map(x=>x.closest('.wish').querySelector('b').textContent+':'+x.textContent),planned:document.querySelectorAll('[data-wk]').length}));
  log('Liste:',JSON.stringify(r)); if(!r.own) bad('Feld sichtbar'); if(r.planned<4) bad('geplante Funktionen bleiben');

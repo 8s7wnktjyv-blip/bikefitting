@@ -687,7 +687,7 @@ body:has(#app.wz) :is(#tabs,.tabs),body:has(#app.wz)::after{display:none!importa
 #app.wz-full .wz-sum{display:none}
 :root:root body main a:not(.btn){text-decoration-color:color-mix(in srgb,currentColor 35%,transparent)}
 #app.wz>*{animation:none!important}
-#app.empty-g .empty{display:flex;flex-direction:column}#app .empty{display:flex;flex-direction:column;padding-top:0}#app .empty .em-chips{order:9;margin:18px 0 0}
+#app .empty{display:flex;flex-direction:column;padding-top:0}#app .empty .em-chips{order:9;margin:18px 0 0}
 #app .empty .bikepic{aspect-ratio:16/9!important;margin-bottom:10px!important}#app .empty>p.muted{margin-bottom:16px!important;font-size:15px}
 :root:root #app .em-chips span[style]{border:0!important;box-shadow:none!important;background:var(--fill)!important;font-weight:500!important}:root:root #app .em-chips span[style] svg{color:var(--ink)!important}
 :root:root:root body .bikecard .gchip.gchip.gchip{background:var(--fill)!important;color:var(--ink)!important}
@@ -705,3 +705,7 @@ body:has(#app.wz) :is(#tabs,.tabs),body:has(#app.wz)::after{display:none!importa
 :root:root:root[data-theme="dark"] body .sheet>div{background:#161618!important}
 :root:root:root[data-theme="dark"] body .set-seg button{border:0!important;box-shadow:none!important}
 :root:root[data-theme="dark"] body .bikepic>svg,:root:root[data-theme="dark"] body .wz-pic>svg{filter:brightness(1.75) contrast(.95)}
+.tp-plan .tr-elev{max-height:98px}
+:root:root body .btn{text-align:center}
+@media (max-width:360px){:root:root body .set-seg button{padding:0 11px}:root:root body .cockpit .ck-ring{width:76px;height:76px}:root:root body .cockpit .ck-ring b{width:64px;height:64px;font-size:20px}}
+:root:root:root[data-theme="dark"] body .bikecard:not(:has(.bikepic>svg)):not(:has(.studio)) .meta .status{color:#fff!important}

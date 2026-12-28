@@ -2276,7 +2276,7 @@ const KEY = 'fitframe-demo-v3';
 const STORE={kind:'lokal im Browser (localStorage)',read(){ return localStorage.getItem(KEY); },write(json){ localStorage.setItem(KEY,json); return localStorage.getItem(KEY); }};
 let S;
 let storageOk = true;
-const APP_VER='2026-12-28.356';
+const APP_VER='2026-12-28.357';
 let loadIssue = null;
 const STATE_ARRAYS=['customers','bikes','sessions','workshop','inventory','sales','warranty','geoCustom','motionMarks','team','services','audit','invoices','payments','suppliers','purchaseOrders','appts','loaners','locations','media','tasks','handovers','suspension','fitPacks','products','offers','reservations','academy','auftritte'];
 const STATE_OBJECTS=['messages','shared','settings','shop','datev','dunCfg','invSeq'];
@@ -2626,19 +2626,19 @@ const mainNav=()=>{ if(shopKind()==='studio') return STUDIO_NAV; let L=MAIN_ALL.
 const moreNav=()=>MORE.map(([g,items])=>[g,g==='Bikefitting'?(modOn('fitting')||modOn('quickfit')?[['fitting','Bikefitting','fit','Fitting starten: Körper, Video, Verlauf, Berichte']]:[]):navVisible(items).filter(m=>m[0]!=='mehr')]).filter(([,items])=>items.length);
 const NAV_AREAS0=[
   ['Dashboard',[['dashboard','Dashboard','dash','Überblick, Termine, offene Aufgaben']]],
-  ['Kunden',[['kunden','Kunden','users','Kundenakten mit Rädern, Historie und Körpermaßen'],['fahrraeder','Fahrräder','bike','Alle Räder mit Einstellungen und Historie'],['passport','Bikey Pass','quality','QR-Pass, Diebstahl-Abgleich, Besitzerwechsel, Gebrauchträder']]],
+  ['Kunden',[['kunden','Kunden','users','Kundenakten mit Rädern, Historie und Körpermaßen'],['fahrraeder','Fahrräder','bike','Alle Räder mit Einstellungen und Historie'],['passport','Bikey Pass','quality','QR-Pass, Diebstahl-Abgleich, Besitzerwechsel']]],
   ['Bikefitting',[['sitzung','Fitting','fit','Geführter Ablauf vom Ziel bis zum Ergebnis'],['verlauf','Verlauf & Vergleich','history','Sitzungen nebeneinander und über die Zeit'],['followup','Nachkontrollen','loop','Wer ist wann wieder dran?']]],
   ['Bikey Ride',[['fyfRide','Bikey Ride','bike','Indoor-Ride mit Live-Werten und Missionen']]],
   ['Körperanalyse',[['koerper','Körperanalyse','body','Körpermaße, Beinlänge, Sitzknochen, Tests']]],
   ['Bike-Vermessung',[['vermessung','Bike-Vermessung','ruler','Aktuelle Sitzposition je Fahrrad'],['quickfit','Quick-Fit Übergabe','handover','Neues Rad in 10 Minuten einstellen und übergeben']]],
   ['Fahrwerk',[['fahrwerk','Fahrwerk','susp','Gabel und Dämpfer: Sag, Druck, Klicks je Rad']]],
   ['Bewegungsanalyse',[['motion','Bewegung & Video','motion','Winkel aus Video messen, Live-Analyse (Beta)']]],
-  ['Produktempfehlungen',[['preise','Produkte & Preise','tag','Fitting-Pakete, deine Produkte, Gutscheine'],['rechnungen','Rechnungen','doc','Rechnungen, E-Rechnung, offen und bezahlt'],['lager','Angebote & Lager','box','Angebote aus dem Fitting, Bestand'],['werkstatt','Werkstatt','wrench','Aufträge, Kunden benachrichtigen, Wartung'],['termine','Kalender','history','Termine, Kapazität und Werkstatt-Auslastung'],['erinnerung','Service-Erinnerung','loop','Service-Erinnerung per WhatsApp, Intervall und Leasing'],['marktartikel','Marktplatz-Artikel','tag','Teile, Zubehör und Laufräder im Marktplatz der Pass-App anbieten']]],
+  ['Produktempfehlungen',[['preise','Produkte & Preise','tag','Fitting-Pakete, deine Produkte, Gutscheine'],['rechnungen','Rechnungen','doc','Rechnungen, E-Rechnung, offen und bezahlt'],['lager','Angebote & Lager','box','Angebote aus dem Fitting, Bestand'],['werkstatt','Werkstatt','wrench','Aufträge, Kunden benachrichtigen, Wartung'],['termine','Kalender','history','Termine, Kapazität und Werkstatt-Auslastung'],['erinnerung','Service-Erinnerung','loop','Per WhatsApp erinnern, Intervall und Leasing'],['marktartikel','Marktplatz-Artikel','tag','Teile und Zubehör im Marktplatz der Pass-App']]],
   ['Berichte',[['berichte','Berichte','doc','Alle Fitting-Berichte öffnen und drucken'],['ki','Schreibhilfe','ai','Zusammenfassung, Kundennachricht (Textvorlagen)'],['portal','Kundenportal','portal','So sehen Kunden ihre Berichte (Vorschau)']]],
   ['Datenbanken',[['geometrie','Geometrie-Bibliothek','grid','Rahmenmaße nach Hersteller, Größenberatung'],['messmittel','Messmittel','ruler','Geräte, Genauigkeit, Prüfdatum'],['produktdb','Produktdatenbank','tag','Sättel, Einlagen, Cleats mit Quelle'],['wissen','Wissen','book','Fachbegriffe, Messverfahren, Tests']]],
   ['Händlernetzwerk',[['netz','Händlerprofil & Anfragen','users','Öffentliches Profil, Anfragen von Kunden, QR-Code'],['auftritte','Filialen & Marken','grid','Zweite Filiale oder eigene Marke im selben Konto'],['newsfeed','Newsfeed & Anzeigen','bell','Beiträge und Anzeigen – vorher freigegeben'],['boerse','Händlerbörse','box','Restposten unter geprüften Händlern (B2B)'],['academy','Academy','book','Lernpfade fürs Team, Teilnahmebestätigung']]],
   ['Einstellungen',[['mehr','Einstellungen & Daten','gear','Laden, Sicherung, Darstellung'],['betrieb','Zahlen & Team','ops','Kennzahlen pro Monat, Team'],['qualitaet','Messdaten & Qualität','quality','Herkunft und Vollständigkeit aller Werte'],['hardware','Hardware Lab','hw','Geplante eigene Messhilfen (Konzept)'],['module','Stand aller Funktionen','grid','Was fertig ist, was teilweise, was fehlt']]],
-  ['Fit-Test',[['fitTest','Fit-Test','fit','Messung vorher/nachher: Werte groß, Speichern, Vergleich, Export']]]
+  ['Fit-Test',[['fitTest','Fit-Test','fit','Messung vorher/nachher: Werte, Vergleich, Export']]]
 ];
 // Neuordnung: Werkstatt und Kunden vorn, Bikefitting als ein Bereich unter mehreren. Keine Funktion entfällt.
 const NAV_AREAS=(()=>{ const all=Object.fromEntries(NAV_AREAS0.flatMap(([,it])=>it).map(m=>[m[0],m])), used=new Set();

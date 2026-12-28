@@ -14,7 +14,7 @@ const {chromium,devices}=require('playwright'); const BASE=process.env.FYF_BASE|
  await q.click('.tpage [data-bcs="light"]'); await q.waitForTimeout(900); r=await q.evaluate(async()=>{ const s=document.querySelector('.tpage .bcard-img').src; const im=new Image(); im.src=s; await im.decode(); const cv=document.createElement('canvas'); cv.width=im.width; cv.height=im.height; const g=cv.getContext('2d'); g.drawImage(im,0,0); const d=g.getImageData(540,1300,1,1).data; return d[0]+d[1]+d[2]; }); log('Hell Helligkeit unten:',r); if(r<600) bad('Hell ist hell');
  // Wünsch dir was
  await q.evaluate(()=>{ document.querySelectorAll('.tpage').forEach(x=>x.remove()); document.body.style.overflow=''; location.hash='#meine'; }); await q.waitForTimeout(1300);
- await q.click('[data-wish] summary'); await q.waitForTimeout(150); const nW=await q.evaluate(()=>document.querySelectorAll('[data-wish] [data-wk]').length); if(nW<4) bad('Wunschliste');
+ await q.evaluate(()=>{ location.hash='#einstellungen'; }); await q.waitForTimeout(900); await q.click('[data-wish] summary'); await q.waitForTimeout(150); const nW=await q.evaluate(()=>document.querySelectorAll('[data-wish] [data-wk]').length); if(nW<4) bad('Wunschliste');
  await q.click('[data-wish] [data-wk="push"]'); await q.waitForTimeout(150);
  r=await q.evaluate(()=>({btn:document.querySelector('[data-wish] [data-wk="push"]').textContent,note:document.querySelector('[data-wish] summary .cl-note').textContent,ls:localStorage.getItem('fyfpass:wish'),hit:localStorage.getItem('fyfpass:hit:wunsch_push')})); log('Wunsch:',JSON.stringify(r));
  if(r.btn!=='✓ Gewünscht'||r.note!=='1 gewählt'||!/push/.test(r.ls||'')||!r.hit) bad('Wunsch zählt');
