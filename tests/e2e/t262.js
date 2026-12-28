@@ -59,7 +59,7 @@ const {chromium,devices}=require('playwright'); const BASE=process.env.FYF_BASE|
  // 4 Garage: Karte „News“, Reiter führt in den Pass
  await q.goto(BASE+'/rad.html#meine&cfg='+cfg); await q.waitForTimeout(2000);
  t=await txt(); if(!/Marktplatz/.test(t)||!/News/.test(t)) bad('Reiter im Pass fehlen');
- if(!(await q.locator('a.card[href*="#news"]').count())) bad('Karte „News“ in der Garage fehlt');
+ if(!(await q.locator('#tabs a[href*="#news"]').count())) bad('Reiter „News“ in der Garage fehlt'); /* v.357: doppelte News-Karte entfällt, der Reiter bleibt */
  const tabHref=await q.evaluate(()=>{ const a=[...document.querySelectorAll('#tabs a')].find(x=>x.innerText.trim()==='News'); return a?a.getAttribute('href'):''; });
  log('5 Reiter News:',tabHref);
  if(!/rad\.html#news/.test(tabHref)) bad('Reiter „News“ führt nicht in den Pass');

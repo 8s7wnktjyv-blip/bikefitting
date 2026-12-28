@@ -15,7 +15,7 @@ const {chromium,devices}=require('playwright'); const BASE=process.env.FYF_BASE|
  const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==','base64');
  await q.setInputFiles('[data-regph] input[type=file]',{name:'rad.png',mimeType:'image/png',buffer:png}); await q.waitForTimeout(600);
  r=await q.evaluate(()=>!!document.querySelector('[data-regph] img')); log('4 Fotovorschau:',r); if(!r) bad('Fotovorschau fehlt');
- await q.fill('#rb','Canyon'); await q.fill('#rm','Grizl'); await q.fill('#rf','WTEST'+Date.now()%100000); await q.check('#rx'); await q.evaluate(()=>document.querySelector('#rg button.btn:not(#rfscan):not([data-regphx])').click()); await q.waitForTimeout(1500);
+ if(await q.locator('#rgall').count()) await q.click('#rgall'); await q.fill('#rb','Canyon'); await q.fill('#rm','Grizl'); await q.fill('#rf','WTEST'+Date.now()%100000); await q.check('#rx'); await q.evaluate(()=>document.querySelector('#rg button.btn:not(#rfscan):not([data-regphx])').click()); await q.waitForTimeout(1500);
  r=await q.evaluate(()=>({h:(document.querySelector('h1')||{}).textContent,ps:[...document.querySelectorAll('.pass-struct [data-psk]')].map(b=>b.querySelector('b').textContent),code:(mine()[0]||{}).code})); log('5 Nach Registrierung:',JSON.stringify(r)); if(r.ps.length!==6) bad('Pass-Struktur fehlt');
  const ph=await q.evaluate(c=>photosGet(c).length,r.code); log('6 Foto im Pass:',ph); if(ph!==1) bad('Foto nicht im Pass gespeichert');
  // News leer

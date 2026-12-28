@@ -4,7 +4,7 @@ const {chromium,devices}=require('playwright'); const BASE=process.env.FYF_BASE|
  const cfg=Buffer.from(JSON.stringify({u:BASE,k:'sb_publishable_TESTKEY_1234567890abc'})).toString('base64url');
  const c=await b.newContext({...devices['iPhone 13'],locale:'de-DE'}); await c.addInitScript(()=>{ try{ localStorage.setItem('fyfpass:intro','1'); localStorage.setItem('fyfpass:setupLater',String(Date.now())); }catch(e){} });
  const q=await c.newPage(); q.on('pageerror',e=>errs.push('pass: '+e.message)); q.on('dialog',d=>d.accept()); await q.goto(BASE+'/rad.html#meine&cfg='+cfg); await q.waitForTimeout(700);
- await q.click('#regb'); await q.fill('#rb','Canyon'); await q.fill('#rm','Grail CF 7'); await q.fill('#rf','T'+Date.now()%100000); await q.check('#rx'); await q.click('#rg button.btn:not(#rfscan)'); await q.waitForTimeout(1300);
+ await q.click('#regb'); await q.click('#rgall'); await q.fill('#rb','Canyon'); await q.fill('#rm','Grail CF 7'); await q.fill('#rf','T'+Date.now()%100000); await q.check('#rx'); await q.click('#rg button.btn:not(#rfscan)'); await q.waitForTimeout(1300);
  const code=await q.evaluate(()=>mine()[0].code);
  await q.evaluate(c=>{ const o=X(c); o.km=5000; o.parts={chain:'Shimano CN-M8100',tires:'Pirelli Cinturato 40',saddle:'Ergon SR'}; o.partsHist=[{k:'chain',to:'Shimano CN-M8100',km:2000,d:'2026-01-01'},{k:'tires',to:'Pirelli Cinturato 40',km:1500,d:'2025-06-01'}]; Xset(c,o); },code);
  await q.evaluate(c=>{ location.hash='#c='+c; },code); await q.waitForTimeout(1500);

@@ -16,7 +16,7 @@ const {chromium,devices}=require('playwright'); const BASE=process.env.FYF_BASE|
   let pr=await q.evaluate(()=>({h:(document.querySelector('h1')||{}).textContent,back:!!document.querySelector('[data-gback]'),on:(document.querySelector('#tabs a.on')||{}).textContent,scan:!!document.getElementById('scanb')})); log('3 Prüfseite:',JSON.stringify(pr)); if(pr.h!=='Rad prüfen'||!pr.scan) bad('Prüfseite öffnet nicht'); if(!pr.back) bad('Zurück zur Garage fehlt'); if(!pr.on||pr.on.trim()!=='Garage') bad('Garage nicht markiert');
   await q.evaluate(()=>document.querySelector('[data-gback]').click()); await q.waitForTimeout(600);
   // Rad anlegen
-  await q.click('#regb'); await q.fill('#rb','Canyon'); await q.fill('#rm','Grail'); await q.fill('#rf','U'+Date.now()%100000); await q.check('#rx'); await q.click('#rg button.btn:not(#rfscan)'); await q.waitForTimeout(1300);
+  await q.click('#regb'); await q.click('#rgall'); await q.fill('#rb','Canyon'); await q.fill('#rm','Grail'); await q.fill('#rf','U'+Date.now()%100000); await q.check('#rx'); await q.click('#rg button.btn:not(#rfscan)'); await q.waitForTimeout(1300);
   const code=await q.evaluate(()=>mine()[0].code); await q.evaluate(c=>{ location.hash='#c='+c; },code); await q.waitForTimeout(1500);
   await q.evaluate(()=>document.querySelector('[data-tool="routes"]').click()); await q.waitForTimeout(500);
   // Direkter GPX-Link

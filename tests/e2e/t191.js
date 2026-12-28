@@ -11,7 +11,7 @@ const {chromium,devices}=require('playwright'); const BASE=process.env.FYF_BASE|
   {type:'node',lat:49.5992,lon:11.0040,tags:{amenity:'bicycle_repair_station'}},
   {type:'node',lat:49.6,lon:11.0,tags:{amenity:'bench'}}]})}); });
  const q=await c.newPage(); q.on('pageerror',e=>errs.push(e.message)); await q.goto(BASE+'/rad.html#meine&cfg='+cfg); await q.waitForTimeout(700);
- await q.click('#regb'); await q.fill('#rb','Canyon'); await q.fill('#rm','Grail'); await q.fill('#rf','S'+Math.floor(Math.random()*1e6)); await q.check('#rx'); await q.click('#rg button.btn:not(#rfscan)'); await q.waitForTimeout(1300);
+ await q.click('#regb'); await q.click('#rgall'); await q.fill('#rb','Canyon'); await q.fill('#rm','Grail'); await q.fill('#rf','S'+Math.floor(Math.random()*1e6)); await q.check('#rx'); await q.click('#rg button.btn:not(#rfscan)'); await q.waitForTimeout(1300);
  const code=await q.evaluate(()=>mine()[0].code); await q.evaluate(c=>{ location.hash='#c='+c; },code); await q.waitForTimeout(1500);
  const tool=await q.evaluate(()=>!!document.querySelector('[data-tool="near"]')); if(!tool) bad('Werkzeug unter Mehr Funktionen');
  await q.evaluate(c=>TOOLFN.help(c),code); await q.waitForTimeout(400); await q.click('[data-nrgo]'); await q.waitForTimeout(300);

@@ -4,7 +4,7 @@ const {chromium,devices}=require('playwright'); const BASE=process.env.FYF_BASE|
  const cfg=Buffer.from(JSON.stringify({u:BASE,k:'sb_publishable_TESTKEY_1234567890abc'})).toString('base64url');
  const c=await b.newContext({...devices['iPhone 13'],locale:'de-DE',serviceWorkers:'allow'}); await c.addInitScript(()=>{ try{ localStorage.setItem('fyfpass:intro','1'); localStorage.setItem('fyfpass:setupLater',String(Date.now())); }catch(e){} });
  const q=await c.newPage(); q.on('pageerror',e=>errs.push('pass: '+e.message)); await q.goto(BASE+'/rad.html#meine&cfg='+cfg); await q.waitForTimeout(800);
- await q.click('#regb'); await q.fill('#rb','Cube'); await q.fill('#rm','Nuroad'); await q.fill('#rf','O'+Date.now()%100000); await q.check('#rx'); await q.click('#rg button.btn:not(#rfscan)'); await q.waitForTimeout(1500);
+ await q.click('#regb'); await q.click('#rgall'); await q.fill('#rb','Cube'); await q.fill('#rm','Nuroad'); await q.fill('#rf','O'+Date.now()%100000); await q.check('#rx'); await q.click('#rg button.btn:not(#rfscan)'); await q.waitForTimeout(1500);
  const code=await q.evaluate(()=>mine()[0].code); await q.evaluate(c=>{ const o=X(c); o.km=2222; Xset(c,o); },code); await q.waitForTimeout(2500);
  const sw=await q.evaluate(()=>!!(navigator.serviceWorker&&navigator.serviceWorker.controller)); log('0 Service-Worker:',sw); if(!sw) bad('Service-Worker');
  await c.setOffline(true); await q.goto(BASE+'/rad.html#c='+code).catch(()=>{}); await q.waitForTimeout(2000);

@@ -471,3 +471,241 @@ html body .tabs a{font-size:11px!important}
 @media (pointer:coarse){
   button.chip,a.chip,.chip[role="button"],.gchip[role="button"]{min-height:44px;display:inline-flex;align-items:center}
 }
+
+/* =====================================================================================================
+   v.357 „Fertige App“
+   Ein Knopfstil (schwarz, im Dunkeln hell), Orange nur für den aktiven Reiter. Gruppierte Listen statt
+   einzelner Kästen, dadurch keine leeren Kachel-Plätze mehr. Feste Flächen statt grauem Glas bei Blättern.
+   :root:root hebt die Regeln über die älteren „html body …“-Regeln.
+   ===================================================================================================== */
+:root:root{--sep:rgba(60,60,67,.14);--sh1:0 1px 2px rgba(16,24,40,.04),0 6px 20px rgba(16,24,40,.05);--in:cubic-bezier(.32,.72,0,1);--chev:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 5l7 7-7 7'/%3E%3C/svg%3E")}
+:root:root[data-theme="dark"]{--sep:rgba(255,255,255,.1);--sh1:0 0 0 .5px rgba(255,255,255,.06)}
+
+/* --- Knöpfe --- */
+:root:root:root:root body :is(button,a,label,span).btn:not(.ghost):not([style*="--bad"]):not(.actions.qa>*),:root:root body form button[type="submit"]:not([class]){background:var(--ink)!important;color:var(--bg)!important;font-weight:600!important}
+:root:root body .btn{min-height:50px;font-size:16px;font-weight:600;letter-spacing:-.01em}
+:root:root body .btn.sm2{min-height:44px;font-size:14px!important}
+:root:root body .btn.ghost{background:var(--fill)!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none;backdrop-filter:none}
+:root:root body .btn[style*="--bad"]{background:#d92d20!important;color:#fff!important}
+:root:root #app .empty #regb,:root:root .intro #inx{box-shadow:none;font-weight:600!important}
+
+/* --- Kopf: Logo, Name, zwei Knöpfe --- */
+:root:root .brand{color:var(--ink)!important;letter-spacing:-.01em!important;font-size:15px!important;font-weight:600!important;gap:8px!important;min-height:44px;margin:0 0 8px!important}
+:root:root body main>p.muted.small:first-child{color:var(--ink)!important;letter-spacing:-.01em!important;font-size:15px!important;font-weight:600!important;text-transform:none!important}
+.set-btn{position:absolute;z-index:60;top:calc(env(safe-area-inset-top,0px) + 10px);right:64px;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:var(--ink)!important;transition:transform .15s,opacity .15s}
+.set-btn svg{width:21px;height:21px}.set-btn:active{transform:scale(.92);opacity:.7}
+:root:root body .thm-tg,.set-btn{background:var(--fill)!important;border:0!important;box-shadow:none!important;color:var(--ink)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+@media (min-width:640px){.set-btn{right:max(64px,calc(50% - var(--col)/2 + var(--pad) + 52px))}}
+@media print{.set-btn{display:none}}
+body:has(#app.wz) :is(.set-btn,.thm-tg),body:has(#app.v-set) .set-btn{display:none}
+:root:root #app>h1,:root:root .nf-top h1{font-size:34px!important;letter-spacing:-.028em!important;margin-bottom:14px}
+
+/* --- Flächen --- */
+:root:root body .card,:root:root body .ns-list,:root:root body .set-g,:root:root body .tools,:root:root body details.more,:root:root body .gl-t,:root:root body .hero,:root:root body .bikecard{background:var(--solid)!important;border:0!important;box-shadow:var(--sh1)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+:root:root body .card .card,:root:root body .card details.more,:root:root body details.more .card,:root:root body .set-g details.more{box-shadow:none!important}
+:root:root body::before{opacity:.42}:root:root[data-theme="dark"] body::before{opacity:.16}
+:root:root body .chip,:root:root body .gchip{display:inline-flex;align-items:center;min-height:26px;padding:0 10px!important;font-size:12.5px!important;font-weight:500!important;line-height:1.2;background:var(--fill)!important;color:var(--ink)!important}
+@media (pointer:coarse){:root:root body :is(button,a).chip,:root:root body .miss .chip,:root:root body .chip[role="button"]{min-height:44px;padding:0 14px!important;font-size:14px!important}}
+
+/* --- Garage --- */
+:root:root body .bikecard{border-radius:26px!important}
+:root:root body .bikecard .bikepic:has(>svg){aspect-ratio:16/9.6!important;background:none!important}
+:root:root body .bikecard .bikepic>svg{width:80%;max-height:88%}
+:root:root body .bikecard:has(.bikepic>svg) .meta{padding:12px 18px 18px!important}
+:root:root body .bikecard .bk-name{font-size:22px!important;font-weight:700!important;letter-spacing:-.02em}
+:root:root body .bikecard .status{font-size:14px!important;font-weight:500!important;align-items:flex-start;line-height:1.35}
+:root:root body .bikecard .status i{flex:none;width:8px;height:8px;margin-top:5.5px}
+:root:root body .bikecard:not(:has(.bikepic>svg)):not(:has(.studio)) .gchip{background:rgba(255,255,255,.2)!important;color:#fff!important}
+.g-two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}.g-two .g-add{margin:0;display:grid}
+:root:root body .g-two :is(#regb,.gchk){display:flex!important;flex-direction:column;align-items:flex-start!important;justify-content:space-between;gap:14px;width:100%;height:100%;min-height:112px;margin:0!important;padding:16px!important;border-radius:22px!important;background:var(--solid)!important;color:var(--ink)!important;box-shadow:var(--sh1)!important;font-size:16px;font-weight:600;text-align:left;text-decoration:none}
+:root:root body .g-two #regb{font-size:0}
+.g-two #regb::before{content:"";width:28px;height:28px;background:currentColor;-webkit-mask:var(--plus) center/contain no-repeat;mask:var(--plus) center/contain no-repeat}
+:root{--plus:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M12 4v16M4 12h16'/%3E%3C/svg%3E")}
+.g-two #regb::after{content:attr(data-l);font-size:16px;line-height:1.3}
+.g-two .gchk>svg{width:28px;height:28px}.g-two .gchk .muted,.g-two .gchk>span:last-child{display:none}.g-two .gchk b{font-weight:600;line-height:1.3}
+
+/* --- Nächste Schritte: eine Liste --- */
+:root:root body .ns-h{font-size:20px!important;font-weight:600!important;color:var(--ink)!important;letter-spacing:-.015em!important;margin:26px 2px 10px}
+:root:root body .ns-list{gap:0;border-radius:22px;overflow:hidden;margin-bottom:12px}
+:root:root body .ns-list .ns{background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;padding:13px 16px;min-height:66px;position:relative}
+:root:root body .ns-list .ns+.ns::before{content:"";position:absolute;left:62px;right:0;top:0;height:1px;background:var(--sep)}
+:root:root body .ns b{font-size:16px;font-weight:600;letter-spacing:-.01em;line-height:1.3}
+:root:root body .ns>div>span{font-size:14px;line-height:1.35}
+:root:root body .ns-list .ns:active{background:var(--fill)!important;transform:none!important}
+:root:root body .ns-i.ns-ic::after{display:none}
+:root:root body .ns-i.ns-ic{width:34px;height:34px;border-radius:10px}
+:root:root body .ns-i.ns-ic.ns-c-bad{background:rgba(217,45,32,.12)!important;color:#d92d20!important}
+:root:root body .ns-i.ns-ic.ns-c-warn{background:rgba(217,119,6,.14)!important;color:#b45f06!important}
+:root:root body .ns-i.ns-ic.ns-c-info{background:rgba(10,132,255,.12)!important;color:#0a6fd6!important}
+:root:root[data-theme="dark"] body .ns-i.ns-ic.ns-c-bad{color:#ff7b72!important}:root:root[data-theme="dark"] body .ns-i.ns-ic.ns-c-warn{color:#f5b04c!important}:root:root[data-theme="dark"] body .ns-i.ns-ic.ns-c-info{color:#6cb6ff!important}
+/* überall derselbe Pfeil */
+:root:root body .ns-go{font-size:0;width:14px;height:14px;flex:none}
+:root:root body .ns-go,:root:root body .set-r::after,:root:root body .tools .tool::after,:root:root body details.more>summary::after,:root:root body details.ck-det>summary::after{background:var(--muted)!important;opacity:.6;-webkit-mask:var(--chev) center/contain no-repeat;mask:var(--chev) center/contain no-repeat}
+:root:root body :is(.set-r,.tools .tool,details.more>summary,details.ck-det>summary)::after{content:""!important;width:14px;height:14px;flex:none;transition:transform .22s var(--in);transform:none;margin:0 0 0 6px}
+:root:root body :is(details.more,details.ck-det)[open]>summary::after{transform:rotate(90deg)}
+
+/* --- Rad --- */
+:root:root body .hero{border-radius:28px!important;margin-top:0}
+:root:root body .hero.hero-draw .bikepic{aspect-ratio:16/10!important;background:none!important}
+:root:root body .hero.hero-draw .bikepic svg{width:84%;max-height:88%}
+:root:root body .hero.hero-st .meta{padding:16px 18px 18px!important}
+:root:root body .hero.hero-st h1{font-size:26px!important;font-weight:700!important;letter-spacing:-.025em}
+:root:root body .hero:not(.hero-st) .meta .status{color:#fff!important}
+:root:root body .hero.hero-st .meta .status{background:none!important;padding:0!important;font-weight:500!important;font-size:14px!important;margin-top:2px}
+:root:root body .hero.hero-st .meta .status i{background:#34c759!important}:root:root body .hero.hero-st .meta .status.bad i{background:#ff3b30!important}
+:root:root:root:root body .hero .photo-btn.btn.btn{background:var(--glass)!important;color:var(--ink)!important;border:0!important;box-shadow:none!important;min-height:44px;font-weight:600!important}
+:root:root body .actions.qa{margin:12px 0}
+:root:root body .actions.qa>*{background:var(--solid)!important;border:0!important;box-shadow:var(--sh1)!important;color:var(--ink)!important;font-size:12px!important;font-weight:500!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+:root:root body .actions.qa .qa-i{background:none!important;height:32px!important}.actions.qa .qa-i svg{width:25px;height:25px}
+/* Ringe zeigen wieder ihren Stand (eine alte Regel hatte die Farbe gelöscht) */
+:root:root body .cockpit{border-radius:26px!important;background:#1b1c1f!important;color:#f5f5f7!important;box-shadow:none!important;padding:20px 16px 16px}
+:root:root[data-theme="dark"] body .cockpit{background:var(--solid)!important}
+:root:root body .cockpit .ck-ring{background:conic-gradient(var(--rc) calc(var(--p)*1%),rgba(255,255,255,.13) 0)!important}
+:root:root body .cockpit .ck-ring b{width:72px;height:72px;background:#1b1c1f!important;color:#f5f5f7!important;font-size:22px;font-weight:600}
+:root:root[data-theme="dark"] body .cockpit .ck-ring b{background:var(--solid)!important}
+:root:root body .ck-l{font-size:13px;font-weight:500;color:rgba(255,255,255,.78)}
+:root:root body .ck-stats{font-size:12.5px;color:rgba(255,255,255,.66)}:root:root body .ck-stats b{font-weight:600;font-size:18px}
+:root:root body .ck-sub{font-size:14px;color:rgba(255,255,255,.78)}
+/* Werte: gerade Reihen, kein leerer Platz */
+:root:root body .glance{gap:10px!important}
+:root:root body .gl-t{border-radius:20px!important;padding:14px 16px!important;min-height:0;justify-content:flex-start;gap:2px}
+:root:root body .gl-l{font-size:13px!important;font-weight:500!important;text-transform:none!important;letter-spacing:0!important;color:var(--muted)!important}
+:root:root body .gl-v{font-size:20px!important;font-weight:600!important;letter-spacing:-.02em;line-height:1.25;margin-top:2px!important}
+:root:root body .gl-s{font-size:13px!important;line-height:1.35}
+:root:root body .glance>.gl-t:last-child:nth-child(even){grid-column:1/-1!important}
+/* Werkzeuge: Liste mit Symbol, Name, Stand */
+:root:root body .tools{display:flex!important;flex-direction:column;gap:0!important;border-radius:22px;overflow:hidden;margin:12px 0}
+:root:root body .tools .tool{flex-direction:row!important;align-items:center!important;width:100%;min-height:62px!important;gap:12px!important;padding:9px 16px!important;background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;position:relative;transform:none!important}
+:root:root body .tools .tool+.tool::before{content:"";position:absolute;left:70px;right:0;top:0;height:1px;background:var(--sep)}
+:root:root body .tools .tool:active{background:var(--fill)!important}
+:root:root body .tools .tool .ti{margin:0;flex:none}
+:root:root body .tools .tool .tl{flex:1 1 auto;font-size:16px;font-weight:500;letter-spacing:-.01em;min-width:0}
+:root:root body .tools .tool .ts{flex:0 1 auto;font-size:14px;font-weight:400;text-align:right;max-width:46%}
+:root:root body details.more .tools{box-shadow:none!important;margin:0 -18px!important;border-radius:0}
+:root:root body :is(details.more,details.ck-det)>summary{font-size:16px;font-weight:500;min-height:56px;padding:0;align-items:center}
+:root:root body :is(details.more,details.ck-det)>summary b{font-weight:500}
+:root:root body :is(details.more,details.ck-det)>summary>:is(.muted,.cl-note){margin-left:auto;font-size:14px;font-weight:400}
+:root:root body details.more[data-tmore]>summary .muted{margin-right:0}
+
+/* --- Einstellungen --- */
+#app #setHost{display:none}#app.v-set>:not(h1):not(.set-back):not(#setHost){display:none!important}#app.v-set>#setHost{display:block}
+.set-back{display:inline-flex;align-items:center;gap:2px;min-height:44px;margin-left:-6px;color:var(--ink)!important;text-decoration:none!important;font-size:17px;font-weight:500}.set-back svg{width:24px;height:24px}
+.set-h{margin:24px 2px 8px!important}:root:root body main .set-h{font-size:15px!important;font-weight:500!important;color:var(--muted)!important;letter-spacing:0!important}
+.set-g{border-radius:22px;overflow:hidden}.set-pad{padding:6px 16px}
+.set-r{display:flex;align-items:center;gap:12px;min-height:60px;padding:0 16px;color:var(--ink)!important;text-decoration:none!important;position:relative}.set-r b{flex:1;font-size:16px;font-weight:500}
+.set-r+.set-r::before{content:"";position:absolute;left:62px;right:0;top:0;height:1px;background:var(--sep)}.set-r:active{background:var(--fill)}
+.set-i{width:34px;height:34px;flex:none;border-radius:10px;display:grid;place-items:center;background:color-mix(in srgb,var(--sc) 15%,transparent);color:var(--sc)}.set-i svg{width:20px;height:20px}
+.set-f{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:60px;font-size:16px;font-weight:500}.set-f+.set-f{border-top:1px solid var(--sep)}
+.set-seg{display:flex;background:var(--fill);border-radius:999px;padding:3px}
+:root:root body .set-seg button{min-height:44px;margin:-4px 0;padding:0 15px;font-size:14px;font-weight:500!important;background:none!important;color:var(--ink)!important;border-radius:999px!important;position:relative;isolation:isolate}
+.set-seg button[aria-pressed="true"]::before{content:"";position:absolute;inset:4px 0;border-radius:999px;background:var(--solid);box-shadow:0 1px 4px rgba(0,0,0,.14);z-index:-1}:root[data-theme="dark"] .set-seg button[aria-pressed="true"]::before{background:#58585d}
+.set-n{color:var(--muted);font-size:14px;margin:18px 4px 0;text-align:center}
+:root:root body .set-g details.more{margin:0!important;border-radius:0!important;padding:0 16px}:root:root body .set-g details.more+details.more{border-top:1px solid var(--sep)!important}
+:root:root body .set-g details.more .cl-in{background:none!important;padding:0 0 8px!important;margin:0!important}
+#dataHost>:is(div,.card):not(details){margin:0}
+
+/* --- Unterseiten: gleiten von rechts herein --- */
+@keyframes tpIn{from{transform:translateX(100%)}to{transform:none}}@keyframes tpOut{to{transform:translateX(100%)}}
+.tpage{animation:tpIn .34s var(--in) both!important}
+.tp-ghost{position:fixed;inset:0;z-index:110;background:var(--bg);overflow:hidden;pointer-events:none;animation:tpOut .25s cubic-bezier(.4,0,.7,.4) both}
+:root:root body .tp-back{background:none!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;font-size:17px!important;font-weight:500!important;padding:0 8px 0 0!important;margin-left:-4px;min-height:44px}
+:root:root body .tp-kick{text-transform:none!important;letter-spacing:0!important;font-size:14px!important;font-weight:500!important;color:var(--muted)!important}
+:root:root body .tp-in>h1{font-size:30px!important}
+@media (prefers-reduced-motion:reduce){.tpage{animation:none!important}}
+
+/* --- Blätter von unten --- */
+:root:root body .sheet{background:rgba(0,0,0,.38)}
+:root:root body .sheet>div{background:var(--bg)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border:0!important;border-radius:28px 28px 0 0!important;box-shadow:none!important;padding-top:26px;position:relative;animation-duration:.34s;animation-timing-function:var(--in)}
+@keyframes shUp{from{transform:translateY(100%)}to{transform:none}}
+.sheet:not(.nfs)>div::before{content:"";position:absolute;left:50%;top:9px;width:38px;height:5px;margin-left:-19px;border-radius:3px;background:var(--ink);opacity:.2}
+:root:root body .sheet>div>h2:first-child{font-size:22px!important;font-weight:700!important;color:var(--ink)!important;letter-spacing:-.02em!important}
+:root:root body [data-setup]>div{text-align:left}
+@media (min-width:640px){:root:root body .sheet>div{border-radius:28px!important}.sheet>div::before{display:none}}
+
+/* --- Eingaben --- */
+:root:root body :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]),select,textarea){border:1px solid color-mix(in srgb,var(--ink) 22%,transparent)!important;border-radius:14px!important;min-height:52px;font-size:17px!important;box-shadow:none!important;transition:border-color .15s,box-shadow .15s}
+:root:root body :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]),select,textarea):focus{border-color:var(--ink)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--ink) 12%,transparent)!important;outline:0!important}
+:root:root body [aria-invalid="true"]{border-color:var(--err)!important}
+:root:root:root:root:root body select{appearance:none;-webkit-appearance:none;padding-right:42px!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238e8e93' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 14px center!important;background-size:20px!important}
+:root:root body input[type=checkbox]:not(.sw){appearance:none;-webkit-appearance:none;width:24px!important;height:24px!important;min-height:0;flex:none!important;margin:0!important;padding:0!important;border:1.5px solid color-mix(in srgb,var(--ink) 40%,transparent)!important;border-radius:8px!important;background:var(--solid) center/18px no-repeat!important;transition:background-color .15s,border-color .15s}
+:root:root body input[type=checkbox]:checked{border-color:var(--ink)!important;background-color:var(--ink)!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E")!important}
+:root:root[data-theme="dark"] body input[type=checkbox]:checked{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E")!important}
+:root:root:root:root body button.kv,:root:root:root:root body .kv{background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:12px 0!important;font-size:15px;color:var(--ink)!important}
+:root:root body .kv+.kv{border-top:1px solid var(--sep)!important}:root:root body .kv b{font-weight:600}
+
+/* --- Rad anlegen Schritt für Schritt --- */
+.wz-top{display:none}#app.wz>:not(.wz-top):not(.card){display:none!important}#app.wz>.wz-card~.card{display:block!important}#app.wz .wz-top{display:flex;align-items:center;gap:12px;min-height:44px;margin:0 0 20px}
+:root:root body .wz-back{width:44px;height:44px;padding:0!important;display:grid;place-items:center;flex:none;background:var(--fill)!important;color:var(--ink)!important;border-radius:50%!important;border:0!important}.wz-back svg{width:22px;height:22px;margin-left:-2px}
+.wz-bar{flex:1;height:5px;border-radius:3px;background:var(--fill);overflow:hidden}.wz-bar i{display:block;height:100%;border-radius:3px;background:var(--ink);transition:width .35s var(--in)}
+:root:root body .wz-all{background:none!important;border:0!important;color:var(--muted)!important;font-size:14px;font-weight:500!important;padding:0!important;min-height:44px}
+:root:root body .card.wz-card{background:none!important;box-shadow:none!important;padding:0;margin:0}
+.wz-s{border:0;margin:0;padding:0;min-width:0;animation:wzIn .32s var(--in)}.wz-s.back{animation-name:wzBk}.wz-s[hidden]{display:none}
+@keyframes wzIn{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:none}}@keyframes wzBk{from{opacity:0;transform:translateX(-28px)}to{opacity:1;transform:none}}
+.wz-s legend{padding:0;font-size:28px;line-height:1.15;font-weight:700;letter-spacing:-.025em;text-wrap:balance;outline:0!important}.wz-x{margin:8px 0 18px;color:var(--muted);font-size:16px;line-height:1.4}
+#app.wz-full .wz-s{margin-bottom:34px}#app.wz-full .wz-s legend{font-size:20px;font-weight:600}#app.wz-full .wz-x{margin:4px 0 10px;font-size:14px}
+#app.wz .wz-s label.small{font-size:14px;font-weight:500;color:var(--ink)}
+.wz-next{margin-top:24px}
+:root:root body #rg .bikepic{background:none!important;aspect-ratio:16/10}
+.regph{border:1.5px dashed color-mix(in srgb,var(--ink) 28%,transparent)!important;background:var(--solid)!important;min-height:96px;margin:0}.regph-i,.ps-ic{background:var(--fill)!important;color:var(--ink)!important}
+#app.wz [data-regmore]>summary{flex-wrap:nowrap;font-size:0}#app.wz [data-regmore]>summary b{font-size:16px;white-space:nowrap}
+.wz-sum{background:var(--solid);box-shadow:var(--sh1);border-radius:24px;padding:14px 18px 18px;display:flex;flex-direction:column;gap:2px;margin:0 0 18px;font-size:15px;color:var(--muted)}.wz-sum b{font-size:21px;font-weight:700;letter-spacing:-.02em;color:var(--ink)}.wz-pic{display:grid;place-items:center;margin-bottom:8px}.wz-pic svg{width:86%}.wz-pic img{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:14px}
+#app.wz:not(.wz-full) .wz-sum+label{align-items:center!important}
+
+/* --- News, Karte, Werkstätten, Marktplatz --- */
+.nf-top{padding-right:0}
+:root:root body .nf-new{width:auto;display:inline-flex;min-height:44px;font-size:15px;padding:0 18px;margin:0 0 14px}
+:root:root body .osm{background:var(--solid)!important;border:0!important;box-shadow:var(--sh1)!important}
+:root:root body .help{background:none!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;padding:0}
+:root:root body .help>summary{padding:0 2px;font-size:14px;font-weight:500}
+:root:root body .btn.mpb-plan{min-height:48px}
+:root:root body .mk-list>.prod{background:var(--solid)!important;border:0!important;box-shadow:var(--sh1)!important}
+
+/* --- Erster Start: nichts wird abgeschnitten --- */
+:root:root .intro .ill{border-radius:36px;background:var(--solid)!important;box-shadow:var(--sh1)!important}
+@media (max-height:740px){:root:root .intro .ill{width:92px!important;height:92px!important;padding:16px!important;border-radius:26px}:root:root .intro .sl{gap:10px}:root:root .intro .sl h1{font-size:25px!important}:root:root .intro .sl>p{font-size:15px!important}:root:root .intro .ilist{font-size:15px!important;gap:5px}}
+:root:root .intro .dots i.on{background:var(--ink)!important}.intro .ilist li::marker{color:var(--muted)}
+:root:root body .intro :is(#isk,#ibk){background:none!important;color:var(--muted)!important;min-height:44px;font-size:15px;font-weight:500!important;padding:0 6px!important}
+
+/* Feinheiten v.357 */
+.g-two .gchk>span{flex:none!important}
+[data-free350][hidden]{display:none!important}
+:root:root:root body :is(.chip.f,.gchip.new,.gchip.warn){background:var(--fill)!important;color:var(--ink)!important}
+/* Fällige Wartung steht schon in der Karte oben */
+#app:has([data-book]) [data-ns-rad] [data-ns="svc"]{display:none!important}
+:root:root body main a:not(.btn):not(.bikecard):not(.chip):not(.tr-row):not([class*="tab"]){color:var(--ink)}
+:root:root #app .empty .bikepic{background:none!important}
+:root:root body .es .es-i{background:var(--fill)!important;color:var(--ink)!important}
+.intro>div:first-child>*{flex:1!important;text-align:center}.intro>div:first-child>:first-child{text-align:left;justify-content:flex-start}.intro>div:first-child>#isk{text-align:right;justify-content:flex-end}
+body:has(#app.wz) :is(#tabs,.tabs),body:has(#app.wz)::after{display:none!important}
+#app.wz{min-height:calc(100dvh - 60px);padding-bottom:130px!important}#app.wz:not(.wz-full) #rgx{display:none}
+#app.wz:not(.wz-full) .wz-next,#app.wz:not(.wz-full) #rg button.btn.block:not(#rfscan){position:fixed;z-index:20;left:50%;transform:translateX(-50%);bottom:max(20px,calc(env(safe-area-inset-bottom) + 8px));width:calc(100% - 32px);max-width:calc(var(--col) - 32px);margin:0}
+#app.wz .wz-next[hidden]{display:none!important}
+#app.wz #rf{width:100%}#app.wz #rfscan{margin-top:12px!important}
+.wz-cat{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
+:root:root body .wz-cat button{min-height:46px;padding:0 17px;border-radius:999px!important;font-size:16px;font-weight:500;background:var(--solid)!important;color:var(--ink)!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink) 16%,transparent)}
+:root:root body .wz-cat button[aria-pressed="true"]{background:var(--ink)!important;color:var(--bg)!important;box-shadow:none}
+#app.wz-full .wz-sum{display:none}
+:root:root body main a:not(.btn){text-decoration-color:color-mix(in srgb,currentColor 35%,transparent)}
+#app.wz>*{animation:none!important}
+#app .empty{display:flex;flex-direction:column;padding-top:0}#app .empty .em-chips{order:9;margin:18px 0 0}
+#app .empty .bikepic{aspect-ratio:16/9!important;margin-bottom:10px!important}#app .empty>p.muted{margin-bottom:16px!important;font-size:15px}
+:root:root #app .em-chips span[style]{border:0!important;box-shadow:none!important;background:var(--fill)!important;font-weight:500!important}:root:root #app .em-chips span[style] svg{color:var(--ink)!important}
+:root:root:root body .bikecard .gchip.gchip.gchip{background:var(--fill)!important;color:var(--ink)!important}
+:root:root:root body .bikecard:not(:has(.bikepic>svg)):not(:has(.studio)) .gchip.gchip.gchip{background:rgba(255,255,255,.22)!important;color:#fff!important}
+:root:root body .pc-hero{background:#1b1c1f!important;box-shadow:none!important}
+:root:root:root:root:root body .pc-hero #scanb.btn{background:#f5f5f7!important;color:#1d1d1f!important}
+#app #c::placeholder{font-size:16px;letter-spacing:0;font-weight:400}
+:root:root:root body button[data-ovk]{background:none!important;border-bottom:1px solid var(--sep)!important;border-radius:0!important;padding:13px 0!important;min-height:48px!important;align-items:center!important;font-size:16px}
+:root:root:root body button[data-ovk] b{font-weight:600}
+:root:root body [style*="text-transform:uppercase"]:not(input){text-transform:none!important;letter-spacing:0!important;font-weight:600!important}
+/* Dunkel: gleiche neutrale Flächen, Zeichnung gut erkennbar */
+:root:root:root body button[data-ovk]{border-width:0 0 1px!important;border-style:solid!important}
+:root:root:root:root[data-theme="dark"] body :is(.actions.qa>*,.gl-t,.hero-acts .ck-rider){background:var(--solid)!important;border:0!important}
+:root:root:root:root[data-theme="dark"] body .hero-acts .ck-rider{background:var(--fill)!important}
+:root:root:root[data-theme="dark"] body .sheet>div{background:#161618!important}
+:root:root:root[data-theme="dark"] body .set-seg button{border:0!important;box-shadow:none!important}
+:root:root[data-theme="dark"] body .bikepic>svg,:root:root[data-theme="dark"] body .wz-pic>svg{filter:brightness(1.75) contrast(.95)}
+.tp-plan .tr-elev{max-height:98px}
+:root:root body .btn{text-align:center}
+@media (max-width:360px){:root:root body .set-seg button{padding:0 11px}:root:root body .cockpit .ck-ring{width:76px;height:76px}:root:root body .cockpit .ck-ring b{width:64px;height:64px;font-size:20px}}
+:root:root:root[data-theme="dark"] body .bikecard:not(:has(.bikepic>svg)):not(:has(.studio)) .meta .status{color:#fff!important}

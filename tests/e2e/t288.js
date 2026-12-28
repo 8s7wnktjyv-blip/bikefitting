@@ -33,7 +33,7 @@ const {chromium}=require('playwright'); const BASE=process.env.FYF_BASE||'http:/
   const quick=await p.evaluate(()=>[...document.querySelectorAll('.dn-q1>span')].map(e=>{ const s=getComputedStyle(e),r=e.getBoundingClientRect(),svg=e.querySelector('svg');
     return {w:Math.round(r.width),h:Math.round(r.height),radius:s.borderRadius,bg:s.backgroundColor,bgImg:s.backgroundImage,color:s.color,shadow:s.boxShadow,svg:svg?Math.round(svg.getBoundingClientRect().width):0,stroke:svg?getComputedStyle(svg).strokeWidth:''}; }));
   console.log('1 Dashboard:',JSON.stringify(dash),'Schnell-Icons:',JSON.stringify(quick));
-  if(!/\.356$/.test(dash.ver)) bad('APP_VER nicht v.356: '+dash.ver);
+  if(!/\.357$/.test(dash.ver)) bad('APP_VER nicht v.357: '+dash.ver);
   if(dash.ov) bad('Dashboard Querscroll 390px');
   checkIcons('Schnellzugriff',quick);
   if(dash.navN<4) bad('Untere Leiste fehlt: '+dash.navN);

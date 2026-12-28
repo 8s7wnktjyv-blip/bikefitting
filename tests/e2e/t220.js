@@ -7,7 +7,7 @@ const {chromium,devices}=require('playwright'); const BASE=process.env.FYF_BASE|
  const c=await b.newContext({...devices['iPhone 13'],locale:'de-DE'}); await c.addInitScript(()=>{ try{ localStorage.setItem('fyfpass:intro','1'); localStorage.setItem('fyfpass:setupLater',String(Date.now())); }catch(e){} });
  const q=await c.newPage(); q.on('pageerror',e=>errs.push(e.message));
  await q.goto(BASE+'/rad.html#meine&cfg='+cfg); await q.waitForTimeout(800);
- await q.click('#regb'); await q.fill('#rb','Canyon'); await q.fill('#rm','Grail'); await q.fill('#rf','S'+Math.floor(Math.random()*1e6)); await q.check('#rx'); await q.click('#rg button.btn:not(#rfscan)'); await q.waitForTimeout(1400);
+ await q.click('#regb'); await q.click('#rgall'); await q.fill('#rb','Canyon'); await q.fill('#rm','Grail'); await q.fill('#rf','S'+Math.floor(Math.random()*1e6)); await q.check('#rx'); await q.click('#rg button.btn:not(#rfscan)'); await q.waitForTimeout(1400);
  const code=await q.evaluate(()=>((mine()[0]||{}).code)||''); if(!code){ bad('Rad angelegt'); log('Fehler:',errs); await b.close(); process.exit(1); }
  // zwei Bilder ablegen, wie nach zwei Fotos
  await q.evaluate(c=>{ const mk=t=>{ const cv=document.createElement('canvas'); cv.width=600; cv.height=450; const g=cv.getContext('2d'); g.fillStyle=t; g.fillRect(0,0,600,450); g.fillStyle='#111'; g.fillRect(60,60,480,330); return cv.toDataURL('image/jpeg',.8); };
