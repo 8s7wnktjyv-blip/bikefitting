@@ -26,7 +26,7 @@ const {chromium}=require('playwright'); const BASE=process.env.FYF_BASE||'http:/
       liveX:Math.round(live.x),k0x:Math.round(k[0].x),k2r:Math.round(k[2].right),
       kh:Math.min(...k.map(r=>Math.round(r.height)))}; });
   console.log('1 Start:',JSON.stringify(dash));
-  if(!/\.357$/.test(dash.ver)) bad('APP_VER nicht v.357: '+dash.ver);
+  if(!/\.358$/.test(dash.ver)) bad('APP_VER nicht v.358: '+dash.ver);
   if(dash.ov) bad('Start Querscroll 390px');
   if(Math.abs(dash.liveX-dash.k0x)>1) bad('Kennzahlen linker Rand nicht wie schwarze Karte: '+dash.k0x+' vs '+dash.liveX);
   if(dash.k2r>390-31) bad('Dritte Kennzahl abgeschnitten, rechts='+dash.k2r);
