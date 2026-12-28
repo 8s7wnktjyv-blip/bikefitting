@@ -25,7 +25,7 @@ const {chromium,devices}=require('playwright'); const BASE=process.env.FYF_BASE|
     for(let i=0;i<5;i++) localStorage.setItem('fitframe-before-import-'+(20261227000000+i),JSON.stringify({customers:[]}));
     F.pruneBefore(3);
     const before=F.backupKeys().filter(k=>k.startsWith('fitframe-before-'));
-    return {ok,before:before.length,label:F.backupLabel(before[0]||'')}; });
+    return {ok,before:before.length,label:F.backupLabel(before.find(k=>k.startsWith('fitframe-before-import-'))||'')}; });
   console.log('3 Sicherungen:',JSON.stringify(bk));
   if(bk.ok!==true) bad('rescueSave gibt Erfolg zurück');
   if(bk.before>3) bad('fitframe-before-* max. 3 ('+bk.before+')');
